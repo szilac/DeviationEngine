@@ -56,14 +56,16 @@ def test_identical_duplicates_types_and_normalization():
         reconcile_snapshot(state(1910), state())
 
 
-def test_previous_uses_latest_only():
+def test_previous_falls_back_to_latest_valid_snapshot():
     older = SimpleNamespace(generation_order=1, end_year=20, world_state_snapshot=state().model_dump())
     latest = SimpleNamespace(generation_order=2, end_year=30, world_state_snapshot=state(1930).model_dump())
     timeline = SimpleNamespace(root_deviation_date='1900-01-01', generations=[latest, older])
     assert previous_snapshot(timeline).as_of_year == 1930
-    latest.world_state_snapshot = None
-    assert previous_snapshot(timeline) is None
-    latest.world_state_snapshot = state().model_dump()
+    latest.world_state_snapshot = None  # failed extraction
+    assert previous_snapshot(timeline).as_of_year == 1920
+    latest.world_state_snapshot = state().model_dump()  # cutoff does not match its generation
+    assert previous_snapshot(timeline).as_of_year == 1920
+    older.world_state_snapshot = None
     assert previous_snapshot(timeline) is None
 
 

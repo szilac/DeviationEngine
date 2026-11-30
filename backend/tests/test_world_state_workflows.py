@@ -58,7 +58,7 @@ async def test_all_extension_prompts(monkeypatch, fake_history):
     await workflows._generate_extension_report_from_skeleton(ctx)
     assert len(prompts) == 3
     for prompt in prompts:
-        assert all(value in prompt for value in ['Alice', 'deceased', 'inactive', '1924'])
+        assert all(value in prompt for value in ['Alice', 'deceased', 'formerly: Alice — allied with → UK', '1924'])
     assert prompts[-1].index('First approved event') < prompts[-1].index('Alice explicitly returns to life')
 
 
@@ -129,7 +129,8 @@ async def test_three_generation_continuity(db_session, async_engine, monkeypatch
             await asyncio.Event().wait()
         return await original_extract(*args, **kw)
     monkeypatch.setattr(extractor, 'extract_world_state', extract)
-    monkeypatch.setattr(extractor, 'EXTRACTION_TIMEOUT_SECONDS', .05 if interrupted else 45)
+    # Only the blocked extraction should time out; 1 s leaves the real ones ample headroom.
+    monkeypatch.setattr(extractor, 'EXTRACTION_TIMEOUT_SECONDS', 1.0 if interrupted else 45)
     async def direct(timeline, request, history, model=None, previous_world_state=''):
         prompts.append(historian_agent.construct_extension_prompt(timeline, request, history, previous_world_state))
         return output()
@@ -158,12 +159,13 @@ async def test_three_generation_continuity(db_session, async_engine, monkeypatch
         saved_snapshots.append(timeline.generations[-1].world_state_snapshot)
     assert saved_snapshots[0].entities
     if interrupted:
+        # A failed extraction must not erase the facts accumulated before it.
         assert saved_snapshots[1] is None
-        assert 'STRUCTURED WORLD STATE' not in prompts[-1]
-        assert saved_snapshots[2].entities == []
+        assert 'STRUCTURED WORLD STATE — as of 1924' in prompts[-1]
+        assert {e.name for e in saved_snapshots[2].entities} == {'Alice', 'UK'}
         assert saved_snapshots[2].as_of_year == 1944
     else:
-        assert all(x in prompts[-1] for x in ['Alice', 'deceased', 'inactive', '1934'])
+        assert all(x in prompts[-1] for x in ['Alice', 'deceased', 'formerly: Alice — allied with → UK', '1934'])
         assert any(e.name == 'Alice' and e.status == 'deceased' for e in saved_snapshots[1].entities)
         assert saved_snapshots[1].relations[0].active is False
         assert saved_snapshots[2].relations[0].active is False

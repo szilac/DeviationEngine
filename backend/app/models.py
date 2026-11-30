@@ -181,6 +181,8 @@ class WorldEntity(BaseModel):
     type: EntityType
     status: str = Field(..., min_length=1)
     note: Optional[str] = None
+    # None = not stated: renders as current, and an update that omits it keeps the prior value.
+    ended: Optional[bool] = None
 
 
 class WorldRelation(BaseModel):
