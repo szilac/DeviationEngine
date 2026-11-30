@@ -1,0 +1,16 @@
+Recorded facts as of {{ as_of_year }}:
+{% for fact in facts %}
+{{ fact.id }}: {{ fact.text }}{% for c in fact.changes | default([]) %} | changed in an earlier period: “{{ c.evidence }}”{% endfor %}
+{% endfor %}
+{% if facts | selectattr('changes') | list %}
+Where a fact lists changes, the fact as changed (latest change last) is its current state;
+judge the report against that, not the original wording.
+{% endif %}
+
+Report for {{ start_year }} to {{ end_year }}:
+{% for name, content in report_sections.items() %}
+## {{ name }}
+{{ content }}
+{% endfor %}
+
+Return one verdict for each of the {{ facts | length }} fact ids above.

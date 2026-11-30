@@ -1,0 +1,11 @@
+Scenario: {{ scenario_type }}
+Absolute report period: {{ start_year }} to {{ end_year }}
+Required as_of_year: {{ end_year }}
+Prior accumulated snapshot:
+{% if prior_view %}{% set view = prior_view %}{% include '_world_state_compact.jinja2' %}{% else %}None
+{% endif %}
+Completed report sections:
+{% for name, content in report_sections.items() %}
+## {{ name }}
+{{ content }}
+{% endfor %}
