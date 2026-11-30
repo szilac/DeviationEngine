@@ -54,7 +54,8 @@ async def test_devtl_roundtrip(db_session, async_engine, timeline_with_generatio
     from tests.test_world_state_workflows import output
     from app.models import WorldRelation
     from app.agents.world_state_extractor_agent import reconcile_snapshot
-    first = reconcile_snapshot(state(1924, [entity(), entity('UK', 'nation')], [WorldRelation(source='Alice', relation='leads', target='UK', active=False)]), None).model_dump(mode='json')
+    ended = entity().model_copy(update={'ended': True})  # ended flag must survive export and import
+    first = reconcile_snapshot(state(1924, [ended, entity('UK', 'nation')], [WorldRelation(source='Alice', relation='leads', target='UK', active=False)]), None).model_dump(mode='json')
     timeline_with_generation.generations[0].world_state_snapshot = first
     second = dict(first, as_of_year=1934)
     await timeline_service.extend_timeline_with_new_generation(db_session, timeline_with_generation.id, output(), 10, historian_provider='test', historian_model_name='test', world_state_snapshot=second)

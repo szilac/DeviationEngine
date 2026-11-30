@@ -4,7 +4,7 @@ import re
 from datetime import date
 from typing import Optional
 
-from app.models import WorldStateSnapshot
+from app.models import WorldEntity, WorldStateSnapshot
 
 logger = logging.getLogger(__name__)
 ALIASES = {
@@ -71,6 +71,7 @@ def reconcile_snapshot(updates: WorldStateSnapshot, prior: Optional[WorldStateSn
         updated = e.model_copy(deep=True)
         if existing:
             updated.name = existing.name
+            _keep_stored_detail(updated, existing)
         identity = _identity(updated)
         if identity in seen and seen[identity] != updated:
             raise ValueError(f'Conflicting entity updates: {e.name}')
@@ -101,23 +102,26 @@ def reconcile_snapshot(updates: WorldStateSnapshot, prior: Optional[WorldStateSn
 
 
 def previous_snapshot(timeline) -> Optional[WorldStateSnapshot]:
-    latest = max(timeline.generations, key=lambda g: g.generation_order, default=None)
-    try:
-        if latest is None or getattr(latest, 'world_state_snapshot', None) is None:
-            logger.info('Structured carry-over unavailable for latest generation')
-            return None
-        snapshot = WorldStateSnapshot.model_validate(latest.world_state_snapshot)
-        root = timeline.root_deviation_date
-        root = date.fromisoformat(root) if isinstance(root, str) else root
-        if snapshot.as_of_year != root.year + latest.end_year:
-            raise ValueError('Stored snapshot cutoff does not match generation')
-        return reconcile_snapshot(snapshot, None)
-    except (ValueError, TypeError):
-        logger.warning('Invalid latest world-state snapshot; structured carry-over unavailable', exc_info=True)
-        return None
+    """Most recent valid snapshot, so one failed extraction does not erase earlier facts."""
+    root = timeline.root_deviation_date
+    root = date.fromisoformat(root) if isinstance(root, str) else root
+    for generation in sorted(timeline.generations, key=lambda g: g.generation_order, reverse=True):
+        if getattr(generation, 'world_state_snapshot', None) is None:
+            logger.info('No world-state snapshot on generation %s; trying an earlier one', generation.generation_order)
+            continue
+        try:
+            snapshot = WorldStateSnapshot.model_validate(generation.world_state_snapshot)
+            if snapshot.as_of_year != root.year + generation.end_year:
+                raise ValueError('Stored snapshot cutoff does not match generation')
+            return reconcile_snapshot(snapshot, None)
+        except (ValueError, TypeError):
+            logger.warning('Invalid world-state snapshot on generation %s; trying an earlier one',
+                           generation.generation_order, exc_info=True)
+    logger.info('Structured carry-over unavailable: no valid world-state snapshot')
+    return None
 
 
-EXTRACTION_TIMEOUT_SECONDS = 180.0
+EXTRACTION_TIMEOUT_SECONDS = 300.0
 REPORT_SECTIONS = (
     'executive_summary', 'political_changes', 'conflicts_and_wars',
     'economic_impacts', 'social_developments', 'technological_shifts',
@@ -134,7 +138,7 @@ async def extract_world_state(report_sections: dict, scenario_type: str, start_y
     user_prompt = render_prompt(
         'world_state_extractor/user.jinja2', report_sections=report_sections,
         scenario_type=scenario_type, start_year=start_year, end_year=end_year,
-        prior=prior.model_dump(mode='json') if prior else None,
+        prior_view=compact_view(prior) if prior else None,
     )
     agent = Agent(model=model, system_prompt=system_prompt, output_type=WorldStateSnapshot, retries=2)
 
@@ -180,8 +184,75 @@ async def try_extract_world_state(structured_report, scenario_type: str, root_ye
         return None
 
 
+STATUS_CHARS = 120
+NOTE_CHARS = 200
+ENDED_STATUS_CHARS = 40
+# A sentence ends at . ! or ? before whitespace and a capital letter, unless the period closes
+# an abbreviation: a single letter ("U.S.") or a common title, place or date word ("St.", "Gen.").
+_SENTENCE_END = re.compile(r'[.!?](?=\s+[A-Z])')
+_ABBREVIATIONS = {
+    'mr', 'mrs', 'ms', 'dr', 'st', 'gen', 'adm', 'col', 'lt', 'capt', 'maj', 'sgt', 'cmdr', 'gov',
+    'sen', 'rep', 'pres', 'prof', 'rev', 'hon', 'jr', 'sr', 'no', 'mt', 'ft', 'jan', 'feb', 'mar',
+    'apr', 'jun', 'jul', 'aug', 'sep', 'sept', 'oct', 'nov', 'dec', 'inc', 'co', 'ltd', 'corp',
+    'bros', 'vs', 'etc', 'approx', 'dept', 'est',
+}
+
+
+def _first_sentence_end(text: str) -> Optional[int]:
+    for match in _SENTENCE_END.finditer(text):
+        word = re.search(r'(\w+)$', text[:match.start()])
+        if match.group() == '.' and word and (len(word.group(1)) == 1 or word.group(1).lower() in _ABBREVIATIONS):
+            continue
+        return match.end()
+    return None
+
+
+def trim_text(text: str, limit: int) -> str:
+    """First sentence of text, cut at a word boundary with '…' if still over limit."""
+    text = ' '.join(text.split())
+    end = _first_sentence_end(text)
+    if end:
+        text = text[:end]
+    if len(text) <= limit:
+        return text
+    cut = text.rfind(' ', 0, limit)
+    return (text[:cut] if cut > 0 else text[:limit]).rstrip(' ,;:') + '…'
+
+
+def _keep_stored_detail(updated: WorldEntity, prior: WorldEntity) -> None:
+    """The extractor sees prior entries trimmed; echoing what it was shown, or omitting the note or
+    the ended flag, must not overwrite the full stored text or revive an ended entity."""
+    if updated.status in (trim_text(prior.status, STATUS_CHARS), trim_text(prior.status, ENDED_STATUS_CHARS)):
+        updated.status = prior.status
+    if updated.note is None or (prior.note and updated.note == trim_text(prior.note, NOTE_CHARS)):
+        updated.note = prior.note
+    if updated.ended is None:
+        updated.ended = prior.ended
+
+
+def compact_view(snapshot: WorldStateSnapshot) -> dict:
+    """Prompt-ready view: trimmed current facts, and ended/former facts in short form.
+
+    Stored snapshots are never changed; only what goes into prompts is compacted.
+    """
+    current, ended = [], []
+    for e in snapshot.entities:
+        if e.ended:
+            ended.append({'name': e.name, 'type': e.type.value,
+                          'status': trim_text(e.status, ENDED_STATUS_CHARS)})
+        else:
+            current.append({'name': e.name, 'type': e.type.value,
+                            'status': trim_text(e.status, STATUS_CHARS),
+                            'note': trim_text(e.note, NOTE_CHARS) if e.note else None})
+    return {
+        'as_of_year': snapshot.as_of_year, 'summary': snapshot.summary,
+        'current': current, 'relations': [r for r in snapshot.relations if r.active],
+        'ended': ended, 'former': [r for r in snapshot.relations if not r.active],
+    }
+
+
 def render_world_state_constraints(snapshot: Optional[WorldStateSnapshot]) -> str:
     from app.prompt_templates import render_prompt
     if snapshot is None:
         return ''
-    return render_prompt('_world_state_constraints.jinja2', snapshot=reconcile_snapshot(snapshot, None))
+    return render_prompt('_world_state_constraints.jinja2', view=compact_view(reconcile_snapshot(snapshot, None)))

@@ -1,0 +1,15 @@
+{% for e in view.current %}
+- {{ e.name }} [{{ e.type }}]: {{ e.status }}{{ '; ' ~ e.note if e.note else '' }}
+{% endfor %}
+{% for r in view.relations %}
+- {{ r.source }} — {{ r.relation }} → {{ r.target }} [active]
+{% endfor %}
+{% if view.ended or view.former %}
+Ended or former (do not present as current unless a report explains a return):
+{% for e in view.ended %}
+- {{ e.name }} [{{ e.type }}] ({{ e.status }})
+{% endfor %}
+{% for r in view.former %}
+- formerly: {{ r.source }} — {{ r.relation }} → {{ r.target }}
+{% endfor %}
+{% endif %}
