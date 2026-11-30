@@ -6,9 +6,11 @@ multi-agent patterns in the Deviation Engine application.
 """
 
 import logging
+from datetime import date
 from typing import Optional
 
 from app.agents.orchestrator import orchestrator, WorkflowContext
+from app.agents.world_state_extractor_agent import previous_snapshot, render_world_state_constraints, try_extract_world_state
 from app.services import generation_progress
 from app.agents import historian_agent, storyteller_agent, skeleton_agent, skeleton_historian_agent
 from app.models import (
@@ -181,7 +183,7 @@ def create_timeline_generation_workflow(
     workflow.add_step(
         name="generate_structured_report",
         func=_generate_structured_report,
-        timeout=360.0,  # 6 minutes max (Anthropic needs more time for large structured outputs)
+        timeout=480.0,  # 8 minutes max (Anthropic needs more time for large structured outputs)
         retry_count=1,  # Retry once on failure
     )
 
@@ -193,7 +195,7 @@ def create_timeline_generation_workflow(
             NarrativeMode.ADVANCED_OMNISCIENT,
             NarrativeMode.ADVANCED_CUSTOM_POV
         ],
-        timeout=360.0,  # 6 minutes max (Anthropic needs more time for large structured outputs)
+        timeout=480.0,  # 8 minutes max (Anthropic needs more time for large structured outputs)
         retry_count=1,
     )
 
@@ -238,7 +240,8 @@ async def _extend_timeline_structured(context: WorkflowContext) -> StructuredRep
         timeline,
         extension_request,
         historical_context,
-        model=model
+        model=model,
+        previous_world_state=context.get("previous_world_state", ""),
     )
 
     # Extract structured report with proper period fields
@@ -294,7 +297,7 @@ def create_timeline_extension_workflow(
     workflow.add_step(
         name="extend_timeline_structured",
         func=_extend_timeline_structured,
-        timeout=360.0,
+        timeout=480.0,
         retry_count=1,
     )
 
@@ -307,7 +310,7 @@ def create_timeline_extension_workflow(
             NarrativeMode.ADVANCED_OMNISCIENT,
             NarrativeMode.ADVANCED_CUSTOM_POV
         ],
-        timeout=360.0,
+        timeout=480.0,
         retry_count=1,
     )
 
@@ -433,7 +436,16 @@ async def execute_timeline_generation(
             narrative_provider = historian_provider
             narrative_model_name = historian_model_name
 
+    world_state_snapshot = await try_extract_world_state(
+        structured_report=structured_report,
+        scenario_type=deviation_request.scenario_type.value if hasattr(deviation_request.scenario_type, 'value') else deviation_request.scenario_type,
+        root_year=deviation_request.deviation_date.year,
+        prior=None,
+        db_session=db_session,
+    )
+
     return {
+        "world_state_snapshot": world_state_snapshot,
         "structured_report": structured_report,
         "narrative_prose": final_narrative,
         "timeline_name": timeline_name,  # Include timeline name from agent
@@ -527,7 +539,9 @@ async def execute_timeline_extension(
     )
 
     # Initialize context with agent-specific models
+    prior = previous_snapshot(timeline)
     initial_state = {
+        "previous_world_state": render_world_state_constraints(prior),
         "extension_request": extension_request,
         "timeline": timeline,
         "historical_context": historical_context,
@@ -584,7 +598,16 @@ async def execute_timeline_extension(
             narrative_provider = historian_provider
             narrative_model_name = historian_model_name
 
+    world_state_snapshot = await try_extract_world_state(
+        structured_report=structured_report,
+        scenario_type=timeline.scenario_type.value if hasattr(timeline.scenario_type, 'value') else timeline.scenario_type,
+        root_year=(date.fromisoformat(timeline.root_deviation_date) if isinstance(timeline.root_deviation_date, str) else timeline.root_deviation_date).year,
+        prior=prior,
+        db_session=db_session,
+    )
+
     return {
+        "world_state_snapshot": world_state_snapshot,
         "structured_report": structured_report,
         "narrative_prose": final_narrative,
         "timeline_name": timeline_name,  # Include timeline name from agent
@@ -770,7 +793,7 @@ def create_skeleton_generation_workflow(
     workflow.add_step(
         name="generate_skeleton_events",
         func=_generate_skeleton_events,
-        timeout=360.0,  # 6 minutes max (Anthropic needs more time for large structured outputs)
+        timeout=480.0,  # 8 minutes max (Anthropic needs more time for large structured outputs)
         retry_count=1,
     )
 
@@ -805,7 +828,7 @@ def create_report_from_skeleton_workflow(
     workflow.add_step(
         name="generate_report_from_skeleton",
         func=_generate_report_from_skeleton_events,
-        timeout=360.0,
+        timeout=480.0,
         retry_count=1,
     )
 
@@ -817,7 +840,7 @@ def create_report_from_skeleton_workflow(
             NarrativeMode.ADVANCED_OMNISCIENT,
             NarrativeMode.ADVANCED_CUSTOM_POV
         ],
-        timeout=360.0,
+        timeout=480.0,
         retry_count=1,
     )
 
@@ -1009,7 +1032,16 @@ async def execute_report_from_skeleton(
             narrative_provider = skeleton_historian_provider
             narrative_model_name = skeleton_historian_model_name
 
+    world_state_snapshot = await try_extract_world_state(
+        structured_report=structured_report,
+        scenario_type=deviation_request.scenario_type.value if hasattr(deviation_request.scenario_type, 'value') else deviation_request.scenario_type,
+        root_year=deviation_request.deviation_date.year,
+        prior=None,
+        db_session=db_session,
+    )
+
     return {
+        "world_state_snapshot": world_state_snapshot,
         "structured_report": structured_report,
         "narrative_prose": final_narrative,
         "timeline_name": timeline_name,  # Include timeline name from agent
@@ -1067,6 +1099,8 @@ Executive Summary:
 Long-term Implications:
 {last_generation.long_term_implications}
 """
+
+    last_report_context += "\n\n" + render_world_state_constraints(previous_snapshot(timeline))
 
     # Add user's additional context if provided
     if extension_request.additional_context:
@@ -1153,6 +1187,7 @@ async def _generate_extension_report_from_skeleton(context: WorkflowContext) -> 
 
     # Get last report context for extension
     last_report_context = context.get("last_report_context", "")
+    last_report_context += "\n\n" + render_world_state_constraints(previous_snapshot(timeline))
 
     # For extension skeletons, get deviation info from parent timeline
     from datetime import date as date_type
@@ -1278,7 +1313,7 @@ async def execute_extension_skeleton_generation(
     workflow.add_step(
         name="generate_extension_skeleton_events",
         func=_generate_extension_skeleton_events,
-        timeout=360.0,
+        timeout=480.0,
         retry_count=1,
     )
 
@@ -1395,7 +1430,7 @@ async def execute_extension_from_skeleton(
     workflow.add_step(
         name="generate_extension_report_from_skeleton",
         func=_generate_extension_report_from_skeleton,
-        timeout=360.0,
+        timeout=480.0,
         retry_count=1,
     )
 
@@ -1407,7 +1442,7 @@ async def execute_extension_from_skeleton(
             NarrativeMode.ADVANCED_OMNISCIENT,
             NarrativeMode.ADVANCED_CUSTOM_POV
         ],
-        timeout=360.0,
+        timeout=480.0,
         retry_count=1,
     )
 
@@ -1467,7 +1502,16 @@ async def execute_extension_from_skeleton(
             narrative_provider = skeleton_historian_provider
             narrative_model_name = skeleton_historian_model_name
 
+    world_state_snapshot = await try_extract_world_state(
+        structured_report=structured_report,
+        scenario_type=timeline.scenario_type.value if hasattr(timeline.scenario_type, 'value') else timeline.scenario_type,
+        root_year=(date.fromisoformat(timeline.root_deviation_date) if isinstance(timeline.root_deviation_date, str) else timeline.root_deviation_date).year,
+        prior=previous_snapshot(timeline),
+        db_session=db_session,
+    )
+
     return {
+        "world_state_snapshot": world_state_snapshot,
         "structured_report": structured_report,
         "narrative_prose": final_narrative,
         "timeline_name": timeline_name,  # Include timeline name from agent
@@ -1589,7 +1633,7 @@ async def execute_image_prompt_generation(
     workflow.add_step(
         name="generate_image_prompts",
         func=_generate_image_prompts,
-        timeout=360.0,
+        timeout=480.0,
         retry_count=1,
     )
 
