@@ -20,6 +20,7 @@
 Generate a timeline SKELETON of 15-25 key pivotal events showing how this alternate timeline continues from {{ original_end_year }} through {{ new_end_year }} (additional {{ extension_years }} years).
 
 {% set years_count = extension_years %}
+{% set elapsed_years = extension_start_year + extension_years %}
 {% include '_pacing_directive.jinja2' %}
 
 **Important Context:**
