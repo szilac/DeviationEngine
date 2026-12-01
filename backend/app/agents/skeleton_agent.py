@@ -34,10 +34,14 @@ class SkeletonEventOutput(BaseModel):
     @field_validator("event_date", mode="before")
     @classmethod
     def extract_date(cls, v: str) -> str:
-        """Extract YYYY-MM-DD from LLM output that may include extra text."""
-        match = re.search(r"\d{4}-\d{2}-\d{2}", str(v))
+        """Extract YYYY-MM-DD from LLM output that may include extra text.
+
+        Early-medieval years may come back unpadded (e.g. "732-10-10"); pad them to 4 digits.
+        """
+        match = re.search(r"(?<!\d)(\d{1,4})-(\d{2})-(\d{2})(?!\d)", str(v))
         if match:
-            return match.group(0)
+            year, month, day = match.groups()
+            return f"{int(year):04d}-{month}-{day}"
         raise ValueError(f"Cannot extract a valid YYYY-MM-DD date from: {v!r}")
 
 

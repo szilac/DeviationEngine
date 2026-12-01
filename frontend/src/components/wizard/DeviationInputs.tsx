@@ -38,14 +38,14 @@ const DeviationInputs: React.FC<DeviationInputsProps> = ({
             <label htmlFor="deviation-date" className="font-mono text-[9px] tracking-widest uppercase text-dim">
               Deviation Date
             </label>
-            <InfoIcon content="Select the historical date when the deviation occurs. Must be between 1880 and 2004 for accurate historical context." maxWidth="360px" />
+            <InfoIcon content="Select the historical date when the deviation occurs. Must be between AD 1 and 2025 for accurate historical context." maxWidth="360px" />
           </div>
 
           <ManuscriptDatePicker
             value={deviationDate}
             onChange={onDateChange}
-            min="1880-01-01"
-            max="2004-12-31"
+            min="0001-01-01"
+            max="2025-12-31"
             hasError={!!errors?.date}
           />
 
@@ -53,7 +53,7 @@ const DeviationInputs: React.FC<DeviationInputsProps> = ({
             <p className="font-mono text-[10px] text-rubric mt-1">{errors.date}</p>
           )}
 
-          <p className="font-body text-xs text-faint italic mt-1">1880–2004</p>
+          <p className="font-body text-xs text-faint italic mt-1">AD 1–2025</p>
         </div>
       </div>
 

@@ -2,7 +2,7 @@
 Vector Store Service for RAG (Retrieval-Augmented Generation).
 
 This service manages ChromaDB collections for:
-- Ground truth historical events (1880-1970 markdown files)
+- Ground truth historical events (AD 1-2025 markdown files)
 - Generated reports (structured 8-section reports)
 - Generated narratives (storyteller prose)
 

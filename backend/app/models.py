@@ -459,8 +459,8 @@ class TimelineCreationRequest(BaseModel):
     @classmethod
     def validate_deviation_date(cls, v: date) -> date:
         """Validate that deviation date is within acceptable historical range."""
-        min_date = date(1880, 1, 1)
-        max_date = date(2004, 12, 31)
+        min_date = date(1, 1, 1)
+        max_date = date(2025, 12, 31)
 
         if v < min_date or v > max_date:
             raise ValueError(

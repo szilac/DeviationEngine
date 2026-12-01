@@ -106,8 +106,8 @@ const AtlasTimelineSelector: React.FC<AtlasTimelineSelectorProps> = ({
               type="number"
               value={filters.yearFrom ?? ''}
               onChange={e => onFiltersChange({ ...filters, yearFrom: e.target.value ? parseInt(e.target.value) : null })}
-              placeholder="1880"
-              min="1880" max="2100"
+              placeholder="1"
+              min="1" max="2100"
               className="w-full bg-vellum border border-border text-ink font-mono text-[10px] px-2 py-1 focus:outline-none focus:border-gold [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
           </div>
@@ -118,7 +118,7 @@ const AtlasTimelineSelector: React.FC<AtlasTimelineSelectorProps> = ({
               value={filters.yearTo ?? ''}
               onChange={e => onFiltersChange({ ...filters, yearTo: e.target.value ? parseInt(e.target.value) : null })}
               placeholder="2100"
-              min="1880" max="2100"
+              min="1" max="2100"
               className="w-full bg-vellum border border-border text-ink font-mono text-[10px] px-2 py-1 focus:outline-none focus:border-gold [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
           </div>

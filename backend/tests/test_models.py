@@ -372,6 +372,28 @@ def test_timeline_creation_request_date_validation():
     assert request.deviation_date.year == 1969
 
 
+
+@pytest.mark.parametrize("valid", [date(1, 1, 1), date(732, 10, 10), date(2025, 12, 31)])
+def test_timeline_creation_request_accepts_ad1_to_2025(valid):
+    """Ground truth covers AD 1-2025, so both ends of that range are accepted."""
+    request = TimelineCreationRequest(
+        deviation_date=valid,
+        deviation_description="A deviation at the edge of the supported range",
+        simulation_years=10,
+        scenario_type=ScenarioType.LOCAL_DEVIATION,
+    )
+    assert request.deviation_date == valid
+
+
+def test_timeline_creation_request_rejects_dates_after_2025():
+    with pytest.raises(ValidationError, match="Deviation date must be between"):
+        TimelineCreationRequest(
+            deviation_date=date(2026, 1, 1),
+            deviation_description="A deviation after the supported range",
+            simulation_years=10,
+            scenario_type=ScenarioType.LOCAL_DEVIATION,
+        )
+
 def test_event_date_format():
     """Test that event dates are properly handled."""
     event = SkeletonEventUpdate(

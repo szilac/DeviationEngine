@@ -2,7 +2,7 @@
 
 **AI-powered alternate history timeline generator**
 
-Create plausible "what-if" scenarios by changing a single moment in history between 1880–2004. Watch how the world could have evolved differently — with comprehensive analysis, narrative stories, images, and audio content.
+Create plausible "what-if" scenarios by changing a single moment in history between AD 1 and 2025. Watch how the world could have evolved differently — with comprehensive analysis, narrative stories, images, and audio content.
 
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -347,7 +347,7 @@ You can override the default URL with the `CLIPROXY_BASE_URL` environment variab
 #### Option 1: Skeleton Workflow (Recommended)
 
 1. **Navigate to Console** → select **Skeleton Workflow**
-2. **Enter Details**: date (1880–2004), description, simulation years, scenario type
+2. **Enter Details**: date (AD 1–2025), description, simulation years, scenario type
 3. **Generate Skeleton** — wait ~30–60 seconds for 15–25 key events
 4. **Review Events**: edit descriptions, add or delete events
 5. **Approve** to lock in your structure
@@ -543,7 +543,7 @@ Use different AI models for each agent to balance cost and quality:
 
 - Too vague: *"Something happens in 1929"*
 - Too broad: *"All of World War 1 never happens"*
-- Outside range: *"The internet is invented in 1975"* (must be 1880–2004)
+- Outside range: *"Caesar survives the Ides of March, 44 BC"* (must be AD 1–2025)
 
 ### Choosing Simulation Years
 
@@ -657,7 +657,7 @@ The skeleton agent adapts its strategy based on scenario type:
 
 - Single-user — no authentication (personal use only)
 - AI content is plausible fiction, not historically verified
-- Deviation dates limited to 1880–2004
+- Deviation dates limited to AD 1–2025 (BC dates not yet supported)
 - NotebookLM Audio generation takes 5–20 minutes (processed by Google)
 - Vector store requires Gemini API key for embeddings
 
