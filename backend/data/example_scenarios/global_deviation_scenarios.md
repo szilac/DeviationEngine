@@ -73,3 +73,97 @@
 ### 19. The Global Public Web
 *   **Deviation Date:** April 30, 1993
 *   **Deviation Description:** When CERN puts the World Wide Web software in the public domain, an international coalition of governments and tech pioneers immediately signs the "Geneva Digital Charter." The internet is legally classified not as a commercial marketplace, but as a fundamental human right and a protected global public utility. Commercial advertising and data-mining are strictly banned from its core infrastructure. The resulting internet remains a pure, decentralized utopia of free education, scientific exchange, and art, avoiding the modern crises of surveillance capitalism, algorithmic radicalization, and misinformation.
+
+## Extended range (AD 1–2025)
+
+### 20. Gan Ying Reaches Rome
+*   **Deviation Date:** June 1, 97
+*   **Deviation Description:** The Han envoy Gan Ying ignores the Parthian sailors' warnings about the long sea voyage and travels on to the Roman world. Han and Rome establish direct diplomatic and commercial relations, bypassing Parthian middlemen and reshaping trade, technology transfer and geopolitics across Eurasia.
+
+### 21. The Plague That Stayed in Pelusium
+*   **Deviation Date:** July 1, 541
+*   **Deviation Description:** The bubonic plague that breaks out at the Egyptian port of Pelusium burns out locally instead of spreading across the Mediterranean, Persia and beyond. Justinian's Byzantium, Sasanian Iran and their neighbours keep the tens of millions of people who would have died over the next two centuries.
+
+### 22. Abu Bakr II Makes Landfall
+*   **Deviation Date:** March 1, 1312
+*   **Deviation Description:** According to tradition, Mansa Abu Bakr II of Mali leads a great fleet west into the Atlantic. Here, part of the fleet reaches the coast of South America and some ships return. Sustained contact between West Africa and the Americas begins nearly two centuries before Columbus, on African terms.
+
+### 23. The Treasure Fleets Sail On
+*   **Deviation Date:** July 22, 1433
+*   **Deviation Description:** When Zheng He's seventh voyage returns to Nanjing, the Xuande court does not end the expeditions but turns them into a permanent maritime establishment. Fortified Ming trading stations take root from Malacca to Calicut, Hormuz and the Swahili coast, decades before the Portuguese arrive.
+
+### 24. Smallpox Never Lands
+*   **Deviation Date:** April 23, 1520
+*   **Deviation Description:** The smallpox carrier with Pánfilo de Narváez's expedition dies at sea, and the virus does not reach Mexico in 1520. Tenochtitlan's defenders are not cut down by epidemic during the siege, and the Indigenous populations of the Americas avoid the first and worst of the demographic collapses.
+
+### 25. Qianlong Embraces the Macartney Embassy
+*   **Deviation Date:** September 14, 1793
+*   **Deviation Description:** At Jehol the Qianlong Emperor treats Lord Macartney's telescopes, steam models and artillery as worth acquiring and grants a resident embassy and expanded trade ports. A Qing self-strengthening drive begins seventy years early, while the empire is still at the height of its power.
+
+### 26. The Paris Agreement With Teeth
+*   **Deviation Date:** December 12, 2015
+*   **Deviation Description:** The Paris climate conference ends with a binding treaty instead of voluntary pledges: enforceable emissions caps, a common carbon price and border tariffs against non-signatories. Global energy investment, trade blocs and great-power diplomacy are reorganised around decarbonisation.
+
+### 27. Hero's Engine Goes to Work
+*   **Deviation Date:** January 1, 60
+*   **Deviation Description:** Hero of Alexandria's aeolipile catches the eye of a wealthy mine owner, who couples it to pumps and bellows. Steam power spreads through Roman mines, mills and grain ships, and the Mediterranean economy begins to industrialise seventeen centuries early.
+
+### 28. Paper Travels West
+*   **Deviation Date:** January 1, 105
+*   **Deviation Description:** The papermaking techniques Cai Lun reports to the Han court travel the Silk Roads within a generation, reaching Parthian, Kushan and Roman workshops by the 2nd century. Cheap writing material spreads literacy, bureaucracy and book culture across Eurasia almost a millennium early.
+
+### 29. Vinland Endures
+*   **Deviation Date:** June 1, 1010
+*   **Deviation Description:** Around 1010, Thorfinn Karlsefni's colony in Vinland makes peace with its Indigenous neighbours instead of abandoning the settlement. A permanent Norse–Indigenous trading society takes root in North America, and Old World diseases, iron and livestock arrive gradually rather than all at once five centuries later.
+
+### 30. Baghdad Is Spared
+*   **Deviation Date:** February 10, 1258
+*   **Deviation Description:** Caliph al-Musta'sim submits to Hülegü at the first summons, and the Mongols take Baghdad without a sack. The House of Wisdom and its libraries survive, and Baghdad becomes the Ilkhanate's scholarly capital, keeping a continuous centre of Islamic science and learning.
+
+### 31. Columbus Is Lost at Sea
+*   **Deviation Date:** October 11, 1492
+*   **Deviation Description:** A squall the night before landfall scatters and sinks Columbus's fleet; no ship returns to Castile. Sustained transatlantic contact is delayed by decades and begins with other actors, perhaps Portuguese pilots, Bristol fishermen or someone else entirely.
+
+### 32. Luther Is Burned at Worms
+*   **Deviation Date:** April 18, 1521
+*   **Deviation Description:** Charles V revokes Luther's safe-conduct after his defiance at the Diet of Worms, and Luther is burned as a heretic. The Reformation is left without its most charismatic voice and printer-preacher, and Europe's religious and political map develops in very different ways.
+
+### 33. Potosí Is Never Found
+*   **Deviation Date:** April 1, 1545
+*   **Deviation Description:** The silver lode of Cerro Rico de Potosí goes undiscovered. Without the flood of American silver, Habsburg Spain cannot finance its wars, Ming China's switch to a silver-based tax system stalls, and the first truly global trade network takes shape far more slowly.
+
+### 34. The Protestant Wind Fails
+*   **Deviation Date:** November 5, 1688
+*   **Deviation Description:** A shift in the wind scatters William of Orange's invasion fleet in the Channel, and James II keeps his throne. Without the Glorious Revolution, England has no Bill of Rights or Bank of England, and does not join the Dutch-led coalition against Louis XIV.
+
+### 35. The Cotton Gin Is Never Built
+*   **Deviation Date:** April 1, 1793
+*   **Deviation Description:** Eli Whitney never builds his cotton gin, and short-staple cotton stays too costly to clean at scale. Cotton slavery does not expand across the American Deep South, British mills look to India and Egypt for fibre, and slavery in the US stays economically marginal and politically divisive.
+
+### 36. Louisiana Is Refused
+*   **Deviation Date:** April 30, 1803
+*   **Deviation Description:** Jefferson's envoys refuse Napoleon's offer to sell the whole Louisiana Territory, buying only New Orleans. French, Spanish and later British claims divide the continental interior, and the United States stays an Atlantic republic contesting a crowded North America.
+
+### 37. Abolition at Vienna
+*   **Deviation Date:** February 8, 1815
+*   **Deviation Description:** The Congress of Vienna's declaration against the slave trade becomes a binding treaty with joint naval enforcement and sanctions on violators. The Atlantic slave trade ends within a decade, decisively reshaping Brazil, Cuba, the United States and West African states.
+
+### 38. The Confederation of the Americas
+*   **Deviation Date:** June 22, 1826
+*   **Deviation Description:** Bolívar's Congress of Panama produces a working confederation: a common defence pact, shared courts and a customs union among the new Spanish American republics. A united Hispanic America confronts the European powers and a rising United States as an equal.
+
+### 39. The Blight Never Crosses
+*   **Deviation Date:** September 1, 1845
+*   **Deviation Description:** The potato blight never crosses the Atlantic to Europe. Ireland escapes the Great Famine, its population keeps growing past eight million, mass emigration to America never happens, and British politics, Irish nationalism and American urban growth all take different courses.
+
+### 40. The Atlantic Cable Holds
+*   **Deviation Date:** August 16, 1858
+*   **Deviation Description:** The first transatlantic telegraph cable does not fail after three weeks. Near-instant communication between Europe and North America comes eight years early, reshaping markets, diplomacy and news reporting, and the British response to the American Civil War.
+
+### 41. The Doha Round Succeeds
+*   **Deviation Date:** July 29, 2008
+*   **Deviation Description:** The 2008 Geneva ministerial meeting resolves the India–US dispute over agricultural safeguards and the Doha Development Round is concluded. A strengthened WTO enters the financial crisis with deeper multilateral trade rules, and slows the later drift toward regional blocs and tariff wars.
+
+### 42. ChatGPT Is Never Released
+*   **Deviation Date:** November 30, 2022
+*   **Deviation Description:** OpenAI shelves its chatbot release over safety and liability concerns. Large language models stay inside research labs and enterprise contracts, the public generative-AI race is delayed by years, and investment, regulation and labour debates take a different shape.

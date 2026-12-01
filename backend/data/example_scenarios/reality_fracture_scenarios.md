@@ -93,3 +93,93 @@
 ### 24. The Y2K Integration
 *   **Deviation Date:** December 31, 1999
 *   **Deviation Description:** The Y2K panic was entirely misunderstood by computer scientists. The internal clocks of the world's computers were actually synchronizing with a cosmic countdown. At midnight, every piece of digital technology on Earth dissolves into blue light. A mechanized voice echoes from the sky: [Planetary Mana Shield Depleted. Mandatory System Integration Commencing.] Major cities are instantly flooded with low-level monsters as the "Tutorial" begins. Office workers and late-night revelers must grab whatever weapons they can find and accept their new classes to survive the night.
+
+## Extended range (AD 1–2025)
+
+### 25. Delphi Speaks True
+*   **Deviation Date:** July 1, 362
+*   **Deviation Description:** When Emperor Julian's envoy consults Delphi, the Pythia's answer is not the famous lament for the fallen hall. She gives precise, verifiable prophecies, and so do oracles across the old temples of the Mediterranean and Iran. Prophecy is real, and every empire and creed must reckon with it.
+
+### 26. The Remembering Ink
+*   **Deviation Date:** May 11, 868
+*   **Deviation Description:** Copies of the Diamond Sutra block-printed in Tang China share a strange property: anyone who reads the printed text receives the memories of the person who carved the block. Printed words become a medium for transmitting experience, and states, monasteries and merchants compete to control the presses.
+
+### 27. Ibn al-Haytham's Window
+*   **Deviation Date:** January 1, 1021
+*   **Deviation Description:** While completing his Book of Optics in Cairo, Ibn al-Haytham finds that a perfectly ground camera obscura projects scenes from distant places, sometimes from years ahead. The Fatimid court, rival caliphates and Byzantine spies all race to master the lenses.
+
+### 28. The Mute Powder
+*   **Deviation Date:** January 1, 1044
+*   **Deviation Description:** In the year the Song military compendium Wujing Zongyao records the first gunpowder formulas, every saltpetre mixture on Earth silently stops burning. No physical law explains it. The gunpowder age never comes, and walls, cavalry and steppe archers stay decisive for centuries.
+
+### 29. The Wind That Never Left
+*   **Deviation Date:** August 15, 1281
+*   **Deviation Description:** The typhoon that destroys Kublai Khan's second invasion fleet does not dissipate. It settles into a permanent, seemingly sentient storm wall encircling the Japanese archipelago, letting through only the ships it chooses. Japan becomes truly sealed and the Yuan turn their ambitions elsewhere.
+
+### 30. The Quiet Sun
+*   **Deviation Date:** January 1, 1645
+*   **Deviation Description:** Sunspots vanish, as they did historically, but the sun also measurably dims and stays dim. The Little Ice Age deepens into a lasting cold regime on top of the crises already shaking the Ming–Qing transition, the Thirty Years' War and the Ottoman and Mughal realms.
+
+### 31. The Lockdown Dream
+*   **Deviation Date:** March 11, 2020
+*   **Deviation Description:** On the day COVID-19 is declared a pandemic, billions of people in lockdown begin sharing a single dream each night, a persistent world they can talk to one another in. Governments, religions and platforms scramble to explain, police or monetise the shared dreamspace.
+
+### 32. The Fog on Hadrian's Wall
+*   **Deviation Date:** January 1, 122
+*   **Deviation Description:** As construction of Hadrian's Wall begins, a dense, unnatural fog rises along its line. Whoever goes north into it never returns. Britain is sealed off from whatever now lies beyond, and Rome and the Britons argue over whether the wall keeps something out or keeps something in.
+
+### 33. The Scrolls That Would Not Burn
+*   **Deviation Date:** January 1, 391
+*   **Deviation Description:** When the Serapeum of Alexandria is torn down, its scrolls refuse to burn, tear or rot. The surviving texts become indestructible objects that Christian bishops, pagan philosophers and the imperial court all want to control, and lost ancient knowledge cannot be destroyed.
+
+### 34. The King Under the Hill
+*   **Deviation Date:** January 1, 537
+*   **Deviation Description:** After the battle of Camlann, which the Welsh annals date to the 530s, the fallen British war leader rises from his burial mound with a spectral host. Saxon, Briton and Frank must make terms with a returned king who answers to no church and no living dynasty.
+
+### 35. Roland's Horn
+*   **Deviation Date:** August 15, 778
+*   **Deviation Description:** Ambushed in the pass of Roncevaux, Roland blows his horn and it opens a rift in the air through which something answers. Charlemagne's realm and the Basque and Andalusi powers of the Pyrenees confront a gateway that grows wider with every Frankish horn blast.
+
+### 36. The Millennial Loop
+*   **Deviation Date:** January 1, 1000
+*   **Deviation Description:** At the turn of the year 1000 in the Christian calendar, the world begins to relive the same year over and over, with only some people remembering each repetition. Rulers, merchants and mystics across Afro-Eurasia exploit the loop differently until, after the thirteenth repetition, it breaks.
+
+### 37. Halley's Comet Halts
+*   **Deviation Date:** April 24, 1066
+*   **Deviation Description:** The comet that blazes over England, the Song capital and the Fatimid court stops moving and stays fixed in the night sky. Astronomers in Kaifeng, Cairo and Constantinople try to explain it, while every king and caliph claims it as an omen for himself.
+
+### 38. The Children of Hamelin Return
+*   **Deviation Date:** June 26, 1284
+*   **Deviation Description:** The 130 children who vanished from Hamelin return in 1314, thirty years later and not a day older, speaking a language no one knows. Groups of returnees then appear in towns across Europe and Asia, and church, guild and princely authorities compete for their secrets.
+
+### 39. Mansa Musa's Endless Gold
+*   **Deviation Date:** July 1, 1324
+*   **Deviation Description:** The gold Mansa Musa hands out in Cairo on his hajj does not just crash local prices; it multiplies, coin by coin, in every treasury it reaches. Mali becomes the hub of a world economy that is forced to abandon gold as a measure of value.
+
+### 40. The Endless Dance
+*   **Deviation Date:** July 14, 1518
+*   **Deviation Description:** The dancing plague that breaks out in Strasbourg spreads along the Rhine. The dancers move in perfect synchrony and trace geometric figures that astronomers recognise as star charts. Reformers, Catholic authorities and Ottoman observers try to read the message.
+
+### 41. The Quipus Speak
+*   **Deviation Date:** September 24, 1572
+*   **Deviation Description:** As Túpac Amaru, the last Inca ruler of Vilcabamba, is executed in Cusco, every knotted quipu in the Andes begins to speak aloud the voices of the officials who tied it. Spanish viceroys face a continent-wide archive of testimony that cannot be burned into silence.
+
+### 42. Newton's Transmutation
+*   **Deviation Date:** May 1, 1693
+*   **Deviation Description:** Isaac Newton's alchemical experiments in his Cambridge laboratory succeed: lead becomes gold, and the method works for anyone who follows his notes exactly. The value of precious metals collapses, and the Royal Mint, the Bank of England and Spain's silver empire face an impossible economy.
+
+### 43. The Thames Never Thaws
+*   **Deviation Date:** February 1, 1814
+*   **Deviation Description:** The ice of the last Thames frost fair never melts, and a supernatural cold spreads outward from London, sealing rivers and harbours across northern Europe in every season. The post-Napoleonic settlement is negotiated across a continent locked in perpetual winter.
+
+### 44. The Night at Villa Diodati
+*   **Deviation Date:** June 16, 1816
+*   **Deviation Description:** During the cold 'Year Without a Summer', the ghost stories written at the Villa Diodati near Geneva come true. Mary Shelley's creature, Polidori's vampire and Byron's fragment walk out of the pages and into a Europe still recovering from the Napoleonic Wars.
+
+### 45. The Higgs Rewrite
+*   **Deviation Date:** July 4, 2012
+*   **Deviation Description:** When CERN announces the discovery of the Higgs boson, physical constants begin to drift slightly but measurably. GPS satellites desynchronise, chip fabrication yields fall, and humanity must rebuild its technology while the laws of nature keep changing.
+
+### 46. The Gargoyles Wake
+*   **Deviation Date:** April 15, 2019
+*   **Deviation Description:** As Notre-Dame burns, the cathedral's gargoyles and chimeras come to life and fight the fire. Within days, carved guardians on old buildings across Europe and beyond also wake, and governments struggle to deal with ancient, territorial stone creatures.
