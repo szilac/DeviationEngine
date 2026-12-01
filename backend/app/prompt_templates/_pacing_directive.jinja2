@@ -1,8 +1,10 @@
+{# Pacing is judged on years elapsed since the deviation, not on the length of the current generation. #}
+{% set years_count = elapsed_years | default(years_count) %}
 {% if scenario_type in ["reality_fracture", "geological_shift", "external_intervention"] %}
 {% if years_count <= 5 %}
 
-**⚠ PACING CONSTRAINT — SHORT TIMEFRAME ({{ years_count }} years):**
-This is a very short period for a {{ scenario_type | replace("_", " ") }} scenario. In {{ years_count }} years, the world is still in the EARLY phases of response:
+**⚠ PACING CONSTRAINT — SHORT TIMEFRAME ({{ years_count }} years since the deviation):**
+This is a very short period for a {{ scenario_type | replace("_", " ") }} scenario. In the {{ years_count }} years since the deviation, the world is still in the EARLY phases of response:
 - Institutions are confused, in denial, or scrambling — but some individuals and small groups are already showing remarkable initiative, curiosity, or adaptability
 - Organised state-level programmes are rudimentary at best — mostly improvised task forces and emergency committees, some of which will prove surprisingly effective
 - Society is experiencing a mix of fear, rumour, wonder, and fragmented local reactions — NOT coherent mass movements in either direction
@@ -12,7 +14,7 @@ Do NOT compress 20 years of adaptation into {{ years_count }} years.
 
 {% elif years_count <= 10 %}
 
-**PACING NOTE — MODERATE TIMEFRAME ({{ years_count }} years):**
+**PACING NOTE — MODERATE TIMEFRAME ({{ years_count }} years since the deviation):**
 In {{ years_count }} years, early-phase responses are maturing but the world is still far from equilibrium:
 - State programmes exist — some are plagued by failures, rivalries, and underfunding; others are producing real (if modest) results
 - Society is adapting unevenly — some regions, classes, or communities are ahead; others are in denial or crisis. The contrast between them is itself a source of tension and interest
@@ -24,8 +26,8 @@ Do not rush to mature outcomes. Show the messy middle — where things are genui
 {% elif scenario_type in ["local_deviation", "global_deviation"] %}
 {% if years_count <= 5 %}
 
-**PACING NOTE — SHORT TIMEFRAME ({{ years_count }} years):**
-In {{ years_count }} years, the world is close to the original timeline with key divergences emerging. Political realignments are underway but not consolidated. Economic impacts are being felt but haven't fully restructured markets. Some actors are adapting faster than others — show this unevenness. Anchor your analysis to real-world pacing of institutional and social change.
+**PACING NOTE — SHORT TIMEFRAME ({{ years_count }} years since the deviation):**
+In the {{ years_count }} years since the deviation, the world is close to the original timeline with key divergences emerging. Political realignments are underway but not consolidated. Economic impacts are being felt but haven't fully restructured markets. Some actors are adapting faster than others — show this unevenness. Anchor your analysis to real-world pacing of institutional and social change.
 
 {% endif %}
 {% endif %}
