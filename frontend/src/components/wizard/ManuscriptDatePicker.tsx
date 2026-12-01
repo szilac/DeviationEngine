@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useState } from 'react';
 
 interface ManuscriptDatePickerProps {
   value: string; // YYYY-MM-DD
@@ -14,7 +14,10 @@ const MONTHS = [
 ];
 
 function daysInMonth(year: number, month: number): number {
-  return new Date(year, month, 0).getDate();
+  // setFullYear avoids the Date constructor mapping years 0–99 to 1900–1999
+  const d = new Date(2000, 0, 1);
+  d.setFullYear(year, month, 0);
+  return d.getDate();
 }
 
 function parseDate(value: string): { year: number; month: number; day: number } {
@@ -38,8 +41,8 @@ const chevron = (
 const ManuscriptDatePicker: React.FC<ManuscriptDatePickerProps> = ({
   value,
   onChange,
-  min = '1880-01-01',
-  max = '2004-12-31',
+  min = '0001-01-01',
+  max = '2025-12-31',
   hasError = false,
 }) => {
   const { year, month, day } = parseDate(value);
@@ -47,19 +50,9 @@ const ManuscriptDatePicker: React.FC<ManuscriptDatePickerProps> = ({
   const maxYear = parseInt(max.split('-')[0]);
   const maxDays = daysInMonth(year, month);
 
-  const decadeGroups = useMemo(() => {
-    const groups: { decade: string; years: number[] }[] = [];
-    for (let y = minYear; y <= maxYear; y++) {
-      const decadeLabel = `${Math.floor(y / 10) * 10}s`;
-      let group = groups.find(g => g.decade === decadeLabel);
-      if (!group) {
-        group = { decade: decadeLabel, years: [] };
-        groups.push(group);
-      }
-      group.years.push(y);
-    }
-    return groups;
-  }, [minYear, maxYear]);
+  // Free-typed year draft; only in-range years are emitted
+  const [yearText, setYearText] = useState(String(year));
+  useEffect(() => setYearText(String(year)), [year]);
 
   const emit = (y: number, m: number, d: number) => {
     const clampedDay = Math.min(d, daysInMonth(y, m));
@@ -115,26 +108,19 @@ const ManuscriptDatePicker: React.FC<ManuscriptDatePickerProps> = ({
       <div className="w-[28%]">
         <div className="font-mono text-[9px] tracking-widest uppercase text-faint mb-1.5">Year</div>
         <div className="relative">
-          <select
-            value={year}
-            onChange={e => emit(parseInt(e.target.value), month, day)}
+          <input
+            type="number"
+            value={yearText}
+            min={minYear}
+            max={maxYear}
+            onChange={e => {
+              setYearText(e.target.value);
+              const y = parseInt(e.target.value);
+              if (y >= minYear && y <= maxYear) emit(y, month, day);
+            }}
+            onBlur={() => setYearText(String(year))}
             className={selectClass}
-          >
-            {decadeGroups.map(({ decade, years }) => (
-              <optgroup
-                key={decade}
-                label={`— ${decade} —`}
-                style={{ backgroundColor: '#271E0A', color: '#8a7040' }}
-              >
-                {years.map(y => (
-                  <option key={y} value={y} style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>
-                    {y}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-          {chevron}
+          />
         </div>
       </div>
     </div>

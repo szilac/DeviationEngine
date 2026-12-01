@@ -138,7 +138,7 @@ const AboutPage: React.FC = () => {
                   <div className="font-mono text-xs tracking-widest uppercase text-quantum mb-2">Method A — Direct Generation</div>
                   <p className="font-body text-base text-dim mb-2">Navigate to <strong className="text-ink">Deviation Console</strong> and specify:</p>
                   <div className="space-y-1">
-                    {['Deviation Date: when does history diverge? (1880–1970)', 'Duration: how many years to simulate (1–50)', 'Description: what event causes the deviation?', 'Scenario Type: choose from 5 types', 'Narrative Mode: how the story is told'].map(item => (
+                    {['Deviation Date: when does history diverge? (AD 1–2025)', 'Duration: how many years to simulate (1–50)', 'Description: what event causes the deviation?', 'Scenario Type: choose from 5 types', 'Narrative Mode: how the story is told'].map(item => (
                       <Row key={item} marker="·">{item}</Row>
                     ))}
                   </div>

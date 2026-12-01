@@ -57,3 +57,93 @@
 ### 15. The Yellowstone Ash-Fall
 *   **Deviation Date:** May 18, 1980
 *   **Deviation Description:** Instead of Mount St. Helens, it is the Yellowstone Caldera that violently erupts. While not a full, planet-killing super-eruption, the massive magmatic blast obliterates Wyoming and blankets the entire American Midwest in feet of toxic volcanic ash. The US agricultural breadbasket is rendered sterile for a decade. The Soviet Union suddenly finds itself the undisputed global superpower regarding food production, entirely shifting the geopolitical power dynamics of the late Cold War.
+
+## Extended range (AD 1–2025)
+
+### 16. Vesuvius Unbound
+*   **Deviation Date:** October 24, 79
+*   **Deviation Description:** The eruption of Vesuvius reaches the scale of the Campi Flegrei super-eruptions instead of burying only Pompeii and Herculaneum. Campania is erased, ash falls across Rome and the grain fleets are disrupted, and a volcanic winter tests the Flavian state in its first decade.
+
+### 17. The Ilopango Cataclysm
+*   **Deviation Date:** January 1, 431
+*   **Deviation Description:** The great Ilopango eruption in present-day El Salvador is several times larger, burying the southern Maya highlands and Pacific coast under metres of ash. The southern trade routes collapse, the refugee flow transforms the lowland Classic Maya cities, and Mesoamerica's centre of gravity shifts north to Teotihuacan.
+
+### 18. The Guanzhong Lake
+*   **Deviation Date:** January 23, 1556
+*   **Deviation Description:** The Shaanxi earthquake brings down loess cliffs that dam the Wei and Yellow Rivers, turning the Guanzhong basin around Xi'an into a vast inland lake. The Ming lose a historic heartland and the northwest's grain routes, and their frontier defences against the Mongols are cut in two.
+
+### 19. Huaynaputina Buries the Silver Road
+*   **Deviation Date:** February 19, 1600
+*   **Deviation Description:** The Huaynaputina eruption in southern Peru is an order of magnitude larger than in our history. Arequipa and the coastal roads carrying Potosí silver to the Pacific are buried, and the volcanic winter deepens famines from Muscovy to Ming China, bringing the global silver economy to a halt.
+
+### 20. The Arakan Uplift
+*   **Deviation Date:** April 2, 1762
+*   **Deviation Description:** The Arakan earthquake lifts not just the Burmese coast but the eastern Bengal delta by several metres. The Ganges–Brahmaputra system swings west, the Hooghly silts up, and Calcutta loses its river access just as the East India Company begins to rule Bengal.
+
+### 21. The Tambora Decade
+*   **Deviation Date:** April 10, 1815
+*   **Deviation Description:** Tambora's cataclysmic eruption is followed by a second, larger blast and years of renewed activity. The "Year Without a Summer" becomes a decade of failed harvests, cholera and famine across Asia, Europe and the Americas, falling on the post-Napoleonic order and on Qing and Mughal-successor states alike.
+
+### 22. Katla Follows Eyjafjallajökull
+*   **Deviation Date:** April 14, 2010
+*   **Deviation Description:** As historically feared, Eyjafjallajökull's eruption triggers its larger neighbour Katla. Months of dense ash ground European and transatlantic aviation, a cool summer cuts Northern Hemisphere harvests, and fragile post-crisis economies face a supply shock.
+
+### 23. The Taupō Winter
+*   **Deviation Date:** January 1, 232
+*   **Deviation Description:** Around 232, the Hatepe eruption of Lake Taupō in New Zealand, then uninhabited, is several times larger and blasts sulphur high into the stratosphere. Years of cold summers and failed harvests strike Rome during its third-century crisis, Han's successor states in China, and the farmers of Mesoamerica.
+
+### 24. The Great Crete Tsunami
+*   **Deviation Date:** July 21, 365
+*   **Deviation Description:** The 365 Crete earthquake is far stronger and lifts western Crete by over ten metres. A tsunami many times larger wipes out Alexandria's harbour districts and the coastal cities of Libya, Sicily and Greece, and the eastern Roman empire loses its granary and its greatest port.
+
+### 25. The Blue Nile Turns
+*   **Deviation Date:** August 1, 1200
+*   **Deviation Description:** Rift-valley uplift in the Ethiopian highlands diverts the Blue Nile eastward. Egypt's annual flood shrinks to a fraction of its former volume just as the low floods of 1200–1202 are causing famine, and the Ayyubid state, Nubia and Ethiopia are reordered around the redirected water.
+
+### 26. Samalas Unleashed
+*   **Deviation Date:** July 1, 1257
+*   **Deviation Description:** The Samalas eruption on Lombok, already the largest of the last millennium, is twice as big. Years without summer bring famine across Europe, the Islamic world and East Asia during the Mongol conquests, and kingdoms across the Indonesian archipelago collapse.
+
+### 27. The Yellow River Runs Wild
+*   **Deviation Date:** July 1, 1344
+*   **Deviation Description:** The summer floods of 1344 do not just breach the Yellow River's dikes; land subsidence in the North China Plain makes the river abandon its course for good. A new, uncontrollable river cuts across the Grand Canal, Yuan grain transport collapses, and the Red Turban rebellions erupt years early.
+
+### 28. The Drowned Lowlands
+*   **Deviation Date:** November 18, 1421
+*   **Deviation Description:** The St Elizabeth's flood is accompanied by sudden subsidence of the Holland peat lands. The North Sea breaks through for good and turns much of Holland and Zeeland into an inland sea. Without them, the Low Countries' rise as a commercial powerhouse is cut short.
+
+### 29. The Kuwae Cold
+*   **Deviation Date:** December 1, 1452
+*   **Deviation Description:** The Kuwae caldera eruption in Vanuatu triggers a longer and deeper volcanic winter. The cold years coincide with the siege of Constantinople, the Ming crisis after the Tumu disaster, and failing Andean harvests, straining every major state at once.
+
+### 30. The Kolumbo Wave
+*   **Deviation Date:** September 29, 1650
+*   **Deviation Description:** The submarine Kolumbo volcano near Santorini erupts on a Minoan scale. Tsunamis and ash devastate the Aegean islands, Crete and the Anatolian coast in the middle of the Ottoman–Venetian War for Crete, wrecking both navies and the region's trade.
+
+### 31. The Cascadia Strait
+*   **Deviation Date:** January 26, 1700
+*   **Deviation Description:** The great Cascadia earthquake drops the Pacific Northwest coast by several metres and floods the Puget lowland and the Willamette Valley. Coast Salish and Chinook societies rebuild around a vast new inland sea, which European traders and empires will reach generations later.
+
+### 32. Hōei Buries Edo
+*   **Deviation Date:** December 16, 1707
+*   **Deviation Description:** The Hōei eruption of Mount Fuji is far more violent, and metres of ash bury Edo and the Kantō plain. The Tokugawa capital must be evacuated, rice production collapses, and the shogunate's authority is shaken as daimyo and the imperial court in Kyoto gain ground.
+
+### 33. Lisbon Annihilated
+*   **Deviation Date:** November 1, 1755
+*   **Deviation Description:** The All Saints' Day earthquake is followed by a tsunami twice the size, which destroys Lisbon, Cádiz and the Moroccan Atlantic coast and strikes the coasts of southern England and the Caribbean. Portugal's state and its overseas empire are left leaderless as the Seven Years' War begins.
+
+### 34. The Endless Laki Fissure
+*   **Deviation Date:** June 8, 1783
+*   **Deviation Description:** The Laki fissure eruption in Iceland goes on for ten years instead of eight months. Persistent sulphur haze and repeated harvest failures across Europe, Egypt and Japan's Tenmei famine compound the fiscal crisis of the French monarchy and the strains on the young United States.
+
+### 35. The New Madrid Rift
+*   **Deviation Date:** December 16, 1811
+*   **Deviation Description:** The New Madrid earthquakes open a permanent rift in the Mississippi valley. The river is diverted into a chain of lakes and swamps, river trade to New Orleans is cut, and the American West must be supplied through the Great Lakes and Canada.
+
+### 36. The Fukushima Worst Case
+*   **Deviation Date:** March 11, 2011
+*   **Deviation Description:** After the Tōhoku earthquake and tsunami, the spent-fuel pool at Fukushima Daiichi Unit 4 catches fire, as Japanese officials feared it might. The government evacuates a 250 km zone including Greater Tokyo, and Japan's economy, global nuclear power and supply chains suffer a historic shock.
+
+### 37. Hunga Tonga's Great Blast
+*   **Deviation Date:** January 15, 2022
+*   **Deviation Description:** The Hunga Tonga–Hunga Haʻapai eruption reaches VEI 7 and puts a huge sulphur load into the stratosphere. Global temperatures fall for three years, harvests fail across the Northern Hemisphere, and post-pandemic economies already hit by the war in Ukraine face a worldwide food crisis.

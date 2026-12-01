@@ -118,8 +118,8 @@ const DeviationConsole: React.FC<DeviationConsoleProps> = ({
           newErrors.date = 'Deviation date is required';
         } else {
           const date = new Date(formData.deviation_date);
-          if (date < new Date('1880-01-01') || date > new Date('2004-12-31')) {
-            newErrors.date = 'Date must be between 1880 and 2004';
+          if (date < new Date('0001-01-01') || date > new Date('2025-12-31')) {
+            newErrors.date = 'Date must be between AD 1 and 2025';
           }
         }
         if (!formData.deviation_description) {
