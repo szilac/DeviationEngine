@@ -73,3 +73,109 @@
 ### 19. The Decisive Strike
 *   **Deviation Date:** August 20, 1998
 *   **Deviation Description:** President Bill Clinton authorizes "Operation Infinite Reach," launching cruise missiles at Al-Qaeda training camps in Afghanistan in retaliation for the US embassy bombings in Africa. In this timeline, the intelligence is perfectly timed—Osama bin Laden is present at the Zhawar Kili camp and is killed in the strike. Without its charismatic founder and primary financier, Al-Qaeda fractures into disorganized, squabbling regional factions. The overarching global terror network collapses, effectively averting the September 11 attacks.
+
+## Extended range (AD 1–2025)
+
+### 20. The Wind at Red Cliffs
+*   **Deviation Date:** December 1, 208
+*   **Deviation Description:** The southeasterly wind that carries Huang Gai's fire ships into Cao Cao's chained fleet never rises. The fleet survives, Sun Quan and Liu Bei are crushed on the Yangtze, and Cao Cao reunifies the Han realm under his own house. There is no Three Kingdoms era.
+
+### 21. The Karluks Hold the Line
+*   **Deviation Date:** July 15, 751
+*   **Deviation Description:** At the Battle of Talas the Karluk contingent stays loyal to the Tang general Gao Xianzhi instead of defecting mid-battle. The Abbasid army is routed, and Tang garrisons remain the arbiters of the Tarim and Ferghana just as the An Lushan crisis begins to build at home.
+
+### 22. The Fall at Ain Jalut
+*   **Deviation Date:** September 3, 1260
+*   **Deviation Description:** Kitbuqa's feigned retreat lures the Mamluk centre into a trap and Qutuz is killed. With Syria open, the Ilkhanate's army marches on Cairo; Egypt, the last great Islamic power outside Mongol rule, falls, and the Abbasid caliphal line is not restored.
+
+### 23. Ibrahim Lodi Holds Panipat
+*   **Deviation Date:** April 21, 1526
+*   **Deviation Description:** Ibrahim Lodi's war elephants break Babur's cart-and-cannon line before the Timurid flanking cavalry can close. Babur dies on the field, the Lodi sultanate survives, and there is no Mughal Empire. Rajput, Afghan and Deccani powers contest North India instead.
+
+### 24. The Ambush at Cajamarca Fails
+*   **Deviation Date:** November 16, 1532
+*   **Deviation Description:** Atahualpa, warned by an informant, enters Cajamarca's plaza with his armed field army instead of an unarmed retinue. Pizarro's ambush collapses and most of the 168 Spaniards are killed. Tawantinsuyu emerges from its civil war intact, holding captured horses, steel and gunpowder.
+
+### 25. Kobayakawa Stays Loyal
+*   **Deviation Date:** October 21, 1600
+*   **Deviation Description:** At Sekigahara, Kobayakawa Hideaki ignores Tokugawa Ieyasu's warning volleys and charges the Eastern Army's flank as he had pledged. Ishida Mitsunari's coalition wins, Ieyasu is killed or exiled, and Japan enters the seventeenth century as a contested regency for Toyotomi Hideyori, not a Tokugawa shogunate.
+
+### 26. Toussaint Refuses the Meeting
+*   **Deviation Date:** June 7, 1802
+*   **Deviation Description:** Suspecting treachery, Toussaint Louverture declines General Brunet's invitation to a parley and is not seized and deported to France. He leads the resistance against Leclerc's expedition himself, and an independent Saint-Domingue emerges under his leadership rather than Dessalines'.
+
+### 27. Lehman Is Rescued
+*   **Deviation Date:** September 14, 2008
+*   **Deviation Description:** Over the weekend of 13–14 September, the UK Financial Services Authority waives the shareholder vote and Barclays acquires Lehman Brothers with a Federal Reserve backstop. There is no Lehman bankruptcy, no money-market fund panic, and the 2008 crisis unfolds as a slower, contained recession.
+
+### 28. Varus Heeds the Warning
+*   **Deviation Date:** September 9, 9
+*   **Deviation Description:** Publius Quinctilius Varus takes Segestes' warning seriously and arrests Arminius before the march into the Teutoburg Forest. The three legions survive, the Cherusci revolt collapses, and Augustus' plan for a province of Germania reaching the Elbe goes ahead.
+
+### 29. Maxentius Stays Behind the Walls
+*   **Deviation Date:** October 28, 312
+*   **Deviation Description:** Instead of marching out to meet Constantine at the Milvian Bridge, Maxentius holds Rome behind the Aurelian Walls, as he had against earlier invaders. Constantine's siege fails, his army melts away, and the tetrarchic order is not swept away by a single emperor favouring Christianity.
+
+### 30. Valens Waits for Gratian
+*   **Deviation Date:** August 9, 378
+*   **Deviation Description:** Emperor Valens holds his ground and waits for his nephew Gratian's western army before attacking the Goths at Adrianople. The combined Roman force crushes Fritigern, the eastern field army is not annihilated, and the Goths are dispersed as subjects rather than settled as an armed people inside the empire.
+
+### 31. Byzantium Holds the Yarmouk
+*   **Deviation Date:** August 20, 636
+*   **Deviation Description:** At the Yarmouk the Byzantine army's Armenian and Ghassanid contingents hold together through the final day and Khalid ibn al-Walid's cavalry is driven off. Syria and Palestine stay Roman, and the early Islamic conquests turn east against an exhausted Sasanian Iran.
+
+### 32. The Umayyads Win at Tours
+*   **Deviation Date:** October 10, 732
+*   **Deviation Description:** Abd al-Rahman al-Ghafiqi's cavalry breaks the Frankish infantry square and Charles Martel is killed. Al-Andalus extends its raiding frontier to the Loire, the Carolingian rise is stopped before it begins, and the political map of western Europe is redrawn around Córdoba.
+
+### 33. Harold Wins at Hastings
+*   **Deviation Date:** October 14, 1066
+*   **Deviation Description:** The English shield wall on Senlac Hill holds; the Norman feigned retreats fail and William of Normandy dies on the field. Harold Godwinson, having already defeated Harald Hardrada at Stamford Bridge, rules an Anglo-Saxon England that keeps its Scandinavian ties and its native aristocracy.
+
+### 34. Romanos Triumphs at Manzikert
+*   **Deviation Date:** August 26, 1071
+*   **Deviation Description:** Andronikos Doukas does not withdraw the rearguard, and Romanos IV Diogenes' army catches Alp Arslan's retreating horse archers in a closing pincer. The Seljuk advance into Anatolia stalls, the Byzantine heartland stays intact, and no Byzantine appeal for Latin help sets the First Crusade in motion.
+
+### 35. Guy Stays at Sepphoris
+*   **Deviation Date:** July 4, 1187
+*   **Deviation Description:** King Guy of Jerusalem follows Raymond of Tripoli's advice and keeps the crusader army by the springs of Sepphoris instead of marching across waterless country to relieve Tiberias. Saladin cannot force a battle, his coalition drifts apart, and Jerusalem stays in Frankish hands.
+
+### 36. Ögedei Khan Lives On
+*   **Deviation Date:** December 11, 1241
+*   **Deviation Description:** Ögedei Khan survives the drinking bout that killed him, so no succession crisis recalls Batu and Subutai from Hungary. The Mongol armies winter on the Danube and ride west in 1242 against a divided Holy Roman Empire, a quarrelling papacy and an unprepared France.
+
+### 37. The Kerkoporta Stays Shut
+*   **Deviation Date:** May 29, 1453
+*   **Deviation Description:** The small Kerkoporta postern is barred and Giovanni Giustiniani is not wounded during the final assault. The Janissaries are thrown back from the Theodosian Walls, Mehmed II lifts the siege under pressure from his own court, and Constantinople becomes a Venetian-backed Byzantine city-state.
+
+### 38. Parma Crosses the Channel
+*   **Deviation Date:** August 8, 1588
+*   **Deviation Description:** The fireships at Calais miss their mark and the Armada keeps its crescent formation. Medina Sidonia meets the Duke of Parma's barges off Dunkirk, and Spain's veteran army of Flanders lands in Kent with Elizabeth I's government poorly prepared.
+
+### 39. Vienna Falls Before the Relief
+*   **Deviation Date:** September 6, 1683
+*   **Deviation Description:** Kara Mustafa's sappers blow the Löbel bastion a week early, and Vienna falls before Jan III Sobieski's relief army can cross the Kahlenberg. The Ottomans winter in the Habsburg capital, Hungary stays Ottoman, and the Holy League collapses before it can form.
+
+### 40. Siraj ud-Daulah Wins at Plassey
+*   **Deviation Date:** June 23, 1757
+*   **Deviation Description:** Mir Jafar's cavalry keeps faith with the Nawab, and the French gunners on Siraj ud-Daulah's side are not silenced by the afternoon rain. Clive's small East India Company force is destroyed, the Company is expelled from Bengal, and Bengal's revenues never pass under British control.
+
+### 41. The King Escapes Varennes
+*   **Deviation Date:** June 21, 1791
+*   **Deviation Description:** The postmaster Drouet fails to recognise Louis XVI, and the royal family reaches the loyal army at Montmédy. With the king at the head of an army on the eastern frontier and backed by Austria, France splits into a royalist east and a revolutionary Paris.
+
+### 42. Grouchy Marches to the Guns
+*   **Deviation Date:** June 18, 1815
+*   **Deviation Description:** Hearing the cannon at Waterloo, Marshal Grouchy takes his corps toward Napoleon instead of pressing on to Wavre. His 33,000 men hit the Prussian columns at Plancenoit and Wellington's line breaks before Blücher arrives. The restored Empire must now face an unbeaten Russia and Austria.
+
+### 43. Ii Naosuke Survives
+*   **Deviation Date:** March 24, 1860
+*   **Deviation Description:** The ambush outside Edo Castle's Sakurada Gate fails, and the Tairō Ii Naosuke survives the attack by Mito rōnin. With the shogunate's strongest leader alive, the bakufu crushes the anti-foreign activists and leads Japan's opening and reform itself, so there is no imperial restoration.
+
+### 44. Lincoln Leaves Ford's Theatre
+*   **Deviation Date:** April 14, 1865
+*   **Deviation Description:** Lincoln's bodyguard John Parker stays at his post outside the presidential box, and John Wilkes Booth is turned away. Lincoln lives to lead Reconstruction himself, pressing a moderate but firm settlement on the defeated South while Congress pushes for Black suffrage.
+
+### 45. Remain Wins the Referendum
+*   **Deviation Date:** June 23, 2016
+*   **Deviation Description:** The United Kingdom votes by a narrow margin to stay in the European Union. David Cameron stays in office, and the EU takes on the 2016–2020 crises of migration, Trump-era trade policy and COVID-19 with Britain still inside.
