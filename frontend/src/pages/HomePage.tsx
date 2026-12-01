@@ -177,7 +177,7 @@ const HomePage = () => {
                   D
                 </span>
                 eviation Engine generates alternate history timelines from a single
-                changed moment. Specify a historical event from 1880 to 2004, describe
+                changed moment. Specify a historical event from AD 1 to 2025, describe
                 how it differs, and an ensemble of AI agents constructs the political,
                 economic, social, and cultural consequences.
               </p>
@@ -269,7 +269,7 @@ const HomePage = () => {
 
         {/* ── Footer note ── */}
         <p className="text-center font-mono text-[8px] tracking-widest text-faint mt-14">
-          Historical accuracy supported 1880 — 1970 · Plausible fiction only
+          Historical accuracy supported AD 1 — 2025 · Plausible fiction only
         </p>
       </div>
     </div>

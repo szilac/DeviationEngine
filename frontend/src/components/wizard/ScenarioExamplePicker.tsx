@@ -63,7 +63,7 @@ const ScenarioExamplePicker: React.FC<ScenarioExamplePickerProps> = ({
                 {scenario.title}
               </h4>
               <div className="font-mono text-[10px] text-gold mb-1">
-                {new Date(scenario.date).getFullYear()}
+                {parseInt(scenario.date.slice(0, 4))}
               </div>
               <p className="font-body text-xs text-dim line-clamp-2 flex-1">{scenario.description}</p>
             </button>
