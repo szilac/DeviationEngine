@@ -59,6 +59,9 @@ interface TooltipData {
   visible: boolean;
 }
 
+// Atlas x-axis range when no timeline is displayed; otherwise derived from the shown timelines
+const DEFAULT_RANGE: [number, number] = [1870, 2030];
+
 const BranchingTimeline: React.FC<BranchingTimelineProps> = ({
   selectedTimeline,
   selectedTimelines,
@@ -76,8 +79,6 @@ const BranchingTimeline: React.FC<BranchingTimelineProps> = ({
   const BRANCH_COLOR = '#9E4A3A'; // rubric sanguine — red ink for alternate history branches
 
   // Timeline configuration
-  const TIMELINE_START = 1870;
-  const TIMELINE_END = 2010;
   const SVG_WIDTH = 1000;
 
   const BRANCH_SPACING = 25;
@@ -220,6 +221,27 @@ const BranchingTimeline: React.FC<BranchingTimelineProps> = ({
     const svg = d3.select(svgRef.current);
     svg.selectAll('*').remove();
 
+    // X-axis range: span every displayed branch (deviation year → last simulated year),
+    // padded and rounded to decades. Falls back to DEFAULT_RANGE when nothing is shown.
+    const shown: TimelineListItem[] = selectedTimelines && selectedTimelines.length > 0
+      ? selectedTimelines
+      : selectedTimeline ? [selectedTimeline] : [];
+    const branchYears = shown.flatMap(tl => {
+      const dev = parseInt(tl.root_deviation_date.slice(0, 4));
+      const full = fullTimelines.get(tl.id) ?? (fullTimeline?.id === tl.id ? fullTimeline : null);
+      const sim = full?.generations?.length ? Math.max(...full.generations.map(g => g.end_year)) : 0;
+      return [dev, dev + sim];
+    });
+    let TIMELINE_START = DEFAULT_RANGE[0];
+    let TIMELINE_END = DEFAULT_RANGE[1];
+    if (branchYears.length > 0) {
+      const lo = Math.min(...branchYears);
+      const hi = Math.max(...branchYears);
+      const pad = Math.max(10, (hi - lo) * 0.1);
+      TIMELINE_START = Math.max(0, Math.floor((lo - pad) / 10) * 10);
+      TIMELINE_END = Math.ceil((hi + pad) / 10) * 10;
+    }
+
     // Base scales
     const xScale = d3.scaleLinear()
       .domain([TIMELINE_START, TIMELINE_END])
@@ -258,10 +280,11 @@ const BranchingTimeline: React.FC<BranchingTimelineProps> = ({
       return `url(#${id})`;
     }
 
-    // Axis (decades), lives outside contentG so it's not transformed; rescaled on zoom
-    const decades = d3.range(TIMELINE_START, TIMELINE_END + 1, 10);
+    // Axis lives outside contentG so it's not transformed; rescaled on zoom.
+    // Tick spacing adapts to the range (decades for a century, centuries for a millennium).
+    const TICK_COUNT = 14;
     const axisBottom = d3.axisBottom(xScale)
-      .tickValues(decades)
+      .ticks(TICK_COUNT)
       .tickFormat(d3.format('d') as any)
       .tickSizeOuter(0);
     axisG
@@ -276,8 +299,8 @@ const BranchingTimeline: React.FC<BranchingTimelineProps> = ({
       .attr('font-family', "'Source Code Pro', monospace")
       .attr('font-weight', 400);
 
-    // Faint decade grid lines (drawn into gridG, which sits behind all content)
-    decades.forEach(year => {
+    // Faint grid lines at the base ticks (drawn into gridG, which sits behind all content)
+    xScale.ticks(TICK_COUNT).forEach(year => {
       gridG.append('line')
         .attr('x1', xScale(year))
         .attr('x2', xScale(year))
@@ -482,11 +505,18 @@ const BranchingTimeline: React.FC<BranchingTimelineProps> = ({
 
     // Zoom/Pan: transform contentG; rescale axis
     const zoom = d3.zoom<SVGSVGElement, unknown>()
-      .scaleExtent([0.8, 10])
+      .scaleExtent([0.8, 40])
       .translateExtent([[0, 0], [SVG_WIDTH, SVG_HEIGHT]])
       .on('zoom', (event) => {
         currentTransform = event.transform;
         contentG.attr('transform', currentTransform.toString());
+        // Keep labels and markers at constant screen size: undo the zoom scale around their anchor
+        const k = currentTransform.k;
+        contentG.selectAll<SVGElement, { fx: number; fy: number }>('.zoom-fixed')
+          .attr('transform', d => `translate(${d.fx},${d.fy}) scale(${1 / k})`);
+        contentG.selectAll<SVGCircleElement, { r: number }>('.zoom-fixed-r')
+          .attr('r', d => d.r / k);
+        contentG.selectAll('.zoom-fixed-particle').attr('r', BRANCHING_PARTICLE_RADIUS / k);
         const zx = currentTransform.rescaleX(xScale);
         (axisBottom as any).scale(zx);
         axisG.call(axisBottom as any);
@@ -598,7 +628,7 @@ const BranchingTimeline: React.FC<BranchingTimelineProps> = ({
       };
 
       const metas: WithMeta[] = timelines.map((tl, idx) => {
-        const deviationYear = new Date(tl.root_deviation_date).getFullYear();
+        const deviationYear = parseInt(tl.root_deviation_date.slice(0, 4));
         const side: LaneSide = idx % 2 === 0 ? 'above' : 'below';
         return { timeline: tl, index: idx, deviationYear, side };
       });
@@ -636,7 +666,7 @@ const BranchingTimeline: React.FC<BranchingTimelineProps> = ({
       const branchY = assignment
         ? getTimelineYForLane(assignment.side, assignment.laneIndex)
         : getTimelineYForLane(index % 2 === 0 ? 'above' : 'below', 0);
-      const deviationYear = new Date(timeline.root_deviation_date).getFullYear();
+      const deviationYear = parseInt(timeline.root_deviation_date.slice(0, 4));
       const deviationX = xScale(deviationYear);
 
       const totalSimulationYears = full.generations && full.generations.length > 0
@@ -862,7 +892,9 @@ const BranchingTimeline: React.FC<BranchingTimelineProps> = ({
 
       // Deviation point marker — manuscript medallion (diamond vertex)
       const devGroup = contentG.append('g')
-        .attr('transform', `translate(${deviationX},${MAIN_TIMELINE_Y})`)
+        .datum({ fx: deviationX, fy: MAIN_TIMELINE_Y })
+        .attr('class', 'zoom-fixed')
+        .attr('transform', `translate(${deviationX},${MAIN_TIMELINE_Y}) scale(${1 / currentTransform.k})`)
         .attr('filter', 'url(#soft-glow)')
         .style('cursor', 'pointer')
         .on('mouseenter', (event: PointerEvent) => {
@@ -890,10 +922,13 @@ const BranchingTimeline: React.FC<BranchingTimelineProps> = ({
 
       // Floating end point marker that follows the animated end anchor
       const endDot = contentG.append('circle')
-        .attr('r', 3.5)
+        .datum({ r: 3.5 })
+        .attr('class', 'zoom-fixed-r')
+        .attr('r', 3.5 / currentTransform.k)
         .attr('fill', '#1C1508')
         .attr('stroke', color)
         .attr('stroke-width', 1.5)
+        .attr('vector-effect', 'non-scaling-stroke')
         .attr('opacity', 0.85)
         .attr('filter', 'url(#soft-glow)');
 
@@ -964,8 +999,10 @@ const BranchingTimeline: React.FC<BranchingTimelineProps> = ({
 
       // Year labels — Source Code Pro, manuscript palette
       contentG.append('text')
-        .attr('x', deviationX)
-        .attr('y', MAIN_TIMELINE_Y - 14)
+        .datum({ fx: deviationX, fy: MAIN_TIMELINE_Y })
+        .attr('class', 'zoom-fixed')
+        .attr('transform', `translate(${deviationX},${MAIN_TIMELINE_Y}) scale(${1 / currentTransform.k})`)
+        .attr('y', -14)
         .attr('text-anchor', 'middle')
         .attr('fill', color)
         .attr('font-size', 10)
@@ -973,8 +1010,10 @@ const BranchingTimeline: React.FC<BranchingTimelineProps> = ({
         .attr('font-weight', 400)
         .text(deviationYear.toString());
       contentG.append('text')
-        .attr('x', branchEndX)
-        .attr('y', branchY + 18)
+        .datum({ fx: branchEndX, fy: branchY })
+        .attr('class', 'zoom-fixed')
+        .attr('transform', `translate(${branchEndX},${branchY}) scale(${1 / currentTransform.k})`)
+        .attr('y', 18)
         .attr('text-anchor', 'middle')
         .attr('fill', color)
         .attr('font-size', 10)
@@ -1209,7 +1248,8 @@ const BranchingTimeline: React.FC<BranchingTimelineProps> = ({
 
       for (let i = 0; i < BRANCHING_PARTICLE_COUNT; i++) {
         const circle = layer.append('circle')
-          .attr('r', BRANCHING_PARTICLE_RADIUS)
+          .attr('class', 'zoom-fixed-particle')
+          .attr('r', BRANCHING_PARTICLE_RADIUS / currentTransform.k)
           .attr('fill', BRANCHING_PARTICLE_COLOR)
           .attr('opacity', 0.0)
           .attr('filter', 'url(#soft-glow)');
