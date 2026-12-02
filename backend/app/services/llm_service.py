@@ -74,6 +74,7 @@ AVAILABLE_MODELS: Dict[str, List[str]] = {
         "gemini-4-hydrogen-xhigh",
         "gemini-4-argon-high",
         "gemini-4-neon-xhigh",
+        "gemini-4-neon-medium",
         "gemini-4-carbon-high",
         "gemini-flash-lite-latest",
         "gemini-3.8-flash",     
