@@ -68,9 +68,11 @@ reach it.
 ## Docker
 
 ```bash
-cp .env.example .env    # add at least one API key
 docker compose up -d
 ```
+
+Enter your API key in the browser (Settings). A `backend/.env` is optional; to use one,
+copy `backend/.env.example` to `backend/.env` and uncomment the lines you need.
 
 Open <http://localhost>. Both containers publish their ports on `127.0.0.1` only.
 
@@ -221,13 +223,16 @@ are kept; keys fall back to `backend/.env`.
 
 ## Configuration reference
 
-Every setting is listed and explained in **`backend/.env.example`**; the launcher copies it to
-`backend/.env`. Docker reads the root `.env` (from the root `.env.example`). Most users only set
-API keys, and those can be set in the app instead.
+Every setting is listed and explained in **`backend/.env.example`**, all of them commented out:
+nothing is required. To change one, copy the file to `backend/.env` (the launcher does this on
+first run) and uncomment the line. The app and Docker Compose both read `backend/.env`; real
+environment variables win over it. Most users only set API keys, and those can be set in the
+app instead.
 
-The groups: provider keys and `CLIPROXY_BASE_URL`; DeepL (`DEEPL_API_KEY`, `DEEPL_API_TIER`,
-`DEEPL_ENABLED`); vector store and retrieval (`VECTOR_STORE_ENABLED`, `CONTEXT_RETRIEVAL_MODE`
-`rag` or `legacy`, embedding model and `RAG_*` tuning); diagnostics (`LOG_LEVEL`,
+The groups: provider keys and `CLIPROXY_BASE_URL`; data location (`DATA_DIR`,
+`VECTOR_STORE_PATH`); context mode (`CONTEXT_RETRIEVAL_MODE`, `rag` or `legacy`); translation
+and images (`DEEPL_API_KEY`, `DEEPL_API_TIER`, `DEEPL_ENABLED`, `POLLINATIONS_API_KEY`); RAG and
+embedding tuning (`VECTOR_STORE_ENABLED`, `EMBEDDING_*`, `RAG_*`); diagnostics (`LOG_LEVEL`,
 `RAG_DEBUG_MODE`, `DEBUG_AGENT_PROMPTS`).
 
 **Terminal log.** At the default `LOG_LEVEL=INFO` a generation prints a handful of lines: started,

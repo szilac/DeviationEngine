@@ -10,15 +10,11 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:8000:8000"
-    environment:
-      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
-      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
-      - DEFAULT_LLM_PROVIDER=${DEFAULT_LLM_PROVIDER:-google}
-      - DEFAULT_LLM_MODEL=${DEFAULT_LLM_MODEL:-gemini-2.5-flash}
-      - DEEPL_API_KEY=${DEEPL_API_KEY:-}
-      - DEEPL_API_TIER=${DEEPL_API_TIER:-free}
-      - DEEPL_ENABLED=${DEEPL_ENABLED:-false}
-      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    # Optional: settings from backend/.env (see backend/.env.example); keys can also be entered
+    # in the browser.
+    env_file:
+      - path: backend/.env
+        required: false
     volumes:
       # Persist database and audio files
       - deviation_data:/app/data

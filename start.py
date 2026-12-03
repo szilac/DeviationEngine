@@ -169,36 +169,29 @@ def setup_env() -> None:
             "  ─────────────────────────────────────────────────────────\n"
         )
 
-    env_content = ENV_EXAMPLE.read_text(encoding="utf-8")
-
-    substitutions = {
-        "GEMINI_API_KEY=your_gemini_api_key_here": f"GEMINI_API_KEY={gemini_key}",
-        "OPENROUTER_API_KEY=your_openrouter_api_key_here": f"OPENROUTER_API_KEY={openrouter_key}",
-        "ANTHROPIC_API_KEY=your_anthropic_api_key_here": f"ANTHROPIC_API_KEY={anthropic_key}",
-        "OPENAI_API_KEY=your_openai_api_key_here": f"OPENAI_API_KEY={openai_key}",
-        "POLLINATIONS_API_KEY=your_pollinations_api_key_here": f"POLLINATIONS_API_KEY={pollinations_key}",
-        "DEEPL_API_KEY=your_deepl_api_key_here:fx": f"DEEPL_API_KEY={deepl_key}",
+    # The template is all comments; the keys entered here go below it as live lines.
+    entered = {
+        "GEMINI_API_KEY": gemini_key,
+        "OPENROUTER_API_KEY": openrouter_key,
+        "ANTHROPIC_API_KEY": anthropic_key,
+        "OPENAI_API_KEY": openai_key,
+        "POLLINATIONS_API_KEY": pollinations_key,
+        "DEEPL_API_KEY": deepl_key,
     }
-    for placeholder, replacement in substitutions.items():
-        env_content = env_content.replace(placeholder, replacement)
-
     if deepl_key:
-        env_content = env_content.replace("DEEPL_ENABLED=false", "DEEPL_ENABLED=true")
-
+        entered["DEEPL_ENABLED"] = "true"
     # Set default provider based on which key was provided first
     if not gemini_key:
-        if anthropic_key:
-            env_content = env_content.replace(
-                "DEFAULT_LLM_PROVIDER=google", "DEFAULT_LLM_PROVIDER=anthropic"
-            )
-        elif openai_key:
-            env_content = env_content.replace(
-                "DEFAULT_LLM_PROVIDER=google", "DEFAULT_LLM_PROVIDER=openai"
-            )
-        elif openrouter_key:
-            env_content = env_content.replace(
-                "DEFAULT_LLM_PROVIDER=google", "DEFAULT_LLM_PROVIDER=openrouter"
-            )
+        for key, provider in ((anthropic_key, "anthropic"), (openai_key, "openai"),
+                              (openrouter_key, "openrouter")):
+            if key:
+                entered["DEFAULT_LLM_PROVIDER"] = provider
+                break
+
+    env_content = ENV_EXAMPLE.read_text(encoding="utf-8")
+    lines = [f"{name}={value}" for name, value in entered.items() if value]
+    if lines:
+        env_content += "\n# Entered at first-run setup\n" + "\n".join(lines) + "\n"
 
     ENV_FILE.write_text(env_content, encoding="utf-8")
     ok("backend/.env created")

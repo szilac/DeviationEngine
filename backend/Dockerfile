@@ -30,8 +30,6 @@ RUN mkdir -p /app/data/audio
 # Environment variables with defaults
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
-ENV API_HOST=0.0.0.0
-ENV API_PORT=8000
 
 # Expose port
 EXPOSE 8000

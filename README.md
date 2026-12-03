@@ -56,9 +56,11 @@ browser at <http://localhost:8000>. Next time, run the launcher again; no setup 
 ### Docker
 
 ```bash
-cp .env.example .env    # add at least one API key
 docker compose up -d
 ```
+
+Enter your API key in the browser (Settings). A `backend/.env` is optional; to use one,
+copy `backend/.env.example` to `backend/.env` and uncomment the lines you need.
 
 Open <http://localhost>. See [Docker](docs/SETUP.md#docker).
 
