@@ -26,6 +26,9 @@ from app.models import (
     NarrativeMode
 )
 
+# Uses the real database, vector store and Gemini API: opt in with `pytest -m live`.
+pytestmark = pytest.mark.live
+
 
 @pytest_asyncio.fixture(scope="module")
 async def db_session():
