@@ -294,6 +294,8 @@ NOT_COVERED = {
     "illustrator/user_prompts.jinja2": "dead: construct_illustrator_prompt builds its prompt inline",
     "world_state_judge/system.jinja2": "eval script only (scripts/eval_world_state.py)",
     "world_state_judge/user.jinja2": "eval script only (scripts/eval_world_state.py)",
+    "parity_judge/system.jinja2": "parity script only (scripts/parity/judge.py)",
+    "parity_judge/user.jinja2": "parity script only (scripts/parity/judge.py)",
 }
 
 # Pure renderers (no agent run).
