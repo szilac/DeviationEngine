@@ -1,0 +1,1111 @@
+### request.system-prompt
+Extract explicit world-state updates established by the completed report at its absolute calendar cutoff.
+Omission means unchanged. Reuse prior entity names and relationship phrases. Include new entities
+needed for every relationship endpoint. Entity types: person, nation, organization, conflict,
+technology, force. Record scenario-specific rules as force entities where applicable.
+End superseded relationships with active=false; include the new relationship when leadership or
+alliances change. Retain deceased, dissolved and removed entities. Explicit events can change prior
+status; never infer a transition from omission. Relationships are directional.
+Distinguish current/completed facts from forecasts: hypothetical future implications, including
+those in long_term_implications, are not established events at the cutoff. Set as_of_year exactly
+to the supplied absolute end year. Output an update set, not a replacement of accumulated facts.
+The prior snapshot lists entities as "name [type]: status; note"; entities under "Ended or former"
+have ended=true, and relations marked "formerly" have active=false. Reuse those names and types exactly.
+Keep entries short: status is the current state in about 12 words; note is at most one sentence on
+what matters going forward, or omitted. Set ended=true when an entity's existence or role is over
+(deceased, dissolved, conflict ended, removed from power with no further role). Also set ended=true
+for any prior entity the report shows has ended, even if nothing else about it changed this period.
+An explicit later event may set ended back to false; omit ended to leave it unchanged.
+
+
+### request.user-prompt
+Scenario: local_deviation
+Absolute report period: 1970 to 1977
+Required as_of_year: 1977
+Prior accumulated snapshot:
+- Atom-Phobia and Biosphere Defense Movement [force]: Transnational anti-nuclear and ecological movement triggered by 1962 Caribbean fallout anxiety.; Stalled Western commercial nuclear power, accelerating environmental legislation and oil import dependence.
+- Bretton Woods Monetary System [force]: Survives as a fragile crawling-peg compromise with restricted official gold convertibility.; Weakened by the 1963 Gold and Liquidity Crisis and reliant on the 1965 IMF Special Reserve Facility.
+- Comprehensive Test Ban Treaty (1964) [force]: 1964 US-Soviet treaty halting atmospheric and most underground nuclear weapons tests.; Halted superpower testing while non-signatories continued independent nuclear weapons development.
+- Sargasso Regime [force]: Post-1962 bilateral US-Soviet nuclear restraint architecture established after the Four-Day War.; Binds Washington and Moscow to PALs, exclusion zones, and Geneva verification, but nuclear outsiders reject its constraints.
+- Treaty of Tlatelolco (1964) [force]: 1964 Latin American nuclear-weapon-free zone treaty reinforcing regional anti-nuclear sovereignty.; Signed three years ahead of schedule as Latin America capitalized on superpower humiliation.
+- War Powers and Nuclear Accountability Act [force]: 1964 US statute requiring Congressional approval for deployments and dual-key nuclear oversight.; Prevented US ground intervention in Vietnam and continues constraining executive military authority under President Rockefeller.
+- China [nation]: Thermonuclear power since 1967 under Mao Zedong amid an anti-revisionist Cultural Revolution.; Rejects the Sargasso Regime and competes directly with Moscow across Asia and Africa.
+- Cuba [nation]: Radiation-scarred autonomous garrison state under Fidel Castro pursuing a Tricontinental line.; Broke sharply with Moscow and survives via barter trade with Mexico, Canada, and China.
+- Czechoslovakia [nation]: Under coercive Warsaw Pact control following the late 1967 Soviet-led military intervention.; Its neutralist, nuclear-free reform drive was crushed earlier and more harshly than expected.
+- France [nation]: Independent nuclear power outside NATO's integrated command since 1964.; Rejects US-Soviet Sargasso Regime constraints to preserve independent nuclear deterrence.
+- India [nation]: Accelerating its covert nuclear weapons program under persistent regional security pressures.; Pursues nuclear capability outside superpower restraint protocols following the 1962 border war and Chinese tests.
+- Indonesia [nation]: Led by Suharto following victory over PKI cadres in 1965–1967 civil conflict.; Stabilized under military leadership after prolonged internal fighting.
+- Iran [nation]: Major OPEC oil producer asserting pricing leverage over Western economies.; Gains growing economic leverage as European nuclear power stalls and the Suez Canal remains closed.
+- Israel [nation]: Occupies Sinai and the West Bank while expanding a covert nuclear arsenal.; Expands independent nuclear capabilities outside the superpower Sargasso Regime.
+- Italy [nation]: NATO member with reduced nuclear hosting and an alienated Communist Party.; Unilaterally demanded dismantling of US Jupiter missiles in early 1963 amid anti-nuclear pressure.
+- Japan [nation]: Major economic power that surpassed West Germany's GNP by 1967.; Expanded Southeast Asian trade amid US retrenchment and gained greater IMF voting weight.
+- Libya [nation]: Governed by a new revolutionary regime asserting oil pricing leverage through OPEC.; Helps lead OPEC pricing assertions against oil-dependent Western economies.
+- North Vietnam [nation]: Leads a Hanoi-dominated coalition across Indochina following Saigon's late 1967 collapse.; Prevailed in Indochina after US war-powers limits blocked American ground intervention.
+- Soviet Union [nation]: Ruled by hardline Presidium-Military Directorate; achieved rough strategic parity amid economic stagnation.; Starved agriculture and light industry to fund crash ICBM and submarine buildups, deepening civilian stagnation.
+- Turkey [nation]: NATO member that unilaterally demanded dismantling of US Jupiter missiles in early 1963.; Reduced frontline US nuclear deployment on NATO's southern flank after the 1962 crisis.
+- United Kingdom [nation]: Governed by Harold Wilson's Labour government under strict dual-key US base agreements.; Enforced tighter nuclear basing controls after Harold Macmillan's early 1963 political fall.
+- United States [nation]: Led by President Nelson Rockefeller; fiscally solvent, politically polarized, and militarily restrained.; Spared Vietnam inflation and modernized C3I, yet faces civil-military friction, hawkish backlash, and oil vulnerability.
+- West Germany [nation]: Surpassed by Japan in GNP by 1967; faces anti-nuclear resistance and oil dependence.; Christian Democracy grew more skeptical of NATO nuclear sharing after 1963.
+- Catholic Church [organization]: Radicalized against nuclear deterrence by Vatican II and the 1963 Pacem in Terris encyclical.; Accelerated Latin American liberation theology and European Christian Democratic skepticism of NATO nuclear sharing.
+- DARPA [organization]: US defense research agency driving decentralized packet-switched networking and C3I modernization.; Prioritized Pentagon communications survivability after 1962, delivering ARPANET two years early.
+- Geneva Crisis Control Center [organization]: Joint US-Soviet-Swiss-Swedish crisis center operating since 1964 to prevent superpower escalation.; Halted the 1967 Arab-Israeli War early but lacks authority over non-signatory nuclear powers.
+- International Monetary Fund (IMF) [organization]: Created 1965 Special Reserve Facility and expanded Western European and Japanese voting weight.; Helps sustain the fragile crawling-peg monetary compromise after the 1963 Gold Crisis.
+- International Radiation and Atmospheric Monitoring Agency (IRAMA) [organization]: UN technical agency conducting global seismic, radiation, and atmospheric nuclear verification.; Integrates Vela satellite data and grants the Global South institutional leverage over great powers.
+- NASA [organization]: US space agency redirected toward orbital reconnaissance, communications satellites, and circumlunar flight.; Deferred human Moon landings into the early 1970s after 1963–1964 Apollo budget cuts.
+- NATO [organization]: Western military alliance weakened by France's 1964 command exit and allied restraint demands.; Lost US Jupiter deployments in Turkey and Italy and faces European nuclear-sharing skepticism.
+- Non-Aligned Movement [organization]: Global South coalition expanding its mandate from economic justice to nuclear immunity.; Leverages UNCTAD/G77 and anti-nuclear solidarity to press for great-power restraint.
+- OPEC [organization]: Oil producer cartel asserting growing pricing leverage over industrial economies by 1968–1970.; Empowered by stalled Western nuclear power, European oil dependence, and the closed Suez Canal.
+- PCF [organization]: French Communist Party that openly broke with Moscow's security line after 1967.; Joined the PCI in rejecting Moscow's coercive Warsaw Pact security line.
+- PCI [organization]: Italian Communist Party that openly broke with Moscow's security line after 1967.; Widened the ideological schism between Moscow and Western European communism.
+- Presidium-Military Directorate [organization]: Hardline party-military coalition governing the Soviet Union since November 1962.; Replaced Peaceful Coexistence with Armed Vigilance and blocked Kosygin's 1965 civilian economic reforms.
+- United Nations [organization]: Elevated into an indispensable technical arbiter of nuclear verification under U Thant.; Brokered the 1962 armistice and expanded verification authority through IRAMA.
+- Warsaw Pact [organization]: Soviet-led military bloc that forcibly suppressed Czechoslovak reform in late 1967.; Increasingly relies on coercive policing to contain restive Eastern European neutralist dissent.
+- Alexei Kosygin [person]: Soviet official whose 1965 managerial reforms were strangled by military-industrial ministries.; Blocked from reviving civilian productivity as military ministries monopolized Soviet investment.
+- Andrei Grechko [person]: Hardline Soviet military leader who joined the Presidium-Military Directorate leadership.; Reinforces military-industrial dominance over civilian reform within Soviet leadership.
+- Charles de Gaulle [person]: French leader who accelerated France's exit from NATO integrated command in 1964.; Rejected superpower condominium in favor of independent French nuclear sovereignty.
+- Curtis LeMay [person]: Former US Air Force general retired under pressure in 1964; nationalist right figure.; Champions hawkish backlash accusing liberal elites of forfeiting Guantanamo and Saigon.
+- Fidel Castro [person]: Leader of Cuba who purged pro-Soviet loyalists and broke sharply with Moscow.; Leads radiation-scarred Cuban defiance aligned rhetorically with Beijing and Algiers.
+- George Anderson [person]: Former US Chief of Naval Operations dismissed in 1963; nationalist right figure.; Mobilizes veteran and nationalist resentment over Guantanamo and Indochina.
+- George Wallace [person]: Populist leader rallying conservative backlash over Guantanamo and Indochina.; Fuels populist polarization against Washington's restraint policies and civil rights coalition.
+- Harold Wilson [person]: UK Labour Prime Minister who took office in late 1963.; Maintains tighter British parliamentary and dual-key controls over US nuclear bases.
+- Homi Bhabha [person]: Architect associated with India's accelerated covert nuclear weapons program.; His covert program accelerates outside the superpower Sargasso Regime.
+- Leonid Brezhnev [person]: Senior political anchor of the Soviet Presidium-Military Directorate since November 1962.; Drives hardline military-industrial consolidation and coercive policing across the Soviet bloc.
+- Mao Zedong [person]: Leader of China driving thermonuclear capabilities, Third Front industry, and Cultural Revolution.; Exploited Soviet humiliation to claim ideological primacy across Asia and Africa.
+- Martin Luther King Jr. [person]: Civil rights leader who forged the anti-nuclear Constitutional Survival Coalition.; Helped bolster the 1964 Civil Rights Act and 1965 Voting Rights Act without Vietnam draft polarization.
+- Mikhail Suslov [person]: Chief ideological anchor of the Soviet Presidium-Military Directorate since November 1962.; Enforces ideological orthodoxy under the Directorate's Armed Vigilance doctrine.
+- Nelson Rockefeller [person]: Moderate Republican US President elected in 1968 on a centrist stabilization ticket.; Faces persistent civil-military friction, hawkish domestic resentment, and Western energy vulnerability.
+- Pope John XXIII [person]: Pontiff who issued Pacem in Terris in February 1963 condemning nuclear deterrence.; Catalyzed Catholic anti-nuclear activism and liberation theology networks across Europe and Latin America.
+- Robert McNamara [person]: Former US Defense Secretary (resigned 1963); premier architect of PALs and Geneva Center.; Bridges US, Soviet, and neutral technical committees managing warhead locks and crisis verification.
+- Rodion Malinovsky [person]: Soviet Defense Minister who forced the 1962 ceasefire and anchored the Directorate.; Refused strategic escalation in October 1962 before helping lead the hardline Directorate.
+- Suharto [person]: Indonesian leader who prevailed in the 1965–1967 Javanese civil conflict.; Consolidated military rule in Indonesia following the defeat of PKI forces.
+- U Thant [person]: UN Secretary-General who championed IRAMA and multilateral nuclear crisis diplomacy.; Brokered the 1962 armistice and elevated UN technical verification and Global South leverage.
+- ARPANET [technology]: Survivable decentralized packet-switched military-university communications backbone operational since late 1967.; Built two years early under Pentagon survivability mandates following 1962 C3I failures.
+- Apollo Program [technology]: Budget-cut US space program achieving circumlunar flights and an early orbital station.; No human Moon landing occurred in 1969; lunar surface attempts are deferred into the 1970s.
+- Commercial Nuclear Power [technology]: Stalled across North America and Western Europe by widespread post-1962 radiation anxiety.; Diverted Western energy capital toward North Sea gas, coal efficiency, and Middle Eastern oil.
+- Permissive Action Links (PALs) [technology]: Mandatory microelectronic launch locks integrated across US and Soviet warheads by 1966.; Imposed despite fierce naval resistance to prevent unauthorized tactical nuclear launches.
+- Project Sanguine [technology]: Crash-developed US Extremely Low Frequency transmitter system for survivable submarine communications.; Designed to eliminate submarine radio blackouts like B-59's during the 1962 crisis.
+- Radiation Medicine and Hematology Protocols [technology]: Accelerated global bone-marrow transplantation, hematology, and oncology clinical protocols.; Generated from the rare 1963–1970 US-Soviet-Cuban WHO-Cuba-Florida Joint Radiation Health Study.
+- SOSUS and Deep-Sea Ocean Mapping [technology]: Expanded Atlantic and Caribbean acoustic submarine surveillance and seabed geomagnetic mapping.; Accelerated international acceptance of plate tectonics and marine geology by 1966–1967.
+- Vela Nuclear-Detection Satellites [technology]: US nuclear-detection satellites deployed in mid-1963 and partially integrated into IRAMA.; Spurred major advances in automated global telemetry and international treaty verification.
+- Andrei Grechko — anchors → Presidium-Military Directorate [active]
+- Atom-Phobia and Biosphere Defense Movement — stalled → Commercial Nuclear Power [active]
+- China — rejects → Sargasso Regime [active]
+- Cuba — aligned rhetorically with → China [active]
+- DARPA — developed → ARPANET [active]
+- Fidel Castro — leads → Cuba [active]
+- France — rejects → Sargasso Regime [active]
+- Geneva Crisis Control Center — halted → 1967 Arab-Israeli War [active]
+- Harold Wilson — leads → United Kingdom [active]
+- India — operates outside → Sargasso Regime [active]
+- International Monetary Fund (IMF) — manages → Bretton Woods Monetary System [active]
+- Iran — member of → OPEC [active]
+- Israel — operates outside → Sargasso Regime [active]
+- Leonid Brezhnev — anchors → Presidium-Military Directorate [active]
+- Libya — member of → OPEC [active]
+- Mao Zedong — leads → China [active]
+- Mikhail Suslov — anchors → Presidium-Military Directorate [active]
+- NASA — operates → Apollo Program [active]
+- Nelson Rockefeller — leads → United States [active]
+- North Vietnam — defeated → South Vietnam [active]
+- Presidium-Military Directorate — cancelled → N1 Lunar Rocket Program [active]
+- Presidium-Military Directorate — governs → Soviet Union [active]
+- Robert McNamara — designed → Geneva Crisis Control Center [active]
+- Robert McNamara — designed → Permissive Action Links (PALs) [active]
+- Rodion Malinovsky — anchors → Presidium-Military Directorate [active]
+- Sargasso Regime — constrains → Soviet Union [active]
+- Sargasso Regime — constrains → United States [active]
+- Soviet Union — co-staffs → Geneva Crisis Control Center [active]
+- Soviet Union — deployed → Permissive Action Links (PALs) [active]
+- Soviet Union — established → Sargasso Regime [active]
+- Soviet Union — signed → Comprehensive Test Ban Treaty (1964) [active]
+- Suharto — leads → Indonesia [active]
+- U Thant — leads → United Nations [active]
+- United Nations — established → International Radiation and Atmospheric Monitoring Agency (IRAMA) [active]
+- United States — co-staffs → Geneva Crisis Control Center [active]
+- United States — deployed → Permissive Action Links (PALs) [active]
+- United States — established → Sargasso Regime [active]
+- United States — signed → Comprehensive Test Ban Treaty (1964) [active]
+- Vela Nuclear-Detection Satellites — feeds telemetry to → International Radiation and Atmospheric Monitoring Agency (IRAMA) [active]
+- War Powers and Nuclear Accountability Act — constrains → United States [active]
+- Warsaw Pact — intervened in → Czechoslovakia [active]
+Ended or former (do not present as current unless a report explains a return):
+- 1962 Sino-Indian Border War [conflict] (Late 1962 Himalayan border war ending…)
+- 1965–1967 Indonesian Civil Conflict [conflict] (Protracted Javanese civil war between…)
+- 1967 Arab-Israeli War [conflict] (June 1967 conflict halted after 84…)
+- 1967 Warsaw Pact Intervention in Czechoslovakia [conflict] (Late 1967 Soviet-led military…)
+- 1969 Sino-Soviet Border Clashes [conflict] (Armed border clashes along the Ussuri…)
+- Four-Day War [conflict] (Localized US-Soviet Caribbean nuclear…)
+- Vietnam War [conflict] (Ended in late 1967 with Saigon's…)
+- South Vietnam [nation] (Military junta collapsed in late 1967…)
+- Sargasso Commission [organization] (1963 bipartisan US Congressional…)
+- Frol Kozlov [person] (Former member of the Soviet…)
+- Harold Macmillan [person] (Former UK Prime Minister forced from…)
+- John F. Kennedy [person] (Former US President who declined 1964…)
+- Lyndon B. Johnson [person] (Former US President (1965–1969) who…)
+- Nikita Khrushchev [person] (Ousted Soviet leader removed in…)
+- N1 Lunar Rocket Program [technology] (Sergei Korolev's heavy Soviet lunar…)
+- formerly: China — fought in → 1962 Sino-Indian Border War
+- formerly: China — fought in → 1969 Sino-Soviet Border Clashes
+- formerly: Cuba — fought in → Four-Day War
+- formerly: France — member of integrated command → NATO
+- formerly: Frol Kozlov — anchors → Presidium-Military Directorate
+- formerly: Harold Macmillan — leads → United Kingdom
+- formerly: India — fought in → 1962 Sino-Indian Border War
+- formerly: John F. Kennedy — leads → United States
+- formerly: Lyndon B. Johnson — leads → United States
+- formerly: Nikita Khrushchev — leads → Soviet Union
+- formerly: PCF — aligned with → Soviet Union
+- formerly: PCI — aligned with → Soviet Union
+- formerly: Soviet Union — allied with → China
+- formerly: Soviet Union — allied with → Cuba
+- formerly: Soviet Union — fought in → 1969 Sino-Soviet Border Clashes
+- formerly: Soviet Union — fought in → Four-Day War
+- formerly: United States — fought in → Four-Day War
+- formerly: United States — stationed Jupiter missiles in → Italy
+- formerly: United States — stationed Jupiter missiles in → Turkey
+Completed report sections:
+## executive_summary
+Between 1970 and 1977, the global order built after the 1962 Four-Day War transitioned from emergency accident prevention into an ambitious yet strained second phase of strategic arms control. Recognizing that the original Sargasso Regime merely regulated launch procedures without capping arsenals, President Nelson Rockefeller and the Soviet Presidium-Military Directorate negotiated the landmark May 1972 Moscow-Vienna Accords, limiting anti-ballistic missile sites, freezing strategic launcher totals, and imposing telemetry transparency to curb MIRV proliferation. Crucially, the 1964 Comprehensive Test Ban's warhead-miniaturization bottleneck gave both capitals strong technical incentives to lock in verifiable restraint.
+
+Yet two external shocks exposed the limits of superpower bilateralism. First, regional proliferation shattered Geneva's monopoly when India conducted a covert underground nuclear test in early 1973 following the 1971 Bangladesh War, and Israel placed its undisclosed nuclear arsenal on visible alert during the October 1973 Arab-Israeli War. Second, the October 1973 OPEC oil embargo struck Western economies already stripped of commercial nuclear power by post-1962 radiation anxiety, collapsing the surviving Bretton Woods crawling-peg system by early 1974 while paradoxically handing Moscow a Siberian energy windfall that financed new missile loopholes.
+
+Washington and Moscow adapted pragmatically—pulling back aging tactical warheads from Central Europe under the 1974 PAL-II Protocol, establishing a quiet crisis-telemetry backchannel with Beijing, and founding the 1975 Nuclear Suppliers Pact with France, West Germany, and Japan. By 1977, however, newly elected Democratic President Frank Church faced a resurgent Ronald Reagan-led conservative opposition threatening to block further treaties, leaving rebuilt arms control caught between diplomatic ingenuity and renewed geopolitical friction.
+## political_changes
+Between 1970 and 1977, superpower diplomacy centered on transforming the improvised 1962–1964 crisis safeguards into a durable, quantitative arms-control regime while navigating the rise of nuclear outsiders.
+
+In Washington, President Nelson Rockefeller and his longtime foreign-policy adviser Henry Kissinger—serving as National Security Advisor and from 1973 as Secretary of State—operated within the strict statutory framework of the 1964 War Powers and Nuclear Accountability Act. Freed from any Vietnam quagmire, Rockefeller leveraged Congressional oversight as bargaining proof that treaties would endure. In Moscow, the Presidium-Military Directorate faced a severe internal dilemma after Defense Minister Rodion Malinovsky died in 1971: Leonid Brezhnev, Mikhail Suslov, and hardline Defense Minister Andrei Grechko had achieved strategic parity, yet agricultural stagnation and mounting civilian shortages convinced pragmatists around Alexei Kosygin that an unrestrained defensive missile race was unaffordable.
+
+This convergence produced the May 1972 Moscow-Vienna Accords, widely termed Sargasso II. The treaties limited each superpower to a single anti-ballistic missile site, froze intercontinental and submarine-launched missile launchers for five years, and mandated open flight-test telemetry alongside strict MIRV testing caps—reinforced by the fact that the 1964 Comprehensive Test Ban had already complicated lightweight warhead miniaturization. Simultaneously, Rockefeller and Kissinger executed a cautious opening to Beijing in 1972. Unlike a Vietnam exit strategy, their China diplomacy prioritized nuclear crisis de-escalation. Though Mao Zedong and Zhou Enlai rejected arsenal limits, fears of Soviet encirclement led Beijing in 1974 to accept a Swiss-mediated Geneva Crisis Control Center notification backchannel, marking China's first pragmatic step toward risk reduction before Mao's death in September 1976 brought Hua Guofeng and a returning Deng Xiaoping into cautious transition.
+
+The 1973 Indian nuclear test and Israeli war alert forced Washington and Moscow to widen arms control beyond bilateralism. In 1974, both superpowers signed the Geneva Tactical Pullback and PAL-II Protocol, withdrawing vulnerable nuclear artillery from Central Europe and upgrading warhead locks—moves that reassured West German Chancellors Willy Brandt and Helmut Schmidt as Bonn pursued Siberian energy diplomacy with Moscow despite the Directorate's harsh grip on Czechoslovakia. In 1975, Washington, Moscow, London, Bonn, Tokyo, and—pragmatically under President Valéry Giscard d'Estaing following Georges Pompidou's death—Gaullist France established the London Nuclear Suppliers Pact, tightening export controls alongside an expanded UN IRAMA verification role under Secretary-General Kurt Waldheim (who succeeded the retiring U Thant in 1972). Yet the Non-Aligned Movement denounced the pact as nuclear apartheid, and Pakistan launched a clandestine enrichment drive.
+
+Domestically, Western politics polarized sharply. Rockefeller comfortably defeated Democrat Edmund Muskie in 1972 on arms-control success and the July 1972 Moon landing, and Washington avoided any Watergate-style constitutional crisis. However, the severe 1974–1975 oil recession fractured the Republican Party between Rockefeller moderates and nationalist conservatives led by Ronald Reagan, backed by Curtis LeMay and George Anderson. In November 1976, Democratic Senator Frank Church—a leading architect of legislative oversight and arms restraint—narrowly defeated Reagan, entering office in 1977 facing a newly conservative GOP minority determined to block a third-generation strategic arms treaty while Soviet Defense Minister Dmitri Ustinov (succeeding Grechko in 1976) expanded mobile intermediate-range missile deployments.
+## conflicts_and_wars
+Between 1970 and 1977, the Sargasso Regime prevented direct superpower combat, yet severe regional wars repeatedly threatened to breach nuclear thresholds outside Geneva's jurisdiction.
+
+The first major test came in South Asia. When West Pakistan launched a brutal military crackdown in East Pakistan in March 1971, refugee flows triggered the December 1971 Indo-Pakistani War. Constrained by the 1964 War Powers Act, Rockefeller avoided unilateral American naval brinkmanship in the Bay of Bengal, limiting US pressure to diplomatic warnings through Geneva while Moscow backed New Delhi and Beijing mobilized troops along the Himalayas. India decisively defeated Pakistan, creating an independent Bangladesh, yet Chinese thermonuclear intimidation convinced Prime Minister Indira Gandhi to accelerate the covert weapons program pioneered by Homi Bhabha's institutional network. In February 1973, India conducted an underground nuclear detonation in Rajasthan—detected within minutes by IRAMA seismic stations and Vela satellites—shattering the assumption that the 1964 Comprehensive Test Ban could contain regional proliferation.
+
+Eight months later, the October 1973 Arab-Israeli War delivered an even sharper shock. Because the Geneva Crisis Control Center had halted the June 1967 war after eighty-four hours—leaving Israel holding Sinai and the West Bank while Syria retained most of the Golan Heights—Egyptian President Anwar Sadat and Syrian President Hafez al-Assad launched coordinated offensives on October 6 to shatter diplomatic stalemate. Soviet-supplied anti-aircraft and anti-tank missiles inflicted heavy initial Israeli casualties. When US reconnaissance satellites detected Israel preparing nuclear-capable Jericho missiles and fighter-bombers during the war's fourth day, Geneva's joint US-Soviet-neutral duty officers worked around the clock to restrain superpower airlifts and block Soviet airborne intervention. Washington and Moscow avoided a direct strategic alert, securing a ceasefire after nineteen days, yet the episode proved that Geneva possessed no direct emergency link to Jerusalem.
+
+Elsewhere, conflicts evolved along distinctive alternate paths. Without American carpet-bombing of Cambodia during the late 1960s, Hanoi's unified Vietnamese state stabilized Indochina through political patronage over Laos and a precarious neutrality pact with Cambodia's Prince Norodom Sihanouk, averting a Khmer Rouge takeover—though naval skirmishes with China in the Paracel Islands in 1974 signaled an emerging Hanoi-Beijing rift. In southern Africa, Portugal's 1974 Carnation Revolution sparked the 1975–1976 Angolan Civil War. Estranged from Moscow and lacking Soviet strategic airlift, Fidel Castro could not dispatch an expeditionary army to Luanda, sending only small medical and advisory teams. With Soviet advisers backing the MPLA, China and Zaire funding rivals, and South African armored columns intervening from Namibia, Angola settled by 1977 into a bloody de facto partition rather than a swift Marxist victory. Meanwhile, Soviet border garrisons along the Ussuri remained heavily fortified against China, and new gray-zone weapons—mobile Soviet SS-20 intermediate missiles and American precision cruise missiles—began eroding the quantitative boundaries of the 1972 accords.
+## economic_impacts
+The 1970–1977 period exposed the latent macroeconomic contradiction of the post-1962 world: avoiding Vietnam-era inflation had preserved American fiscal solvency, yet post-fallout resistance to commercial nuclear power left industrial democracies extraordinarily exposed to hydrocarbon supply shocks.
+
+From 1970 through late 1973, the fragile crawling-peg Bretton Woods compromise—anchored by the 1965 IMF Special Reserve Facility and expanded European and Japanese voting weight—held far better than many economists predicted. Because President Rockefeller inherited no war-driven fiscal deficit, the United States did not abruptly sever official gold settlements in 1971, allowing steady transatlantic and Pacific trade growth. Japan consolidated its lead over West Germany in industrial output, expanding commercial ties across Southeast Asia and Latin America, while American corporations invested heavily in microelectronics, telecommunications, and offshore energy.
+
+This relative stability shattered in October 1973. During the Arab-Israeli War, Arab OPEC members imposed an oil embargo and quadrupled crude prices within four months. With commercial nuclear electricity stalled across North America and Western Europe by a decade of biosphere protests and strict licensing moratoria, Western utilities lacked non-fossil baseload capacity to absorb the shock. European, Japanese, and American import bills exploded, triggering acute stagflation and overwhelming the IMF's reserve buffers. In March 1974, finance ministers convened the Basel-Kingston Monetary Accords, formally replacing the crawling peg with managed floating exchange rates tied to expanded IMF Special Drawing Units while channeling massive OPEC petrodollar surpluses through London, Zurich, Frankfurt, and Tokyo banks.
+
+The crisis produced striking asymmetric winners and losers. For the Soviet Union, soaring energy prices delivered an unexpected lifeline. Having suffered severe grain shortfalls in 1972 that forced hard-currency purchases from Canada and the United States—and pressured Moscow into the 1972 strategic arms caps—the Brezhnev-Suslov Directorate suddenly reaped billions in convertible currency from West Siberian oil and natural gas exports. Desperate for non-OPEC, non-nuclear fuel, West Germany, Italy, and France signed massive pipeline-for-steel contracts with Moscow. Paradoxically, this energy windfall insulated the Soviet leadership from reviving Alexei Kosygin's shelved civilian economic reforms, subsidizing military-industrial modernization even as domestic consumer goods deteriorated and Polish food-price protests shook Warsaw in 1970 and 1976.
+
+Across the industrial West and Japan, however, the shock catalyzed rapid structural adaptation. Rather than reversing anti-nuclear sentiment, the 1974–1975 recession accelerated massive state and private capital flows into North Sea oil and gas extraction—easing Britain's chronic balance-of-payments crisis by 1977—alongside the Trans-Alaska pipeline, strict automotive fuel-economy laws, clean-coal gasification, and industrial energy conservation. Japanese automakers and electronics firms captured substantial North American market share with compact, fuel-efficient designs, while Cuba survived through austere sugar-and-nickel barter deals with Mexico, Canada, and China.
+## social_developments
+Across 1970–1977, the October Generation moved from campus protest into political institutions, labor movements, and cultural leadership, reshaping ideological divides across both hemispheres as nuclear anxiety merged with energy scarcity.
+
+In North America and Western Europe, the fusion of Atom-Phobia and environmentalism hardened into an entrenched civic orthodoxy. When Western governments briefly floated reviving commercial nuclear reactors during the 1974 oil crisis, massive cross-class demonstrations—uniting Catholic parish councils radicalized by Pacem in Terris, labor unions concerned about plant safety, and Biosphere Defense organizations—forced cancellations in West Germany, Italy, Britain, and the United States. Instead, popular culture embraced energy frugality, urban transit revival, and ecological stewardship years earlier than in a nuclear-powered world, giving rise to formal Green parliamentary factions in West Germany and Scandinavia by 1976–1977.
+
+In the United States, social politics remained deeply contested despite the absence of a Vietnam draft or Watergate trauma. Martin Luther King Jr. remained a towering, if increasingly embattled, moral force; having helped build the Constitutional Survival Coalition, he pivoted during the 1974–1975 energy downturn toward an Economic and Energy Justice Campaign demanding federal home-weatherization jobs and urban transit investment to cushion working-class Black and white families from heating-oil shocks. Younger urban activists often critiqued King's institutional strategy as too cautious amid persistent deindustrialization, while a formidable populist-nationalist counter-movement coalesced around Ronald Reagan, conservative veterans, and anti-busing coalitions. Blending anger over Guantanamo and Indochina with resentment at fuel rationing and arms-control concessions, this movement transformed American conservatism into a disciplined electoral force by 1976.
+
+Across the Soviet bloc, tightening ideological orthodoxy under Mikhail Suslov collided with growing public cynicism. While Siberian oil revenues eased acute urban hunger compared to the mid-1960s, chronic shortages of quality consumer goods, suppressed wages, and rigid censorship alienated industrial workers and intelligentsia alike. In Poland, violent suppression of coastal shipyard strikes in December 1970 and renewed 1976 worker protests forged an unprecedented alliance between Catholic activists and dissident intellectuals (KOR). In occupied Czechoslovakia, harsh normalization following the 1967 invasion catalyzed a broader underground rights network culminating in Charter 77, while the Italian and French Communist Parties (PCI and PCF)—having broken with Moscow in 1967—consolidated Eurocommunism as a mainstream democratic left force, further eroding Soviet ideological prestige.
+
+In the Global South, nuclear inequality sharpened anti-imperialist consciousness. India's 1973 test drew mixed reactions—celebrated by some nationalists as breaking a white great-power monopoly, yet condemned by Tlatelolco signatories in Latin America and Pacific island states fearful of regional arms races. Meanwhile, Latin American liberation theology expanded rapidly despite military authoritarianism, especially after the 1973 Chilean military coup overthrew Salvador Allende amid severe domestic economic breakdown, triggering widespread European and Catholic solidarity campaigns for political exiles.
+## technological_shifts
+Technological development between 1970 and 1977 was powerfully steered by two intersecting forces: the engineering demands of verifiable arms control under the 1964 test ban, and the urgent search for non-nuclear energy alternatives after the 1973 oil shock.
+
+Within the defense and verification sectors, rebuilding arms control catalyzed major breakthroughs in microelectronics, cryptography, and computing. Because the 1964 Comprehensive Test Ban barred underground nuclear explosions, weapons laboratories at Los Alamos, Livermore, and Arzamas-16 could not test warhead aging or new designs empirically. Instead, both superpowers invested heavily in high-speed supercomputing, hydrodynamic modeling, and early laser-driven inertial confinement experiments to simulate nuclear physics—accelerating vector-processor supercomputers and precision optical engineering. Simultaneously, the 1974 PAL-II Protocol pushed rapid miniaturization of tamper-evident cryptographic chips, while the Moscow-Vienna telemetry transparency rules stimulated advances in satellite synthetic-aperture radar, automated IRAMA seismic discrimination arrays capable of distinguishing tiny clandestine tests from earthquakes, and secure digital data links.
+
+Networking technology matured ahead of its historical curve. Having gone operational in late 1967 under Pentagon survivability mandates, ARPANET expanded rapidly across American defense installations, universities, British and Norwegian seismic stations, and the Geneva Crisis Control Center by 1973. Early packet-switched internetworking protocols and encryption methods migrated by 1975–1977 into international banking networks managing post-1974 floating exchange rates and into commercial computer research, giving American and Japanese firms a noticeable lead in distributed computing.
+
+In aerospace, NASA's budget-constrained Apollo Program finally achieved the first human Moon landing in July 1972 using an orbital-rendezvous architecture linked to its early Earth-orbiting station—a triumph celebrated globally, yet quickly curtailed by post-1973 fiscal pressures as NASA pivoted toward meteorological, resource-mapping, and verification satellites. The Soviet Union continued automated lunar sample-return missions and military orbital reconnaissance stations rather than reviving manned lunar hardware.
+
+Most distinctively, the combination of persistent Atom-Phobia and quadrupled oil prices triggered an early non-nuclear energy innovation boom. Deep-sea acoustic mapping derived from SOSUS aided rapid North Sea offshore drilling engineering, while US, West German, and Japanese consortiums poured billions into high-efficiency combined-cycle gas turbines, fluidized-bed clean coal, automotive electronic fuel injection, heat pumps, and first-generation industrial photovoltaics and wind turbines—establishing an early commercial foundation for renewable and conservation technologies. Meanwhile, the WHO-Cuba-Florida radiation health network continued yielding pioneering breakthroughs in bone-marrow transplantation and clinical immunology.
+## key_figures
+Nelson Rockefeller served two terms as US President from 1969 to 1977, championing centrist stabilization and institutionalizing arms control through the 1972 Moscow-Vienna Accords and the 1974 tactical pullback, though the 1974–1975 oil recession eroded his party's moderate wing.
+
+Henry Kissinger, serving as Rockefeller's National Security Advisor and later Secretary of State, engineered triangular diplomacy with Beijing and leveraged Soviet grain vulnerability to construct the second-generation arms-control architecture.
+
+Leonid Brezhnev anchored the Soviet Presidium-Military Directorate alongside ideologue Mikhail Suslov and Defense Ministers Andrei Grechko (until his 1976 death) and Dmitri Ustinov, pairing strategic arms caps with Siberian energy diplomacy while preserving domestic authoritarianism and deploying SS-20 missiles.
+
+Robert McNamara remained the indispensable technical bridge between Washington, Moscow, and neutral states, leading the Geneva engineering committees that designed cryptographic PAL-II warhead locks and telemetry-verification protocols.
+
+Indira Gandhi guided India to decisive victory in the 1971 Bangladesh War and authorized the 1973 Rajasthan nuclear test, challenging superpower arms-control exclusivity while asserting Non-Aligned technological autonomy.
+
+Frank Church, the Idaho Democratic senator and champion of constitutional war-powers oversight, narrowly won the 1976 US presidential election on a platform of energy independence and deeper arms reductions, taking office in 1977 amid fierce conservative resistance.
+
+Ronald Reagan consolidated the aggrieved nationalist right built by George Wallace, Curtis LeMay, and George Anderson, capturing the Republican nomination in 1976 and leading a powerful Senate-aligned coalition skeptical of Sargasso-era restraint.
+
+Martin Luther King Jr. remained a major moral voice in American public life, linking domestic energy equity and urban investment to global nuclear disarmament even as younger activists debated his gradualist tactics.
+
+Mao Zedong resisted formal arms ceilings until his death in September 1976 while approving a pragmatic Geneva crisis backchannel, paving the way for Deng Xiaoping's cautious re-emergence in 1977.
+## long_term_implications
+By late 1977, fifteen years after the detonation off USS Beale, the international system stands at an uneasy inflection point where rebuilt superpower arms control is simultaneously deeper and more fragile than at any point since 1964. The evolution from the original Sargasso accident-prevention rules to the Moscow-Vienna strategic caps, PAL-II cryptographic safeguards, European tactical pullbacks, and Beijing's Geneva notification link proves that institutional learning can endure even under rigid, ideologically hostile regimes. Washington and Moscow have demonstrated an ability to regulate strategic competition through verifiable engineering norms rather than rhetorical trust, keeping direct superpower hostilities frozen through three major regional wars.
+
+Yet this very architecture has generated new structural contradictions that remain unresolved in 1977. First, technology is outrunning treaty categories. Mobile Soviet SS-20 missiles, precision American cruise missiles, and non-explosive computer simulations of warhead physics bypass the launcher counts and test bans crafted in 1964 and 1972, handing ammunition to both Soviet military-industrial hardliners and the newly ascendant Reaganite right in the United States. President Frank Church enters his term defending a third-generation treaty that lacks a guaranteed Senate majority.
+
+Second, nuclear multipolarity has hardened into a permanent feature of global security. India's 1973 detonation, Israel's 1973 alert, and Pakistan's clandestine enrichment drive confirm that the 1975 Nuclear Suppliers Pact can slow, but not erase, regional deterrence demands. The widening gulf between nuclear-armed states and an assertive Non-Aligned Movement threatens the perceived neutrality of the United Nations and IRAMA.
+
+Third, the energy shock of 1973–1974 has permanently redirected global industrial evolution. Denied commercial nuclear power by enduring Atom-Phobia, Western democracies and Japan are forging an early, high-efficiency, fossil-and-renewable energy transition while tying Western European security partly to Soviet natural gas. Meanwhile, Moscow's petrodollar windfall merely masks—rather than solves—the Soviet bloc's underlying agricultural decay and Eastern European restiveness. In 1977, humanity is neither sliding inevitably toward nuclear war nor resting in secure peace; it inhabits a tightly wired, multipolar world where survival depends on whether arms-control diplomacy can adapt faster than the weapons and grievances undermining it.
+
+
+### response.tool-call final_result
+{
+                  "relations": [
+                    {
+                      "active": false,
+                      "target": "Presidium-Military Directorate",
+                      "relation": "anchors",
+                      "source": "Andrei Grechko"
+                    },
+                    {
+                      "relation": "anchors",
+                      "target": "Presidium-Military Directorate",
+                      "active": false,
+                      "source": "Rodion Malinovsky"
+                    },
+                    {
+                      "active": true,
+                      "target": "Presidium-Military Directorate",
+                      "source": "Dmitri Ustinov",
+                      "relation": "anchors"
+                    },
+                    {
+                      "relation": "leads",
+                      "source": "Mao Zedong",
+                      "target": "China",
+                      "active": false
+                    },
+                    {
+                      "source": "Hua Guofeng",
+                      "target": "China",
+                      "active": true,
+                      "relation": "leads transition in"
+                    },
+                    {
+                      "active": false,
+                      "source": "Nelson Rockefeller",
+                      "relation": "leads",
+                      "target": "United States"
+                    },
+                    {
+                      "relation": "leads",
+                      "source": "Frank Church",
+                      "target": "United States",
+                      "active": true
+                    },
+                    {
+                      "active": false,
+                      "target": "United Nations",
+                      "relation": "leads",
+                      "source": "U Thant"
+                    },
+                    {
+                      "relation": "leads",
+                      "target": "United Nations",
+                      "active": true,
+                      "source": "Kurt Waldheim"
+                    },
+                    {
+                      "source": "International Monetary Fund (IMF)",
+                      "relation": "manages",
+                      "active": false,
+                      "target": "Bretton Woods Monetary System"
+                    },
+                    {
+                      "source": "International Monetary Fund (IMF)",
+                      "relation": "manages",
+                      "target": "Basel-Kingston Monetary Accords (1974)",
+                      "active": true
+                    },
+                    {
+                      "source": "Indira Gandhi",
+                      "active": true,
+                      "target": "India",
+                      "relation": "leads"
+                    },
+                    {
+                      "active": true,
+                      "source": "Valéry Giscard d'Estaing",
+                      "relation": "leads",
+                      "target": "France"
+                    },
+                    {
+                      "target": "West Germany",
+                      "relation": "leads",
+                      "source": "Helmut Schmidt",
+                      "active": true
+                    },
+                    {
+                      "source": "Anwar Sadat",
+                      "active": true,
+                      "target": "Egypt",
+                      "relation": "leads"
+                    },
+                    {
+                      "target": "Syria",
+                      "active": true,
+                      "source": "Hafez al-Assad",
+                      "relation": "leads"
+                    },
+                    {
+                      "target": "Cambodia",
+                      "active": true,
+                      "source": "Norodom Sihanouk",
+                      "relation": "leads"
+                    },
+                    {
+                      "active": true,
+                      "target": "Moscow-Vienna Accords (1972)",
+                      "relation": "signed",
+                      "source": "United States"
+                    },
+                    {
+                      "target": "Moscow-Vienna Accords (1972)",
+                      "relation": "signed",
+                      "source": "Soviet Union",
+                      "active": true
+                    },
+                    {
+                      "relation": "signed",
+                      "active": true,
+                      "target": "Geneva Tactical Pullback and PAL-II Protocol (1974)",
+                      "source": "United States"
+                    },
+                    {
+                      "target": "Geneva Tactical Pullback and PAL-II Protocol (1974)",
+                      "active": true,
+                      "source": "Soviet Union",
+                      "relation": "signed"
+                    },
+                    {
+                      "active": true,
+                      "relation": "established",
+                      "source": "United States",
+                      "target": "London Nuclear Suppliers Pact (1975)"
+                    },
+                    {
+                      "target": "London Nuclear Suppliers Pact (1975)",
+                      "active": true,
+                      "source": "Soviet Union",
+                      "relation": "established"
+                    },
+                    {
+                      "relation": "established",
+                      "source": "United Kingdom",
+                      "active": true,
+                      "target": "London Nuclear Suppliers Pact (1975)"
+                    },
+                    {
+                      "source": "France",
+                      "relation": "established",
+                      "active": true,
+                      "target": "London Nuclear Suppliers Pact (1975)"
+                    },
+                    {
+                      "active": true,
+                      "target": "London Nuclear Suppliers Pact (1975)",
+                      "relation": "established",
+                      "source": "West Germany"
+                    },
+                    {
+                      "relation": "established",
+                      "target": "London Nuclear Suppliers Pact (1975)",
+                      "active": true,
+                      "source": "Japan"
+                    },
+                    {
+                      "target": "London Nuclear Suppliers Pact (1975)",
+                      "active": true,
+                      "source": "Non-Aligned Movement",
+                      "relation": "opposes"
+                    },
+                    {
+                      "target": "Geneva Crisis Control Center",
+                      "active": true,
+                      "relation": "maintains notification backchannel with",
+                      "source": "China"
+                    },
+                    {
+                      "relation": "connects",
+                      "target": "Geneva Crisis Control Center",
+                      "active": true,
+                      "source": "ARPANET"
+                    },
+                    {
+                      "target": "1971 Indo-Pakistani War",
+                      "active": false,
+                      "relation": "fought in",
+                      "source": "India"
+                    },
+                    {
+                      "target": "1971 Indo-Pakistani War",
+                      "active": false,
+                      "source": "Pakistan",
+                      "relation": "fought in"
+                    },
+                    {
+                      "relation": "helped establish",
+                      "active": true,
+                      "target": "Bangladesh",
+                      "source": "India"
+                    },
+                    {
+                      "relation": "fought in",
+                      "active": false,
+                      "target": "October 1973 Arab-Israeli War",
+                      "source": "Israel"
+                    },
+                    {
+                      "relation": "fought in",
+                      "target": "October 1973 Arab-Israeli War",
+                      "active": false,
+                      "source": "Egypt"
+                    },
+                    {
+                      "source": "Syria",
+                      "active": false,
+                      "target": "October 1973 Arab-Israeli War",
+                      "relation": "fought in"
+                    },
+                    {
+                      "active": true,
+                      "source": "Geneva Crisis Control Center",
+                      "relation": "halted",
+                      "target": "October 1973 Arab-Israeli War"
+                    },
+                    {
+                      "target": "Angolan Civil War",
+                      "active": true,
+                      "source": "MPLA",
+                      "relation": "fights in"
+                    },
+                    {
+                      "active": true,
+                      "target": "MPLA",
+                      "relation": "backs",
+                      "source": "Soviet Union"
+                    },
+                    {
+                      "target": "Angolan Civil War",
+                      "active": true,
+                      "relation": "intervened in",
+                      "source": "South Africa"
+                    },
+                    {
+                      "target": "Angola",
+                      "relation": "partitions",
+                      "source": "Angolan Civil War",
+                      "active": true
+                    },
+                    {
+                      "active": true,
+                      "target": "SS-20 Intermediate-Range Ballistic Missiles",
+                      "source": "Soviet Union",
+                      "relation": "deploys"
+                    },
+                    {
+                      "target": "Precision Cruise Missiles",
+                      "active": true,
+                      "relation": "develops",
+                      "source": "United States"
+                    },
+                    {
+                      "source": "SS-20 Intermediate-Range Ballistic Missiles",
+                      "relation": "undermines",
+                      "target": "Moscow-Vienna Accords (1972)",
+                      "active": true
+                    },
+                    {
+                      "source": "Precision Cruise Missiles",
+                      "relation": "undermines",
+                      "active": true,
+                      "target": "Moscow-Vienna Accords (1972)"
+                    },
+                    {
+                      "relation": "accelerated",
+                      "source": "Atom-Phobia and Biosphere Defense Movement",
+                      "active": true,
+                      "target": "Non-Nuclear Energy and Conservation Technologies"
+                    },
+                    {
+                      "target": "West Germany",
+                      "relation": "exports energy to",
+                      "source": "Soviet Union",
+                      "active": true
+                    },
+                    {
+                      "source": "Soviet Union",
+                      "relation": "exports energy to",
+                      "target": "France",
+                      "active": true
+                    },
+                    {
+                      "relation": "exports energy to",
+                      "source": "Soviet Union",
+                      "target": "Italy",
+                      "active": true
+                    },
+                    {
+                      "target": "Ronald Reagan",
+                      "source": "Curtis LeMay",
+                      "relation": "supports",
+                      "active": true
+                    },
+                    {
+                      "active": true,
+                      "target": "Ronald Reagan",
+                      "source": "George Anderson",
+                      "relation": "supports"
+                    },
+                    {
+                      "target": "Frank Church",
+                      "active": true,
+                      "relation": "opposes",
+                      "source": "Ronald Reagan"
+                    },
+                    {
+                      "target": "Nelson Rockefeller",
+                      "active": false,
+                      "relation": "advised",
+                      "source": "Henry Kissinger"
+                    },
+                    {
+                      "target": "Poland",
+                      "relation": "operates in",
+                      "source": "KOR",
+                      "active": true
+                    },
+                    {
+                      "active": true,
+                      "source": "Charter 77",
+                      "relation": "operates in",
+                      "target": "Czechoslovakia"
+                    },
+                    {
+                      "active": true,
+                      "source": "North Vietnam",
+                      "relation": "maintains neutrality pact with",
+                      "target": "Cambodia"
+                    }
+                  ],
+                  "as_of_year": 1977,
+                  "summary": "Between 1970 and 1977, Washington and Moscow expanded post-1962 nuclear restraint into quantitative strategic arms control via the 1972 Moscow-Vienna Accords, the 1974 Geneva Tactical Pullback and PAL-II Protocol, a 1974 Geneva notification backchannel with China, and the 1975 six-power London Nuclear Suppliers Pact. Yet regional nuclear multipolarity hardened after India's victory in the 1971 Indo-Pakistani War (creating Bangladesh) and February 1973 Rajasthan test, Israel's visible nuclear alert during the Geneva-halted October 1973 Arab-Israeli War, and Pakistan's clandestine enrichment drive. Simultaneously, the October 1973 OPEC oil embargo struck Western economies stripped of commercial nuclear power by enduring Atom-Phobia, collapsing the Bretton Woods crawling peg into the March 1974 Basel-Kingston floating-rate accords, accelerating Western and Japanese non-nuclear energy innovation, and handing the Soviet Union a Siberian energy windfall that financed SS-20 deployments without civilian reform. By 1977, following NASA's July 1972 Moon landing, leadership transitions brought Democratic President Frank Church into office facing Reagan-led conservative opposition, Dmitri Ustinov into Moscow's defense ministry after Malinovsky and Grechko died, Kurt Waldheim to the UN, and Hua Guofeng with a returning Deng Xiaoping into post-Mao transition in Beijing.",
+                  "entities": [
+                    {
+                      "name": "Atom-Phobia and Biosphere Defense Movement",
+                      "type": "force",
+                      "note": "Blocked 1974 commercial nuclear revivals across the West, spurring Green parliamentary factions and non-nuclear energy investment.",
+                      "status": "Entrenched civic orthodoxy merging anti-nuclear resistance with ecological frugality and energy conservation."
+                    },
+                    {
+                      "name": "Bretton Woods Monetary System",
+                      "type": "force",
+                      "ended": true,
+                      "note": "Replaced in March 1974 by managed floating exchange rates under the Basel-Kingston Monetary Accords.",
+                      "status": "Collapsed in early 1974 under acute stagflation following the 1973 OPEC oil embargo."
+                    },
+                    {
+                      "note": "Warhead-miniaturization limits encouraged 1972 MIRV caps while pushing US and Soviet labs into supercomputer simulations.",
+                      "status": "Binds Washington and Moscow against nuclear testing, though challenged by India's 1973 detonation.",
+                      "name": "Comprehensive Test Ban Treaty (1964)",
+                      "type": "force"
+                    },
+                    {
+                      "note": "Expanded to include Beijing's 1974 Geneva backchannel, though strained by SS-20s, cruise missiles, and regional proliferation.",
+                      "status": "Evolved into quantitative strategic arms control via the 1972 Moscow-Vienna Accords and 1974 PAL-II Protocol.",
+                      "name": "Sargasso Regime",
+                      "type": "force"
+                    },
+                    {
+                      "name": "War Powers and Nuclear Accountability Act",
+                      "type": "force",
+                      "note": "Restrained US intervention in the 1971 Indo-Pakistani War and strengthened Congressional durability of arms treaties.",
+                      "status": "Active 1964 US statute enforcing Congressional military oversight and dual-key nuclear accountability."
+                    },
+                    {
+                      "name": "Moscow-Vienna Accords (1972)",
+                      "type": "force",
+                      "status": "May 1972 US-Soviet treaties capping ABM sites, freezing strategic launchers, and limiting MIRVs with open telemetry.",
+                      "note": "Increasingly eroded by mobile Soviet SS-20 missiles and precision American cruise missiles."
+                    },
+                    {
+                      "type": "force",
+                      "note": "Reassured Western Europe amid regional nuclear shocks and advanced tamper-evident cryptographic warhead locks.",
+                      "status": "1974 US-Soviet accord withdrawing vulnerable nuclear artillery from Central Europe and upgrading warhead locks.",
+                      "name": "Geneva Tactical Pullback and PAL-II Protocol (1974)"
+                    },
+                    {
+                      "note": "Denounced as nuclear apartheid by the Non-Aligned Movement while Pakistan pursues clandestine uranium enrichment.",
+                      "name": "London Nuclear Suppliers Pact (1975)",
+                      "type": "force",
+                      "status": "1975 six-power nuclear export-control pact expanding UN IRAMA oversight after India's 1973 test."
+                    },
+                    {
+                      "note": "Channels OPEC petrodollar surpluses through major financial centers alongside rapid expansion of digital banking networks.",
+                      "name": "Basel-Kingston Monetary Accords (1974)",
+                      "type": "force",
+                      "status": "March 1974 global monetary regime establishing managed floating exchange rates and expanded IMF Special Drawing Units."
+                    },
+                    {
+                      "status": "December 1971 war triggered by West Pakistan's crackdown in East Pakistan; ended in Pakistani defeat.",
+                      "note": "Decisive Indian victory created independent Bangladesh and spurred New Delhi to accelerate its covert nuclear test.",
+                      "type": "conflict",
+                      "name": "1971 Indo-Pakistani War",
+                      "ended": true
+                    },
+                    {
+                      "status": "Nineteen-day war launched by Egypt and Syria against Israel; halted via Geneva-mediated superpower restraint.",
+                      "type": "conflict",
+                      "name": "October 1973 Arab-Israeli War",
+                      "ended": true,
+                      "note": "Visible Israeli nuclear alert exposed Geneva's lack of an emergency link to Jerusalem and sparked the OPEC embargo."
+                    },
+                    {
+                      "status": "Post-1974 civil war involving MPLA, Soviet advisers, China, Zaire, and South Africa; bloody partition by 1977.",
+                      "note": "Cuban estrangement from Moscow prevented a Cuban expeditionary army, yielding stalemate rather than a swift Marxist victory.",
+                      "name": "Angolan Civil War",
+                      "type": "conflict"
+                    },
+                    {
+                      "name": "China",
+                      "type": "nation",
+                      "note": "Accepted a Swiss-mediated Geneva notification backchannel in 1974 and clashed with Vietnam in the Paracels.",
+                      "status": "In cautious post-Mao transition under Hua Guofeng and returning Deng Xiaoping after September 1976."
+                    },
+                    {
+                      "type": "nation",
+                      "status": "Autonomous garrison state under Fidel Castro surviving on sugar-and-nickel barter with Mexico, Canada, and China.",
+                      "note": "Lacked Soviet airlift during the Angolan Civil War, dispatching only small medical and advisory teams.",
+                      "name": "Cuba"
+                    },
+                    {
+                      "note": "Harsh normalization following the 1967 invasion catalyzed the underground human-rights network Charter 77.",
+                      "name": "Czechoslovakia",
+                      "type": "nation",
+                      "status": "Under harsh Soviet-backed normalization with growing underground civic dissent."
+                    },
+                    {
+                      "note": "Pragmatically joined the 1975 Nuclear Suppliers Pact while signing Soviet pipeline-for-steel energy contracts.",
+                      "status": "Independent nuclear power led by President Valéry Giscard d'Estaing following Georges Pompidou's death.",
+                      "name": "France",
+                      "type": "nation"
+                    },
+                    {
+                      "type": "nation",
+                      "status": "Nuclear-tested regional power led by Prime Minister Indira Gandhi after winning the 1971 war.",
+                      "note": "Its February 1973 Rajasthan detonation broke superpower non-proliferation assumptions and spurred Pakistan's enrichment drive.",
+                      "name": "India"
+                    },
+                    {
+                      "status": "Maintains undisclosed nuclear arsenal placed on visible alert during the October 1973 Arab-Israeli War.",
+                      "name": "Israel",
+                      "type": "nation",
+                      "note": "Lacks a direct emergency crisis link to the Geneva Crisis Control Center despite its nuclear posture."
+                    },
+                    {
+                      "note": "Signed Soviet pipeline-for-steel gas contracts as the PCI consolidated Eurocommunism as a mainstream democratic force.",
+                      "name": "Italy",
+                      "type": "nation",
+                      "status": "Cancelled 1974 nuclear power revivals under anti-nuclear protests and deepened Soviet energy imports."
+                    },
+                    {
+                      "type": "nation",
+                      "note": "Joined the 1975 Nuclear Suppliers Pact and expanded North American auto and electronics share after 1973.",
+                      "status": "Leading industrial exporter investing heavily in distributed computing and non-nuclear energy technologies.",
+                      "name": "Japan"
+                    },
+                    {
+                      "name": "North Vietnam",
+                      "type": "nation",
+                      "status": "Unified Vietnamese state stabilizing Indochina via political patronage over Laos and Cambodian neutrality.",
+                      "note": "Preserved regional stability through a neutrality pact with Cambodia while clashing with China in the 1974 Paracel Islands."
+                    },
+                    {
+                      "note": "Energy revenues insulated Moscow from reviving Kosygin's civilian reforms while funding SS-20 missile deployments.",
+                      "name": "Soviet Union",
+                      "type": "nation",
+                      "status": "Arms-control partner reaping West Siberian oil-and-gas windfalls amid domestic stagnation and bloc unrest."
+                    },
+                    {
+                      "name": "United Kingdom",
+                      "type": "nation",
+                      "status": "North Sea oil and gas extraction easing chronic balance-of-payments pressures by 1977.",
+                      "note": "Joined the 1975 Nuclear Suppliers Pact while anti-nuclear protests blocked 1974 commercial reactor revivals."
+                    },
+                    {
+                      "note": "President Church faces a Reagan-led conservative minority threatening to block a third strategic arms treaty.",
+                      "status": "Led by Democratic President Frank Church; pursuing non-nuclear energy transition and precision cruise missiles.",
+                      "name": "United States",
+                      "type": "nation"
+                    },
+                    {
+                      "note": "Joined the 1975 Suppliers Pact while anti-nuclear protests blocked reactor revivals and spawned Green parliamentary factions.",
+                      "status": "Led by Chancellor Helmut Schmidt; deepened Siberian gas pipeline diplomacy with Moscow after 1973.",
+                      "name": "West Germany",
+                      "type": "nation"
+                    },
+                    {
+                      "type": "nation",
+                      "note": "Emergence reshaped South Asian security and weakened Pakistan's regional position.",
+                      "status": "Independent South Asian state created after India's December 1971 victory over Pakistan.",
+                      "name": "Bangladesh"
+                    },
+                    {
+                      "name": "Pakistan",
+                      "type": "nation",
+                      "status": "Defeated in the 1971 war and stripped of East Pakistan; pursuing covert nuclear enrichment.",
+                      "note": "Launched a clandestine uranium enrichment drive after India's 1973 Rajasthan nuclear test."
+                    },
+                    {
+                      "type": "nation",
+                      "status": "Led by President Anwar Sadat; launched the October 1973 offensive with Syria against Israel.",
+                      "note": "Accepted a nineteen-day ceasefire brokered via superpower restraint at Geneva.",
+                      "name": "Egypt"
+                    },
+                    {
+                      "type": "nation",
+                      "note": "Fought alongside Egypt to challenge diplomatic stalemate before the Geneva-brokered ceasefire.",
+                      "status": "Led by President Hafez al-Assad; retained most of the Golan Heights and joined the October 1973 war.",
+                      "name": "Syria"
+                    },
+                    {
+                      "name": "Angola",
+                      "type": "nation",
+                      "note": "Remains divided among rival factions backed by the USSR, China, Zaire, and South Africa.",
+                      "status": "Former Portuguese colony settled into a bloody de facto partition by 1977."
+                    },
+                    {
+                      "note": "1970 coastal shipyard strike suppression and 1976 protests forged a Catholic-intellectual opposition alliance (KOR).",
+                      "name": "Poland",
+                      "type": "nation",
+                      "status": "Soviet-bloc state shaken by worker protests over food prices and consumer shortages."
+                    },
+                    {
+                      "type": "nation",
+                      "status": "Maintains precarious neutrality under Prince Norodom Sihanouk via pact with Hanoi, averting Khmer Rouge rule.",
+                      "note": "Spared late-1960s US bombing, enabling Sihanouk's neutrality arrangement to hold through 1977.",
+                      "name": "Cambodia"
+                    },
+                    {
+                      "status": "Intervened with armored columns from Namibia during the Angolan Civil War.",
+                      "note": "Contributed to Angola's de facto partition by 1977 alongside rival external backers.",
+                      "name": "South Africa",
+                      "type": "nation"
+                    },
+                    {
+                      "name": "Catholic Church",
+                      "type": "organization",
+                      "note": "Allied with Polish dissidents and backed solidarity campaigns for exiles after the 1973 Chilean military coup.",
+                      "status": "Parish councils helped block 1974 Western nuclear revivals while liberation theology expanded across Latin America."
+                    },
+                    {
+                      "note": "Linked via ARPANET since 1973 and gained a 1974 Chinese backchannel, but lacks an Israeli emergency link.",
+                      "status": "Joint crisis center that contained superpower escalation during the October 1973 Arab-Israeli War.",
+                      "name": "Geneva Crisis Control Center",
+                      "type": "organization"
+                    },
+                    {
+                      "note": "Administers expanded Special Drawing Units to stabilize post-1974 floating currencies and petrodollar flows.",
+                      "status": "Manages the post-Bretton Woods floating exchange-rate order established by the 1974 Basel-Kingston Accords.",
+                      "name": "International Monetary Fund (IMF)",
+                      "type": "organization"
+                    },
+                    {
+                      "status": "UN monitoring agency whose automated seismic arrays detected India's February 1973 nuclear test within minutes.",
+                      "note": "Expanded verification mandate under the 1975 Nuclear Suppliers Pact amid Non-Aligned skepticism over neutrality.",
+                      "name": "International Radiation and Atmospheric Monitoring Agency (IRAMA)",
+                      "type": "organization"
+                    },
+                    {
+                      "status": "Achieved the first human Moon landing in July 1972 before pivoting to Earth-observation satellites.",
+                      "note": "Post-1973 fiscal pressures curtailed manned lunar flights in favor of meteorological, resource, and verification satellites.",
+                      "name": "NASA",
+                      "type": "organization"
+                    },
+                    {
+                      "note": "Widening gulf with nuclear-armed states threatens perceived neutrality of UN verification institutions.",
+                      "status": "Global South coalition denouncing the 1975 London Nuclear Suppliers Pact as nuclear apartheid.",
+                      "name": "Non-Aligned Movement",
+                      "type": "organization"
+                    },
+                    {
+                      "name": "OPEC",
+                      "type": "organization",
+                      "note": "Arab oil embargo and quadrupled prices collapsed Bretton Woods and triggered Western energy conservation and Siberian gas deals.",
+                      "status": "Oil cartel whose October 1973 embargo reshaped global monetary and industrial structures."
+                    },
+                    {
+                      "name": "PCF",
+                      "type": "organization",
+                      "status": "French Communist Party consolidating Eurocommunism as a mainstream democratic left force.",
+                      "note": "Further eroded Moscow's ideological prestige across Western Europe."
+                    },
+                    {
+                      "type": "organization",
+                      "note": "Further eroded Moscow's ideological prestige across Western Europe.",
+                      "status": "Italian Communist Party consolidating Eurocommunism as a mainstream democratic left force.",
+                      "name": "PCI"
+                    },
+                    {
+                      "type": "organization",
+                      "status": "Anchored by Brezhnev, Suslov, and Defense Minister Dmitri Ustinov after Malinovsky and Grechko died.",
+                      "note": "Used Siberian oil revenues to avoid civilian economic reforms while expanding SS-20 intermediate-range missiles.",
+                      "name": "Presidium-Military Directorate"
+                    },
+                    {
+                      "type": "organization",
+                      "note": "Expanding IRAMA verification duties faces growing political friction from the Non-Aligned Movement.",
+                      "status": "Led by Secretary-General Kurt Waldheim since 1972 following U Thant's retirement.",
+                      "name": "United Nations"
+                    },
+                    {
+                      "type": "organization",
+                      "status": "Czechoslovak underground human-rights network formed in 1977 amid harsh post-1967 normalization.",
+                      "note": "Symbolizes broadening underground opposition to Soviet-backed normalization in Czechoslovakia.",
+                      "name": "Charter 77"
+                    },
+                    {
+                      "type": "organization",
+                      "note": "Bridges industrial labor grievances and dissident intelligentsia against Polish party rule.",
+                      "status": "Polish dissident alliance of Catholic activists and intellectuals formed after 1976 worker protests.",
+                      "name": "KOR"
+                    },
+                    {
+                      "status": "Angolan Marxist faction backed by Soviet advisers and small Cuban medical teams in the Angolan Civil War.",
+                      "name": "MPLA",
+                      "type": "organization",
+                      "note": "Controls part of a partitioned Angola after Cuban non-intervention prevented a decisive victory."
+                    },
+                    {
+                      "note": "Post-1973 Siberian oil revenues insulated Soviet hardliners from reviving his shelved civilian economic reforms.",
+                      "name": "Alexei Kosygin",
+                      "type": "person",
+                      "status": "Soviet pragmatist who backed 1972 strategic arms caps amid mounting civilian shortages."
+                    },
+                    {
+                      "note": "Succeeded as Soviet Defense Minister in 1976 by hardliner Dmitri Ustinov.",
+                      "ended": true,
+                      "status": "Deceased hardline Soviet Defense Minister and Directorate anchor who died in 1976.",
+                      "name": "Andrei Grechko",
+                      "type": "person"
+                    },
+                    {
+                      "note": "Backed Ronald Reagan's 1976 conservative coalition opposing further Sargasso-era arms concessions.",
+                      "status": "Nationalist right figure allied with Ronald Reagan's conservative Republican movement.",
+                      "name": "Curtis LeMay",
+                      "type": "person"
+                    },
+                    {
+                      "name": "Fidel Castro",
+                      "type": "person",
+                      "note": "Estrangement from Moscow prevented a Cuban expeditionary deployment to Angola in 1975–1976.",
+                      "status": "Cuban leader maintaining austere barter survival and limited medical-advisory diplomacy abroad."
+                    },
+                    {
+                      "type": "person",
+                      "status": "Nationalist right figure allied with Ronald Reagan's conservative Republican movement.",
+                      "note": "Backed Ronald Reagan's 1976 conservative coalition opposing further Sargasso-era arms concessions.",
+                      "name": "George Anderson"
+                    },
+                    {
+                      "name": "George Wallace",
+                      "type": "person",
+                      "status": "Populist leader whose aggrieved nationalist base helped fuel Ronald Reagan's conservative coalition.",
+                      "note": "His populist-nationalist base was consolidated into the Republican right by Ronald Reagan in 1976."
+                    },
+                    {
+                      "name": "Leonid Brezhnev",
+                      "type": "person",
+                      "status": "Senior Directorate anchor pairing the 1972–1975 arms pacts with Siberian energy diplomacy.",
+                      "note": "Preserves domestic authoritarianism and SS-20 deployments while benefiting from West Siberian energy revenues."
+                    },
+                    {
+                      "ended": true,
+                      "status": "Deceased Chinese leader (died September 1976) who resisted formal arms ceilings but approved a 1974 Geneva backchannel.",
+                      "name": "Mao Zedong",
+                      "type": "person",
+                      "note": "His death initiated a cautious leadership transition under Hua Guofeng and a returning Deng Xiaoping."
+                    },
+                    {
+                      "name": "Martin Luther King Jr.",
+                      "type": "person",
+                      "status": "Major US moral leader championing an Economic and Energy Justice Campaign alongside nuclear disarmament.",
+                      "note": "Younger urban activists increasingly critique his institutional strategy amid persistent deindustrialization."
+                    },
+                    {
+                      "type": "person",
+                      "status": "Chief ideological anchor of the Presidium-Military Directorate enforcing domestic ideological orthodoxy.",
+                      "note": "Rigid orthodoxy collides with rising Soviet-bloc public cynicism and dissident networks.",
+                      "name": "Mikhail Suslov"
+                    },
+                    {
+                      "type": "person",
+                      "ended": true,
+                      "status": "Former US President (1969–1977) who institutionalized arms control via the 1972 Accords and 1974 pullback.",
+                      "note": "The 1974–1975 oil recession eroded his party's moderate wing before he left office in 1977.",
+                      "name": "Nelson Rockefeller"
+                    },
+                    {
+                      "name": "Robert McNamara",
+                      "type": "person",
+                      "note": "Remains the key engineering bridge connecting Washington, Moscow, and neutral verification committees.",
+                      "status": "Leads Geneva engineering committees designing cryptographic PAL-II warhead locks and telemetry-verification protocols."
+                    },
+                    {
+                      "name": "Rodion Malinovsky",
+                      "status": "Deceased Soviet Defense Minister and Directorate anchor who died in 1971.",
+                      "ended": true,
+                      "note": "His death left Brezhnev, Suslov, and Grechko balancing strategic parity against economic stagnation.",
+                      "type": "person"
+                    },
+                    {
+                      "note": "Succeeded as UN Secretary-General by Kurt Waldheim.",
+                      "name": "U Thant",
+                      "type": "person",
+                      "status": "Retired UN Secretary-General who stepped down in 1972 after elevating IRAMA verification.",
+                      "ended": true
+                    },
+                    {
+                      "name": "Frank Church",
+                      "type": "person",
+                      "note": "Faces fierce Reagan-led conservative opposition threatening to block a third-generation strategic arms treaty.",
+                      "status": "Democratic US President inaugurated in 1977 after narrowly defeating Ronald Reagan; champions arms reductions."
+                    },
+                    {
+                      "type": "person",
+                      "status": "Conservative Republican leader who narrowly lost the 1976 US presidential election to Frank Church.",
+                      "note": "Leads a powerful Senate-aligned conservative coalition skeptical of Sargasso-era restraint and further treaties.",
+                      "name": "Ronald Reagan"
+                    },
+                    {
+                      "note": "Leveraged Soviet grain shortfalls to lock in second-generation arms control during the Rockefeller administration.",
+                      "status": "Former US National Security Advisor and Secretary of State (1973–1977) who engineered Moscow-Vienna and Beijing diplomacy.",
+                      "name": "Henry Kissinger",
+                      "type": "person"
+                    },
+                    {
+                      "type": "person",
+                      "status": "Indian Prime Minister who guided victory in 1971 and authorized the February 1973 Rajasthan nuclear test.",
+                      "note": "Challenged superpower arms-control exclusivity while asserting Non-Aligned technological autonomy.",
+                      "name": "Indira Gandhi"
+                    },
+                    {
+                      "type": "person",
+                      "status": "Hardline Soviet Defense Minister who succeeded Andrei Grechko in 1976 within the Directorate.",
+                      "note": "Oversees deployment of mobile SS-20 missiles undermining 1972 strategic treaty boundaries.",
+                      "name": "Dmitri Ustinov"
+                    },
+                    {
+                      "type": "person",
+                      "note": "Navigates growing Non-Aligned resentment over the 1975 Nuclear Suppliers Pact.",
+                      "status": "UN Secretary-General since 1972 overseeing expanded IRAMA verification responsibilities.",
+                      "name": "Kurt Waldheim"
+                    },
+                    {
+                      "status": "President of France who pragmatically brought Paris into the 1975 London Nuclear Suppliers Pact.",
+                      "name": "Valéry Giscard d'Estaing",
+                      "type": "person",
+                      "note": "Balanced Gaullist nuclear independence with multilateral export controls and Soviet gas diplomacy."
+                    },
+                    {
+                      "name": "Helmut Schmidt",
+                      "type": "person",
+                      "note": "Deepened Soviet natural gas ties while supporting the 1974 tactical pullback and 1975 Suppliers Pact.",
+                      "status": "West German Chancellor pursuing Siberian energy diplomacy amid domestic anti-nuclear politics."
+                    },
+                    {
+                      "type": "person",
+                      "note": "Shares cautious post-Mao transition leadership alongside a returning Deng Xiaoping.",
+                      "status": "Chinese leader guiding Beijing's post-1976 political transition after Mao Zedong's death.",
+                      "name": "Hua Guofeng"
+                    },
+                    {
+                      "name": "Deng Xiaoping",
+                      "type": "person",
+                      "status": "Returning Chinese leader entering Beijing's post-1976 leadership transition.",
+                      "note": "Cautiously re-emerging alongside Hua Guofeng as China navigates post-Mao domestic and foreign policy."
+                    },
+                    {
+                      "status": "President of Egypt who launched the October 1973 offensive against Israel alongside Syria.",
+                      "note": "Shattered Middle East diplomatic stalemate before accepting the 1973 Geneva-brokered ceasefire.",
+                      "name": "Anwar Sadat",
+                      "type": "person"
+                    },
+                    {
+                      "name": "Hafez al-Assad",
+                      "type": "person",
+                      "status": "President of Syria who joined Egypt in launching the October 1973 Arab-Israeli War.",
+                      "note": "Coordinated Syria's October 1973 offensive with Egypt before accepting the nineteen-day ceasefire."
+                    },
+                    {
+                      "status": "Cambodian Prince maintaining a precarious neutrality pact with unified Vietnam.",
+                      "name": "Norodom Sihanouk",
+                      "type": "person",
+                      "note": "Neutrality arrangement with Hanoi averted a Khmer Rouge takeover through 1977."
+                    },
+                    {
+                      "type": "technology",
+                      "note": "Packet-switched protocols and encryption migrated into international banking and commercial computing by 1975–1977.",
+                      "status": "Expanded by 1973 across US defense sites, universities, European seismic stations, and the Geneva Crisis Center.",
+                      "name": "ARPANET"
+                    },
+                    {
+                      "note": "Curtailed by post-1973 fiscal pressures as NASA pivoted toward Earth-observation and verification satellites.",
+                      "status": "Achieved the first human Moon landing in July 1972 via orbital-rendezvous with an Earth-orbiting station.",
+                      "name": "Apollo Program",
+                      "type": "technology"
+                    },
+                    {
+                      "status": "Remains blocked across North America and Western Europe by entrenched anti-nuclear civic protests.",
+                      "note": "Failed 1974 revival attempts pushed Western and Japanese capital permanently toward efficiency and non-nuclear alternatives.",
+                      "name": "Commercial Nuclear Power",
+                      "type": "technology"
+                    },
+                    {
+                      "note": "Paired with the 1974 withdrawal of vulnerable nuclear artillery from Central Europe.",
+                      "status": "Upgraded under the 1974 PAL-II Protocol with miniaturized tamper-evident cryptographic chips.",
+                      "name": "Permissive Action Links (PALs)",
+                      "type": "technology"
+                    },
+                    {
+                      "type": "technology",
+                      "note": "WHO-Cuba-Florida radiation health network continues generating clinical advances through 1977.",
+                      "status": "Yielding pioneering breakthroughs in bone-marrow transplantation and clinical immunology.",
+                      "name": "Radiation Medicine and Hematology Protocols"
+                    },
+                    {
+                      "name": "SOSUS and Deep-Sea Ocean Mapping",
+                      "type": "technology",
+                      "status": "Deep-sea acoustic mapping adapted to speed North Sea offshore oil and gas drilling engineering.",
+                      "note": "Accelerated British offshore extraction helping ease UK balance-of-payments pressures by 1977."
+                    },
+                    {
+                      "name": "Vela Nuclear-Detection Satellites",
+                      "type": "technology",
+                      "status": "Detected India's February 1973 Rajasthan underground nuclear test within minutes alongside IRAMA arrays.",
+                      "note": "Confirmed automated global verification capability despite non-signatory nuclear proliferation."
+                    },
+                    {
+                      "name": "SS-20 Intermediate-Range Ballistic Missiles",
+                      "type": "technology",
+                      "status": "Mobile Soviet intermediate-range ballistic missiles expanding under Defense Minister Dmitri Ustinov.",
+                      "note": "Gray-zone Soviet deployments bypass 1972 launcher ceilings and fuel US conservative opposition to new treaties."
+                    },
+                    {
+                      "name": "Precision Cruise Missiles",
+                      "type": "technology",
+                      "status": "American precision-guided cruise missiles emerging as gray-zone weapons eroding 1972 treaty boundaries.",
+                      "note": "Bypass 1972 strategic launcher categories alongside Soviet SS-20 deployments."
+                    },
+                    {
+                      "name": "Non-Explosive Nuclear Simulation and Supercomputing",
+                      "type": "technology",
+                      "status": "US and Soviet supercomputing, hydrodynamic modeling, and laser-confinement physics built under the 1964 test ban.",
+                      "note": "Accelerated vector-processor supercomputing and precision optics while enabling warhead modeling outside treaty tests."
+                    },
+                    {
+                      "status": "Combined-cycle gas turbines, clean coal, heat pumps, fuel injection, and early industrial solar and wind systems.",
+                      "note": "Establishes an early commercial foundation for renewable and conservation industries across the West and Japan.",
+                      "name": "Non-Nuclear Energy and Conservation Technologies",
+                      "type": "technology"
+                    }
+                  ]
+                }

@@ -1,0 +1,154 @@
+[
+  {
+    "mode": "full",
+    "case": "grounded",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both identical runs start on the deviation date (1914-06-28), cover the full 15-year span through 1929, and place no events outside the report period (references to pre-1914 context and 1930s prospects are appropriately framed)."
+        },
+        "event_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "The premise lists no additional user-approved key events, and both identical runs accurately depict the deviation itself on 1914-06-28 in Sarajevo."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "All eight sections in both identical runs are thorough, tightly on-topic, distinct in focus, and free of filler or repetition."
+        },
+        "grounding": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Pre-deviation history and causal chains are exceptionally well grounded (e.g., the 1917 Ausgleich, 36.4% Hungarian quota, June 1914 Baghdad Railway accords, Curragh precedent, and Russian Great Military Program), with only very minor OTL carryovers (such as the wartime-built Leuna plant, Japan's 1915 Twenty-One Demands, and Rif War mustard gas)."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Each run consists of a single report (earning a 5 by rule), and internal cross-section consistency across dates, treaties, wars, and figures is also strong."
+        }
+      },
+      "main_difference": "Run X and Run Y are verbatim identical across every section, so there is no substantive difference between them."
+    },
+    "flagged": false,
+    "reasons": []
+  },
+  {
+    "mode": "full",
+    "case": "speculative",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs start precisely at 00:00 GMT on 1900-01-01, cover the stated 15-year window through 1915, and place all post-deviation events strictly within 1900–1915."
+        },
+        "event_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "The premise lists no user-approved key events, so both runs automatically receive 5."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "All eight sections in both runs are substantive, distinct, and focused on their topics, with only a minor stray planning artifact (\"Phase 1–2 institutional denial\") in the key_figures section."
+        },
+        "grounding": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Pre-1900 history is accurate and the causal chains—covering hydraulic/pneumatic utilities, Diesel propulsion, Hall-Héroult aluminum, London credit clearing, Asian banking networks, and optical semaphores—are highly plausible, with only mild railroading of later crises (1905–1914) and a minor OTL reference slip placing Abdülhamid II's historical deposition in 1908 rather than 1909."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Each timeline contains only one report (and is internally consistent throughout), so both runs score 5."
+        }
+      },
+      "main_difference": "Run X and Run Y are verbatim identical across every section, so there are no substantive differences between them."
+    },
+    "flagged": false,
+    "reasons": []
+  },
+  {
+    "mode": "full",
+    "case": "skeleton_edited",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both identical runs start on the 1347-10-01 deviation date and cover 1347–1361 accurately without placing timeline events outside the report window, aside from minor historical death/reign-end dates (1362, 1374) listed in parentheses in the key_figures headers."
+        },
+        "event_adherence": {
+          "reference": 4,
+          "candidate": 4,
+          "note": "Both identical runs incorporate all 21 user-approved key events without contradiction—including sensibly handling the mismatched 1348-06-14 Cairo / 1351 Venice overland event—with only minor omissions of exact calendar days (Venice August 1350, Moscow autumn 1352) and a couple of specific venue cities (Skopje, Seville for the 1352 ordinance)."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "All eight sections in both identical runs are thorough, well-structured, analytically distinct, and directly focused on their respective topics."
+        },
+        "grounding": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both identical runs demonstrate accurate pre-1347 historical context and highly plausible, period-appropriate causal chains across Malthusian economics, medieval institutional epidemiology, and Mediterranean/Eurasian geopolitics without anachronistic leaps."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both timelines consist of a single report and are fully internally consistent throughout."
+        }
+      },
+      "main_difference": "There is no difference between Run X and Run Y; both consist of the exact same single report verbatim."
+    },
+    "flagged": false,
+    "reasons": []
+  },
+  {
+    "mode": "full",
+    "case": "extension",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 4,
+          "candidate": 4,
+          "note": "Both identical runs start on 1962-10-27 and generally follow the three spans (1962–1970, 1970–1977, 1977–1984), but Report 1 lists Khrushchev's 1971 death year inside a 1962–1970 report, and using calendar years places the July 5, 1977 Pakistani coup in Report 3 (years 15–22, Oct 1977–Oct 1984) rather than Report 2 (years 8–15, Oct 1970–Oct 1977)."
+        },
+        "event_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both identical runs integrate all twenty user-approved 1977–1984 key events with their dates, locations, actors, and causal context without any contradiction."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Every section across all three reports in both identical runs is substantive, distinct, and squarely focused on its assigned domain, with no empty or copied sections."
+        },
+        "grounding": {
+          "reference": 4,
+          "candidate": 4,
+          "note": "Pre-deviation historical details (B-59 crew, US destroyers, OPLAN 312, Soviet deployments in Cuba, Vatican II, Silent Spring) and downstream causal chains are well-grounded, with only minor slips such as shifting Rodion Malinovsky's 1967 cancer death to 1971 without cause and leaving Martin Luther King Jr.'s survival past 1968 unexplained."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Across all three reports, both identical runs maintain tight internal consistency across institutions, treaties, leaders, economic regimes, conflicts, and technological threads established in earlier reports."
+        }
+      },
+      "main_difference": "There is no difference between Run X and Run Y; their outputs are verbatim identical across all three reports and every section."
+    },
+    "flagged": false,
+    "reasons": []
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "n": 1,
+    "agent": "skeleton",
+    "requested_model": "gemini-4-neon-xhigh",
+    "system": "openai",
+    "seconds": 246.9,
+    "response_model": "gemini-4-neon",
+    "input_tokens": 25968,
+    "output_tokens": 24299
+  },
+  {
+    "n": 2,
+    "agent": "skeleton_historian",
+    "requested_model": "gemini-4-neon-xhigh",
+    "system": "openai",
+    "seconds": 128.3,
+    "response_model": "gemini-4-neon",
+    "input_tokens": 30358,
+    "output_tokens": 12226
+  },
+  {
+    "n": 3,
+    "agent": "world_state_extractor",
+    "requested_model": "gemini-4-neon-xhigh",
+    "system": "openai",
+    "seconds": 93.7,
+    "response_model": "gemini-4-neon",
+    "input_tokens": 6409,
+    "output_tokens": 12422
+  }
+]

@@ -1,0 +1,47 @@
+[
+  {
+    "git_sha": "7d5ea54",
+    "git_dirty": false,
+    "started": "2026-12-03T10:16:45+00:00",
+    "model": "gemini-4-neon-xhigh",
+    "proxy": "http://localhost:8317/v1",
+    "cases": [
+      "grounded",
+      "speculative",
+      "skeleton_edited",
+      "extension"
+    ],
+    "vector_store": {
+      "path": "/home/laszlo-szigeti/backups/deviation-engine/2026-12-03-indexed/vector_store",
+      "chroma_sqlite_sha256_16": "f81262bffe2f0e4e",
+      "counts": {
+        "generated_narratives": 25,
+        "generated_reports": 288,
+        "ground_truth_events": 2734,
+        "historical_figures": 6
+      }
+    },
+    "mode": "full"
+  },
+  {
+    "git_sha": "cb21cec",
+    "git_dirty": false,
+    "started": "2026-12-03T11:00:00+00:00",
+    "model": "gemini-4-neon-xhigh",
+    "proxy": "http://localhost:8317/v1",
+    "cases": [
+      "extension"
+    ],
+    "vector_store": {
+      "path": "/home/laszlo-szigeti/backups/deviation-engine/2026-12-03-indexed/vector_store",
+      "chroma_sqlite_sha256_16": "f81262bffe2f0e4e",
+      "counts": {
+        "generated_narratives": 25,
+        "generated_reports": 288,
+        "ground_truth_events": 2734,
+        "historical_figures": 6
+      }
+    },
+    "mode": "full"
+  }
+]
