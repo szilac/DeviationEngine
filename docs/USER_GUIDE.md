@@ -409,6 +409,8 @@ Use exports to back up, share, or move timelines between installations.
    - Deviation info.
    - All Generations and narrative content.
    - Skeleton snapshots and metadata.
+   - Audio scripts (text). Audio files are not included: a script that had audio comes back
+     approved, ready to generate its audio again.
    - (Note: image binaries are not included; URLs are preserved.)
 
 You can also export individual generations as Markdown from the generation view.
