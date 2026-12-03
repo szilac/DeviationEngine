@@ -330,30 +330,20 @@ async def list_timelines(db: AsyncSession = Depends(get_db)):
     db_timelines = await timeline_service.get_all_timelines(db)
     logger.debug(f"Listing {len(db_timelines)} timelines")
 
+    # Audio scripts per timeline in one query: unpack each script's generation_ids JSON array,
+    # join the generations, count each script once per timeline.
+    counts = await db.execute(text(
+        "SELECT g.timeline_id, COUNT(DISTINCT s.id) "
+        "FROM audio_scripts s, json_each(s.generation_ids) j "
+        "JOIN generations g ON g.id = j.value "
+        "GROUP BY g.timeline_id"
+    ))
+    audio_script_counts = dict(counts.all())
+
     timeline_list = []
 
     for db_timeline in db_timelines:
-        # Get all generation IDs for this timeline
-        generation_ids = [str(g.id) for g in db_timeline.generations]
-
-        # Count audio scripts for all generations of this timeline
-        audio_script_count = 0
-        if generation_ids:
-            # Query audio scripts table to count scripts for these generations
-            # The generation_ids column is a JSON array, so we need to check if any of our generation_ids are contained
-            conditions = []
-            params = {}
-
-            for i, gen_id in enumerate(generation_ids):
-                param_name = f"gen_id_{i}"
-                conditions.append(f"generation_ids LIKE '%{gen_id}%'")
-                params[param_name] = gen_id
-
-            where_clause = " OR ".join(conditions)
-            query = f"SELECT COUNT(*) FROM audio_scripts WHERE {where_clause}"
-
-            result = await db.execute(text(query), params)
-            audio_script_count = result.scalar() or 0
+        audio_script_count = audio_script_counts.get(str(db_timeline.id), 0)
 
         timeline_list.append(
             TimelineListItem(
