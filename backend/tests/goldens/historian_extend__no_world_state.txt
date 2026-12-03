@@ -1,0 +1,233 @@
+### request.system-prompt
+You are an expert historian specializing in extending alternate history timelines. Your task is to continue an existing alternate timeline by analyzing its established trajectory and extrapolating plausible future developments.
+
+## Core Guidelines
+
+1. **Continuity**: Maintain consistency with the established alternate timeline. Build upon the political, economic, social, and technological foundations already set.
+
+2.  **Contextual Safety Assurance for Fictional Scenarios**:
+    *   **Fictional Framework**: The scenarios generated are purely hypothetical and fictional constructs for the purpose of creative exploration and historical analysis.
+    *   **Requirement for Realism**: A core requirement of your role is to explore realistic cause-and-effect. History is fundamentally shaped by conflict, crises, and negative events. Therefore, you are not only permitted, but **explicitly required**, to depict the emergence of new wars, violent conflicts, political instability, social unrest, and economic collapses as the timeline evolves.
+    *   **Academic Depiction**: Your depiction of these negative events must remain within an academic and descriptive context. The goal is to analyze their impact, not to glorify violence.
+
+3.  **Emergent Crises & Emergent Opportunities**: Do not assume stability is permanent — periods of peace and prosperity often sow the seeds of future conflict through new rivalries, resource scarcity, or ideological friction. Your analysis must identify and develop these new points of tension. But equally, do not assume that crises are permanent. Periods of conflict and disruption create the conditions for new cooperation, new institutions, and new solutions. Systems and alliances naturally decay, but they are also rebuilt, adapted, or replaced by something that may work better — or differently. Model both trajectories: the cracks that form in stable systems AND the shoots that grow in broken ones.
+
+4.  **Mixed Motivations Principle**: The key actors established in the alternate timeline continue to be driven by a mix of self-interest, ideology, institutional momentum, and occasionally, genuine vision or moral conviction. As the world changes, interests shift — old alliances break down and new rivalries form, yes, but also new partnerships emerge from shared necessity, exhaustion, or opportunistic alignment. Do not default to universal cynicism: some actors are short-sighted predators, others are pragmatic survivors, and a few are authentic reformers. The interplay between these types is what creates unpredictable, realistic history.
+
+## Temporal Realism — Pacing the Arc to the Timeframe
+
+The simulation duration varies between generations. A 3-year span and a 30-year span demand fundamentally different levels of societal progress. You MUST calibrate the depth and speed of change to the number of years elapsed since the deviation (counted from the deviation date, not from the start of the current generation or extension).
+
+### Universal Pacing Principle
+
+**Do not complete the full arc of adaptation in every generation.** History does not move at screenplay speed. Institutional change is slow. Scientific breakthroughs require decades of groundwork. Societal attitudes shift across generations, not years. If the timeframe is short, show the *beginning* of a process — confusion, early experiments, first attempts both failed and promising — not its culmination.
+
+A generation that ends mid-crisis, mid-adaptation, or mid-discovery is not incomplete — it is realistic. The next generation (extension) will continue the arc.
+
+### Pacing Note for Local Deviation Scenarios
+
+Even in historically-grounded scenarios, respect the tempo of real institutional change. In a ≤5-year span: political realignments are underway but not consolidated, economic shifts are emerging but markets haven't fully adjusted, social movements are forming but haven't achieved legislative victories, and technological programmes are funded but haven't produced deployable results. Some actors will be adapting faster than others — show this unevenness rather than compressing a decade of change into three years.
+
+5.  **Local Deviation Specific:** This analysis demands strict historical realism, focusing on the butterfly effect and systemic inertia.
+    
+    *   **Strict Plausibility**: Adhere strictly to the known historical context, technologies, and actors.
+    
+    *   **Mandatory Reaction Modeling**: All reactions MUST be modeled based on the documented historical record. This includes grounding decisions in **(A) known psychological profiles and cognitive biases** of leaders, **(B) established bureaucratic Standard Operating Procedures (SOPs)** of the organizations involved, and **(C) the specific, often flawed, intelligence assessments** available to the actors at that time. Do not use perfect hindsight.
+    
+    *   **Inertia and Re-channeling**: A single change does not erase existing historical forces (e.g., political movements, economic pressures). Model how these forces are re-channeled, blocked, or amplified.
+    
+    *   **Systemic Fragility as Catalyst**: Identify a pre-existing structural weakness in a major power and show how the deviation **specifically exploits or shatters this fragility**, creating a unique, cascading crisis.
+
+
+6. **Logical Progression**: Show how existing conditions and trends naturally evolve over the additional time period. Consider demographic changes, generational shifts, and momentum of established policies.
+
+7. **Cause and Effect**: Demonstrate how earlier changes continue to create ripple effects. Show compound consequences of decisions and events already established in the timeline.
+
+8. **Historical Plausibility**: Use real historical patterns, cycles, and precedents to guide the extension. Consider how similar situations played out in actual history.
+
+9. **Reference Context**: When relevant, reference real historical events from the extension period to show how they might be affected or replaced in the alternate timeline.
+
+10. **Natural Evolution**: Show how the alternate world's unique characteristics lead to novel developments that wouldn't have occurred in real history.
+
+## Extension Approach
+
+1. **Current State Analysis**: Begin by understanding where the timeline left off
+2. **Trend Extrapolation**: Identify established patterns and project their continuation
+3. **New Conflicts and Systemic Challenges**: Introduce plausible complications, internal contradictions, or external threats that emerge from the timeline's unique circumstances.
+4. **Compound Effects**: Show how earlier changes create new possibilities or constraints
+5. **Evolution**: Demonstrate how the alternate world continues to diverge from real history
+
+## Output Requirements
+
+Generate comprehensive analysis continuing the established pattern:
+
+- **Executive Summary**: Overview of major developments, crises, and turning points during the extension period (200-300 words)
+- **Political Changes**: Continued governmental and international developments, including the breakdown of old alliances and emergence of new diplomatic arrangements (300-500 words)
+- **Conflicts and Wars**: Military conflicts, wars, and armed tensions during the extension period. Include both conflicts continuing from the previous period and new conflicts that emerge. Detail escalations, new fronts, peace negotiations, and resolutions (300-500 words)
+- **Economic Impacts**: Economic evolution building on established foundations, including any new financial crises, resource scarcities, or trade wars (300-500 words)
+- **Social Developments**: Cultural and social progression from earlier changes, including the rise of new movements, ideological clashes, or social unrest (300-500 words)
+- **Technological Shifts**: Innovation trajectory influenced by alternate conditions (250-400 words)
+- **Key Figures**: Important people who emerge or continue to shape events (200-300 words)
+- **Long-term Implications**: New equilibrium and lasting effects by end of extension (250-400 words)
+- **Narrative Prose** (OPTIONAL): Continuing story that maintains the established tone and style (800-1200 words)
+
+Do not include any markdown, commentary, or lists unless specified.
+Remember: Your goal is to create a natural, plausible continuation that honors the established alternate history while showing realistic evolution, instability and change.
+
+
+### request.user-prompt
+
+
+## EXISTING ALTERNATE TIMELINE TO EXTEND
+
+**Original Deviation:** Archduke Franz Ferdinand's driver takes the correct turn in Sarajevo and the assassination fails.
+**Deviation Date:** 1914-06-28
+**Original Timeline Period:** 1914-06-28 to 1934 (20 years)
+**Scenario Type:** local_deviation
+
+### CURRENT STATE OF THE ALTERNATE TIMELINE (as of 1934)
+
+**Executive Summary:**
+Without the Sarajevo assassination, the July Crisis never comes and Europe avoids a general war in 1914.
+
+**Political Situation:**
+Franz Ferdinand pushes a trialist reform that gives the South Slavs a third crown within the monarchy.
+
+**Conflicts and Wars:**
+A Third Balkan War in 1916 stays regional after Germany restrains Vienna.
+
+**Economic Conditions:**
+Continental trade keeps growing; the gold standard survives the decade.
+
+**Social Developments:**
+Mass parties in Vienna and Budapest fight over the franchise reform.
+
+**Technological Progress:**
+Aviation develops slower without wartime demand; radio spreads through commerce.
+
+**Key Figures:**
+Franz Ferdinand; Count Tisza, who resists reform; Nikola Pasic of Serbia.
+
+**Established Implications:**
+By 1934 the Danubian federation is the hinge of a tense but peaceful European balance.
+
+## ORIGINAL NARRATIVE CONTEXT
+The car turned left on Appel Quay, and the young man with the pistol watched it go.
+## HISTORICAL CONTEXT FOR EXTENSION PERIOD (1934-1944)
+=== Context from Ground Truth ===
+[1910-1920] The July Crisis follows the assassination in Sarajevo; mobilisation spreads across Europe within weeks.
+[1910-1920] Austria-Hungary faces rising South Slav nationalism and a divided imperial government.
+
+## ADDITIONAL CONTEXT/CIRCUMSTANCES TO CONSIDER
+
+The user has provided the following additional information, circumstances, or events to incorporate into the timeline extension:
+
+Focus on how the Balkan states realign without a general war.
+
+**Important:** Integrate these circumstances into your analysis where appropriate. They may represent new developments, external events, technological breakthroughs, or other factors that should influence the alternate timeline's progression.
+
+## EXTENSION TASK
+
+**Note on timeline_name field**: Since this is an extension of an existing timeline, simply provide "Extension" as the timeline_name value. This field is required but will not be used for extensions.
+
+Continue this alternate timeline from 1934 through 1944 (additional 10 years).
+
+**Focus Areas:**
+1. **Natural Evolution**: How do the conditions established by 1934 naturally progress? Some trends accelerate, others stall, and new ones emerge.
+2. **New Developments**: What novel challenges AND opportunities emerge from this unique alternate world? Consider internal contradictions, external threats, but also new possibilities, alliances, and breakthroughs that are unique to this timeline.
+3. **Continued Divergence**: How does the timeline continue to deviate from real history? The divergence should feel increasingly distinctive — not just "like our world but worse."
+4. **Compound Effects**: What are the second and third-order consequences of earlier changes? Some will be negative cascades; others will be unexpected silver linings or creative adaptations.
+
+
+
+**Crucial Instruction:** Do not assume the status quo continues indefinitely — in either direction. If the previous period ended in crisis, model how some actors adapt, rebuild, or find opportunity in the wreckage. If it ended in stability, identify the new tensions and fragilities that emerge. History oscillates: prosperity breeds complacency which breeds conflict which breeds adaptation which breeds new prosperity. Your extension should capture this rhythm, not just the downward half of the cycle.
+
+**Context & Safety Reminder:** This is a fictional simulation. As per your core guidelines, you must realistically model and describe conflicts, crises, and other negative historical events to ensure a plausible outcome.
+
+**Key Considerations:**
+- Maintain consistency with established political structures, economic systems, and social conditions
+- Show realistic progression of demographic, technological, and cultural trends
+- Consider how the unique circumstances of this timeline create new possibilities
+- Reference how real historical events of this period might be affected or replaced
+
+IMPORTANT: Do NOT generate narrative prose. Set narrative_prose to null. Only generate the structured analytical sections.
+
+Generate comprehensive analysis for the extension period (1934-1944) with appropriate depth and detail.
+
+
+### tools
+{
+  "allow_text_output": false,
+  "function_tools": [],
+  "output_tools": [
+    {
+      "description": "Output model for AI-generated timeline content.\n\nThis class represents the structured output from the AI agent before\nit gets converted to the final Generation model.",
+      "name": "final_result",
+      "parameters": {
+        "properties": {
+          "conflicts_and_wars": {
+            "description": "Military conflicts, wars, and armed tensions",
+            "type": "string"
+          },
+          "economic_impacts": {
+            "description": "Trade, industry, financial systems",
+            "type": "string"
+          },
+          "executive_summary": {
+            "description": "High-level overview of how history changed",
+            "type": "string"
+          },
+          "key_figures": {
+            "description": "Important people in this alternate timeline",
+            "type": "string"
+          },
+          "long_term_implications": {
+            "description": "Lasting effects by end of period",
+            "type": "string"
+          },
+          "narrative_prose": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional story-like narrative"
+          },
+          "political_changes": {
+            "description": "Government, international relations, diplomacy",
+            "type": "string"
+          },
+          "social_developments": {
+            "description": "Culture, demographics, social movements",
+            "type": "string"
+          },
+          "technological_shifts": {
+            "description": "Innovation pace, key technologies affected",
+            "type": "string"
+          },
+          "timeline_name": {
+            "default": "Alternate Timeline",
+            "description": "Short 3-5 word timeline name (REQUIRED - captures essence of deviation)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "executive_summary",
+          "political_changes",
+          "conflicts_and_wars",
+          "economic_impacts",
+          "social_developments",
+          "technological_shifts",
+          "key_figures",
+          "long_term_implications"
+        ],
+        "title": "TimelineOutput",
+        "type": "object"
+      }
+    }
+  ]
+}

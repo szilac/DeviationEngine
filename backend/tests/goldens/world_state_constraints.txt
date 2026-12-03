@@ -1,0 +1,12 @@
+### STRUCTURED WORLD STATE — as of 1934
+Europe at peace; the Habsburg monarchy reorganised as a federation.
+- Danubian Federation [nation]: federal monarchy under Franz Ferdinand; formed 1921
+- German Empire [nation]: constitutional monarchy restraining Vienna
+- Count Tisza [person]: leader of the Hungarian opposition
+- Danubian Federation — allied with → German Empire [active]
+Ended or former (do not present as current unless a report explains a return):
+- Third Balkan War [conflict] (ended 1917)
+These are recorded prior facts. Preserve them unless the new period explicitly
+changes them. Inactive relationships are not current relationships. Explicit
+user-approved events may change prior state; explain the transition rather than
+silently inventing one. Absence from this record is not evidence of nonexistence.

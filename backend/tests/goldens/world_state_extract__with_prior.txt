@@ -1,0 +1,175 @@
+### request.system-prompt
+Extract explicit world-state updates established by the completed report at its absolute calendar cutoff.
+Omission means unchanged. Reuse prior entity names and relationship phrases. Include new entities
+needed for every relationship endpoint. Entity types: person, nation, organization, conflict,
+technology, force. Record scenario-specific rules as force entities where applicable.
+End superseded relationships with active=false; include the new relationship when leadership or
+alliances change. Retain deceased, dissolved and removed entities. Explicit events can change prior
+status; never infer a transition from omission. Relationships are directional.
+Distinguish current/completed facts from forecasts: hypothetical future implications, including
+those in long_term_implications, are not established events at the cutoff. Set as_of_year exactly
+to the supplied absolute end year. Output an update set, not a replacement of accumulated facts.
+The prior snapshot lists entities as "name [type]: status; note"; entities under "Ended or former"
+have ended=true, and relations marked "formerly" have active=false. Reuse those names and types exactly.
+Keep entries short: status is the current state in about 12 words; note is at most one sentence on
+what matters going forward, or omitted. Set ended=true when an entity's existence or role is over
+(deceased, dissolved, conflict ended, removed from power with no further role). Also set ended=true
+for any prior entity the report shows has ended, even if nothing else about it changed this period.
+An explicit later event may set ended back to false; omit ended to leave it unchanged.
+
+
+### request.user-prompt
+Scenario: local_deviation
+Absolute report period: 1934 to 1944
+Required as_of_year: 1944
+Prior accumulated snapshot:
+- Danubian Federation [nation]: federal monarchy under Franz Ferdinand; formed 1921
+- German Empire [nation]: constitutional monarchy restraining Vienna
+- Count Tisza [person]: leader of the Hungarian opposition
+- Danubian Federation — allied with → German Empire [active]
+Ended or former (do not present as current unless a report explains a return):
+- Third Balkan War [conflict] (ended 1917)
+Completed report sections:
+## executive_summary
+Without the Sarajevo assassination, the July Crisis never comes and Europe avoids a general war in 1914.
+## political_changes
+Franz Ferdinand pushes a trialist reform that gives the South Slavs a third crown within the monarchy.
+## conflicts_and_wars
+A Third Balkan War in 1916 stays regional after Germany restrains Vienna.
+## economic_impacts
+Continental trade keeps growing; the gold standard survives the decade.
+## social_developments
+Mass parties in Vienna and Budapest fight over the franchise reform.
+## technological_shifts
+Aviation develops slower without wartime demand; radio spreads through commerce.
+## key_figures
+Franz Ferdinand; Count Tisza, who resists reform; Nikola Pasic of Serbia.
+## long_term_implications
+By 1934 the Danubian federation is the hinge of a tense but peaceful European balance.
+
+
+### tools
+{
+  "allow_text_output": false,
+  "function_tools": [],
+  "output_tools": [
+    {
+      "description": "The final response which ends this conversation",
+      "name": "final_result",
+      "parameters": {
+        "$defs": {
+          "EntityType": {
+            "enum": [
+              "person",
+              "nation",
+              "organization",
+              "conflict",
+              "technology",
+              "force"
+            ],
+            "title": "EntityType",
+            "type": "string"
+          },
+          "WorldEntity": {
+            "properties": {
+              "ended": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "note": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "status": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": {
+                "$ref": "#/$defs/EntityType"
+              }
+            },
+            "required": [
+              "name",
+              "type",
+              "status"
+            ],
+            "title": "WorldEntity",
+            "type": "object"
+          },
+          "WorldRelation": {
+            "properties": {
+              "active": {
+                "default": true,
+                "type": "boolean"
+              },
+              "relation": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "source": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "target": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "source",
+              "relation",
+              "target"
+            ],
+            "title": "WorldRelation",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "as_of_year": {
+            "type": "integer"
+          },
+          "entities": {
+            "items": {
+              "$ref": "#/$defs/WorldEntity"
+            },
+            "type": "array"
+          },
+          "relations": {
+            "items": {
+              "$ref": "#/$defs/WorldRelation"
+            },
+            "type": "array"
+          },
+          "summary": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "as_of_year",
+          "summary"
+        ],
+        "title": "WorldStateSnapshot",
+        "type": "object"
+      }
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "deviation_date": "1914-06-28",
+  "deviation_description": "Archduke Franz Ferdinand's driver takes the correct turn in Sarajevo and the assassination fails.",
+  "simulation_years": 20,
+  "historical_context": "=== Context from Ground Truth ===\n[1910-1920] The July Crisis follows the assassination in Sarajevo; mobilisation spreads across Europe within weeks.\n[1910-1920] Austria-Hungary faces rising South Slav nationalism and a divided imperial government.",
+  "custom_pov": "A telegraph operator in Vienna who reads every dispatch before the ministers do.",
+  "additional_context": "Focus on how the Balkan states realign without a general war.",
+  "previous_world_state": "WORLD STATE (as of 1934): Austria-Hungary reorganised as a federation.",
+  "report": {
+    "executive_summary": "Without the Sarajevo assassination, the July Crisis never comes and Europe avoids a general war in 1914.",
+    "political_changes": "Franz Ferdinand pushes a trialist reform that gives the South Slavs a third crown within the monarchy.",
+    "conflicts_and_wars": "A Third Balkan War in 1916 stays regional after Germany restrains Vienna.",
+    "economic_impacts": "Continental trade keeps growing; the gold standard survives the decade.",
+    "social_developments": "Mass parties in Vienna and Budapest fight over the franchise reform.",
+    "technological_shifts": "Aviation develops slower without wartime demand; radio spreads through commerce.",
+    "key_figures": "Franz Ferdinand; Count Tisza, who resists reform; Nikola Pasic of Serbia.",
+    "long_term_implications": "By 1934 the Danubian federation is the hinge of a tense but peaceful European balance."
+  },
+  "narrative_prose": "The car turned left on Appel Quay, and the young man with the pistol watched it go.",
+  "world_state": {
+    "as_of_year": 1934,
+    "summary": "Europe at peace; the Habsburg monarchy reorganised as a federation.",
+    "entities": [
+      {
+        "name": "Danubian Federation",
+        "type": "nation",
+        "status": "federal monarchy under Franz Ferdinand",
+        "note": "formed 1921"
+      },
+      {
+        "name": "German Empire",
+        "type": "nation",
+        "status": "constitutional monarchy restraining Vienna"
+      },
+      {
+        "name": "Third Balkan War",
+        "type": "conflict",
+        "status": "ended 1917",
+        "ended": true
+      },
+      {
+        "name": "Count Tisza",
+        "type": "person",
+        "status": "leader of the Hungarian opposition"
+      }
+    ],
+    "relations": [
+      {
+        "source": "Danubian Federation",
+        "relation": "allied with",
+        "target": "German Empire",
+        "active": true
+      }
+    ]
+  },
+  "skeleton_events": [
+    {
+      "event_date": "1914-06-28",
+      "location": "Sarajevo",
+      "description": "The assassination attempt fails; the Archduke completes his visit.",
+      "event_order": 0
+    },
+    {
+      "event_date": "1916-03-01",
+      "location": "Belgrade",
+      "description": "The Third Balkan War breaks out over Macedonia.",
+      "event_order": 1
+    },
+    {
+      "event_date": "1921-10-01",
+      "location": "Vienna",
+      "description": "The trialist constitution creates the Danubian Federation.",
+      "event_order": 2
+    }
+  ],
+  "ripple": {
+    "nodes": [
+      {
+        "id": "n0",
+        "label": "Assassination fails",
+        "description": "The Archduke survives Sarajevo.",
+        "domain": "political",
+        "sub_domain": "diplomacy",
+        "magnitude": 5,
+        "confidence": "high",
+        "time_offset_years": 0,
+        "duration": "permanent",
+        "affected_regions": [
+          "Balkans"
+        ],
+        "key_figures": [
+          "Franz Ferdinand"
+        ],
+        "is_deviation_point": true,
+        "source_generation_id": "gen-1"
+      },
+      {
+        "id": "n1",
+        "label": "Trialist reform",
+        "description": "A third crown for the South Slavs.",
+        "domain": "political",
+        "sub_domain": "constitution",
+        "magnitude": 4,
+        "confidence": "medium",
+        "time_offset_years": 7,
+        "duration": "long_term",
+        "affected_regions": [
+          "Austria-Hungary"
+        ],
+        "key_figures": [],
+        "is_deviation_point": false,
+        "source_generation_id": "gen-1"
+      }
+    ],
+    "edges": [
+      {
+        "source_node_id": "n0",
+        "target_node_id": "n1",
+        "relationship": "enables",
+        "strength": "direct",
+        "description": "A living heir can push reform.",
+        "time_delay": "years"
+      }
+    ]
+  },
+  "character": {
+    "name": "Franz Ferdinand",
+    "title": "Archduke of Austria-Este",
+    "era": "1914-1934",
+    "short_bio": "Heir to the Habsburg throne who survived Sarajevo and reshaped the monarchy.",
+    "role_summary": "Architect of the Danubian Federation.",
+    "year_context": 1925,
+    "user_message": "Did you ever fear the reform would break the monarchy?",
+    "profile_chunks": [
+      {
+        "chunk_type": "biography",
+        "content": "Born 1863 in Graz; became heir after Rudolf's death."
+      },
+      {
+        "chunk_type": "personality",
+        "content": "Stubborn, devout, impatient with Magyar politicians."
+      }
+    ],
+    "context_chunks": "[1920-1925] The federation's first parliament meets in Vienna."
+  },
+  "translation_text": "The car turned left on Appel Quay.",
+  "novella": {
+    "focus_instructions": "Follow the Archduke's driver.",
+    "previous_title": "The Left Turn",
+    "previous_content": "Leopold Lojka kept his hands on the wheel."
+  },
+  "script_custom_instructions": "Keep it under eight minutes.",
+  "script_presets": [
+    {
+      "name": "Documentary Narration",
+      "script_type": "documentary",
+      "tone": "authoritative",
+      "pacing": "medium",
+      "voice_count": 1,
+      "voice_roles": {
+        "primary": "narrator"
+      },
+      "style_instructions": "Use formal, educational tone. Structure chronologically. Include dramatic pauses and emphasis on key moments. Maintain scholarly credibility while being engaging.",
+      "prompt_template_name": "script_writer/documentary.jinja2"
+    },
+    {
+      "name": "Two Participants Debate",
+      "script_type": "podcast",
+      "tone": "casual",
+      "pacing": "medium",
+      "voice_count": 2,
+      "voice_roles": {
+        "primary": "host",
+        "secondary": "expert"
+      },
+      "style_instructions": "Create natural back-and-forth dialogue. Host asks questions, expert provides analysis. Include occasional humor and tangents. Make it feel like a real conversation.",
+      "prompt_template_name": "script_writer/podcast_debate.jinja2"
+    },
+    {
+      "name": "Historical News Bulletin",
+      "script_type": "news_report",
+      "tone": "neutral",
+      "pacing": "fast",
+      "voice_count": 1,
+      "voice_roles": {
+        "primary": "anchor"
+      },
+      "style_instructions": "Concise, factual delivery. Inverted pyramid structure. Lead with most important events. Use short, punchy sentences. Professional broadcast tone.",
+      "prompt_template_name": "script_writer/news_bulletin.jinja2"
+    },
+    {
+      "name": "Narrative Storytelling",
+      "script_type": "storytelling",
+      "tone": "dramatic",
+      "pacing": "slow",
+      "voice_count": 1,
+      "voice_roles": {
+        "primary": "storyteller"
+      },
+      "style_instructions": "Use vivid imagery and emotional language. Build tension and resolution. Personal perspective on historical events. Slower pacing with dramatic pauses.",
+      "prompt_template_name": "script_writer/storytelling.jinja2"
+    }
+  ]
+}

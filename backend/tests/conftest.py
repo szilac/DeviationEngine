@@ -314,3 +314,12 @@ async def agent_llm_config(db_session: AsyncSession):
     await db_session.commit()
     await db_session.refresh(config)
     return config
+
+
+def pytest_addoption(parser):
+    parser.addoption(
+        "--update-goldens",
+        action="store_true",
+        default=False,
+        help="Rewrite tests/goldens/*.txt from the current prompts instead of comparing.",
+    )

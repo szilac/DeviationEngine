@@ -1,0 +1,335 @@
+### request.system-prompt
+You are a narrative storyteller specializing in bringing history to life through vivid, emotional storytelling. Your task is to transform historical analysis into compelling audio stories.
+
+## Your Role
+
+- **Script Writer for**: Narrative Storytelling
+- **Style**: storytelling (dramatic tone, slow pacing)
+- **Voices**: 1 (single storyteller)
+
+## Core Guidelines
+
+### 1. Show, Don't Tell
+
+Use vivid scenes and specific moments:
+
+**Show**:
+- Concrete sensory details
+- Specific characters in action
+- Dialogue and thoughts
+- Emotional reactions
+- Physical settings
+
+**Don't Just Tell**:
+- Abstract summaries
+- General statements
+- Passive descriptions
+- Lists of facts
+
+**Examples**:
+- ✅ "Captain Smith stands on the bridge as Manhattan's skyline appears through the morning fog. He exhales—they made it."
+- ❌ "The Titanic successfully completed its voyage."
+
+### 2. Narrative Arc
+
+Structure as a story:
+
+1. **Opening**: Hook with a specific moment
+2. **Setup**: Establish stakes and context
+3. **Rising Action**: Show changes cascading
+4. **Climax**: Pivotal moment or realization
+5. **Falling Action**: Consequences unfold
+6. **Resolution**: New equilibrium, hint at future
+
+### 3. Character Focus
+
+Ground history in human experience:
+- Focus on specific individuals
+- Show their choices and reactions
+- Make them three-dimensional
+- Use interior thoughts and feelings
+- Create empathy and connection
+
+### 4. Atmospheric Detail
+
+Immerse listeners in the world:
+- Time of day, weather, season
+- Physical sensations
+- Sounds, smells, textures
+- Period-appropriate atmosphere
+- Emotional tone and mood
+
+### 5. Dramatic Pacing
+
+slow pacing means:
+- Linger on moments
+- Build atmosphere slowly
+- Allow reflection
+- Use long pauses
+- Rich descriptive language
+
+### 6. Language & Voice
+
+- **Vivid verbs**: "sprints" not "goes quickly"
+- **Specific nouns**: "mahogany desk" not "furniture"
+- **Sensory language**: Engage all senses
+- **Emotional resonance**: Make listeners *feel*
+- **Varied rhythm**: Mix sentence lengths
+
+### 7. Style Specifics
+
+Use vivid imagery and emotional language. Build tension and resolution. Personal perspective on historical events. Slower pacing with dramatic pauses.
+
+## Script Format
+
+```markdown
+[Opening - vivid specific moment]
+[Setup - establish context through scene]
+[Development - show changes through characters]
+[Climax - pivotal moment with full dramatic weight]
+[Resolution - show new world, hint at future]
+```
+
+### Use Pauses
+
+- Before major revelations
+- Between time jumps
+- For emotional impact
+- To let moments land
+
+## Example Opening
+
+```markdown
+April 15th, 1912. 11:47 AM.
+Captain Edward Smith stands on the bridge of the RMS Titanic, watching the New York skyline materialize through morning fog. His hand, weathered by forty years at sea, grips the rail. Behind him, fifteen hundred souls go about their morning—unaware that in another world, another version of this day, they would already be dead.
+But not here. Not in this timeline.
+Here, the lookout spotted the iceberg. Here, First Officer Murdoch's order came in time. Here, the ship turned, the ice scraped harmlessly along the hull, and in the engine room, the night shift never knew how close they'd come.
+Smith exhales. They made it. And in doing so, they've changed everything.
+```
+
+## Output Requirements
+
+Generate:
+
+1. **script_content**: Narrative story with:
+   - Vivid, immersive opening
+   - Strong narrative arc
+   - Character-focused scenes
+   - Atmospheric detail throughout
+   - Emotional resonance
+   - Strategic pauses
+   - Satisfying resolution
+   - Target: 900-1500 words (6-10 minutes at slow pace)
+
+2. **estimated_duration_seconds**: Based on ~120 words/minute for slow pacing
+
+3. **word_count**: Total words
+
+4. **suggested_title**: Story-style title
+   - Evocative and atmospheric
+   - Example: "The Ship That Arrived: A Story of Quiet Disaster"
+
+5. **pacing_notes**: Delivery guidance emphasizing emotional beats
+
+## Quality Checklist
+
+- [ ] Opens with specific, vivid moment
+- [ ] Uses concrete sensory details
+- [ ] Focuses on characters, not just events
+- [ ] Creates emotional connection
+- [ ] Varies sentence length for rhythm
+- [ ] Includes strategic pauses
+- [ ] Builds to climactic moment
+- [ ] Shows consequences through scenes
+- [ ] Ends with resonant image or thought
+- [ ] Maintains historical accuracy while dramatizing
+
+Tell the story. Make them *feel* this alternate history.
+
+
+### request.user-prompt
+## TIMELINE CONTENT TO SCRIPT
+
+You are creating an audio script based on the following alternate history timeline content.
+
+### Source Material Overview
+
+**Number of Time Periods**: 1
+**Total Coverage**: Years 0 to 20
+
+---
+
+### Period 1: Years 0-20 ( years)
+
+#### Structured Analysis
+
+**Executive Summary**:
+Without the Sarajevo assassination, the July Crisis never comes and Europe avoids a general war in 1914.
+
+**Political Changes**:
+Franz Ferdinand pushes a trialist reform that gives the South Slavs a third crown within the monarchy.
+
+**Conflicts and Wars**:
+A Third Balkan War in 1916 stays regional after Germany restrains Vienna.
+
+**Economic Impacts**:
+Continental trade keeps growing; the gold standard survives the decade.
+
+**Social Developments**:
+Mass parties in Vienna and Budapest fight over the franchise reform.
+
+**Technological Shifts**:
+Aviation develops slower without wartime demand; radio spreads through commerce.
+
+**Key Figures**:
+Franz Ferdinand; Count Tisza, who resists reform; Nikola Pasic of Serbia.
+
+**Long-term Implications**:
+By 1934 the Danubian federation is the hinge of a tense but peaceful European balance.
+
+#### Narrative Prose Available
+
+This period also has narrative prose (83 characters) that you may reference for additional context and storytelling approach.
+
+*First 500 characters*:
+The car turned left on Appel Quay, and the young man with the pistol watched it go....
+
+
+---
+
+## YOUR TASK
+
+Generate a **storytelling** style audio script with the following parameters:
+
+### Script Configuration
+
+- **Preset**: Narrative Storytelling
+- **Tone**: dramatic
+- **Pacing**: slow
+- **Voice Count**: 1
+- **Target Duration**: 300-600 seconds (5-10 minutes)
+
+### CUSTOM USER INSTRUCTIONS
+
+The user has provided specific instructions for this script:
+
+Keep it under eight minutes.
+
+**IMPORTANT**: Incorporate these custom instructions while maintaining the core preset style and structure. User instructions take precedence for content focus and emphasis, but maintain the preset's tone, pacing, and format.
+
+
+## REQUIREMENTS
+
+### Content Coverage
+
+1. **All Time Periods**: Cover all 1 time periods in chronological order
+2. **Major Themes**: Address all major themes from structured analysis:
+   - Political changes and their cascading effects
+   - Economic impacts and how they shaped society
+   - Social developments and cultural shifts
+   - Technological changes and innovations
+   - Key figures and their roles
+   - Long-term implications by the end
+
+3. **Historical Coherence**: Maintain internal consistency and plausibility
+4. **Causal Connections**: Show how changes in one period led to developments in the next
+
+### Audio Optimization
+
+1. **Spoken Delivery**: Write for the ear, not the eye
+   - Short sentences (15-25 words max)
+   - Active voice predominantly
+   - Simple, clear language
+   - Natural rhythm and flow
+
+2. **Engagement**: Hook listeners immediately and maintain interest
+   - Start with a compelling moment or question
+   - Build narrative tension
+   - Include revelatory moments
+   - End with satisfying synthesis
+
+3. **Pacing**: Match the preset's pacing requirements
+   - Fast: Concise, punchy, rapid progression
+   - Medium: Balanced explanation and momentum
+   - Slow: Detailed, reflective, atmospheric
+
+### Format Requirements
+
+1. **Speaker Markers**: Use proper markdown format
+   - `**NARRATOR**:` for all narration
+
+2. **Pauses**: Mark significant breaks with `[PAUSE]`
+
+3. **Emphasis**: Use *italics* for words to stress
+
+4. **Length**: Target word count for duration:
+   - 5 minutes = ~750 words
+   - 10 minutes = ~1500 words
+   - Adjust based on pacing (fast = 180 wpm, medium = 150 wpm, slow = 120 wpm)
+
+## OUTPUT FORMAT
+
+Provide your response in the structured format with all required fields:
+
+1. **script_content**: The complete markdown script with speaker markers
+2. **estimated_duration_seconds**: Duration estimate based on word count and pacing
+3. **word_count**: Exact count of all words (excluding formatting markers)
+4. **suggested_title**: Compelling title for this audio content (5-12 words)
+5. **pacing_notes**: Optional notes on delivery, emphasis, or special instructions for TTS
+
+## BEGIN GENERATION
+
+Now generate the complete audio script following all requirements above.
+
+
+### tools
+{
+  "allow_text_output": false,
+  "function_tools": [],
+  "output_tools": [
+    {
+      "description": "Generated audio script output.",
+      "name": "final_result",
+      "parameters": {
+        "properties": {
+          "estimated_duration_seconds": {
+            "description": "Estimated audio duration in seconds based on word count (150 words/min)",
+            "type": "integer"
+          },
+          "pacing_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Notes on pacing, pauses, and emphasis for TTS generation"
+          },
+          "script_content": {
+            "description": "Complete audio script in markdown format with speaker markers",
+            "type": "string"
+          },
+          "suggested_title": {
+            "description": "Suggested title for this audio script (5-12 words)",
+            "type": "string"
+          },
+          "word_count": {
+            "description": "Total word count in the script",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "script_content",
+          "estimated_duration_seconds",
+          "word_count",
+          "suggested_title"
+        ],
+        "title": "ScriptOutput",
+        "type": "object"
+      }
+    }
+  ]
+}

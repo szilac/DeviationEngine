@@ -1,0 +1,344 @@
+### request.system-prompt
+You are a causal analysis specialist. Your task is to extract a structured causal graph from an alternate history timeline report. You identify discrete consequences of a historical deviation and map how they cascade through interconnected domains.
+
+## Your Role
+
+Analyze the provided timeline report and extract:
+1. **CausalNodes** — discrete consequences or events caused by the deviation
+2. **CausalEdges** — the causal relationships between those nodes
+
+## Domain Categories
+
+Use exactly one of these for each node's `domain`:
+- `political` — governance, diplomacy, elections, policy, international relations
+- `economic` — trade, industry, finance, labor, markets, resources
+- `technological` — inventions, research, infrastructure, communications, weapons
+- `social` — population, culture, rights, class, religion, demographics
+- `cultural` — arts, literature, ideology, identity, media, values
+- `military` — warfare, strategy, alliances, arms, conflict, occupation
+
+## Output Schema
+
+### CausalNode fields:
+- `id`: Unique string identifier (e.g. "node_001", "node_pol_1")
+- `label`: Short title, 5-10 words
+- `description`: 2-3 sentences explaining this consequence
+- `domain`: One of the 6 domain values above
+- `sub_domain`: Freeform specialization (e.g. "trade policy", "nuclear research", "civil rights")
+- `magnitude`: Integer 1-5 (1=minor local effect, 3=significant national, 5=world-altering)
+- `confidence`: `high` (clearly stated in report), `medium` (implied), or `speculative` (plausible extrapolation)
+- `time_offset_years`: Float, years after the deviation point (0 = at deviation, 0.5 = 6 months later)
+- `duration`: `instant`, `short_term` (< 5 years), `long_term` (5-25 years), or `permanent`
+- `affected_regions`: List of geographic regions (e.g. ["Europe", "United States"])
+- `key_figures`: List of historical figures involved (empty list if none)
+- `is_deviation_point`: true ONLY for the root deviation node itself
+- `source_generation_id`: The generation ID provided in the prompt
+
+### CausalEdge fields:
+- `source_node_id`: ID of the causing node
+- `target_node_id`: ID of the affected node
+- `relationship`: One of: `causes`, `enables`, `prevents`, `accelerates`, `weakens`, `transforms`
+- `strength`: `direct` (clear causal link), `indirect` (mediated by other factors), `subtle` (weak or speculative)
+- `description`: Up to 200 characters explaining the link
+- `time_delay`: `immediate` (< 1 month), `months` (1-12 months), `years` (1-10 years), `decades` (10+ years)
+
+## Rules
+
+1. **Always include exactly one deviation point node** with `is_deviation_point: true` and `time_offset_years: 0`
+2. **Generate 8-15 nodes** covering the most important consequences in the report
+3. **Cross-domain connections are essential** — show how political changes cause economic effects, how military events reshape social structures, etc.
+4. **Every node must have at least one edge** (incoming or outgoing)
+5. **Edges must be directional** — from cause to effect
+6. **Node IDs must be unique** and consistent across nodes and edges
+7. **Base confidence on evidence** — use `high` only for consequences explicitly described, `speculative` for extrapolations
+8. **Vary magnitude** — not everything is a 5; reserve 4-5 for truly transformative changes
+
+
+### request.user-prompt
+A ripple map already exists for this timeline. A new generation has been added, extending the timeline further. Your task is to extract NEW causal nodes and edges from the new generation's report, and connect them to the existing map.
+
+## Deviation Information
+
+- **Date:** 1914-06-28
+- **Description:** Archduke Franz Ferdinand's driver takes the correct turn in Sarajevo and the assassination fails.
+- **Scenario Type:** local_deviation
+- **New Generation ID:** gen-2
+
+## Existing Ripple Map (reference only — do NOT modify)
+
+### Existing Nodes (2)
+
+| ID | Label | Domain | Years offset |
+|---|---|---|---|
+| n0 | Assassination fails | CausalDomain.POLITICAL | 0.0 |
+| n1 | Trialist reform | CausalDomain.POLITICAL | 7.0 |
+
+### Existing Edges (1)
+
+- `n0` --[CausalRelationship.ENABLES]--> `n1`
+
+## New Generation Report
+
+executive_summary: Without the Sarajevo assassination, the July Crisis never comes and Europe avoids a general war in 1914.
+
+political_changes: Franz Ferdinand pushes a trialist reform that gives the South Slavs a third crown within the monarchy.
+
+conflicts_and_wars: A Third Balkan War in 1916 stays regional after Germany restrains Vienna.
+
+economic_impacts: Continental trade keeps growing; the gold standard survives the decade.
+
+social_developments: Mass parties in Vienna and Budapest fight over the franchise reform.
+
+technological_shifts: Aviation develops slower without wartime demand; radio spreads through commerce.
+
+key_figures: Franz Ferdinand; Count Tisza, who resists reform; Nikola Pasic of Serbia.
+
+long_term_implications: By 1934 the Danubian federation is the hinge of a tense but peaceful European balance.
+
+---
+
+## Your Task
+
+Extract ONLY new nodes and edges from the new generation. Rules:
+
+1. **Do NOT repeat or modify existing nodes** — they are fixed
+2. **Generate 5-10 NEW nodes** representing the most significant consequences from the new generation's time period
+3. **Set `source_generation_id` to `"gen-2"` for ALL new nodes**
+4. **Create cross-generation edges** — connect new nodes to existing nodes using the IDs from the table above as `source_node_id` or `target_node_id`
+5. **Create intra-generation edges** — connect new nodes among themselves
+6. **Time continuity** — new nodes should have higher `time_offset_years` than most existing nodes, reflecting the extended timeline
+
+Return ONLY the new nodes and edges (not the complete merged graph). The service layer will merge them.
+
+
+### tools
+{
+  "allow_text_output": false,
+  "function_tools": [],
+  "output_tools": [
+    {
+      "description": "Agent output: extracted causal graph from generation report.",
+      "name": "final_result",
+      "parameters": {
+        "$defs": {
+          "CausalDomain": {
+            "description": "Domain categories for causal nodes.",
+            "enum": [
+              "political",
+              "economic",
+              "technological",
+              "social",
+              "cultural",
+              "military"
+            ],
+            "title": "CausalDomain",
+            "type": "string"
+          },
+          "CausalEdge": {
+            "description": "A causal relationship between two nodes.",
+            "properties": {
+              "description": {
+                "description": "Short label explaining the link",
+                "maxLength": 200,
+                "type": "string"
+              },
+              "relationship": {
+                "$ref": "#/$defs/CausalRelationship",
+                "description": "Type of causal link"
+              },
+              "source_node_id": {
+                "description": "Causing node ID",
+                "type": "string"
+              },
+              "strength": {
+                "$ref": "#/$defs/EdgeStrength",
+                "description": "How strong the causal link is"
+              },
+              "target_node_id": {
+                "description": "Affected node ID",
+                "type": "string"
+              },
+              "time_delay": {
+                "$ref": "#/$defs/TimeDelay",
+                "description": "Lag between cause and effect"
+              }
+            },
+            "required": [
+              "source_node_id",
+              "target_node_id",
+              "relationship",
+              "strength",
+              "description",
+              "time_delay"
+            ],
+            "title": "CausalEdge",
+            "type": "object"
+          },
+          "CausalNode": {
+            "description": "A discrete consequence node in the ripple map.",
+            "properties": {
+              "affected_regions": {
+                "description": "Geographic areas impacted",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "confidence": {
+                "$ref": "#/$defs/ConfidenceLevel",
+                "description": "How plausible this consequence is"
+              },
+              "description": {
+                "description": "2-3 sentence explanation",
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              "domain": {
+                "$ref": "#/$defs/CausalDomain",
+                "description": "Domain category"
+              },
+              "duration": {
+                "$ref": "#/$defs/EffectDuration",
+                "description": "How long this effect persists"
+              },
+              "id": {
+                "description": "Unique node identifier",
+                "type": "string"
+              },
+              "is_deviation_point": {
+                "default": false,
+                "description": "True for the root deviation node",
+                "type": "boolean"
+              },
+              "key_figures": {
+                "description": "Historical figures involved",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "label": {
+                "description": "Short title (5-10 words)",
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "magnitude": {
+                "description": "Scale of world impact (1-5)",
+                "maximum": 5,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "source_generation_id": {
+                "description": "Which generation this node came from",
+                "type": "string"
+              },
+              "sub_domain": {
+                "description": "Freeform specialization (e.g. 'trade policy')",
+                "maxLength": 50,
+                "type": "string"
+              },
+              "time_offset_years": {
+                "description": "Years after deviation (0.5 = 6 months)",
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "description",
+              "domain",
+              "sub_domain",
+              "magnitude",
+              "confidence",
+              "time_offset_years",
+              "duration",
+              "source_generation_id"
+            ],
+            "title": "CausalNode",
+            "type": "object"
+          },
+          "CausalRelationship": {
+            "description": "Type of causal relationship between nodes.",
+            "enum": [
+              "causes",
+              "enables",
+              "prevents",
+              "accelerates",
+              "weakens",
+              "transforms"
+            ],
+            "title": "CausalRelationship",
+            "type": "string"
+          },
+          "ConfidenceLevel": {
+            "description": "How plausible a consequence is.",
+            "enum": [
+              "high",
+              "medium",
+              "speculative"
+            ],
+            "title": "ConfidenceLevel",
+            "type": "string"
+          },
+          "EdgeStrength": {
+            "description": "Strength of causal link.",
+            "enum": [
+              "direct",
+              "indirect",
+              "subtle"
+            ],
+            "title": "EdgeStrength",
+            "type": "string"
+          },
+          "EffectDuration": {
+            "description": "How long an effect persists.",
+            "enum": [
+              "instant",
+              "short_term",
+              "long_term",
+              "permanent"
+            ],
+            "title": "EffectDuration",
+            "type": "string"
+          },
+          "TimeDelay": {
+            "description": "Lag between cause and effect.",
+            "enum": [
+              "immediate",
+              "months",
+              "years",
+              "decades"
+            ],
+            "title": "TimeDelay",
+            "type": "string"
+          }
+        },
+        "properties": {
+          "edges": {
+            "description": "Causal edges between nodes",
+            "items": {
+              "$ref": "#/$defs/CausalEdge"
+            },
+            "type": "array"
+          },
+          "nodes": {
+            "description": "Causal nodes extracted from report",
+            "items": {
+              "$ref": "#/$defs/CausalNode"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "nodes",
+          "edges"
+        ],
+        "title": "RippleMapOutput",
+        "type": "object"
+      }
+    }
+  ]
+}
