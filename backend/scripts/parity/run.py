@@ -227,11 +227,7 @@ async def run_mode(mode: str, case_names: list, out_root: Path, store: Path, mod
             print(f"[rag] ABORTED: embeddings unavailable ({type(e).__name__}: {str(e)[:200]})", flush=True)
             return
 
-    async def get_db():
-        async with Session() as session:
-            yield session
-
-    app.dependency_overrides[database.get_db] = get_db
+    # The app's own get_db (commit on success) already uses the swapped engine.
     app.router.on_startup.clear()
     app.router.on_shutdown.clear()
 
@@ -261,7 +257,8 @@ async def run_mode(mode: str, case_names: list, out_root: Path, store: Path, mod
                 error = f"{type(e).__name__}: {e}"
             fallbacks = [w for w in sink.records if any(m in w for m in RAG_FALLBACK_MARKERS)]
             meta = {
-                "case": name, "mode": mode, "context_mode_env": MODES[mode], "premise": CASES[name],
+                "case": name, "mode": mode, "git_sha": _git("rev-parse", "--short", "HEAD"),
+                "context_mode_env": MODES[mode], "premise": CASES[name],
                 "model": model, "proxy": proxy, "seconds": round(time.monotonic() - started, 1),
                 "error": error, "rag_fallbacks": fallbacks, "warnings": sink.records[:50],
                 "valid": error is None and not (mode == "rag" and fallbacks),
@@ -379,8 +376,10 @@ def main():
         "model": args.model, "proxy": args.proxy, "cases": cases,
         "vector_store": _store_fingerprint(store),
     }
+    runs_file = out / "runs.json"  # one entry per invocation, so a rerun of one case keeps the record
+    runs = json.loads(runs_file.read_text()) if runs_file.exists() else []
+    runs_file.write_text(json.dumps(runs + [{**run_meta, "mode": args.mode}], indent=2))
     for mode in (["full", "rag"] if args.mode == "both" else [args.mode]):
-        (out / f"run-{mode}.json").write_text(json.dumps(run_meta, indent=2))
         cmd = [sys.executable, __file__, "--_child", "--mode", mode, "--vector-store", str(store),
                "--model", args.model, "--proxy", args.proxy, "--out", str(out)]
         for c in cases:
