@@ -2,16 +2,21 @@
 
 This guide explains how to use Deviation Engine as an end user: from your first run, through creating timelines, to generating narratives, translations, images, and audio.
 
-If you are setting up the project for the first time, complete the steps in [`docs/technical/SETUP_AND_RUN.md`](docs/technical/SETUP_AND_RUN.md) (or the Quick Start in [`README.md`](README.md)) before following this guide.
+To install and start the app, see [SETUP.md](SETUP.md) (or the Quick Start in the [README](../README.md)).
 
 ---
 
 ## 1. Core Concepts (What You Work With)
 
 - Deviation Point:
-  - A specific date in real history within the supported range (1880–2004).
+  - A specific date in real history within the supported range (AD 1–2025).
   - A clear description of "what changed".
-  - A scenario type (e.g., local_deviation, global_deviation, reality_fracture).
+  - A scenario type, which tells the agents how far the change reaches:
+    - **local_deviation**: one event changes; strict historical realism, butterfly effects.
+    - **global_deviation**: a systemic shock; resources and priorities reallocate.
+    - **reality_fracture**: the rules of the world break (physics, biology).
+    - **geological_shift**: the environment changes (climate, geography, disasters).
+    - **external_intervention**: an outside actor intervenes; paranoia, forbidden knowledge, shadow wars.
 - Timeline:
   - A complete alternate history built from your deviation point.
   - Contains one or more Generations.
@@ -44,12 +49,11 @@ You will mainly interact with timelines, skeletons, media, and translations via 
 
 ## 2. Accessing the Application
 
-After starting backend and frontend:
+The launcher opens the app at http://localhost:8000 (in development mode the frontend runs at
+http://localhost:5173). API docs, for reference: http://localhost:8000/docs.
 
-- Frontend UI: http://localhost:5173
-- API docs (for reference only): http://localhost:8000/docs
-
-Use a modern browser (Chrome, Edge, Firefox, Safari). Keep the backend terminal open during use.
+Use a modern browser (Chrome, Edge, Firefox, Safari). Keep the launcher's terminal open while you
+use the app.
 
 ---
 
@@ -88,7 +92,7 @@ Steps:
 
 2. Define your deviation:
    - Deviation date:
-     - Choose a date in the allowed range (1880–2004).
+     - Choose a date in the allowed range (AD 1–2025).
    - Deviation description:
      - Write a concrete change, e.g.:
        - "The 1929 stock market crash is prevented by a coordinated central bank intervention."
@@ -268,8 +272,8 @@ Full control over narration: generate a script, review it, then produce audio.
    - Select which Generations or sections to base the script on.
 3. Select a preset:
    - Documentary Narration
-   - Two Historians Podcast
-   - News Bulletin
+   - Two Participants Debate
+   - Historical News Bulletin
    - Narrative Storytelling
 4. (Optional) Add instructions:
    - e.g., "Emphasize economic impact and avoid technical jargon."
@@ -290,7 +294,7 @@ Full control over narration: generate a script, review it, then produce audio.
 
 Uses Google's NotebookLM to generate a natural-sounding AI podcast discussion about your timeline. Two AI hosts genuinely discuss your content rather than simply reading it.
 
-Requires: `nlm` CLI installed and authenticated. See [NotebookLM Setup in README](../README.md#notebooklm-audio-setup) for instructions.
+Requires: `nlm` CLI installed and authenticated. See [NotebookLM audio](SETUP.md#notebooklm-audio).
 
 Enable: **Settings → Advanced Configuration → § V. Integrations** → toggle **NotebookLM Podcast Generation**.
 
@@ -440,18 +444,76 @@ This is the recommended way to share complex scenarios.
 - Track realism vs. speculation:
   - Use scenario types consistently to signal how "wild" the scenario is meant to be.
 
+**Writing deviation descriptions.** Good: *"Archduke Franz Ferdinand's driver takes the correct
+turn in Sarajevo"*, *"The Wright Brothers' first flight fails due to strong winds"*, *"Marie Curie
+receives full credit for discovering radioactivity"*. Avoid the vague (*"Something happens in
+1929"*), the too broad (*"All of World War 1 never happens"*) and dates outside AD 1–2025.
+
+**Choosing simulation years.** 1–10 years: immediate effects in detail. 10–30: a balance of scope
+and detail. 30–50: long-term implications, broader view.
+
+**Narrative modes.** *None*: report only (fastest). *Basic*: a good balance. *Advanced
+Omniscient*: best quality, neutral perspective. *Advanced Custom POV*: a perspective you write,
+e.g. *"From the viewpoint of a journalist in Berlin"*.
+
+**Images.** Start with 5–10 images; use focus areas for themed galleries; edit prompts before
+generating; add style notes such as *"photorealistic 1920s documentary"*.
+
 ---
 
-## 14. Troubleshooting (User-Facing)
+## 14. Choosing Models
+
+Every agent can use its own provider and model: Settings → Advanced Configuration → **§ II.
+Per-Agent Models**. Without an override an agent uses the global model from **§ I**.
+
+| Agent | Recommendation |
+|---|---|
+| Skeleton, Historian, Ripple Analyst | structure-heavy: capable reasoning models work well |
+| Storyteller, Character Profiler | creative: better models give noticeably better results |
+| Translator | needs a multilingual model; Gemini Flash and GPT models are reliable |
+| Impersonator | conversational: small, fast models are fine and cheaper |
+
+- **Starting point:** the Gemini Flash family has a generous free tier and a very large context
+  window, which suits the long prompts this app sends.
+- **Rate limits:** different Gemini Flash versions have separate quotas; if one is exhausted,
+  switch the affected agent to another version.
+- **Transient failures:** providers sometimes fail under load; wait a few minutes and retry. The
+  terminal shows the detailed error.
+- **OpenRouter** needs a small credit balance and reaches almost any major model; watch each
+  model's context window and price.
+- **Subscriptions** (Claude, OpenAI, Antigravity) work through CLIProxy: see
+  [SETUP.md](SETUP.md#cliproxy-use-a-subscription-instead-of-an-api-key).
+
+### Context mode: Smart Search or Full Context
+
+Set the default in Settings → Advanced Configuration → **§ IV. Debug & Vector Store → Default
+Context Mode**; the creation form can override it.
+
+| Mode | Tokens | Quality | Best for |
+|---|---|---|---|
+| **Smart Search (RAG)** | very low (~90% fewer) | good; occasionally misses relevant context | cost-conscious use |
+| **Full Context** | high | rich and consistent; may overwhelm small context windows | capable large-context models |
+
+Full Context sends all historical sources for the period and, for extensions, all previous
+reports. Smart Search needs the index and a Gemini key ([SETUP.md](SETUP.md#smart-search-index)).
+
+### Diagnostics
+
+In § IV: **RAG Debug Mode** logs retrieval details in the terminal; **Agent Prompt Logging**
+saves every prompt to `backend/data/agent_prompts/`; **Purge All Data** resets your data.
+
+---
+
+## 15. Troubleshooting (User-Facing)
 
 If something doesn't work as expected:
 
 - No response / endless loading:
   - Check backend terminal for errors.
-  - Confirm the API is reachable at http://localhost:8000/health or `/docs`.
+  - Confirm the API is reachable at http://localhost:8000/api/health.
 - Empty or broken UI:
   - Refresh the page.
-  - Confirm `npm run dev` is still running.
+  - Confirm the launcher's terminal (or `npm run dev` in development) is still running.
 - Generation failures:
   - Verify your LLM provider configuration (Settings page).
   - Ensure API keys are valid and not rate-limited.
@@ -470,12 +532,12 @@ If something doesn't work as expected:
   - Ensure the timeline has at least one generation with content.
   - Try regenerating the figure's profile.
 
-For persistent issues, consult:
-- Project issues on GitHub.
+For setup problems see [SETUP.md → Troubleshooting](SETUP.md#troubleshooting); for persistent
+issues, [GitHub Issues](https://github.com/szilac/DeviationEngine/issues).
 
 ---
 
-## 15. Quick Reference: Common Flows
+## 16. Quick Reference: Common Flows
 
 - "I want a polished, realistic alternate history":
   - Use Skeleton Workflow → Approve → Advanced Omniscient narrative → Optional images + translations.
@@ -492,9 +554,9 @@ For persistent issues, consult:
 - "I want to understand the causal chain of my scenario":
   - Open timeline → Ripple Map → filter by domain or generation.
 
-This user guide is the primary reference for non-developer users of Deviation Engine and complements the technical docs under `docs/technical/`.
+---
 
-### World-state continuity snapshots
+## 17. World-State Continuity Snapshots
 
 New direct and skeleton-based reports can save an advisory world-state snapshot.
 It accumulates entity statuses and directional relationships across reports: omitted

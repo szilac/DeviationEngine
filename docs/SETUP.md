@@ -1,0 +1,275 @@
+# Deviation Engine — Setup
+
+Installing, running and configuring Deviation Engine. For using the app, see the
+[User Guide](USER_GUIDE.md).
+
+- [Requirements](#requirements)
+- [Install and start](#install-and-start)
+- [Docker](#docker)
+- [Connecting a model provider](#connecting-a-model-provider)
+- [CLIProxy: use a subscription instead of an API key](#cliproxy-use-a-subscription-instead-of-an-api-key)
+- [NotebookLM audio](#notebooklm-audio)
+- [Smart Search index](#smart-search-index)
+- [Data](#data)
+- [Configuration reference](#configuration-reference)
+- [Troubleshooting](#troubleshooting)
+- [Development](#development)
+
+---
+
+## Requirements
+
+| Tool | Version | Notes |
+|---|---|---|
+| Python | 3.10 or newer | 3.12 recommended |
+| Node.js | 20.19+ or 22.12+ | npm is included |
+| Git | any | |
+
+**A model provider**, at least one of:
+
+| Provider | Key from | Cost |
+|---|---|---|
+| Google Gemini (recommended) | [aistudio.google.com](https://aistudio.google.com/) | free tier available |
+| OpenRouter | [openrouter.ai](https://openrouter.ai/) | pay per use |
+| Anthropic | [console.anthropic.com](https://console.anthropic.com/) | pay per use |
+| OpenAI | [platform.openai.com](https://platform.openai.com/) | pay per use |
+| CLIProxy | your Antigravity, Claude or OpenAI subscription | see [CLIProxy](#cliproxy-use-a-subscription-instead-of-an-api-key) |
+
+A **Gemini key** is also needed for Smart Search (embeddings) and Google TTS audio, whichever
+provider writes the reports.
+
+Optional: a [DeepL key](https://www.deepl.com/pro-api) (500,000 characters a month free) for fast
+translation.
+
+---
+
+## Install and start
+
+```bash
+git clone https://github.com/szilac/DeviationEngine.git
+cd DeviationEngine
+./start.sh          # Windows: start.bat (double-click), or: python start.py
+```
+
+The launcher (`start.py`, wrapped by `start.sh` and `start.bat`):
+
+1. checks Python and Node;
+2. creates `backend/venv` and installs the Python packages;
+3. downloads the spaCy language model (improves *Scan Timeline* for historical figures);
+4. on first run, asks for your API keys and writes `backend/.env`;
+5. installs the frontend packages and builds the frontend when its sources changed;
+6. starts the app at <http://localhost:8000> and opens your browser.
+
+The app listens on your own computer only (`127.0.0.1`); other devices on the network cannot
+reach it.
+
+---
+
+## Docker
+
+```bash
+cp .env.example .env    # add at least one API key
+docker compose up -d
+```
+
+Open <http://localhost>. Both containers publish their ports on `127.0.0.1` only.
+
+| Command | What it does |
+|---|---|
+| `docker compose up -d` | start |
+| `docker compose down` | stop |
+| `docker compose logs -f backend` | follow the backend log |
+| `git pull && docker compose up -d --build` | update |
+
+Your data (database, audio, vector store) lives in the `deviation_data` volume and survives
+restarts and updates.
+
+```bash
+# Back up the data volume
+docker compose exec backend tar czf - -C /app/data . > deviation_backup.tar.gz
+
+# Start fresh (deletes all your timelines)
+docker compose down -v && docker compose up -d
+```
+
+Not available in Docker: NotebookLM audio (it needs a browser login on the host) and the spaCy
+model (*Scan Timeline* uses its simpler fallback). A CLIProxy running on the host is not reachable
+from the container yet.
+
+---
+
+## Connecting a model provider
+
+Keys can be set in two places:
+
+- **In the app:** Settings → **§ I. Language Model**: choose the provider and model, enter the key.
+  Saved keys take precedence.
+- **In `backend/.env`:** `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`,
+  `OPENAI_API_KEY`. Used when nothing is saved in the app.
+
+Each agent (Historian, Storyteller, Skeleton, …) can use its own provider and model: Settings →
+Advanced Configuration → **§ II. Per-Agent Models**. Model advice is in the
+[User Guide](USER_GUIDE.md#14-choosing-models).
+
+---
+
+## CLIProxy: use a subscription instead of an API key
+
+[CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) is a local proxy with an
+OpenAI-compatible API at `http://localhost:8317/v1`. It lets the app use a subscription:
+
+| Provider | Cost | Login flag |
+|---|---|---|
+| Antigravity | free | `-antigravity-login` |
+| Claude Pro/Max | subscription | `-claude-login` |
+| OpenAI / Codex | subscription | `-codex-login` |
+
+More: [help.router-for.me](https://help.router-for.me/).
+
+1. **Install (Linux):**
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/brokechubb/cliproxyapi-installer/refs/heads/master/cliproxyapi-installer | bash
+   ```
+2. **Configure:** in the installer's `config.yaml`, remove the example API keys (line 35).
+3. **Log in once**, from the `cliproxyapi` folder: `./cli-proxy-api -antigravity-login` (or
+   `-claude-login`, `-codex-login`).
+4. **Run** `./cli-proxy-api` and keep it running while you use the app.
+5. **In the app:** Settings → Advanced Configuration → **§ V. Integrations** → enable
+   **CLIProxy**; then Settings → **§ I. Language Model** → **CLIProxy (Subscription)** → pick a
+   model and save.
+
+To check which models your proxy serves: `curl http://localhost:8317/v1/models`. A different
+proxy URL goes in `CLIPROXY_BASE_URL` in `backend/.env`.
+
+---
+
+## NotebookLM audio
+
+NotebookLM turns a timeline into a two-host podcast discussion. It needs no API key, only your
+Google account.
+
+```bash
+pip install notebooklm-cli
+nlm login            # browser sign-in, once
+nlm login --check    # "Authentication valid!"
+```
+
+Then Settings → Advanced Configuration → **§ V. Integrations** → enable **NotebookLM Podcast
+Generation**. The **NotebookLM** tab appears in the Audio Studio.
+
+For each request the app creates a temporary notebook, uploads the selected reports or prose,
+starts the audio, checks every 30 seconds (Google takes 5–20 minutes), downloads the `.m4a` file
+and deletes the notebook.
+
+---
+
+## Smart Search index
+
+Smart Search (RAG) retrieves only the relevant parts of the historical sources (about 90% fewer
+tokens than full context). It needs the sources in `backend/data/ground_truth/` indexed into the
+vector store, and a Gemini key for the embeddings.
+
+```bash
+cd backend
+source venv/bin/activate          # Windows: venv\Scripts\activate
+python scripts/index_ground_truth.py            # --force re-indexes everything, --debug is verbose
+```
+
+The 103 source reports make about 2,700 chunks. On Gemini's **free tier** (1,000 embedding
+requests a day) indexing takes **about three days**. The script skips finished files, so run it
+again each day until it completes. Without an index, generation uses full context.
+
+---
+
+## Data
+
+Everything you create is stored under `backend/data/`:
+
+| Path | Contents |
+|---|---|
+| `timelines.db` | the SQLite database: timelines, reports, settings, saved keys |
+| `audio/` | generated audio files |
+| `vector_store/` | the Smart Search index and your indexed reports |
+| `agent_prompts/` | saved prompts, when prompt logging is on |
+| `ground_truth/`, `example_scenarios/` | historical sources and example scenarios (shipped with the app) |
+
+Git tracks only the shipped sources; everything else is yours and stays out of git.
+
+**Back up:** stop the app and copy `backend/data/`. **Move timelines** between installations:
+export them as `.devtl` files (see the [User Guide](USER_GUIDE.md#12-exporting-and-importing-timelines)).
+
+**Reset:**
+```bash
+cd backend
+python scripts/purge_data.py --yes                         # timelines, media and saved keys
+python scripts/purge_data.py --include-ground-truth --yes  # also the index (re-index afterwards)
+```
+or Settings → Advanced Configuration → § IV → **Purge All Data**. Provider and model settings
+are kept; keys fall back to `backend/.env`.
+
+---
+
+## Configuration reference
+
+Every setting is listed and explained in **`backend/.env.example`**; the launcher copies it to
+`backend/.env`. Docker reads the root `.env` (from the root `.env.example`). Most users only set
+API keys, and those can be set in the app instead.
+
+The groups: provider keys and `CLIPROXY_BASE_URL`; DeepL (`DEEPL_API_KEY`, `DEEPL_API_TIER`,
+`DEEPL_ENABLED`); vector store and retrieval (`VECTOR_STORE_ENABLED`, `CONTEXT_RETRIEVAL_MODE`
+`rag` or `legacy`, embedding model and `RAG_*` tuning); diagnostics (`DEBUG` for SQL logging,
+`RAG_DEBUG_MODE`, `DEBUG_AGENT_PROMPTS`).
+
+---
+
+## Troubleshooting
+
+| Problem | What to check |
+|---|---|
+| Launcher stops at the Python or Node check | Install Python 3.10+ / Node 20.19+ and reopen the terminal. |
+| *Scan Timeline* finds few figures | The spaCy model is missing: `backend/venv/bin/python -m spacy download en_core_web_sm`. |
+| Page loads but shows no data | Is the backend running? Open <http://localhost:8000/api/health>. |
+| Generation fails with an API error | Check the key (no quotes or spaces), the provider's rate limits, or switch provider in Settings. |
+| Smart Search not used | Index the sources, set a Gemini key, check `VECTOR_STORE_ENABLED=true`. A failed retrieval falls back to full context with a warning in the terminal. |
+| CLIProxy errors | Is `./cli-proxy-api` running? Log in again if the session expired; check the model is in `curl http://localhost:8317/v1/models`. |
+| NotebookLM audio never appears | `nlm login --check`; the integration enabled; wait up to 20 minutes. |
+| Port 8000 busy | Another copy of the app may be running; stop it or the other program. |
+
+---
+
+## Development
+
+Two terminals, with hot reload:
+
+```bash
+# Terminal 1 — backend (http://127.0.0.1:8000, API docs at /docs)
+cd backend && source venv/bin/activate
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+
+# Terminal 2 — frontend (http://localhost:5173)
+cd frontend && npm install && npm run dev
+```
+
+**Tests** (from `backend/`):
+
+```bash
+pytest                                              # offline suite; `live` tests are skipped
+pytest -m live                                      # needs network, keys and the real data folder
+pytest tests/test_prompt_goldens.py --update-goldens  # after an intended prompt change; review the diff
+```
+
+The prompt goldens (`backend/tests/goldens/`) record exactly what every agent sends to the
+model; a template or prompt-building change fails the affected goldens.
+
+**Parity** (real model calls, for changes to prompts, model resolution, retrieval or workflows):
+
+```bash
+python scripts/parity/run.py --vector-store <fixed copy of a vector store> --mode full
+python scripts/parity/judge.py parity/baseline parity/<new run>
+```
+
+`run.py` runs four fixed cases through the API against a scratch database, so your own data is
+never touched; `judge.py` compares two runs and flags regressions.
+
+**Frontend:** `npm run build` (type-check and production build into `frontend/dist`, served by
+the backend), `npm run lint`.
