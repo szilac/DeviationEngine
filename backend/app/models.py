@@ -905,32 +905,6 @@ class StructuredReport(BaseModel):
 
 
 # ============================================================================
-# Utility Response Models
-# ============================================================================
-
-
-class HistoricalEvent(BaseModel):
-    """Model for historical events in the original timeline."""
-
-    title: str = Field(..., description="Brief title of the event")
-    start_year: int = Field(..., description="Year when the event started")
-    end_year: int = Field(..., description="Year when the event ended")
-    event_type: str = Field(..., description="Type of event (milestone, period, conflict, etc.)")
-    impact_level: str = Field(..., description="Level of historical impact (low, medium, high)")
-    description: str = Field(..., description="Detailed description of the event")
-
-    @property
-    def duration_years(self) -> int:
-        """Calculate the duration of the event in years."""
-        return self.end_year - self.start_year + 1
-
-    @property
-    def is_period(self) -> bool:
-        """Check if this event spans multiple years."""
-        return self.end_year > self.start_year
-
-
-# ============================================================================
 # Image Generation Models
 # ============================================================================
 

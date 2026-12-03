@@ -12,8 +12,6 @@ from typing import List
 import logging
 import re
 
-from app.models import HistoricalEvent
-from app.services.historical_events_service import get_historical_events_service
 from app.paths import GROUND_TRUTH_DIR
 
 logger = logging.getLogger(__name__)
@@ -61,38 +59,6 @@ def scan_ground_truth_files() -> List[dict]:
         logger.error(f"Error scanning ground truth directory: {e}", exc_info=True)
 
     return periods
-
-
-@router.get("/historical-events", response_model=List[HistoricalEvent])
-async def get_historical_events(start_year: int = 1900, end_year: int = 2000):
-    """
-    Get historical events for the original timeline.
-
-    This endpoint returns major historical events that can be displayed
-    on the original timeline (1900-2000).
-
-    Args:
-        start_year: Start year for filtering events (default: 1900)
-        end_year: End year for filtering events (default: 2000)
-
-    Returns:
-        List[HistoricalEvent]: List of historical events in the specified range
-    """
-    logger.debug(f"Retrieving historical events from {start_year} to {end_year}")
-
-    try:
-        historical_events_service = get_historical_events_service()
-        events = historical_events_service.get_events(start_year, end_year)
-
-        logger.debug(f"Retrieved {len(events)} historical events")
-        return events
-
-    except Exception as e:
-        logger.error(f"Error retrieving historical events: {e}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to retrieve historical events",
-        )
 
 
 @router.get(

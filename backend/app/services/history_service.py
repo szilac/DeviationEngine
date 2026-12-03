@@ -255,11 +255,8 @@ class HistoryService:
         Returns:
             Combined text of all relevant historical reports
         """
-        end_date = date(
-            deviation_date.year + simulation_years,
-            deviation_date.month,
-            deviation_date.day
-        )
+        # Reports match by year only; 31 December avoids rebuilding 29 February in a non-leap year.
+        end_date = date(deviation_date.year + simulation_years, 12, 31)
 
         # Get all relevant reports
         reports = self.get_reports_for_date_range(deviation_date, end_date)

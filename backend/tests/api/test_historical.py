@@ -2,65 +2,12 @@
 Tests for historical events and ground truth reports API endpoints.
 
 Tests:
-- GET /api/historical-events - Historical events with date range
 - GET /api/ground-truth-reports - List ground truth reports
 - GET /api/ground-truth-reports/{report_id} - Get specific ground truth report
 """
 
 import pytest
 from fastapi.testclient import TestClient
-from unittest.mock import patch, MagicMock
-
-
-# ============================================================================
-# GET /api/historical-events Tests
-# ============================================================================
-
-
-def test_get_historical_events_returns_200(test_client: TestClient):
-    """Test that historical events endpoint returns 200 OK."""
-    response = test_client.get("/api/historical-events")
-    assert response.status_code == 200
-
-
-def test_get_historical_events_returns_list(test_client: TestClient):
-    """Test that historical events endpoint returns a list."""
-    response = test_client.get("/api/historical-events")
-    data = response.json()
-    assert isinstance(data, list)
-
-
-def test_get_historical_events_with_default_range(test_client: TestClient):
-    """Test historical events with default year range (1900-2000)."""
-    response = test_client.get("/api/historical-events")
-    assert response.status_code == 200
-    data = response.json()
-
-    # If events exist, they should have year information
-    if len(data) > 0:
-        for event in data:
-            # Events have start_year and/or end_year fields
-            assert "start_year" in event or "end_year" in event or "year" in event or "date" in event
-
-
-def test_get_historical_events_with_custom_range(test_client: TestClient):
-    """Test historical events with custom year range."""
-    response = test_client.get("/api/historical-events?start_year=1920&end_year=1950")
-    assert response.status_code == 200
-    data = response.json()
-    assert isinstance(data, list)
-
-
-def test_get_historical_events_response_structure(test_client: TestClient):
-    """Test that historical events have correct structure."""
-    response = test_client.get("/api/historical-events")
-    data = response.json()
-
-    # If events exist, check structure
-    if len(data) > 0:
-        event = data[0]
-        # Historical events should have these fields (based on HistoricalEvent model)
-        assert "title" in event or "description" in event
 
 
 # ============================================================================
@@ -209,18 +156,6 @@ def test_get_ground_truth_report_id_matches(test_client: TestClient):
 # ============================================================================
 # Error Handling Tests
 # ============================================================================
-
-
-def test_historical_events_handles_service_errors(test_client: TestClient):
-    """Test that historical events endpoint handles service errors gracefully."""
-    # Mock the service to raise an exception
-    with patch("app.api.historical.get_historical_events_service") as mock_service:
-        mock_instance = MagicMock()
-        mock_instance.get_events.side_effect = Exception("Service error")
-        mock_service.return_value = mock_instance
-
-        response = test_client.get("/api/historical-events")
-        assert response.status_code == 500
 
 
 def test_ground_truth_reports_handles_directory_errors(test_client: TestClient):

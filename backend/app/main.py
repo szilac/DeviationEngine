@@ -193,7 +193,7 @@ async def general_exception_handler(
 
 # Database storage (replaces in-memory storage)
 # NOTE: Health endpoints (/, /api/health) moved to app/api/health.py
-# NOTE: Historical endpoints (/api/historical-events, /api/ground-truth-reports*) moved to app/api/historical.py
+# NOTE: Historical endpoints (/api/ground-truth-reports*) live in app/api/historical.py
 # NOTE: Translation endpoints (/api/generations/*/translate, /api/translation/*) moved to app/api/translation.py
 # NOTE: Image endpoints (9 total: /api/image-prompts/*, /api/images/*, /api/timelines/*/images) moved to app/api/images.py
 # NOTE: Import/Export endpoints (/api/timeline/{id}/export, /api/timeline/import) moved to app/api/import_export.py
