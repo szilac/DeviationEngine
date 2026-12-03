@@ -37,12 +37,9 @@ from app.api import ripple_maps as ripple_maps_router
 from app.api import notebooklm as notebooklm_router
 from app.api import novellas as novellas_router
 from app.paths import AUDIO_DIR
+from app.logging_config import configure_logging
 
-# Configure structured logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s - %(pathname)s:%(lineno)d'
-)
+configure_logging()
 logger = logging.getLogger(__name__)
 
 # Create FastAPI application
@@ -218,15 +215,11 @@ async def startup_event():
 
     Initializes services and logs startup information.
     """
-    logger.info("="*80)
-    logger.info("Deviation Engine API Starting...")
-    logger.info("="*80)
+    logger.debug("Deviation Engine API starting")
 
     try:
-        # Initialize database
-        logger.info("Initializing database...")
         await init_db()
-        logger.info("Database initialized successfully")
+        logger.debug("Database initialized")
 
         # Load API keys from database into environment so services like
         # vector_store_service can access them before the first LLM request
@@ -235,19 +228,28 @@ async def startup_event():
                 config = await get_current_llm_config(db)
                 if config.api_key_google and not os.getenv("GEMINI_API_KEY"):
                     os.environ["GEMINI_API_KEY"] = config.api_key_google
-                    logger.info("Loaded GEMINI_API_KEY from database config")
+                    logger.debug("Loaded GEMINI_API_KEY from database config")
                 if config.api_key_openrouter and not os.getenv("OPENROUTER_API_KEY"):
                     os.environ["OPENROUTER_API_KEY"] = config.api_key_openrouter
-                    logger.info("Loaded OPENROUTER_API_KEY from database config")
+                    logger.debug("Loaded OPENROUTER_API_KEY from database config")
         except Exception as key_err:
             logger.warning(f"Could not pre-load API keys from database: {key_err}")
 
         # Initialize history service
         history_service = get_history_service()
         available_reports = history_service.get_available_reports()
-        logger.info(f"Loaded {len(available_reports)} historical reports")
 
-        logger.info("API ready to accept requests")
+        try:
+            async with AsyncSessionLocal() as db:
+                config = await get_current_llm_config(db)
+            model = f"{config.provider}/{config.model_name}"
+        except Exception:
+            model = "not configured"
+        logger.info(
+            f"Ready: model {model}, context mode {os.getenv('CONTEXT_RETRIEVAL_MODE', 'rag')}, "
+            f"vector store {'on' if os.getenv('VECTOR_STORE_ENABLED', 'true').lower() == 'true' else 'off'}, "
+            f"{len(available_reports)} historical reports"
+        )
     except Exception as e:
         logger.error(f"Error during startup: {e}", exc_info=True)
         raise

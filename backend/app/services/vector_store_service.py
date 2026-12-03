@@ -400,7 +400,7 @@ class VectorStoreService:
         if custom_queries:
             queries = custom_queries
             if debug:
-                logger.info(f"[RAG DEBUG] Using {len(queries)} custom queries for ground truth retrieval")
+                logger.debug(f"[RAG DEBUG] Using {len(queries)} custom queries for ground truth retrieval")
         else:
             # Generate multiple queries for better coverage
             queries = self._generate_multi_queries(
@@ -411,7 +411,7 @@ class VectorStoreService:
             )
 
         if debug:
-            logger.info(f"[RAG DEBUG] Generated {len(queries)} queries for ground truth retrieval:")
+            logger.debug(f"[RAG DEBUG] Generated {len(queries)} queries for ground truth retrieval:")
             for i, query in enumerate(queries, 1):
                 logger.info(f"  Query {i}: {query}")
 
@@ -501,7 +501,7 @@ class VectorStoreService:
                 ]
             }
             # Log detailed retrieval info at INFO level when debug mode is enabled
-            logger.info(
+            logger.debug(
                 f"[RAG DEBUG] Ground truth retrieval complete:\n"
                 f"  Total queries: {debug_info['total_queries']}\n"
                 f"  Candidates found: {debug_info['total_candidates']}\n"
@@ -511,7 +511,7 @@ class VectorStoreService:
             )
 
             # Log top matching chunks
-            logger.info("[RAG DEBUG] Top matching chunks:")
+            logger.debug("[RAG DEBUG] Top matching chunks:")
             for i, chunk in enumerate(debug_info['top_chunks'], 1):
                 logger.info(
                     f"  {i}. Similarity: {chunk['similarity']:.3f} | "
@@ -569,7 +569,7 @@ class VectorStoreService:
         ]
 
         if debug:
-            logger.info(
+            logger.debug(
                 f"[RAG DEBUG] Generated {len(queries)} queries for previous generation retrieval:\n"
                 f"  Timeline: {timeline_id}\n"
                 f"  Extension starts at year: {current_year_start}"
@@ -600,7 +600,7 @@ class VectorStoreService:
                     }
 
                     if debug:
-                        logger.info(
+                        logger.debug(
                             f"[RAG DEBUG] Querying {collection_key} collection:\n"
                             f"  Filter: timeline_id={timeline_id}, year_end <= {current_year_start}"
                         )
@@ -672,7 +672,7 @@ class VectorStoreService:
             }
 
             # Log detailed retrieval info
-            logger.info(
+            logger.debug(
                 f"[RAG DEBUG] Previous generation retrieval complete:\n"
                 f"  Total queries: {debug_info['total_queries']}\n"
                 f"  Candidates found: {debug_info['total_candidates']}\n"
@@ -684,7 +684,7 @@ class VectorStoreService:
             )
 
             # Log top matching chunks
-            logger.info("[RAG DEBUG] Top matching chunks from previous generations:")
+            logger.debug("[RAG DEBUG] Top matching chunks from previous generations:")
             for i, chunk in enumerate(debug_info['top_chunks'], 1):
                 logger.info(
                     f"  {i}. Similarity: {chunk['similarity']:.3f} | "

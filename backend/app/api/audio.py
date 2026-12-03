@@ -66,7 +66,7 @@ async def list_presets_endpoint(
     Returns:
         List[ScriptPreset]: List of all active presets
     """
-    logger.info(f"Listing presets" + (f" (type: {script_type})" if script_type else ""))
+    logger.debug(f"Listing presets" + (f" (type: {script_type})" if script_type else ""))
 
     if script_type:
         presets = await preset_service.get_presets_by_type(db, script_type.value)
@@ -91,7 +91,7 @@ async def get_preset_endpoint(preset_id: str, db: AsyncSession = Depends(get_db)
     Raises:
         HTTPException: 404 if preset not found
     """
-    logger.info(f"Getting preset: {preset_id}")
+    logger.debug(f"Getting preset: {preset_id}")
 
     try:
         preset = await preset_service.get_preset_by_id(db, preset_id)
@@ -280,7 +280,7 @@ async def list_scripts_endpoint(
     Returns:
         List[AudioScript]: List of scripts
     """
-    logger.info(f"Listing scripts (status={status}, preset={preset_id}, limit={limit})")
+    logger.debug(f"Listing scripts (status={status}, preset={preset_id}, limit={limit})")
 
     scripts = await script_service.list_scripts(db, status, preset_id, limit, offset)
     return scripts
@@ -301,7 +301,7 @@ async def get_script_endpoint(script_id: UUID, db: AsyncSession = Depends(get_db
     Raises:
         HTTPException: 404 if script not found
     """
-    logger.info(f"Getting script: {script_id}")
+    logger.debug(f"Getting script: {script_id}")
 
     try:
         script = await script_service.get_script_by_id(db, script_id)
@@ -517,7 +517,7 @@ async def list_script_translations_endpoint(
     Returns:
         List of ScriptTranslation models
     """
-    logger.info(f"Listing translations for script {script_id}")
+    logger.debug(f"Listing translations for script {script_id}")
 
     try:
         translations = await script_service.list_translations_for_script(
@@ -680,7 +680,7 @@ async def list_script_audio_endpoint(script_id: UUID, db: AsyncSession = Depends
     Returns:
         List[AudioFile]: Audio files for this script
     """
-    logger.info(f"Listing audio files for script: {script_id}")
+    logger.debug(f"Listing audio files for script: {script_id}")
 
     audio_files = await audio_service.list_audio_files_for_script(db, script_id)
     return audio_files
@@ -740,7 +740,7 @@ async def get_generation_scripts_endpoint(
     Returns:
         List[AudioScript]: Scripts using this generation
     """
-    logger.info(f"Getting scripts for generation: {generation_id}")
+    logger.debug(f"Getting scripts for generation: {generation_id}")
 
     scripts = await script_service.get_scripts_for_generation(db, generation_id)
     return scripts

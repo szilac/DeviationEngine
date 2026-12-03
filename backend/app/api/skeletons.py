@@ -119,7 +119,7 @@ async def generate_skeleton_endpoint(request: TimelineCreationRequest, db: Async
 
         await db.commit()
 
-        logger.info(f"Skeleton generated successfully: {skeleton.id}")
+        logger.debug(f"Skeleton generated successfully: {skeleton.id}")
         return skeleton
 
     except HistoricalContextError as e:
@@ -145,7 +145,7 @@ async def get_all_skeletons_endpoint(db: AsyncSession = Depends(get_db)):
     Returns:
         List[SkeletonResponse]: List of all skeletons with their events
     """
-    logger.info("Retrieving all skeletons")
+    logger.debug("Retrieving all skeletons")
     skeletons = await skeleton_service.get_all_skeletons(db)
     return skeletons
 
@@ -164,7 +164,7 @@ async def get_skeleton_endpoint(skeleton_id: UUID, db: AsyncSession = Depends(ge
     Raises:
         HTTPException: 404 if skeleton not found
     """
-    logger.info(f"Retrieving skeleton: {skeleton_id}")
+    logger.debug(f"Retrieving skeleton: {skeleton_id}")
 
     skeleton = await skeleton_service.get_skeleton(db, skeleton_id)
 
@@ -234,7 +234,7 @@ async def approve_skeleton_endpoint(skeleton_id: UUID, db: AsyncSession = Depend
     Raises:
         HTTPException: 404 if skeleton not found
     """
-    logger.info(f"Approving skeleton: {skeleton_id}")
+    logger.debug(f"Approving skeleton: {skeleton_id}")
 
     skeleton = await skeleton_service.approve_skeleton(db, skeleton_id)
 
@@ -245,7 +245,7 @@ async def approve_skeleton_endpoint(skeleton_id: UUID, db: AsyncSession = Depend
         )
 
     await db.commit()
-    logger.info(f"Skeleton {skeleton_id} approved")
+    logger.debug(f"Skeleton {skeleton_id} approved")
 
     return skeleton
 
@@ -445,7 +445,7 @@ async def generate_from_skeleton_endpoint(
         # Convert to Pydantic model and return
         created_timeline = Timeline.model_validate(db_timeline_with_relations)
 
-        logger.info(f"Timeline generated successfully from skeleton: {timeline_id}")
+        logger.debug(f"Timeline generated successfully from skeleton: {timeline_id}")
         await generation_progress.publish(request.progress_token, {
             "step": "done", "timeline_id": str(timeline_id)
         })
@@ -783,9 +783,9 @@ async def get_timeline_skeleton_snapshot(
         HTTPException: 404 if timeline/generation not found or was not generated from skeleton
     """
     if generation_id:
-        logger.info(f"Retrieving skeleton snapshot for generation {generation_id} in timeline {timeline_id}")
+        logger.debug(f"Retrieving skeleton snapshot for generation {generation_id} in timeline {timeline_id}")
     else:
-        logger.info(f"Retrieving skeleton snapshot for timeline {timeline_id}")
+        logger.debug(f"Retrieving skeleton snapshot for timeline {timeline_id}")
 
     try:
         snapshot = await skeleton_service.get_skeleton_snapshot(

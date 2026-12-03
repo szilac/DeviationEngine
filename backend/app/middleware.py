@@ -12,6 +12,8 @@ from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 from uuid import uuid4
 
+from app.logging_config import new_tag
+
 logger = logging.getLogger(__name__)
 
 
@@ -38,12 +40,13 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
         Returns:
             HTTP response
         """
-        # Generate unique request ID
+        # Generate unique request ID; the short tag prefixes every log line of this request
         request_id = str(uuid4())
         request.state.request_id = request_id
+        new_tag()
 
         # Log incoming request
-        logger.info(
+        logger.debug(
             f"Request started: {request.method} {request.url.path}",
             extra={
                 "request_id": request_id,
@@ -61,8 +64,9 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
             response = await call_next(request)
             process_time = time.time() - start_time
 
-            # Log successful response
-            logger.info(
+            # One INFO line for errors only; everything else at DEBUG
+            log = logger.info if response.status_code >= 400 else logger.debug
+            log(
                 f"Request completed: {request.method} {request.url.path} - "
                 f"Status: {response.status_code} - Duration: {process_time:.3f}s",
                 extra={

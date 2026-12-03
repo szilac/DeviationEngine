@@ -52,7 +52,7 @@ async def get_llm_configuration(db: AsyncSession = Depends(get_db)) -> LLMConfig
     """
     try:
         config = await llm_service.get_llm_config_response(db)
-        logger.info(
+        logger.debug(
             f"Retrieved LLM config: provider={config.provider}, model={config.model_name}"
         )
         return config
@@ -157,7 +157,7 @@ async def get_all_llm_configurations(db: AsyncSession = Depends(get_db)):
     """
     try:
         configs = await llm_service.get_all_llm_configs(db)
-        logger.info(
+        logger.debug(
             f"Retrieved LLM configurations: global + {len(configs.agents_with_overrides)} agent overrides"
         )
         return configs

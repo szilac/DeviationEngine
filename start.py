@@ -5,7 +5,7 @@ Deviation Engine launcher.
 Sets up the environment on first run and starts the application.
 Requires: Python 3.9+, Node.js + npm
 
-    python start.py                    set up if needed, then start
+    python start.py [--debug]          set up if needed, then start (--debug: detailed log)
     python start.py backup [--out DIR] zip the data folder
     python start.py restore <zip>      replace the data folder with a backup (app must be stopped)
 """
@@ -300,7 +300,8 @@ def launch() -> None:
         "--port", "8000",
     ]
 
-    proc = subprocess.Popen(uvicorn_cmd, cwd=BACKEND)
+    env = {**os.environ, "LOG_LEVEL": "DEBUG"} if "--debug" in sys.argv[1:] else None
+    proc = subprocess.Popen(uvicorn_cmd, cwd=BACKEND, env=env)
 
     print("  Waiting for server to start...")
     health_url = f"{APP_URL}/api/health"

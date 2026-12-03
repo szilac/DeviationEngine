@@ -253,7 +253,7 @@ async def generate_script(
         )
 
         # Generate script using agent
-        logger.info("Calling LLM API to generate script...")
+        logger.debug("Calling LLM API to generate script...")
         result = await agent.run(prompt, output_type=ScriptOutput)
         output = result.output
 

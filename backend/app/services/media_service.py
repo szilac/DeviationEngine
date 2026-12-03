@@ -167,7 +167,7 @@ async def get_image_prompt_skeletons_by_timeline(
         if skeleton_data:
             responses.append(skeleton_data)
 
-    logger.info(f"Retrieved {len(responses)} image prompt skeletons for timeline {timeline_id}")
+    logger.debug(f"Retrieved {len(responses)} image prompt skeletons for timeline {timeline_id}")
     return responses
 
 
@@ -197,7 +197,7 @@ async def get_image_prompt_skeletons_by_generation(
         if skeleton_data:
             responses.append(skeleton_data)
 
-    logger.info(f"Retrieved {len(responses)} image prompt skeletons for generation {generation_id}")
+    logger.debug(f"Retrieved {len(responses)} image prompt skeletons for generation {generation_id}")
     return responses
 
 
@@ -554,7 +554,7 @@ async def get_media_by_generation(
         if media_data:
             responses.append(media_data)
 
-    logger.info(
+    logger.debug(
         f"Retrieved {len(responses)} media items for generation {generation_id}"
         + (f" (type: {media_type})" if media_type else "")
     )
@@ -588,7 +588,7 @@ async def get_media_by_timeline(
         )
         all_media.extend(media_list)
 
-    logger.info(
+    logger.debug(
         f"Retrieved {len(all_media)} media items for timeline {timeline_id}"
         + (f" (type: {media_type})" if media_type else "")
     )

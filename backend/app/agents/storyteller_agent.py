@@ -100,7 +100,7 @@ def create_storyteller_agent(
     )
 
     mode = "custom POV" if use_custom_pov else "omniscient"
-    logger.info(f"Storyteller agent created successfully (mode: {mode}, model: {type(model).__name__})")
+    logger.debug(f"Storyteller agent created successfully (mode: {mode}, model: {type(model).__name__})")
     return agent
 
 
@@ -136,7 +136,7 @@ def create_novella_agent(model: Optional[Model] = None) -> Agent[None, NovellaOu
         },
         retries=3,
     )
-    logger.info(f"Novella agent created (model: {type(model).__name__})")
+    logger.debug(f"Novella agent created (model: {type(model).__name__})")
     return agent
 
 
@@ -284,7 +284,7 @@ async def generate_narrative(
     Raises:
         AIGenerationError: If narrative generation fails
     """
-    logger.info(
+    logger.debug(
         f"Generating narrative for {deviation_request.deviation_date}: "
         f"{'custom POV' if custom_pov else 'omniscient'}"
     )
@@ -303,12 +303,12 @@ async def generate_narrative(
         logger.debug(f"Storyteller prompt constructed. Length: {len(prompt)} chars")
 
         # Run agent
-        logger.info("Calling Gemini API to generate narrative...")
+        logger.debug("Calling Gemini API to generate narrative...")
         result = await agent.run(prompt, output_type=NarrativeOutput)
 
         narrative = result.output.narrative_prose
 
-        logger.info(
+        logger.debug(
             f"Successfully generated narrative. Length: {len(narrative)} chars",
             extra={
                 "narrative_length": len(narrative),

@@ -75,7 +75,7 @@ def create_historian_agent(
         retries=3,  # Increase retries for complex structured output validation
     )
 
-    logger.info(
+    logger.debug(
         f"Historian agent created successfully with model: {type(model).__name__}, "
         f"scenario_type: {scenario_type}"
     )
@@ -139,7 +139,7 @@ async def generate_timeline(
     Raises:
         Exception: If AI generation fails
     """
-    logger.info(
+    logger.debug(
         f"Generating timeline for deviation on {deviation_request.deviation_date}: "
         f"{deviation_request.deviation_description[:50]}..."
     )
@@ -198,17 +198,17 @@ async def generate_timeline(
             logger.error(f"Failed to save prompt for debugging: {e}", exc_info=True)
 
         # Run agent with structured output type (using await since we're in async context)
-        logger.info("Calling LLM API to generate timeline...")
+        logger.debug("Calling LLM API to generate timeline...")
         result = await agent.run(prompt, output_type=ToolOutput(TimelineOutput))
 
         # Extract data from AgentRunResult - the actual output is in result.output
         output_data = result.output
 
         # Log the timeline_name to verify it's being generated
-        logger.info(f"Generated timeline_name: '{output_data.timeline_name}'")
+        logger.debug(f"Generated timeline_name: '{output_data.timeline_name}'")
 
         narrative_length = len(output_data.narrative_prose) if output_data.narrative_prose else 0
-        logger.info(
+        logger.debug(
             f"Successfully generated timeline. "
             f"Timeline name: '{output_data.timeline_name}', "
             f"Narrative length: {narrative_length} chars",
@@ -360,7 +360,7 @@ async def extend_timeline(
     )
     new_end_year = original_end_year + extension_request.additional_years
 
-    logger.info(
+    logger.debug(
         f"Extending timeline {extension_request.timeline_id} from {original_end_year} "
         f"to {new_end_year} (+{extension_request.additional_years} years)"
     )
@@ -437,13 +437,13 @@ async def extend_timeline(
             logger.debug(f"Failed to save extension prompt for debugging: {e}")
 
         # Run agent with structured output
-        logger.info("Calling LLM API to extend timeline...")
+        logger.debug("Calling LLM API to extend timeline...")
         result = await agent.run(prompt, output_type=ToolOutput(TimelineOutput))
 
         output_data = result.output
 
         narrative_length = len(output_data.narrative_prose) if output_data.narrative_prose else 0
-        logger.info(
+        logger.debug(
             f"Successfully extended timeline. "
             f"Extension narrative length: {narrative_length} chars",
             extra={

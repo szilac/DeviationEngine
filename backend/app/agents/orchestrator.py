@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from datetime import datetime
 import asyncio
+import time
 
 from app.exceptions import AIGenerationError
 
@@ -116,15 +117,16 @@ class WorkflowStep:
         """
         # Check condition if provided
         if self.condition and not self.condition(context):
-            logger.info(f"Step '{self.name}' skipped due to condition")
+            logger.debug(f"Step '{self.name}' skipped due to condition")
             self.status = StepStatus.SKIPPED
             return None
 
         self.status = StepStatus.RUNNING
-        logger.info(f"Executing workflow step: {self.name}")
+        logger.debug(f"Executing workflow step: {self.name}")
 
         attempt = 0
         last_error = None
+        started = time.monotonic()
 
         while attempt <= self.retry_count:
             try:
@@ -139,7 +141,7 @@ class WorkflowStep:
 
                 self.status = StepStatus.COMPLETED
                 context.set_result(self.name, result)
-                logger.info(f"Step '{self.name}' completed successfully")
+                logger.info(f"Step '{self.name}' completed successfully in {time.monotonic() - started:.1f}s")
                 return result
 
             except asyncio.TimeoutError as e:
@@ -147,7 +149,7 @@ class WorkflowStep:
                 logger.error(f"Step '{self.name}' timed out after {self.timeout}s")
                 if attempt < self.retry_count:
                     attempt += 1
-                    logger.info(f"Retrying step '{self.name}' (attempt {attempt + 1}/{self.retry_count + 1})")
+                    logger.warning(f"Retrying step '{self.name}' (attempt {attempt + 1}/{self.retry_count + 1})")
                     continue
                 break
 
@@ -157,7 +159,7 @@ class WorkflowStep:
 
                 if attempt < self.retry_count:
                     attempt += 1
-                    logger.info(f"Retrying step '{self.name}' (attempt {attempt + 1}/{self.retry_count + 1})")
+                    logger.warning(f"Retrying step '{self.name}' (attempt {attempt + 1}/{self.retry_count + 1})")
                     continue
                 break
 
@@ -260,7 +262,7 @@ class Workflow:
         Raises:
             AIGenerationError: If workflow execution fails
         """
-        logger.info(f"Starting workflow: {self.name}")
+        logger.debug(f"Starting workflow: {self.name}")
         start_time = datetime.now()
 
         # Initialize context
@@ -294,7 +296,7 @@ class Workflow:
                 step.name for step in self.steps if step.status == StepStatus.FAILED
             ]
 
-            logger.info(
+            logger.debug(
                 f"Workflow '{self.name}' completed in {duration:.2f}s. "
                 f"Steps: {len(context.metadata['completed_steps'])} completed, "
                 f"{len(context.metadata['failed_steps'])} failed"

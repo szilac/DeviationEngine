@@ -41,7 +41,7 @@ async def _generate_structured_report(context: WorkflowContext) -> StructuredRep
     # Use historian-specific model if available, fallback to general model
     model = context.get("historian_model") or context.get("model")
 
-    logger.info(
+    logger.debug(
         f"Generating structured report for deviation: {request.deviation_description[:50]}..."
     )
 
@@ -73,7 +73,7 @@ async def _generate_structured_report(context: WorkflowContext) -> StructuredRep
     context.set("basic_narrative", timeline_output.narrative_prose)
     context.set("timeline_name", timeline_output.timeline_name)  # Store timeline name for later use
 
-    logger.info("Structured report generated successfully")
+    logger.debug("Structured report generated successfully")
     return structured_report
 
 
@@ -103,10 +103,10 @@ async def _generate_advanced_narrative(context: WorkflowContext) -> Optional[str
         NarrativeMode.ADVANCED_OMNISCIENT,
         NarrativeMode.ADVANCED_CUSTOM_POV
     ]:
-        logger.info(f"Skipping advanced narrative (mode: {narrative_mode.value})")
+        logger.debug(f"Skipping advanced narrative (mode: {narrative_mode.value})")
         return None
 
-    logger.info(f"Generating advanced narrative (mode: {narrative_mode.value})")
+    logger.debug(f"Generating advanced narrative (mode: {narrative_mode.value})")
 
     # Get custom POV if provided (prefer extension_request if available)
     if narrative_mode == NarrativeMode.ADVANCED_CUSTOM_POV:
@@ -123,7 +123,7 @@ async def _generate_advanced_narrative(context: WorkflowContext) -> Optional[str
     )
 
     context.set("advanced_narrative", narrative)
-    logger.info(f"Advanced narrative generated successfully ({len(narrative)} chars)")
+    logger.debug(f"Advanced narrative generated successfully ({len(narrative)} chars)")
 
     return narrative
 
@@ -225,7 +225,7 @@ async def _extend_timeline_structured(context: WorkflowContext) -> StructuredRep
         logger.error(f"extension_request is not a TimelineExtensionRequest! Type: {type(extension_request)}, Value: {extension_request}")
         raise TypeError(f"extension_request must be TimelineExtensionRequest, got {type(extension_request)}")
 
-    logger.info(f"Extending timeline {timeline.id} by {extension_request.additional_years} years")
+    logger.debug(f"Extending timeline {timeline.id} by {extension_request.additional_years} years")
 
     # Calculate extension period details
     current_max_year = timeline.total_years_simulated
@@ -263,7 +263,7 @@ async def _extend_timeline_structured(context: WorkflowContext) -> StructuredRep
     context.set("structured_report", structured_report)
     context.set("basic_narrative", timeline_output.narrative_prose)
 
-    logger.info("Extension structured report generated successfully")
+    logger.debug("Extension structured report generated successfully")
     return structured_report
 
 
@@ -639,7 +639,7 @@ async def _generate_skeleton_events(context: WorkflowContext):
     # Use skeleton-specific model if available, fallback to general model
     model = context.get("skeleton_model") or context.get("model")
 
-    logger.info(
+    logger.debug(
         f"Generating skeleton events for deviation: {request.deviation_description[:50]}..."
     )
 
@@ -654,7 +654,7 @@ async def _generate_skeleton_events(context: WorkflowContext):
     )
 
     context.set("skeleton_output", skeleton_output)
-    logger.info(f"Skeleton generated with {len(skeleton_output.events)} events")
+    logger.debug(f"Skeleton generated with {len(skeleton_output.events)} events")
 
     return skeleton_output
 
@@ -679,7 +679,7 @@ async def _generate_report_from_skeleton_events(context: WorkflowContext) -> Str
     include_narrative = context.get("include_narrative", False)
     db = context.get("db")
 
-    logger.info(
+    logger.debug(
         f"Generating report from skeleton {skeleton.id} with {len(skeleton.events)} events"
     )
 
@@ -711,7 +711,7 @@ async def _generate_report_from_skeleton_events(context: WorkflowContext) -> Str
             use_rag=use_rag,
             db=db
         )
-        logger.info(
+        logger.debug(
             f"Retrieved ground truth context for skeleton: "
             f"{debug_info.get('final_chunks', 0)} chunks, "
             f"~{debug_info.get('total_tokens', 0):.0f} tokens"
@@ -763,7 +763,7 @@ async def _generate_report_from_skeleton_events(context: WorkflowContext) -> Str
     context.set("structured_report", structured_report)
     context.set("basic_narrative", timeline_output.narrative_prose)
 
-    logger.info("Structured report generated from skeleton successfully")
+    logger.debug("Structured report generated from skeleton successfully")
     return structured_report
 
 
@@ -1106,7 +1106,7 @@ Long-term Implications:
     if extension_request.additional_context:
         last_report_context += f"\n\nADDITIONAL CONTEXT:\n{extension_request.additional_context}"
 
-    logger.info(
+    logger.debug(
         f"Generating extension skeleton for timeline {timeline.id} "
         f"(+{extension_request.additional_years} years)"
     )
@@ -1139,7 +1139,7 @@ Long-term Implications:
 
     context.set("skeleton_output", skeleton_output)
     context.set("extension_start_year", extension_start_year)
-    logger.info(f"Extension skeleton generated with {len(skeleton_output.events)} events")
+    logger.debug(f"Extension skeleton generated with {len(skeleton_output.events)} events")
 
     return skeleton_output
 
@@ -1165,7 +1165,7 @@ async def _generate_extension_report_from_skeleton(context: WorkflowContext) -> 
     include_narrative = context.get("include_narrative", False)
     db = context.get("db")
 
-    logger.info(
+    logger.debug(
         f"Generating extension report from skeleton {skeleton.id} "
         f"with {len(skeleton.events)} events"
     )
@@ -1212,7 +1212,7 @@ async def _generate_extension_report_from_skeleton(context: WorkflowContext) -> 
             use_rag=use_rag,
             db=db
         )
-        logger.info(
+        logger.debug(
             f"Retrieved ground truth context for extension skeleton: "
             f"{debug_info.get('final_chunks', 0)} chunks, "
             f"~{debug_info.get('total_tokens', 0):.0f} tokens"
@@ -1267,7 +1267,7 @@ async def _generate_extension_report_from_skeleton(context: WorkflowContext) -> 
     context.set("basic_narrative", timeline_output.narrative_prose)
     context.set("timeline_name", timeline_output.timeline_name)  # Store timeline name for later use
 
-    logger.info("Extension report from skeleton generated successfully")
+    logger.debug("Extension report from skeleton generated successfully")
     return structured_report
 
 

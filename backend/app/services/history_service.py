@@ -103,7 +103,7 @@ class HistoryService:
             # Cache the results
             _periods_cache = periods
 
-            logger.info(
+            logger.debug(
                 f"Scanned {len(periods)} ground truth reports from {self.data_dir}",
                 extra={"report_count": len(periods), "data_dir": str(self.data_dir)}
             )
@@ -147,7 +147,7 @@ class HistoryService:
 
             # Cache the content
             _reports_cache[filename] = content
-            logger.info(
+            logger.debug(
                 f"Loaded and cached report: {filename}",
                 extra={"report_file": filename, "content_length": len(content)}
             )
@@ -420,7 +420,7 @@ class HistoryService:
                 )
                 return "", {"mode": "empty", "final_chunks": 0, "total_tokens": 0}
 
-            logger.info(
+            logger.debug(
                 f"Retrieved previous generation context for timeline {timeline_id}: "
                 f"{debug_info.get('final_chunks', 0)} chunks, "
                 f"~{debug_info.get('total_tokens', 0):.0f} tokens"
@@ -466,7 +466,7 @@ class HistoryService:
         """
         # NEW: Respect use_rag parameter
         if not use_rag:
-            logger.info("use_rag=False, using legacy mode for skeleton")
+            logger.debug("use_rag=False, using legacy mode for skeleton")
             # Calculate years from skeleton events
             event_years = []
             for event in skeleton_events:

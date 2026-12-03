@@ -76,7 +76,7 @@ def create_illustrator_agent(model: Model) -> Agent:
         system_prompt=system_prompt,
     )
 
-    logger.info(f"Illustrator agent created successfully with model: {type(model).__name__}")
+    logger.debug(f"Illustrator agent created successfully with model: {type(model).__name__}")
     return agent
 
 
@@ -288,7 +288,7 @@ async def generate_image_prompts(
         )
 
         # Run agent with structured output
-        logger.info("Calling LLM API to generate image prompts...")
+        logger.debug("Calling LLM API to generate image prompts...")
         result = await agent.run(prompt, output_type=IllustratorAgentOutput)
 
         # Extract output

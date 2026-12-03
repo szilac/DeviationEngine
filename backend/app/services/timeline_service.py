@@ -452,7 +452,7 @@ async def get_all_timelines(db: AsyncSession) -> List[TimelineDB]:
     )
     timelines = result.scalars().all()
 
-    logger.info(f"Retrieved {len(timelines)} timelines")
+    logger.debug(f"Retrieved {len(timelines)} timelines")
     return list(timelines)
 
 
@@ -480,7 +480,7 @@ async def get_timeline_by_id(
     timeline = result.scalar_one_or_none()
 
     if timeline:
-        logger.info(
+        logger.debug(
             f"Retrieved timeline {timeline_id} with {len(timeline.generations)} generations"
         )
     else:
@@ -513,7 +513,7 @@ async def get_timeline_with_children(
     timeline = result.scalar_one_or_none()
 
     if timeline:
-        logger.info(
+        logger.debug(
             f"Retrieved timeline {timeline_id} with {len(timeline.children)} child timelines"
         )
     else:

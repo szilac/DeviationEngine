@@ -22,7 +22,7 @@ DATABASE_URL = f"sqlite+aiosqlite:///{DATABASE_FILE}"
 # For aiosqlite, we use connect_args to enable foreign keys
 engine = create_async_engine(
     DATABASE_URL,
-    echo=os.getenv("DEBUG", "false").lower() == "true",  # Log SQL queries in debug mode
+    # SQL statements are logged by the sqlalchemy.engine logger at LOG_LEVEL=DEBUG (logging_config).
     future=True,
     poolclass=NullPool,  # Disable connection pooling for SQLite
     connect_args={
@@ -121,7 +121,7 @@ async def init_db():
 
         await _check_schema(conn)
 
-    logger.info("Database initialized with foreign key enforcement enabled")
+    logger.debug("Database initialized with foreign key enforcement enabled")
 
     # Seed default LLM configuration if not exists
     await _seed_llm_config()

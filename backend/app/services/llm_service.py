@@ -228,7 +228,7 @@ async def create_pydantic_ai_model(db: AsyncSession) -> Model:
             if config.api_key_google:
                 os.environ["GEMINI_API_KEY"] = config.api_key_google
 
-            logger.info(f"Creating Google Gemini model: {config.model_name}")
+            logger.debug(f"Creating Google Gemini model: {config.model_name}")
             # GoogleModel reads API key from GEMINI_API_KEY environment variable
             return GoogleModel(model_name=config.model_name)
 
@@ -246,7 +246,7 @@ async def create_pydantic_ai_model(db: AsyncSession) -> Model:
             # Set API key in environment for OpenRouter provider
             os.environ["OPENROUTER_API_KEY"] = api_key
 
-            logger.info(f"Creating OpenRouter model: {config.model_name}")
+            logger.debug(f"Creating OpenRouter model: {config.model_name}")
             return OpenAIChatModel(
                 model_name=config.model_name,
                 provider="openrouter"
@@ -256,7 +256,7 @@ async def create_pydantic_ai_model(db: AsyncSession) -> Model:
             # Ollama configuration (local LLM server)
             base_url = config.ollama_base_url or os.getenv("OLLAMA_BASE_URL") or "http://localhost:11434/v1"
 
-            logger.info(f"Creating Ollama model: {config.model_name} at {base_url}")
+            logger.debug(f"Creating Ollama model: {config.model_name} at {base_url}")
             # Ollama uses OpenAI-compatible API
             return OpenAIChatModel(
                 model_name=config.model_name,
@@ -274,7 +274,7 @@ async def create_pydantic_ai_model(db: AsyncSession) -> Model:
                     details={"provider": "anthropic"}
                 )
 
-            logger.info(f"Creating Anthropic model: {config.model_name}")
+            logger.debug(f"Creating Anthropic model: {config.model_name}")
             return AnthropicModel(
                 model_name=config.model_name,
                 provider=AnthropicProvider(api_key=api_key),
@@ -290,7 +290,7 @@ async def create_pydantic_ai_model(db: AsyncSession) -> Model:
                     details={"provider": "openai"}
                 )
 
-            logger.info(f"Creating OpenAI model: {config.model_name}")
+            logger.debug(f"Creating OpenAI model: {config.model_name}")
             return OpenAIChatModel(
                 model_name=config.model_name,
                 provider=OpenAIProvider(api_key=api_key),
@@ -300,7 +300,7 @@ async def create_pydantic_ai_model(db: AsyncSession) -> Model:
             # CLIProxyAPI — OpenAI-compatible local proxy for Claude/OpenAI subscriptions
             base_url = config.ollama_base_url or os.getenv("CLIPROXY_BASE_URL") or "http://localhost:8317/v1"
 
-            logger.info(f"Creating CLIProxy model: {config.model_name} at {base_url}")
+            logger.debug(f"Creating CLIProxy model: {config.model_name} at {base_url}")
             return OpenAIChatModel(
                 model_name=config.model_name,
                 provider=OpenAIProvider(base_url=base_url, api_key="not-needed"),
@@ -659,7 +659,7 @@ async def create_pydantic_ai_model_for_agent(
 
     if agent_config:
         # Use agent-specific configuration
-        logger.info(
+        logger.debug(
             f"Creating model for {agent_type.value} using agent-specific config: "
             f"{agent_config.provider}/{agent_config.model_name}"
         )
@@ -670,7 +670,7 @@ async def create_pydantic_ai_model_for_agent(
 
     else:
         # Use global configuration
-        logger.info(
+        logger.debug(
             f"Creating model for {agent_type.value} using global config"
         )
         config_to_use = await get_current_llm_config(db)
@@ -693,7 +693,7 @@ async def create_pydantic_ai_model_for_agent(
                 )
 
             os.environ["GEMINI_API_KEY"] = api_key
-            logger.info(f"Creating Google model for {agent_type.value}: {config_to_use.model_name}")
+            logger.debug(f"Creating Google model for {agent_type.value}: {config_to_use.model_name}")
             return GoogleModel(model_name=config_to_use.model_name)
 
         elif config_to_use.provider == "openrouter":
@@ -711,7 +711,7 @@ async def create_pydantic_ai_model_for_agent(
                 )
 
             os.environ["OPENROUTER_API_KEY"] = api_key
-            logger.info(f"Creating OpenRouter model for {agent_type.value}: {config_to_use.model_name}")
+            logger.debug(f"Creating OpenRouter model for {agent_type.value}: {config_to_use.model_name}")
             return OpenAIChatModel(
                 model_name=config_to_use.model_name,
                 provider="openrouter"
@@ -726,7 +726,7 @@ async def create_pydantic_ai_model_for_agent(
                 "http://localhost:11434/v1"
             )
 
-            logger.info(f"Creating Ollama model for {agent_type.value}: {config_to_use.model_name}")
+            logger.debug(f"Creating Ollama model for {agent_type.value}: {config_to_use.model_name}")
             return OpenAIChatModel(
                 model_name=config_to_use.model_name,
                 base_url=base_url,
@@ -746,7 +746,7 @@ async def create_pydantic_ai_model_for_agent(
                     details={"provider": "anthropic", "agent_type": agent_type.value}
                 )
 
-            logger.info(f"Creating Anthropic model for {agent_type.value}: {config_to_use.model_name}")
+            logger.debug(f"Creating Anthropic model for {agent_type.value}: {config_to_use.model_name}")
             return AnthropicModel(
                 model_name=config_to_use.model_name,
                 provider=AnthropicProvider(api_key=api_key),
@@ -765,7 +765,7 @@ async def create_pydantic_ai_model_for_agent(
                     details={"provider": "openai", "agent_type": agent_type.value}
                 )
 
-            logger.info(f"Creating OpenAI model for {agent_type.value}: {config_to_use.model_name}")
+            logger.debug(f"Creating OpenAI model for {agent_type.value}: {config_to_use.model_name}")
             return OpenAIChatModel(
                 model_name=config_to_use.model_name,
                 provider=OpenAIProvider(api_key=api_key),
@@ -780,7 +780,7 @@ async def create_pydantic_ai_model_for_agent(
                 "http://localhost:8317/v1"
             )
 
-            logger.info(f"Creating CLIProxy model for {agent_type.value}: {config_to_use.model_name} at {base_url}")
+            logger.debug(f"Creating CLIProxy model for {agent_type.value}: {config_to_use.model_name} at {base_url}")
             return OpenAIChatModel(
                 model_name=config_to_use.model_name,
                 provider=OpenAIProvider(base_url=base_url, api_key="not-needed"),

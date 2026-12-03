@@ -499,7 +499,7 @@ reports. Smart Search needs the index and a Gemini key ([SETUP.md](SETUP.md#smar
 
 ### Diagnostics
 
-In § IV: **RAG Debug Mode** logs retrieval details in the terminal; **Agent Prompt Logging**
+In § IV: **RAG Debug Mode** logs retrieval details in the terminal (start with `python start.py --debug` to see them); **Agent Prompt Logging**
 saves every prompt to `backend/data/agent_prompts/`; **Purge All Data** resets your data.
 
 ---

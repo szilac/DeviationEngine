@@ -214,7 +214,7 @@ async def get_image_prompt_skeleton_endpoint(skeleton_id: UUID, db: AsyncSession
     Raises:
         HTTPException: 404 if skeleton not found
     """
-    logger.info(f"Retrieving image prompt skeleton: {skeleton_id}")
+    logger.debug(f"Retrieving image prompt skeleton: {skeleton_id}")
 
     skeleton = await media_service.get_image_prompt_skeleton(db, skeleton_id)
 
@@ -245,7 +245,7 @@ async def get_timeline_image_prompts_endpoint(
     Raises:
         HTTPException: 404 if timeline not found
     """
-    logger.info(f"Retrieving image prompt skeletons for timeline: {timeline_id}")
+    logger.debug(f"Retrieving image prompt skeletons for timeline: {timeline_id}")
 
     # Verify timeline exists
     db_timeline = await timeline_service.get_timeline_by_id(db, timeline_id)
@@ -479,7 +479,7 @@ async def get_timeline_images_endpoint(
     Raises:
         HTTPException: 404 if timeline not found
     """
-    logger.info(
+    logger.debug(
         f"Retrieving images for timeline: {timeline_id}"
         f"{f' (generation: {generation_id})' if generation_id else ''}"
     )

@@ -227,8 +227,14 @@ API keys, and those can be set in the app instead.
 
 The groups: provider keys and `CLIPROXY_BASE_URL`; DeepL (`DEEPL_API_KEY`, `DEEPL_API_TIER`,
 `DEEPL_ENABLED`); vector store and retrieval (`VECTOR_STORE_ENABLED`, `CONTEXT_RETRIEVAL_MODE`
-`rag` or `legacy`, embedding model and `RAG_*` tuning); diagnostics (`DEBUG` for SQL logging,
+`rag` or `legacy`, embedding model and `RAG_*` tuning); diagnostics (`LOG_LEVEL`,
 `RAG_DEBUG_MODE`, `DEBUG_AGENT_PROMPTS`).
+
+**Terminal log.** At the default `LOG_LEVEL=INFO` a generation prints a handful of lines: started,
+context built, models used, each step with its duration, saved; plus any warning or error. Each
+line carries a short tag such as `[a3f9]` that groups the lines of one request. For everything
+(request lines, SQL statements, `[RAG DEBUG]` retrieval dumps), start with `python start.py --debug`
+or set `LOG_LEVEL=DEBUG`. Full prompts go to files, not the terminal (Agent Prompt Logging).
 
 ---
 

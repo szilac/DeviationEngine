@@ -18,7 +18,7 @@ services:
       - DEEPL_API_KEY=${DEEPL_API_KEY:-}
       - DEEPL_API_TIER=${DEEPL_API_TIER:-free}
       - DEEPL_ENABLED=${DEEPL_ENABLED:-false}
-      - DEBUG=${DEBUG:-false}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
     volumes:
       # Persist database and audio files
       - deviation_data:/app/data

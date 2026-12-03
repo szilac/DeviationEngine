@@ -55,7 +55,7 @@ def scan_ground_truth_files() -> List[dict]:
 
         # Sort by start year
         periods.sort(key=lambda p: p["start"])
-        logger.info(f"Scanned {len(periods)} ground truth reports from directory")
+        logger.debug(f"Scanned {len(periods)} ground truth reports from directory")
 
     except Exception as e:
         logger.error(f"Error scanning ground truth directory: {e}", exc_info=True)
@@ -78,13 +78,13 @@ async def get_historical_events(start_year: int = 1900, end_year: int = 2000):
     Returns:
         List[HistoricalEvent]: List of historical events in the specified range
     """
-    logger.info(f"Retrieving historical events from {start_year} to {end_year}")
+    logger.debug(f"Retrieving historical events from {start_year} to {end_year}")
 
     try:
         historical_events_service = get_historical_events_service()
         events = historical_events_service.get_events(start_year, end_year)
 
-        logger.info(f"Retrieved {len(events)} historical events")
+        logger.debug(f"Retrieved {len(events)} historical events")
         return events
 
     except Exception as e:
@@ -109,7 +109,7 @@ async def get_ground_truth_reports():
     Supported filename format: YYYY-YYYY.md (e.g., "1880-1890.md")
     """
     try:
-        logger.info("Retrieving ground truth reports")
+        logger.debug("Retrieving ground truth reports")
 
         reports = []
         # Automatically scan the ground_truth directory
@@ -142,7 +142,7 @@ async def get_ground_truth_reports():
                 )
                 continue
 
-        logger.info(f"Retrieved {len(reports)} ground truth reports")
+        logger.debug(f"Retrieved {len(reports)} ground truth reports")
         return reports
 
     except Exception as e:
@@ -170,7 +170,7 @@ async def get_ground_truth_report(report_id: str):
         dict: The ground truth report with full content
     """
     try:
-        logger.info(f"Retrieving ground truth report: {report_id}")
+        logger.debug(f"Retrieving ground truth report: {report_id}")
 
         # Extract years from report_id
         # Expected format: "ground-truth-1921-1930"

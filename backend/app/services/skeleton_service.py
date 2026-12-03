@@ -350,7 +350,7 @@ async def get_skeleton(db: AsyncSession, skeleton_id: UUID) -> Optional[Skeleton
         events=events,
     )
 
-    logger.info(f"Retrieved skeleton {skeleton_id} with {len(events)} events")
+    logger.debug(f"Retrieved skeleton {skeleton_id} with {len(events)} events")
     return response
 
 
@@ -381,7 +381,7 @@ async def get_all_skeletons(db: AsyncSession) -> List[SkeletonResponse]:
         if skeleton_response:
             responses.append(skeleton_response)
 
-    logger.info(f"Retrieved {len(responses)} timeline draft skeletons")
+    logger.debug(f"Retrieved {len(responses)} timeline draft skeletons")
     return responses
 
 
@@ -669,7 +669,7 @@ async def link_skeleton_to_timeline(
 
     await db.flush()
 
-    logger.info(f"Linked skeleton {skeleton_id} to timeline {timeline_id} (status unchanged: {skeleton.status})")
+    logger.debug(f"Linked skeleton {skeleton_id} to timeline {timeline_id} (status unchanged: {skeleton.status})")
 
 
 async def link_skeleton_to_generation(
@@ -701,7 +701,7 @@ async def link_skeleton_to_generation(
 
     await db.flush()
 
-    logger.info(f"Linked skeleton {skeleton_id} to generation {generation_id} (status unchanged: {skeleton.status})")
+    logger.debug(f"Linked skeleton {skeleton_id} to generation {generation_id} (status unchanged: {skeleton.status})")
 
 
 # ============================================================================
@@ -834,7 +834,7 @@ async def get_skeleton_snapshot(
         "event_count": len(events_snapshot),
     }
 
-    logger.info(
+    logger.debug(
         f"Retrieved skeleton snapshot for generation {generation.id} "
         f"(skeleton {skeleton.id}, {len(events_snapshot)} events)"
     )

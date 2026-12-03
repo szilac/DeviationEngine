@@ -140,7 +140,7 @@ async def generate_timeline_endpoint(
         })
 
         # Generate timeline using orchestrator
-        logger.info(
+        logger.debug(
             "Generating timeline with orchestrator...",
             extra={
                 "deviation_date": str(request.deviation_date),
@@ -163,7 +163,7 @@ async def generate_timeline_endpoint(
         storyteller_provider = workflow_result.get("storyteller_provider")
         storyteller_model_name = workflow_result.get("storyteller_model_name")
 
-        logger.info(
+        logger.debug(
             f"Workflow completed in {workflow_metadata.get('duration_seconds', 0):.2f}s",
             extra=workflow_metadata
         )
@@ -271,7 +271,7 @@ async def generate_timeline_endpoint(
             logger.warning(f"Failed to start background indexing: {e}", exc_info=True)
 
         narrative_length = len(narrative_prose) if narrative_prose else 0
-        logger.info(
+        logger.debug(
             f"Successfully generated timeline with ID: {timeline.id}",
             extra={
                 "timeline_id": str(timeline.id),
@@ -328,7 +328,7 @@ async def list_timelines(db: AsyncSession = Depends(get_db)):
         List[TimelineListItem]: List of timeline summaries with basic info
     """
     db_timelines = await timeline_service.get_all_timelines(db)
-    logger.info(f"Listing {len(db_timelines)} timelines")
+    logger.debug(f"Listing {len(db_timelines)} timelines")
 
     timeline_list = []
 
@@ -394,7 +394,7 @@ async def get_timeline(
     Raises:
         HTTPException: 404 if timeline not found
     """
-    logger.info(f"Retrieving timeline: {timeline_id}")
+    logger.debug(f"Retrieving timeline: {timeline_id}")
 
     db_timeline = await timeline_service.get_timeline_by_id(db, timeline_id)
 
@@ -440,7 +440,7 @@ async def get_timeline_skeleton_snapshot(
     """
     if generation_id:
         # Get skeleton snapshot from specific generation
-        logger.info(f"Retrieving skeleton snapshot for generation {generation_id} in timeline {timeline_id}")
+        logger.debug(f"Retrieving skeleton snapshot for generation {generation_id} in timeline {timeline_id}")
 
         result = await db.execute(
             select(GenerationDB).where(
@@ -495,7 +495,7 @@ async def get_timeline_skeleton_snapshot(
         }
     else:
         # Fallback: Get skeleton from first generation (for backward compatibility)
-        logger.info(f"Retrieving skeleton snapshot for timeline: {timeline_id}")
+        logger.debug(f"Retrieving skeleton snapshot for timeline: {timeline_id}")
 
         # Get timeline's first generation
         result = await db.execute(
