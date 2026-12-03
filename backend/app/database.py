@@ -8,16 +8,15 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sess
 from sqlalchemy.orm import declarative_base
 from sqlalchemy import select, event, text
 from sqlalchemy.pool import NullPool
-from pathlib import Path
 import os
 import logging
+from app.paths import DATA_DIR, DATABASE_FILE
 
 logger = logging.getLogger(__name__)
 
 # Database file path
-DB_DIR = Path(__file__).parent.parent / "data"
-DB_DIR.mkdir(exist_ok=True)
-DATABASE_URL = f"sqlite+aiosqlite:///{DB_DIR}/timelines.db"
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+DATABASE_URL = f"sqlite+aiosqlite:///{DATABASE_FILE}"
 
 # Create async engine with foreign key enforcement
 # For aiosqlite, we use connect_args to enable foreign keys
@@ -103,7 +102,7 @@ async def _check_schema(conn) -> None:
     if version != SCHEMA_VERSION:
         raise SchemaVersionError(
             f"This data folder is from another version of Deviation Engine "
-            f"(schema {version}, this version needs {SCHEMA_VERSION}). Back up {DB_DIR}, move it "
+            f"(schema {version}, this version needs {SCHEMA_VERSION}). Back up {DATA_DIR}, move it "
             f"aside, and start again for a fresh profile; carry timelines over with .devtl "
             f"export/import. The database was not changed."
         )

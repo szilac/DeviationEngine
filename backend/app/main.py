@@ -9,7 +9,6 @@ from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse, FileResponse
-from dotenv import load_dotenv
 from pathlib import Path
 import logging
 import os
@@ -37,6 +36,7 @@ from app.api import characters as characters_router
 from app.api import ripple_maps as ripple_maps_router
 from app.api import notebooklm as notebooklm_router
 from app.api import novellas as novellas_router
+from app.paths import AUDIO_DIR
 
 # Configure structured logging
 logging.basicConfig(
@@ -44,9 +44,6 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s - %(pathname)s:%(lineno)d'
 )
 logger = logging.getLogger(__name__)
-
-# Load environment variables
-load_dotenv()
 
 # Create FastAPI application
 app = FastAPI(
@@ -68,7 +65,7 @@ app.add_middleware(
 )
 
 # Mount the audio directory for serving generated files
-audio_dir = Path(__file__).parent.parent / "data" / "audio"
+audio_dir = AUDIO_DIR
 if not audio_dir.exists():
     audio_dir.mkdir(parents=True)
 app.mount("/audio", StaticFiles(directory=str(audio_dir)), name="audio")

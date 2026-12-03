@@ -4,6 +4,10 @@ Deviation Engine launcher.
 
 Sets up the environment on first run and starts the application.
 Requires: Python 3.9+, Node.js + npm
+
+    python start.py                    set up if needed, then start
+    python start.py backup [--out DIR] zip the data folder
+    python start.py restore <zip>      replace the data folder with a backup (app must be stopped)
 """
 
 import os
@@ -330,7 +334,23 @@ def launch() -> None:
 # Main
 # ---------------------------------------------------------------------------
 
+def data_command(args: list[str]) -> None:
+    """backup / restore run in the app's own environment (backend/scripts/backup.py)."""
+    if not VENV_PYTHON.exists():
+        error("Run the launcher once first (python start.py) to set up the environment.")
+        sys.exit(1)
+    # The script runs from backend/; paths the user typed are relative to where they are.
+    resolved = [str(Path(a).resolve()) if a.endswith(".zip") or (i and args[i - 1] == "--out") else a
+                for i, a in enumerate(args)]
+    if args[0] == "backup" and "--out" not in args:
+        resolved += ["--out", os.getcwd()]
+    result = subprocess.run([str(VENV_PYTHON), "scripts/backup.py", *resolved], cwd=BACKEND)
+    sys.exit(result.returncode)
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] in ("backup", "restore"):
+        data_command(sys.argv[1:])
     try:
         check_prerequisites()
         setup_env()

@@ -18,6 +18,7 @@ if env_path.exists():
     load_dotenv(env_path)
 
 from app.database import AsyncSessionLocal, init_db
+from app.paths import GROUND_TRUTH_DIR
 from app.services.vector_store_service import get_vector_store_service
 from app.services.history_service import get_history_service
 from app.models import (
@@ -66,7 +67,7 @@ class TestE2EVectorRAGPipeline:
     async def test_02_ground_truth_indexing(self, vector_service, db_session):
         """Test ground truth indexing with partial index detection."""
         stats = await vector_service.index_ground_truth_reports(
-            ground_truth_dir="data/ground_truth",
+            ground_truth_dir=str(GROUND_TRUTH_DIR),
             db=db_session,
             force_reindex=False
         )
@@ -173,7 +174,7 @@ class TestE2EVectorRAGPipeline:
         """Test partial index detection and resume."""
         # Run indexing again (should skip or detect partials)
         stats = await vector_service.index_ground_truth_reports(
-            ground_truth_dir="data/ground_truth",
+            ground_truth_dir=str(GROUND_TRUTH_DIR),
             db=db_session,
             force_reindex=False
         )

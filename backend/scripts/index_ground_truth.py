@@ -21,6 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from app.database import AsyncSessionLocal
+from app.paths import GROUND_TRUTH_DIR
 from app.services.vector_store_service import get_vector_store_service
 from dotenv import load_dotenv
 
@@ -88,7 +89,7 @@ async def main(force: bool = False, debug: bool = False):
         logger.info("")
 
         # Path to ground truth data
-        ground_truth_dir = Path(__file__).parent.parent / "data" / "ground_truth"
+        ground_truth_dir = GROUND_TRUTH_DIR
 
         if not ground_truth_dir.exists():
             logger.error(f"Ground truth directory not found: {ground_truth_dir}")

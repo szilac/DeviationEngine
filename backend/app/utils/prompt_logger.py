@@ -6,10 +6,10 @@ to individual files for analysis.
 """
 
 import os
-from pathlib import Path
 from datetime import datetime
 from typing import Optional, Dict, Any
 import logging
+from app.paths import AGENT_PROMPTS_DIR
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +41,7 @@ def save_agent_prompt(
 
     try:
         # Create directory if it doesn't exist
-        prompts_dir = Path(__file__).parent.parent.parent / "data" / "agent_prompts"
+        prompts_dir = AGENT_PROMPTS_DIR
         prompts_dir.mkdir(parents=True, exist_ok=True)
 
         # Create filename

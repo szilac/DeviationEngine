@@ -365,6 +365,5 @@ def get_purge_service() -> PurgeService:
     Returns:
         PurgeService instance configured with default data directory
     """
-    from pathlib import Path
-    data_dir = Path(__file__).parent.parent.parent / "data"
-    return PurgeService(data_dir)
+    from app.paths import DATA_DIR
+    return PurgeService(DATA_DIR)

@@ -1,7 +1,7 @@
 /**
  * Predefined Scenario Examples
  *
- * Organized by scenario type with examples from backend/data/example_scenarios
+ * Organized by scenario type with examples from backend/resources/example_scenarios
  */
 
 import { ScenarioType } from '../types';

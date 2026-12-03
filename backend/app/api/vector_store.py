@@ -14,6 +14,7 @@ from pydantic import BaseModel
 
 from app.database import get_db
 from app.services.vector_store_service import get_vector_store_service
+from app.paths import GROUND_TRUTH_DIR
 
 router = APIRouter(prefix="/api/vector-store", tags=["vector-store"])
 
@@ -204,7 +205,7 @@ async def reindex_ground_truth(
 
     try:
         stats = await vector_service.index_ground_truth_reports(
-            ground_truth_dir="data/ground_truth",
+            ground_truth_dir=str(GROUND_TRUTH_DIR),
             db=db,
             force_reindex=force
         )

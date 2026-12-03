@@ -19,6 +19,7 @@ import re
 import os
 
 from app.exceptions import HistoricalContextError
+from app.paths import GROUND_TRUTH_DIR
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -47,8 +48,7 @@ class HistoryService:
                      If None, uses default path relative to this file.
         """
         if data_dir is None:
-            # Default: backend/data/ground_truth/
-            self.data_dir = Path(__file__).parent.parent.parent / "data" / "ground_truth"
+            self.data_dir = GROUND_TRUTH_DIR
         else:
             self.data_dir = Path(data_dir)
 

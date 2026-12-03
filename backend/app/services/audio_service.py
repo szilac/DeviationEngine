@@ -27,11 +27,11 @@ from app.db_models import AudioScriptDB, AudioFileDB, ScriptTranslationDB
 from app.models import AudioFile, AudioGenerationRequest
 from app.services import script_service
 from app.exceptions import ValidationError, NotFoundError, AIGenerationError
+from app.paths import AUDIO_DIR, from_stored_path, to_stored_path
 
 logger = logging.getLogger(__name__)
 
 # Audio storage configuration
-AUDIO_DIR = Path(__file__).parent.parent.parent / "data" / "audio"
 AUDIO_DIR.mkdir(parents=True, exist_ok=True)
 
 # Voice mapping for different styles (from Google TTS guide)
@@ -154,7 +154,7 @@ async def generate_audio_from_script(
         )
         # Delete file from filesystem
         try:
-            old_file_path = Path(existing_audio.audio_local_path)
+            old_file_path = from_stored_path(existing_audio.audio_local_path)
             if old_file_path.exists():
                 old_file_path.unlink()
                 logger.info(f"Deleted old audio file from filesystem: {old_file_path}")
@@ -191,7 +191,7 @@ async def generate_audio_from_script(
         source_type='translation' if translation_id else 'original',
         script_translation_id=translation_id,
         language_code=language_code,
-        audio_local_path=str(output_path.absolute()),
+        audio_local_path=to_stored_path(output_path),
         audio_url=f"/audio/{audio_file_id}.wav",
         file_size_bytes=file_size,
         duration_seconds=duration_seconds,
@@ -534,7 +534,7 @@ async def delete_audio_file(
 
     # Delete from filesystem
     try:
-        file_path = Path(db_audio_file.audio_local_path)
+        file_path = from_stored_path(db_audio_file.audio_local_path)
         if file_path.exists():
             file_path.unlink()
             logger.info(f"Deleted audio file from filesystem: {file_path}")

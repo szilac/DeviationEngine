@@ -56,9 +56,10 @@ from app.models import (AgentLLMConfigRequest, AgentType, LLMProvider, Narrative
 from app.prompt_templates import render_prompt
 from app.services import llm_service, timeline_service
 from app.services.history_service import get_history_service
+from app.paths import DATA_DIR, DATABASE_FILE
 
 logger = logging.getLogger("eval_world_state")
-LIVE_DB = Path(__file__).parent.parent / "data" / "timelines.db"
+LIVE_DB = DATABASE_FILE
 ARMS = ("snapshot", "baseline")
 VERDICTS = ("preserved", "changed_explained", "contradicted", "not_mentioned")
 
@@ -431,7 +432,7 @@ async def main(args) -> None:
     if args.chain and rag_enabled():
         sys.exit("Chain mode needs CONTEXT_RETRIEVAL_MODE=legacy: saved steps would also need "
                  "indexing into the live vector store.")
-    out_dir = Path(args.out or Path(__file__).parent.parent / "data" / "eval" /
+    out_dir = Path(args.out or DATA_DIR / "eval" /
                    f"{prefix}_{datetime.now():%Y%m%d_%H%M%S}")
     out_dir.mkdir(parents=True, exist_ok=True)
     results_path = out_dir / "results.jsonl"

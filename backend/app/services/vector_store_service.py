@@ -27,6 +27,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, delete
 
 from app.db_models import VectorStoreIndexDB
+from app.paths import vector_store_dir
 
 logger = logging.getLogger(__name__)
 
@@ -57,10 +58,7 @@ class VectorStoreService:
         self.enabled = os.getenv("VECTOR_STORE_ENABLED", "true").lower() == "true"
 
         # Paths and models
-        self.persist_directory = persist_directory or os.getenv(
-            "VECTOR_STORE_PATH",
-            "data/vector_store"
-        )
+        self.persist_directory = persist_directory or str(vector_store_dir())
         self.embedding_model_name = embedding_model or os.getenv(
             "EMBEDDING_MODEL",
             "gemini-embedding-001"

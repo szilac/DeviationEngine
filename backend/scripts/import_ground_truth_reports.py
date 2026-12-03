@@ -1,5 +1,5 @@
 """
-Import downloaded historical ground-truth reports into data/ground_truth/.
+Import downloaded historical ground-truth reports into resources/ground_truth/.
 
 Source files are named like `087_1900-1910.md`, `016_0AD-50AD.md`, `001_2000BC-1800BC.md`
 or `072_1720-1740_v1-earlier.md`. For each report this script:
@@ -55,7 +55,7 @@ def main() -> int:
     backend = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--src", type=Path, default=backend / "data/historical-ground-truth-reports/reports")
-    parser.add_argument("--dest", type=Path, default=backend / "data/ground_truth")
+    parser.add_argument("--dest", type=Path, default=backend / "resources/ground_truth")
     parser.add_argument("--clean", action="store_true", help="delete existing *.md in dest first")
     args = parser.parse_args()
 

@@ -25,6 +25,7 @@ from app.agents.script_writer_agent import generate_script, estimate_duration_fr
 from app.services import llm_service
 from app.services import preset_service
 from app.exceptions import ValidationError, NotFoundError, AIGenerationError
+from app.paths import from_stored_path
 
 logger = logging.getLogger(__name__)
 
@@ -757,7 +758,6 @@ async def delete_script(
     Raises:
         NotFoundError: If script doesn't exist
     """
-    from pathlib import Path
     from app.db_models import AudioFileDB
 
     result = await db.execute(
@@ -777,7 +777,7 @@ async def delete_script(
     # Delete physical audio files from filesystem
     for audio_file in audio_files:
         try:
-            file_path = Path(audio_file.audio_local_path)
+            file_path = from_stored_path(audio_file.audio_local_path)
             if file_path.exists():
                 file_path.unlink()
                 logger.info(f"Deleted audio file from filesystem: {file_path}")

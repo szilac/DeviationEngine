@@ -9,12 +9,12 @@ This module handles:
 
 from fastapi import APIRouter, HTTPException, status
 from typing import List
-from pathlib import Path
 import logging
 import re
 
 from app.models import HistoricalEvent
 from app.services.historical_events_service import get_historical_events_service
+from app.paths import GROUND_TRUTH_DIR
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +30,7 @@ def scan_ground_truth_files() -> List[dict]:
     Expected filename format: YYYY-YYYY.md (e.g., "1880-1890.md")
     """
     periods = []
-    ground_truth_dir = Path("data/ground_truth")
+    ground_truth_dir = GROUND_TRUTH_DIR
 
     if not ground_truth_dir.exists():
         logger.warning(f"Ground truth directory not found: {ground_truth_dir}")
@@ -99,13 +99,13 @@ async def get_historical_events(start_year: int = 1900, end_year: int = 2000):
     "/ground-truth-reports",
     response_model=List[dict],
     summary="Get ground truth historical reports",
-    description="Retrieve ground truth historical reports for different time periods (automatically scanned from data/ground_truth folder)",
+    description="Retrieve ground truth historical reports for different time periods (automatically scanned from resources/ground_truth folder)",
 )
 async def get_ground_truth_reports():
     """
     Get ground truth historical reports for the original timeline.
 
-    Automatically scans the data/ground_truth directory for reports.
+    Automatically scans the resources/ground_truth directory for reports.
     Supported filename format: YYYY-YYYY.md (e.g., "1880-1890.md")
     """
     try:
@@ -118,7 +118,7 @@ async def get_ground_truth_reports():
         for period in periods:
             try:
                 # Read ground truth report file directly
-                file_path = Path(f"data/ground_truth/{period['file']}")
+                file_path = GROUND_TRUTH_DIR / period['file']
                 if file_path.exists():
                     content = file_path.read_text(encoding="utf-8")
                     reports.append(
@@ -208,7 +208,7 @@ async def get_ground_truth_report(report_id: str):
             )
 
         # Read the full content
-        file_path = Path(f"data/ground_truth/{matching_period['file']}")
+        file_path = GROUND_TRUTH_DIR / matching_period['file']
         if not file_path.exists():
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,

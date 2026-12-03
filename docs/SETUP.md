@@ -166,7 +166,7 @@ and deletes the notebook.
 ## Smart Search index
 
 Smart Search (RAG) retrieves only the relevant parts of the historical sources (about 90% fewer
-tokens than full context). It needs the sources in `backend/data/ground_truth/` indexed into the
+tokens than full context). It needs the sources in `backend/resources/ground_truth/` indexed into the
 vector store, and a Gemini key for the embeddings.
 
 ```bash
@@ -183,7 +183,8 @@ again each day until it completes. Without an index, generation uses full contex
 
 ## Data
 
-Everything you create is stored under `backend/data/`:
+Everything you create is stored under `backend/data/` (or the folder named by `DATA_DIR`);
+the historical sources and example scenarios shipped with the app live in `backend/resources/`.
 
 | Path | Contents |
 |---|---|
@@ -191,16 +192,20 @@ Everything you create is stored under `backend/data/`:
 | `audio/` | generated audio files |
 | `vector_store/` | the Smart Search index and your indexed reports |
 | `agent_prompts/` | saved prompts, when prompt logging is on |
-| `ground_truth/`, `example_scenarios/` | historical sources and example scenarios (shipped with the app) |
 
-Git tracks only the shipped sources; everything else is yours and stays out of git.
+None of it is tracked by git.
 
 **After an update** the app may stop with *"This data folder is from another version"*: the new
 version stores data differently and does not convert old databases. Export the timelines you want
 to keep as `.devtl` files **before** updating, then move `backend/data/timelines.db` aside, start
 the app (it creates a fresh database) and import them.
 
-**Back up:** stop the app and copy `backend/data/`. **Move timelines** between installations:
+**Back up and restore:**
+```bash
+python start.py backup                 # writes deviation-engine-backup-<date>.zip here (safe while the app runs)
+python start.py restore <backup.zip>   # stop the app first; the current data folder is moved aside, not deleted
+```
+A backup from another version is refused, like an old data folder. **Move timelines** between installations:
 export them as `.devtl` files (see the [User Guide](USER_GUIDE.md#12-exporting-and-importing-timelines)).
 
 **Reset:**

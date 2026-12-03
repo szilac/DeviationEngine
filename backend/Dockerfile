@@ -21,8 +21,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy application code
 COPY app/ ./app/
 
-# Copy data directory (ground truth, example scenarios)
-COPY data/ ./data/
+# Shipped resources (historical sources, example scenarios); user data lives in the /app/data volume
+COPY resources/ ./resources/
 
 # Create directories for persistent data if they don't exist
 RUN mkdir -p /app/data/audio
