@@ -218,3 +218,6 @@ backend/data/vector_store/
 backend/data/timelines.db
 backend/data/eval/
 backend/data/agent_prompts/
+*.db-shm
+*.db-wal
+data/vector_store/
