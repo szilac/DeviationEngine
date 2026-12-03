@@ -762,6 +762,7 @@ async def _generate_report_from_skeleton_events(context: WorkflowContext) -> Str
 
     context.set("structured_report", structured_report)
     context.set("basic_narrative", timeline_output.narrative_prose)
+    context.set("timeline_name", timeline_output.timeline_name)  # Store timeline name for later use
 
     logger.debug("Structured report generated from skeleton successfully")
     return structured_report

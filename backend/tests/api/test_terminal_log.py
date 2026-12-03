@@ -79,13 +79,7 @@ def _has(lines, *fragments):
     return any(all(f in line for f in fragments) for line in lines)
 
 
-# Known bug: the report-from-skeleton step never stores the skeleton historian's timeline_name,
-# so the save logs "LLM did not generate timeline_name". strict: fixing it makes this XPASS.
-KNOWN_NAME_BUG = pytest.mark.xfail(strict=True, reason="report-from-skeleton drops timeline_name")
-
-
-@pytest.mark.parametrize("flow", [_run_direct, pytest.param(_run_skeleton, marks=KNOWN_NAME_BUG)],
-                         ids=["direct", "skeleton"])
+@pytest.mark.parametrize("flow", [_run_direct, _run_skeleton], ids=["direct", "skeleton"])
 def test_generation_fits_on_one_screen(llm_config, test_client, mocked_agents, caplog, flow):
     caplog.set_level(logging.INFO)
     flow(test_client)
@@ -97,6 +91,13 @@ def test_generation_fits_on_one_screen(llm_config, test_client, mocked_agents, c
     assert _has(lines, "completed successfully in")                                                # step + duration
     assert _has(lines, "Created timeline")                                                         # saved
     assert not [l for l in lines if l.startswith("WARNING")], "\n".join(lines)
+
+
+def test_reviewed_report_keeps_the_generated_name(llm_config, test_client, mocked_agents):
+    _run_skeleton(test_client)
+    timelines = test_client.get("/api/timelines").json()
+    timelines = timelines if isinstance(timelines, list) else timelines["timelines"]
+    assert [t["timeline_name"] for t in timelines] == [TIMELINE["timeline_name"]]
 
 
 def test_context_fallback_is_a_warning(llm_config, test_client, mocked_agents, caplog, monkeypatch):
