@@ -2,16 +2,25 @@
 """
 Deviation Engine launcher.
 
-Sets up the environment on first run and starts the application.
-Requires: Python 3.9+, Node.js + npm
+    python3 start.py install             install or update the dependencies (first time, after updates)
+    python3 start.py [--port N] [--debug] start the app (offline; --debug: detailed log)
+    python3 start.py backup [--out DIR]  zip the data folder
+    python3 start.py restore <zip>       replace the data folder with a backup (app must be stopped)
 
-    python start.py [--debug]          set up if needed, then start (--debug: detailed log)
-    python start.py backup [--out DIR] zip the data folder
-    python start.py restore <zip>      replace the data folder with a backup (app must be stopped)
+`install.sh` / `install.bat` and `start.sh` / `start.bat` run the first two. `install` needs
+Python 3.10+ and Node 20.19+ or 22.12+, and the network; `start` needs neither network nor npm,
+except to rebuild the frontend after its sources changed.
 """
 
+from __future__ import annotations  # so Python < 3.10 reaches the version check
+
+import argparse
+import hashlib
+import json
 import os
+import platform
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -21,233 +30,330 @@ import webbrowser
 from pathlib import Path
 from subprocess import CalledProcessError
 
-# ---------------------------------------------------------------------------
-# Paths
-# ---------------------------------------------------------------------------
-
-ROOT = Path(__file__).parent.resolve()
-BACKEND = ROOT / "backend"
-FRONTEND = ROOT / "frontend"
-VENV = BACKEND / "venv"
-ENV_FILE = BACKEND / ".env"
-ENV_EXAMPLE = BACKEND / ".env.example"
-REQUIREMENTS = BACKEND / "requirements.txt"
-FRONTEND_SRC = FRONTEND / "src"
-FRONTEND_DIST = FRONTEND / "dist"
-FRONTEND_MODULES = FRONTEND / "node_modules"
-
-if sys.platform == "win32":
-    VENV_PYTHON = VENV / "Scripts" / "python.exe"
-    VENV_PIP = VENV / "Scripts" / "pip.exe"
-else:
-    VENV_PYTHON = VENV / "bin" / "python"
-    VENV_PIP = VENV / "bin" / "pip"
-
-APP_URL = "http://localhost:8000"
-NODE = shutil.which("node") or "node"
-NPM = shutil.which("npm") or "npm"
 _WIN = sys.platform == "win32"
+INSTALL_CMD = "install.bat" if _WIN else "./install.sh"
+START_CMD = "start.bat" if _WIN else "./start.sh"
+DEFAULT_PORT = 8000
+
+
+class Paths:
+    """Where everything lives, relative to the repository root."""
+
+    def __init__(self, root: Path):
+        self.root = root
+        self.backend = root / "backend"
+        self.frontend = root / "frontend"
+        self.venv = self.backend / "venv"
+        self.venv_python = self.venv / ("Scripts/python.exe" if _WIN else "bin/python")
+        self.python_locks = [self.backend / "requirements.lock", self.backend / "requirements-dev.txt"]
+        self.python_stamp = self.venv / ".install-stamp"
+        self.node_modules = self.frontend / "node_modules"
+        self.package_lock = self.frontend / "package-lock.json"
+        self.node_stamp = self.node_modules / ".install-stamp"
+        self.src = self.frontend / "src"
+        self.dist = self.frontend / "dist"
+
+
+P = Paths(Path(__file__).parent.resolve())
+
 
 # ---------------------------------------------------------------------------
-# Helpers
+# Output
 # ---------------------------------------------------------------------------
 
 def header(text: str) -> None:
-    print(f"\n{'=' * 60}")
+    print(f"\n{'=' * 60}", flush=True)
     print(f"  {text}")
-    print(f"{'=' * 60}")
+    print(f"{'=' * 60}", flush=True)
 
 
 def step(text: str) -> None:
-    print(f"\n[*] {text}")
+    print(f"\n[*] {text}", flush=True)
 
 
 def ok(text: str) -> None:
-    print(f"    OK  {text}")
+    print(f"    OK  {text}", flush=True)
 
 
 def warn(text: str) -> None:
-    print(f"   WARN  {text}")
+    print(f"   WARN  {text}", flush=True)
 
 
-def error(text: str) -> None:
-    print(f"\n  ERROR: {text}\n")
-
-
-def run(cmd: list[str], cwd: Path | None = None, check: bool = True) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, cwd=cwd, check=check, shell=_WIN)
-
-
-# ---------------------------------------------------------------------------
-# 1. Prerequisites
-# ---------------------------------------------------------------------------
-
-def check_prerequisites() -> None:
-    header("Checking prerequisites")
-
-    ver = sys.version_info
-    if ver < (3, 9):
-        error(f"Python 3.9+ required, found {ver.major}.{ver.minor}. Get it from https://python.org")
-        sys.exit(1)
-    ok(f"Python {ver.major}.{ver.minor}.{ver.micro}")
-
-    if not shutil.which("node"):
-        error("Node.js not found. Install from https://nodejs.org (LTS version recommended)")
-        sys.exit(1)
-    node_ver = subprocess.check_output([NODE, "--version"], text=True, shell=_WIN).strip()
-    ok(f"Node.js {node_ver}")
-
-    if not shutil.which("npm"):
-        error("npm not found. It should come with Node.js. Reinstall from https://nodejs.org")
-        sys.exit(1)
-    npm_ver = subprocess.check_output([NPM, "--version"], text=True, shell=_WIN).strip()
-    ok(f"npm {npm_ver}")
+def fail(text: str) -> None:
+    """Print a one-line reason and exit."""
+    print(f"\n  ERROR: {text}\n", flush=True)
+    sys.exit(1)
 
 
 # ---------------------------------------------------------------------------
-# 2. First-run setup
+# The outside world (replaced in the tests)
 # ---------------------------------------------------------------------------
 
-def prompt_optional(label: str) -> str:
+def run(cmd: list, cwd: Path | None = None, check: bool = True) -> subprocess.CompletedProcess:
+    """Every pip, npm, venv and spaCy command goes through here."""
+    return subprocess.run([str(part) for part in cmd], cwd=cwd, check=check, shell=_WIN)
+
+
+def npm() -> str:
+    return shutil.which("npm") or "npm"
+
+
+def node_version() -> str | None:
+    """`node --version` output, or None if Node is not installed."""
+    node = shutil.which("node")
+    if not node:
+        return None
     try:
-        value = input(f"  {label} (press Enter to skip): ").strip()
-    except (EOFError, KeyboardInterrupt):
-        value = ""
-    return value.replace("\n", "").replace("\r", "")
+        return subprocess.check_output([node, "--version"], text=True, shell=_WIN).strip()
+    except (OSError, CalledProcessError):
+        return None
 
 
-def setup_env() -> None:
-    if ENV_FILE.exists():
+def probe_health(port: int) -> bytes | None:
+    """The body /api/health answers with on this port, or None if nothing answers."""
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=2) as response:
+            return response.read()
+    except (urllib.error.URLError, OSError, ValueError):
+        return None
+
+
+def can_bind(port: int) -> bool:
+    """Whether the server could listen on 127.0.0.1:port."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        if not _WIN:  # as uvicorn does; on Windows the flag would let us take a port in use
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            sock.bind(("127.0.0.1", port))
+        except OSError:
+            return False
+    return True
+
+
+def who_listens(port: int) -> str | None:
+    """Best effort: the program listening on the port (needs lsof; None if unknown)."""
+    lsof = shutil.which("lsof")
+    if not lsof:
+        return None
+    try:
+        out = subprocess.run([lsof, "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-Fpc"],
+                             capture_output=True, text=True, timeout=3).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    fields = {line[0]: line[1:] for line in out.splitlines() if line}
+    if "c" not in fields:
+        return None
+    return f"{fields['c']} (pid {fields['p']})" if "p" in fields else fields["c"]
+
+
+# ---------------------------------------------------------------------------
+# Version checks, stamps, port decision (pure)
+# ---------------------------------------------------------------------------
+
+def python_problem(version: tuple) -> str | None:
+    """One-line reason this Python cannot run the app, or None."""
+    if tuple(version[:2]) < (3, 10):
+        found = ".".join(str(part) for part in version[:3])
+        return f"Python 3.10 or newer is needed, found {found}. Get it from https://python.org"
+    return None
+
+
+def node_problem(text: str | None) -> str | None:
+    """One-line reason this Node (`node --version` output, None if absent) cannot build the
+    frontend, or None. Vite 7 needs Node 20.19+ on the 20 line, or 22.12+."""
+    if text is None:
+        return "Node.js not found. Install Node 22 LTS from https://nodejs.org"
+    try:
+        major, minor = (int(part) for part in text.strip().lstrip("v").split(".")[:2])
+    except ValueError:
+        return f"Could not read the Node.js version ({text.strip()!r}). Install Node 22 LTS from https://nodejs.org"
+    if (major == 20 and minor >= 19) or (major == 22 and minor >= 12) or major >= 23:
+        return None
+    return (f"Node.js 20.19+ or 22.12+ is needed, found {text.strip()}. "
+            "Install Node 22 LTS from https://nodejs.org")
+
+
+# ---------------------------------------------------------------------------
+# Install stamps: what each side was installed from
+# ---------------------------------------------------------------------------
+
+def make_stamp(files: list[Path], **facts: str) -> dict:
+    """The stamp for an install from these lock files under these facts (versions, platform)."""
+    digest = hashlib.sha256()
+    for path in files:
+        digest.update(path.name.encode() + b"\0" + path.read_bytes() + b"\0")
+    return {"locks": digest.hexdigest(), **facts}
+
+
+def write_stamp(path: Path, stamp: dict) -> None:
+    path.write_text(json.dumps(stamp, indent=2) + "\n", encoding="utf-8")
+
+
+def stamp_state(path: Path, expected: dict) -> str:
+    """'current' if the stamp at `path` matches `expected`, 'missing' if there is none,
+    otherwise 'stale'."""
+    if not path.is_file():
+        return "missing"
+    return "current" if read_stamp(path) == expected else "stale"
+
+
+def read_stamp(path: Path) -> dict | None:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def python_stamp() -> dict:
+    # Minor version and platform: a venv breaks when either changes; a patch release does not.
+    return make_stamp(P.python_locks, python=f"{sys.version_info.major}.{sys.version_info.minor}",
+                      platform=f"{sys.platform}-{platform.machine().lower()}")
+
+
+def node_stamp(version: str) -> dict:
+    # Major version: native modules are built per major (ABI); a minor update does not need npm ci.
+    return make_stamp([P.package_lock], node=version.strip().lstrip("v").split(".")[0])
+
+
+# ---------------------------------------------------------------------------
+# Port
+# ---------------------------------------------------------------------------
+
+def is_our_health(body: bytes | None) -> bool:
+    """Whether a /api/health response body is this app's."""
+    try:
+        data = json.loads(body) if body else None
+    except ValueError:
+        return False
+    return isinstance(data, dict) and data.get("status") == "healthy" and "version" in data
+
+
+def decide_port(health_body: bytes | None, bindable: bool) -> str:
+    """'ours' if this app already answers on the port, 'free' if we can listen on it,
+    otherwise 'busy' (something else holds it)."""
+    if is_our_health(health_body):
+        return "ours"
+    return "free" if bindable else "busy"
+
+
+# ---------------------------------------------------------------------------
+# install
+# ---------------------------------------------------------------------------
+
+def install() -> None:
+    header("Installing Deviation Engine dependencies")
+    problem = python_problem(sys.version_info)
+    if problem:
+        fail(problem)
+    version = node_version()
+    problem = node_problem(version)
+    if problem:
+        fail(problem)
+    ok(f"Python {platform.python_version()}, Node.js {version}")
+
+    expected = python_stamp()
+    if P.venv_python.exists() and stamp_state(P.python_stamp, expected) == "current":
+        ok("Python packages are up to date")
+    else:
+        install_python(expected)
+
+    expected = node_stamp(version)
+    if P.node_modules.is_dir() and stamp_state(P.node_stamp, expected) == "current":
+        ok("Frontend packages are up to date")
+    else:
+        install_node(expected)
+
+    install_spacy_model()
+    fetch_seed_bundle()
+
+    print(f"\n  Installed. Start the app with {START_CMD}\n")
+
+
+def install_python(expected: dict) -> None:
+    recorded = read_stamp(P.python_stamp) or {}
+    facts = {k: v for k, v in expected.items() if k != "locks"}
+    # Another Python or platform than the venv was made with: start it afresh.
+    recreate = P.venv_python.exists() and recorded and any(recorded.get(k) != v for k, v in facts.items())
+    if recreate or not P.venv_python.exists():
+        step("Creating the virtual environment (backend/venv)...")
+        run([sys.executable, "-m", "venv", *(["--clear"] if recreate else []), P.venv])
+
+    step("Installing Python packages from requirements.lock (takes a few minutes the first time)...")
+    locks = [arg for lock in P.python_locks for arg in ("-r", lock)]
+    try:
+        run([P.venv_python, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", *locks])
+    except CalledProcessError:
+        fail("Installing the Python packages failed. Check your internet connection and run the installer again.")
+    write_stamp(P.python_stamp, expected)
+    ok("Python packages installed")
+
+
+def install_node(expected: dict) -> None:
+    step("Installing frontend packages from package-lock.json (npm ci)...")
+    try:
+        run([npm(), "ci", "--no-audit", "--no-fund"], cwd=P.frontend)
+    except CalledProcessError:
+        fail("npm ci failed. Check your internet connection and run the installer again.")
+    write_stamp(P.node_stamp, expected)
+    ok("Frontend packages installed")
+
+
+MODEL_PRESENT = "import importlib.util, sys; sys.exit(importlib.util.find_spec('en_core_web_sm') is None)"
+
+
+def install_spacy_model() -> None:
+    """Optional: without the model, Scan Timeline falls back to a simpler pattern match."""
+    if run([P.venv_python, "-c", MODEL_PRESENT], check=False).returncode == 0:
+        ok("spaCy language model present")
         return
+    step("Downloading the spaCy language model (en_core_web_sm)...")
+    if run([P.venv_python, "-m", "spacy", "download", "en_core_web_sm"], check=False).returncode:
+        warn("The spaCy model could not be downloaded; Scan Timeline will use its simpler fallback.")
+        warn(f"Run {INSTALL_CMD} again later to retry.")
+    else:
+        ok("spaCy language model installed")
 
-    header("First-run setup — API keys")
-    print(
-        "\n  Deviation Engine needs at least one LLM API key to generate timelines.\n"
-        "  Get a free Gemini key at: https://aistudio.google.com/app/apikey\n"
-    )
 
-    gemini_key = prompt_optional("Gemini API key (recommended)")
-    openrouter_key = prompt_optional("OpenRouter API key")
-    anthropic_key = prompt_optional("Anthropic API key (for direct Claude access)")
-    openai_key = prompt_optional("OpenAI API key (for direct ChatGPT access)")
-
-    if not gemini_key and not openrouter_key and not anthropic_key and not openai_key:
-        warn("No LLM key provided — the app will start but cannot generate timelines.")
-        warn("Edit backend/.env later and add at least one LLM API key.")
-
-    print("\n  Optional services (all skippable):")
-    pollinations_key = prompt_optional("Pollinations API key (for image generation)")
-    deepl_key = prompt_optional("DeepL API key (for fast translation)")
-
-    # CLIProxy subscription bridge
-    print(
-        "\n  CLIProxy — use a Claude Pro/Max or OpenAI subscription instead of paying API costs:\n"
-        "  Do you want to use CLIProxyAPI? It routes requests through your existing subscription.\n"
-    )
-    use_cliproxy = prompt_optional("Enable CLIProxy? [y/N]").lower() in ("y", "yes")
-    if use_cliproxy:
-        print(
-            "\n  ─────────────────────────────────────────────────────────\n"
-            "  CLIProxy Setup Instructions\n"
-            "  ─────────────────────────────────────────────────────────\n"
-            "\n"
-            "  1. Install CLIProxyAPI (Linux/macOS):\n"
-            "     bash <(curl -fsSL https://github.com/router-for-me/CLIProxyAPI\n"
-            "                       /releases/latest/download/install.sh)\n"
-            "\n"
-            "  2. Authenticate once (opens a browser):\n"
-            "     cliproxyapi --browser-auth\n"
-            "\n"
-            "  3. Start the proxy (keep it running alongside Deviation Engine):\n"
-            "     cliproxyapi\n"
-            "\n"
-            "  4. In the app: go to Settings → V. Integrations → enable CLIProxy.\n"
-            "     Then go to § I. Language Model and select 'CLIProxy (Subscription)'.\n"
-            "\n"
-            "  The proxy listens on http://localhost:8317/v1 by default.\n"
-            "  You can override this with the CLIPROXY_BASE_URL environment variable.\n"
-            "  ─────────────────────────────────────────────────────────\n"
-        )
-
-    # The template is all comments; the keys entered here go below it as live lines.
-    entered = {
-        "GEMINI_API_KEY": gemini_key,
-        "OPENROUTER_API_KEY": openrouter_key,
-        "ANTHROPIC_API_KEY": anthropic_key,
-        "OPENAI_API_KEY": openai_key,
-        "POLLINATIONS_API_KEY": pollinations_key,
-        "DEEPL_API_KEY": deepl_key,
-    }
-    if deepl_key:
-        entered["DEEPL_ENABLED"] = "true"
-    # Set default provider based on which key was provided first
-    if not gemini_key:
-        for key, provider in ((anthropic_key, "anthropic"), (openai_key, "openai"),
-                              (openrouter_key, "openrouter")):
-            if key:
-                entered["DEFAULT_LLM_PROVIDER"] = provider
-                break
-
-    env_content = ENV_EXAMPLE.read_text(encoding="utf-8")
-    lines = [f"{name}={value}" for name, value in entered.items() if value]
-    if lines:
-        env_content += "\n# Entered at first-run setup\n" + "\n".join(lines) + "\n"
-
-    ENV_FILE.write_text(env_content, encoding="utf-8")
-    ok("backend/.env created")
+def fetch_seed_bundle() -> None:
+    # Seed bundle download: a later step (item 1 of the simplification) fills this in.
+    # Deliberately a no-op for now.
+    pass
 
 
 # ---------------------------------------------------------------------------
-# 3. Virtual environment + Python dependencies
+# start
 # ---------------------------------------------------------------------------
 
-def setup_venv() -> None:
-    header("Python dependencies")
+def check_installed() -> None:
+    """Exit, naming the installer, unless both sides were installed from the current locks."""
+    version = node_version()
+    states = [
+        stamp_state(P.python_stamp, python_stamp()) if P.venv_python.exists() else "missing",
+        stamp_state(P.node_stamp, node_stamp(version)) if version and P.node_modules.is_dir() else "missing",
+    ]
+    if states == ["missing", "missing"]:
+        fail(f"Not installed yet — run {INSTALL_CMD}")
+    if states != ["current", "current"]:
+        fail(f"Dependencies changed — run {INSTALL_CMD}")
 
-    if not VENV.exists():
-        step("Creating virtual environment...")
-        run([sys.executable, "-m", "venv", str(VENV)])
-        ok("Virtual environment created")
-
-    step("Installing/updating Python packages...")
-    try:
-        run([str(VENV_PIP), "install", "--quiet", "-r", str(REQUIREMENTS)])
-    except CalledProcessError:
-        error("Failed to install Python packages. Check your internet connection and try again.")
-        sys.exit(1)
-    ok("Python packages ready")
-
-    step("Ensuring spaCy language model (en_core_web_sm)...")
-    try:
-        run([str(VENV_PYTHON), "-m", "spacy", "download", "en_core_web_sm", "--quiet"])
-    except CalledProcessError:
-        error("Failed to download spaCy model. Check your internet connection and try again.")
-        sys.exit(1)
-    ok("spaCy model ready")
-
-
-# ---------------------------------------------------------------------------
-# 4. Frontend build (smart)
-# ---------------------------------------------------------------------------
 
 def needs_rebuild() -> bool:
-    index_html = FRONTEND_DIST / "index.html"
+    index_html = P.dist / "index.html"
     if not index_html.exists():
         return True
     dist_mtime = index_html.stat().st_mtime
 
     # Watch source files
-    for src_file in FRONTEND_SRC.rglob("*"):
+    for src_file in P.src.rglob("*"):
         if src_file.is_file() and src_file.stat().st_mtime > dist_mtime:
             return True
 
     # Watch root config files
-    config_patterns = ["package.json", "package-lock.json", "index.html"]
-    for name in config_patterns:
-        f = FRONTEND / name
+    for name in ("package.json", "package-lock.json", "index.html"):
+        f = P.frontend / name
         if f.is_file() and f.stat().st_mtime > dist_mtime:
             return True
-    for f in FRONTEND.glob("*.config.*"):
+    for f in P.frontend.glob("*.config.*"):
         if f.is_file() and f.stat().st_mtime > dist_mtime:
             return True
 
@@ -255,66 +361,62 @@ def needs_rebuild() -> bool:
 
 
 def build_frontend() -> None:
-    header("Frontend")
-
-    if not FRONTEND_MODULES.exists():
-        step("Installing npm packages (first run, may take a minute)...")
-        try:
-            run([NPM, "install", "--silent"], cwd=FRONTEND)
-        except CalledProcessError:
-            error("npm install failed. Check your internet connection and try again.")
-            sys.exit(1)
-        ok("npm packages installed")
-
-    if needs_rebuild():
-        step("Building frontend (this takes ~30 seconds)...")
-        try:
-            run([NPM, "run", "build"], cwd=FRONTEND)
-        except CalledProcessError:
-            error("Frontend build failed. Run 'npm run build' in the frontend/ directory to see details.")
-            sys.exit(1)
-        ok("Frontend built")
-    else:
-        ok("Frontend is up to date — skipping build")
+    if not needs_rebuild():
+        ok("Frontend is up to date")
+        return
+    step("Building the frontend (about 30 seconds)...")
+    try:
+        run([npm(), "run", "build"], cwd=P.frontend)
+    except CalledProcessError:
+        fail("The frontend build failed. Run 'npm run build' in frontend/ to see details.")
+    ok("Frontend built")
 
 
-# ---------------------------------------------------------------------------
-# 5. Launch
-# ---------------------------------------------------------------------------
+def free_port_near(port: int) -> int:
+    for candidate in range(port + 1, port + 21):
+        if can_bind(candidate):
+            return candidate
+    return port + 1
 
-def launch() -> None:
+
+def start(port: int, debug: bool) -> None:
     header("Starting Deviation Engine")
-    print(f"\n  Application will open at: {APP_URL}\n")
+    check_installed()
+    build_frontend()
 
-    uvicorn_cmd = [
-        str(VENV_PYTHON), "-m", "uvicorn",
-        "app.main:app",
-        "--host", "127.0.0.1",
-        "--port", "8000",
-    ]
+    url = f"http://localhost:{port}"
+    health = probe_health(port)
+    decision = decide_port(health, bindable=False if health else can_bind(port))
+    if decision == "ours":
+        print(f"\n  Deviation Engine is already running at {url} — opening it.\n")
+        webbrowser.open(url)
+        return
+    if decision == "busy":
+        holder = who_listens(port) or "another program"
+        fail(f"Port {port} is in use by {holder}. Start on another port: {START_CMD} --port {free_port_near(port)}")
+    serve(port, debug)
 
-    env = {**os.environ, "LOG_LEVEL": "DEBUG"} if "--debug" in sys.argv[1:] else None
-    proc = subprocess.Popen(uvicorn_cmd, cwd=BACKEND, env=env)
 
-    print("  Waiting for server to start...")
-    health_url = f"{APP_URL}/api/health"
-    for attempt in range(60):  # up to 30 seconds
+def serve(port: int, debug: bool) -> None:
+    url = f"http://localhost:{port}"
+    print(f"\n  Application will open at: {url}\n")
+    cmd = [str(P.venv_python), "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", str(port)]
+    env = {**os.environ, "LOG_LEVEL": "DEBUG"} if debug else None
+    proc = subprocess.Popen(cmd, cwd=P.backend, env=env)
+
+    print("  Waiting for the server to start...")
+    for _ in range(60):  # up to 30 seconds
         time.sleep(0.5)
         if proc.poll() is not None:
-            error(f"Server failed to start (exit code {proc.returncode}). Check the output above for details.")
-            sys.exit(1)
-        try:
-            urllib.request.urlopen(health_url, timeout=2)
+            fail(f"The server stopped (exit code {proc.returncode}). See the output above.")
+        if is_our_health(probe_health(port)):
             break
-        except (urllib.error.URLError, OSError):
-            pass
     else:
-        error("Server did not become ready within 30 seconds. Try running 'uvicorn app.main:app' manually in the backend/ directory.")
         proc.terminate()
-        sys.exit(1)
+        fail("The server did not become ready within 30 seconds. See the output above.")
 
-    webbrowser.open(APP_URL)
-    print(f"  Opened {APP_URL} in your browser.\n")
+    webbrowser.open(url)
+    print(f"  Opened {url} in your browser.\n")
     print("  Press Ctrl+C to stop.\n")
     try:
         proc.wait()
@@ -325,32 +427,43 @@ def launch() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Main
+# backup / restore
 # ---------------------------------------------------------------------------
 
 def data_command(args: list[str]) -> None:
     """backup / restore run in the app's own environment (backend/scripts/backup.py)."""
-    if not VENV_PYTHON.exists():
-        error("Run the launcher once first (python start.py) to set up the environment.")
-        sys.exit(1)
+    if not P.venv_python.exists():
+        fail(f"Install first ({INSTALL_CMD}).")
     # The script runs from backend/; paths the user typed are relative to where they are.
     resolved = [str(Path(a).resolve()) if a.endswith(".zip") or (i and args[i - 1] == "--out") else a
                 for i, a in enumerate(args)]
     if args[0] == "backup" and "--out" not in args:
         resolved += ["--out", os.getcwd()]
-    result = subprocess.run([str(VENV_PYTHON), "scripts/backup.py", *resolved], cwd=BACKEND)
+    result = subprocess.run([str(P.venv_python), "scripts/backup.py", *resolved], cwd=P.backend)
     sys.exit(result.returncode)
 
 
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+
+def main(argv: list[str]) -> None:
+    if argv and argv[0] in ("backup", "restore"):
+        data_command(argv)
+    parser = argparse.ArgumentParser(prog="start.py", description="Install or start Deviation Engine.")
+    parser.add_argument("command", nargs="?", choices=["install", "start"], default="start")
+    parser.add_argument("--port", type=int, default=DEFAULT_PORT, help=f"port to serve on (default {DEFAULT_PORT})")
+    parser.add_argument("--debug", action="store_true", help="detailed terminal log (LOG_LEVEL=DEBUG)")
+    args = parser.parse_args(argv)
+    if args.command == "install":
+        install()
+    else:
+        start(args.port, args.debug)
+
+
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] in ("backup", "restore"):
-        data_command(sys.argv[1:])
     try:
-        check_prerequisites()
-        setup_env()
-        setup_venv()
-        build_frontend()
-        launch()
+        main(sys.argv[1:])
     except KeyboardInterrupt:
         print("\n\nCancelled.")
         sys.exit(0)

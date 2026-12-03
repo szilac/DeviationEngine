@@ -21,9 +21,11 @@ Installing, running and configuring Deviation Engine. For using the app, see the
 
 | Tool | Version | Notes |
 |---|---|---|
-| Python | 3.10 or newer | 3.12 recommended |
-| Node.js | 20.19+ or 22.12+ | npm is included |
+| Python | 3.10 or newer | tested on 3.12 |
+| Node.js | 20.19+ or 22.12+ | tested on 22; npm is included |
 | Git | any | |
+
+Tested on Python 3.12 and Node 22.
 
 **A model provider**, at least one of:
 
@@ -48,20 +50,45 @@ translation.
 ```bash
 git clone https://github.com/szilac/DeviationEngine.git
 cd DeviationEngine
-./start.sh          # Windows: start.bat (double-click), or: python start.py
+./install.sh        # Windows: install.bat — once, and again after each update
+./start.sh          # Windows: start.bat — every time
 ```
 
-The launcher (`start.py`, wrapped by `start.sh` and `start.bat`):
+Then enter your API key in the browser: Settings → **§ I. Language Model** (see
+[Connecting a model provider](#connecting-a-model-provider)). No file needs editing.
 
-1. checks Python and Node;
-2. creates `backend/venv` and installs the Python packages;
-3. downloads the spaCy language model (improves *Scan Timeline* for historical figures);
-4. on first run, asks for your API keys and writes `backend/.env`;
-5. installs the frontend packages and builds the frontend when its sources changed;
-6. starts the app at <http://localhost:8000> and opens your browser.
+**`./install.sh`** (`python3 start.py install`) needs the network. It:
+
+1. checks Python (3.10+) and Node (20.19+ or 22.12+) and stops with the reason if either is too old;
+2. creates `backend/venv` and installs the exact Python versions in `backend/requirements.lock`,
+   plus the test tools in `backend/requirements-dev.txt`;
+3. installs the exact frontend packages in `frontend/package-lock.json` (`npm ci`);
+4. downloads the spaCy language model, which improves *Scan Timeline* for historical figures. If
+   the download fails it only warns: *Scan Timeline* then uses a simpler fallback, and running
+   the installer again retries.
+
+It records what it installed (`backend/venv/.install-stamp`, `frontend/node_modules/.install-stamp`);
+run again, it reinstalls only the side whose lock file, Python or Node version changed.
+
+**`./start.sh`** (`python3 start.py`) works offline. It:
+
+1. stops with *"Dependencies changed — run ./install.sh"* if the installed packages no longer
+   match the lock files (after a `git pull`, say);
+2. builds the frontend when its sources changed;
+3. starts the app at <http://localhost:8000> and opens your browser.
+
+| Option | What it does |
+|---|---|
+| `--port N` | serve on port N instead of 8000 |
+| `--debug` | detailed terminal log (see [Configuration reference](#configuration-reference)) |
+
+If the app already runs on that port, the launcher opens the browser there instead. If another
+program holds the port, it names it and suggests a free one: `./start.sh --port 8001`.
 
 The app listens on your own computer only (`127.0.0.1`); other devices on the network cannot
 reach it.
+
+**After an update** (`git pull`): run `./install.sh`, then `./start.sh`.
 
 ---
 
@@ -225,10 +252,9 @@ are kept; keys fall back to `backend/.env`.
 ## Configuration reference
 
 Every setting is listed and explained in **`backend/.env.example`**, all of them commented out:
-nothing is required. To change one, copy the file to `backend/.env` (the launcher does this on
-first run) and uncomment the line. The app and Docker Compose both read `backend/.env`; real
-environment variables win over it. Most users only set API keys, and those can be set in the
-app instead.
+nothing is required. To change one, copy the file to `backend/.env` and uncomment the line.
+The app and Docker Compose both read `backend/.env`; real environment variables win over it.
+Most users only set API keys, and those can be set in the app instead.
 
 The groups: provider keys and `CLIPROXY_BASE_URL`; data location (`DATA_DIR`,
 `VECTOR_STORE_PATH`); context mode (`CONTEXT_RETRIEVAL_MODE`, `rag` or `legacy`); translation
@@ -239,7 +265,7 @@ embedding tuning (`VECTOR_STORE_ENABLED`, `EMBEDDING_*`, `RAG_*`); diagnostics (
 **Terminal log.** At the default `LOG_LEVEL=INFO` a generation prints a handful of lines: started,
 context built, models used, each step with its duration, saved; plus any warning or error. Each
 line carries a short tag such as `[a3f9]` that groups the lines of one request. For everything
-(request lines, SQL statements, `[RAG DEBUG]` retrieval dumps), start with `python start.py --debug`
+(request lines, SQL statements, `[RAG DEBUG]` retrieval dumps), start with `./start.sh --debug`
 or set `LOG_LEVEL=DEBUG`. Full prompts go to files, not the terminal (Agent Prompt Logging).
 
 ---
@@ -248,14 +274,15 @@ or set `LOG_LEVEL=DEBUG`. Full prompts go to files, not the terminal (Agent Prom
 
 | Problem | What to check |
 |---|---|
-| Launcher stops at the Python or Node check | Install Python 3.10+ / Node 20.19+ and reopen the terminal. |
-| *Scan Timeline* finds few figures | The spaCy model is missing: `backend/venv/bin/python -m spacy download en_core_web_sm`. |
+| Installer stops at the Python or Node check | Install Python 3.10+ / Node 20.19+ or 22.12+ and reopen the terminal. |
+| *"Dependencies changed — run ./install.sh"* | The lock files, Python or Node changed since the last install (an update, say). Run `./install.sh`. |
+| *Scan Timeline* finds few figures | The spaCy model is missing (the installer warned). Run `./install.sh` again. |
 | Page loads but shows no data | Is the backend running? Open <http://localhost:8000/api/health>. |
 | Generation fails with an API error | Check the key (no quotes or spaces), the provider's rate limits, or switch provider in Settings. |
 | Smart Search not used | Index the sources, set a Gemini key, check `VECTOR_STORE_ENABLED=true`. A failed retrieval falls back to full context with a warning in the terminal. |
 | CLIProxy errors | Is `./cli-proxy-api` running? Log in again if the session expired; check the model is in `curl http://localhost:8317/v1/models`. |
 | NotebookLM audio never appears | `nlm login --check`; the integration enabled; wait up to 20 minutes. |
-| Port 8000 busy | Another copy of the app may be running; stop it or the other program. |
+| Port 8000 busy | The launcher names the program holding it. Stop it, or start on another port: `./start.sh --port 8001`. |
 
 ---
 
@@ -264,13 +291,22 @@ or set `LOG_LEVEL=DEBUG`. Full prompts go to files, not the terminal (Agent Prom
 Two terminals, with hot reload:
 
 ```bash
+./install.sh        # once: backend/venv (with the test tools) and frontend/node_modules
+
 # Terminal 1 — backend (http://127.0.0.1:8000, API docs at /docs)
 cd backend && source venv/bin/activate
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 
 # Terminal 2 — frontend (http://localhost:5173)
-cd frontend && npm install && npm run dev
+cd frontend && npm run dev
 ```
+
+**Dependencies.** `backend/requirements.in` lists the backend's runtime dependencies;
+`backend/requirements.lock` pins every package exactly, for all platforms. To add or update one,
+edit `requirements.in`, recompile the lock with [uv](https://docs.astral.sh/uv/) (the command is
+at the top of `requirements.in`), then run `./install.sh`. Users only need `venv` and `pip`. The
+test tools are pinned in `backend/requirements-dev.txt`, which the installer also installs.
+Frontend: change packages with `npm install <package>` in `frontend/`, commit `package-lock.json`.
 
 **Tests** (from `backend/`):
 

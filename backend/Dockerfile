@@ -13,10 +13,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy requirements first for better caching
-COPY requirements.txt .
+COPY requirements.lock .
 
-# Install Python dependencies
-RUN pip install --no-cache-dir -r requirements.txt
+# Install the locked Python dependencies (exact versions; test tools are not needed here)
+RUN pip install --no-cache-dir -r requirements.lock
 
 # Copy application code
 COPY app/ ./app/

@@ -43,12 +43,15 @@ troubleshooting: [docs/SETUP.md](docs/SETUP.md).
 ```bash
 git clone https://github.com/szilac/DeviationEngine.git
 cd DeviationEngine
-./start.sh          # Windows: double-click start.bat
+./install.sh        # Windows: double-click install.bat — once, and again after each update
+./start.sh          # Windows: double-click start.bat — every time
 ```
 
-The launcher installs the dependencies, asks for an API key (a free Gemini key from
-[Google AI Studio](https://aistudio.google.com/app/apikey) is enough) and opens the app in your
-browser at <http://localhost:8000>. Next time, run the launcher again; no setup needed.
+`install` downloads the dependencies; `start` runs offline and opens the app in your browser at
+<http://localhost:8000> (`./start.sh --port 8001` for another port, `--debug` for a detailed
+log). Then enter an API key in the app's Settings: a free Gemini key from
+[Google AI Studio](https://aistudio.google.com/app/apikey) is enough. Tested on Python 3.12 and
+Node 22.
 
 **No API key?** A Claude, OpenAI or Antigravity subscription works through CLIProxy: see
 [CLIProxy](docs/SETUP.md#cliproxy-use-a-subscription-instead-of-an-api-key).
