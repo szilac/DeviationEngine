@@ -51,12 +51,17 @@ class JudgeOutput(BaseModel):
 # ---------------------------------------------------------------------------
 
 
-def expected_periods(case: str) -> list:
+def expected_periods(case: str, run: dict) -> list:
     c = CASES[case]
     y = c["simulation_years"]
     if case == "extension":
         a = c["additional_years"]
         return [(0, y), (y, y + a), (y + a, y + 2 * a)]
+    if case == "skeleton_edited" and run["events"]:
+        # The app derives a reviewed report's period from the approved events (SkeletonResponse
+        # .period_years: max - min + 1), not from the requested years.
+        years = [e["event_year"] for e in run["events"]]
+        return [(0, max(years) - min(years) + 1)]
     return [(0, y)]
 
 
@@ -85,8 +90,8 @@ def checks(case: str, run: dict) -> list:
     if not run["meta"]["valid"]:
         return [f"run invalid: {run['meta']['error'] or 'rag fell back to full context'}"]
     periods = [(g["start_year"], g["end_year"]) for g in run["generations"]]
-    if periods != expected_periods(case):
-        problems.append(f"periods {periods} != expected {expected_periods(case)}")
+    if periods != expected_periods(case, run):
+        problems.append(f"periods {periods} != expected {expected_periods(case, run)}")
     for i, g in enumerate(run["generations"], 1):
         empty = [s for s in SECTIONS if not (g.get(s) or "").strip()]
         if empty:
@@ -133,6 +138,18 @@ async def judge_case(model, case: str, mode: str, ref: dict, cand: dict) -> dict
     return {"scores": scores, "main_difference": out.main_difference}
 
 
+async def _with_retry(call, attempts: int = 4, wait: float = 60.0):
+    """The proxy answers 503 when the model has no capacity; wait and try again."""
+    for attempt in range(1, attempts + 1):
+        try:
+            return await call()
+        except Exception as e:
+            if attempt == attempts or "503" not in str(e):
+                raise
+            print(f"  judge model busy (attempt {attempt}/{attempts}), retrying in {wait:.0f}s", flush=True)
+            await asyncio.sleep(wait)
+
+
 async def main_async(args):
     from pydantic_ai.models.openai import OpenAIChatModel
     from pydantic_ai.providers.openai import OpenAIProvider
@@ -151,7 +168,7 @@ async def main_async(args):
             reasons += [f"candidate: {p}" for p in entry["candidate_problems"]]
             if not reasons:
                 try:
-                    entry["judge"] = await judge_case(model, case, mode, ref, cand)
+                    entry["judge"] = await _with_retry(lambda: judge_case(model, case, mode, ref, cand))
                     for crit, s in entry["judge"]["scores"].items():
                         if s["reference"] - s["candidate"] >= FLAG_DROP:
                             reasons.append(f"{crit}: {s['reference']} -> {s['candidate']} ({s['note']})")
