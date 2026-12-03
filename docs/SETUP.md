@@ -195,6 +195,11 @@ Everything you create is stored under `backend/data/`:
 
 Git tracks only the shipped sources; everything else is yours and stays out of git.
 
+**After an update** the app may stop with *"This data folder is from another version"*: the new
+version stores data differently and does not convert old databases. Export the timelines you want
+to keep as `.devtl` files **before** updating, then move `backend/data/timelines.db` aside, start
+the app (it creates a fresh database) and import them.
+
 **Back up:** stop the app and copy `backend/data/`. **Move timelines** between installations:
 export them as `.devtl` files (see the [User Guide](USER_GUIDE.md#12-exporting-and-importing-timelines)).
 

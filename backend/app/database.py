@@ -80,37 +80,33 @@ async def get_db() -> AsyncSession:
             await session.close()
 
 
-async def _ensure_world_state_column(conn) -> None:
-    result = await conn.exec_driver_sql("PRAGMA table_info(generations)")
-    if "world_state_snapshot" not in {row[1] for row in result.fetchall()}:
-        await conn.exec_driver_sql("ALTER TABLE generations ADD COLUMN world_state_snapshot JSON")
+# Bump with every schema change. A database recording any other version is refused at
+# startup: there are no migrations (pre-rework databases are version 0).
+SCHEMA_VERSION = 1
 
 
-async def _rebuild_agent_llm_configs_if_stale(conn) -> None:
-    # SQLite can't alter CHECK constraints, so rebuild the table when its stored
-    # constraints predate the model's (e.g. a newly added provider or agent type).
-    # ponytail: hand-rolled migration; move to Alembic if schema changes keep coming
-    from sqlalchemy import CheckConstraint
-    from app.db_models import AgentLLMConfigDB
+class SchemaVersionError(RuntimeError):
+    """The database was created by another version of the app."""
 
-    table = AgentLLMConfigDB.__table__
-    result = await conn.exec_driver_sql(
-        "SELECT sql FROM sqlite_master WHERE type='table' AND name='agent_llm_configs'"
-    )
-    row = result.fetchone()
-    expected = [str(c.sqltext) for c in table.constraints if isinstance(c, CheckConstraint)]
-    if row is None or all(e in row[0] for e in expected):
+
+async def _check_schema(conn) -> None:
+    """Create the schema in an empty database; refuse one from another version."""
+    tables = (await conn.exec_driver_sql(
+        "SELECT count(*) FROM sqlite_master WHERE type='table'"
+    )).scalar()
+    if tables == 0:
+        await conn.run_sync(Base.metadata.create_all)
+        await conn.exec_driver_sql(f"PRAGMA user_version = {int(SCHEMA_VERSION)}")
+        logger.info(f"Created database schema version {SCHEMA_VERSION}")
         return
-
-    columns = ", ".join(c.name for c in table.columns)
-    await conn.exec_driver_sql("ALTER TABLE agent_llm_configs RENAME TO agent_llm_configs_old")
-    await conn.exec_driver_sql("DROP INDEX IF EXISTS ix_agent_llm_configs_agent_type")
-    await conn.run_sync(table.create)
-    await conn.exec_driver_sql(
-        f"INSERT INTO agent_llm_configs ({columns}) SELECT {columns} FROM agent_llm_configs_old"
-    )
-    await conn.exec_driver_sql("DROP TABLE agent_llm_configs_old")
-    logger.info("Rebuilt agent_llm_configs table with updated constraints")
+    version = (await conn.exec_driver_sql("PRAGMA user_version")).scalar()
+    if version != SCHEMA_VERSION:
+        raise SchemaVersionError(
+            f"This data folder is from another version of Deviation Engine "
+            f"(schema {version}, this version needs {SCHEMA_VERSION}). Back up {DB_DIR}, move it "
+            f"aside, and start again for a fresh profile; carry timelines over with .devtl "
+            f"export/import. The database was not changed."
+        )
 
 
 async def init_db():
@@ -124,10 +120,7 @@ async def init_db():
         await conn.execute(text("PRAGMA foreign_keys=ON"))
         await conn.execute(text("PRAGMA journal_mode=WAL"))
 
-        # Create all tables
-        await conn.run_sync(Base.metadata.create_all)
-        await _ensure_world_state_column(conn)
-        await _rebuild_agent_llm_configs_if_stale(conn)
+        await _check_schema(conn)
 
     logger.info("Database initialized with foreign key enforcement enabled")
 
