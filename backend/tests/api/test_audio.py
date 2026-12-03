@@ -10,14 +10,7 @@ from uuid import uuid4
 from fastapi.testclient import TestClient
 from datetime import datetime
 
-from app.main import app
 from app.models import ScriptStatus, ScriptType
-
-
-@pytest.fixture
-def test_client():
-    """Create test client."""
-    return TestClient(app)
 
 
 # Preset endpoints tests

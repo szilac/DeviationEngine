@@ -316,6 +316,25 @@ async def agent_llm_config(db_session: AsyncSession):
     return config
 
 
+def pytest_configure(config):
+    """
+    Keep the real data folder out of reach. Anything that bypasses the test fixtures
+    (a client without the database override, a service using its default vector store)
+    gets a throwaway database and vector store instead. Skipped when only `live` tests
+    are selected (`pytest -m live`), which use the real data folder on purpose.
+    """
+    if (config.getoption("markexpr") or "").strip() == "live":
+        return
+    import os
+    import tempfile
+    from app import database
+
+    scratch = tempfile.mkdtemp(prefix="deviation-tests-")
+    os.environ["VECTOR_STORE_PATH"] = os.path.join(scratch, "vector_store")
+    database.engine = create_async_engine(f"sqlite+aiosqlite:///{scratch}/timelines.db")
+    database.AsyncSessionLocal = async_sessionmaker(database.engine, class_=AsyncSession, expire_on_commit=False)
+
+
 def pytest_addoption(parser):
     parser.addoption(
         "--update-goldens",
