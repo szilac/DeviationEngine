@@ -54,7 +54,7 @@ class Paths:
         self.dist = self.frontend / "dist"
 
 
-P = Paths(Path(__file__).parent.resolve())
+PATHS = Paths(Path(__file__).parent.resolve())
 
 
 # ---------------------------------------------------------------------------
@@ -206,13 +206,43 @@ def read_stamp(path: Path) -> dict | None:
 
 def python_stamp() -> dict:
     # Minor version and platform: a venv breaks when either changes; a patch release does not.
-    return make_stamp(P.python_locks, python=f"{sys.version_info.major}.{sys.version_info.minor}",
+    return make_stamp(PATHS.python_locks, python=f"{sys.version_info.major}.{sys.version_info.minor}",
                       platform=f"{sys.platform}-{platform.machine().lower()}")
 
 
 def node_stamp(version: str) -> dict:
     # Major version: native modules are built per major (ABI); a minor update does not need npm ci.
-    return make_stamp([P.package_lock], node=version.strip().lstrip("v").split(".")[0])
+    return make_stamp([PATHS.package_lock], node=version.strip().lstrip("v").split(".")[0])
+
+
+def facts_changed(recorded: dict, expected: dict) -> bool:
+    """Whether the versions or platform differ (as opposed to only the lock files)."""
+    return any(recorded.get(key) != value for key, value in expected.items() if key != "locks")
+
+
+def python_state() -> str:
+    return stamp_state(PATHS.python_stamp, python_stamp()) if PATHS.venv_python.exists() else "missing"
+
+
+def node_state(version: str) -> str:
+    return stamp_state(PATHS.node_stamp, node_stamp(version)) if PATHS.node_modules.is_dir() else "missing"
+
+
+def venv_made_with_another_python() -> bool:
+    """Whether backend/venv was created by another Python minor version than this one, going by
+    its stamp or, for a venv without one (made by an older launcher), by its pyvenv.cfg."""
+    recorded = read_stamp(PATHS.python_stamp)
+    if recorded:
+        return facts_changed(recorded, python_stamp())
+    try:
+        cfg = (PATHS.venv / "pyvenv.cfg").read_text(encoding="utf-8")
+    except OSError:
+        return False
+    for line in cfg.splitlines():
+        key, _, value = line.partition("=")
+        if key.strip() in ("version", "version_info"):
+            return value.strip().split(".")[:2] != [str(sys.version_info.major), str(sys.version_info.minor)]
+    return False
 
 
 # ---------------------------------------------------------------------------
@@ -251,17 +281,15 @@ def install() -> None:
         fail(problem)
     ok(f"Python {platform.python_version()}, Node.js {version}")
 
-    expected = python_stamp()
-    if P.venv_python.exists() and stamp_state(P.python_stamp, expected) == "current":
+    if python_state() == "current":
         ok("Python packages are up to date")
     else:
-        install_python(expected)
+        install_python()
 
-    expected = node_stamp(version)
-    if P.node_modules.is_dir() and stamp_state(P.node_stamp, expected) == "current":
+    if node_state(version) == "current":
         ok("Frontend packages are up to date")
     else:
-        install_node(expected)
+        install_node(version)
 
     install_spacy_model()
     fetch_seed_bundle()
@@ -269,45 +297,43 @@ def install() -> None:
     print(f"\n  Installed. Start the app with {START_CMD}\n")
 
 
-def install_python(expected: dict) -> None:
-    recorded = read_stamp(P.python_stamp) or {}
-    facts = {k: v for k, v in expected.items() if k != "locks"}
+def install_python() -> None:
     # Another Python or platform than the venv was made with: start it afresh.
-    recreate = P.venv_python.exists() and recorded and any(recorded.get(k) != v for k, v in facts.items())
-    if recreate or not P.venv_python.exists():
+    recreate = PATHS.venv_python.exists() and venv_made_with_another_python()
+    if recreate or not PATHS.venv_python.exists():
         step("Creating the virtual environment (backend/venv)...")
-        run([sys.executable, "-m", "venv", *(["--clear"] if recreate else []), P.venv])
+        run([sys.executable, "-m", "venv", *(["--clear"] if recreate else []), PATHS.venv])
 
     step("Installing Python packages from requirements.lock (takes a few minutes the first time)...")
-    locks = [arg for lock in P.python_locks for arg in ("-r", lock)]
+    locks = [arg for lock in PATHS.python_locks for arg in ("-r", lock)]
     try:
-        run([P.venv_python, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", *locks])
+        run([PATHS.venv_python, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", *locks])
     except CalledProcessError:
         fail("Installing the Python packages failed. Check your internet connection and run the installer again.")
-    write_stamp(P.python_stamp, expected)
+    write_stamp(PATHS.python_stamp, python_stamp())
     ok("Python packages installed")
 
 
-def install_node(expected: dict) -> None:
+def install_node(version: str) -> None:
     step("Installing frontend packages from package-lock.json (npm ci)...")
     try:
-        run([npm(), "ci", "--no-audit", "--no-fund"], cwd=P.frontend)
+        run([npm(), "ci", "--no-audit", "--no-fund"], cwd=PATHS.frontend)
     except CalledProcessError:
         fail("npm ci failed. Check your internet connection and run the installer again.")
-    write_stamp(P.node_stamp, expected)
+    write_stamp(PATHS.node_stamp, node_stamp(version))
     ok("Frontend packages installed")
 
 
-MODEL_PRESENT = "import importlib.util, sys; sys.exit(importlib.util.find_spec('en_core_web_sm') is None)"
+SPACY_MODEL_CHECK = "import importlib.util, sys; sys.exit(importlib.util.find_spec('en_core_web_sm') is None)"
 
 
 def install_spacy_model() -> None:
     """Optional: without the model, Scan Timeline falls back to a simpler pattern match."""
-    if run([P.venv_python, "-c", MODEL_PRESENT], check=False).returncode == 0:
+    if run([PATHS.venv_python, "-c", SPACY_MODEL_CHECK], check=False).returncode == 0:
         ok("spaCy language model present")
         return
     step("Downloading the spaCy language model (en_core_web_sm)...")
-    if run([P.venv_python, "-m", "spacy", "download", "en_core_web_sm"], check=False).returncode:
+    if run([PATHS.venv_python, "-m", "spacy", "download", "en_core_web_sm"], check=False).returncode:
         warn("The spaCy model could not be downloaded; Scan Timeline will use its simpler fallback.")
         warn(f"Run {INSTALL_CMD} again later to retry.")
     else:
@@ -327,10 +353,10 @@ def fetch_seed_bundle() -> None:
 def check_installed() -> None:
     """Exit, naming the installer, unless both sides were installed from the current locks."""
     version = node_version()
-    states = [
-        stamp_state(P.python_stamp, python_stamp()) if P.venv_python.exists() else "missing",
-        stamp_state(P.node_stamp, node_stamp(version)) if version and P.node_modules.is_dir() else "missing",
-    ]
+    problem = node_problem(version)  # Node removed or downgraded since the install
+    if problem:
+        fail(problem)
+    states = [python_state(), node_state(version)]
     if states == ["missing", "missing"]:
         fail(f"Not installed yet — run {INSTALL_CMD}")
     if states != ["current", "current"]:
@@ -338,22 +364,22 @@ def check_installed() -> None:
 
 
 def needs_rebuild() -> bool:
-    index_html = P.dist / "index.html"
+    index_html = PATHS.dist / "index.html"
     if not index_html.exists():
         return True
     dist_mtime = index_html.stat().st_mtime
 
     # Watch source files
-    for src_file in P.src.rglob("*"):
+    for src_file in PATHS.src.rglob("*"):
         if src_file.is_file() and src_file.stat().st_mtime > dist_mtime:
             return True
 
     # Watch root config files
     for name in ("package.json", "package-lock.json", "index.html"):
-        f = P.frontend / name
+        f = PATHS.frontend / name
         if f.is_file() and f.stat().st_mtime > dist_mtime:
             return True
-    for f in P.frontend.glob("*.config.*"):
+    for f in PATHS.frontend.glob("*.config.*"):
         if f.is_file() and f.stat().st_mtime > dist_mtime:
             return True
 
@@ -366,7 +392,7 @@ def build_frontend() -> None:
         return
     step("Building the frontend (about 30 seconds)...")
     try:
-        run([npm(), "run", "build"], cwd=P.frontend)
+        run([npm(), "run", "build"], cwd=PATHS.frontend)
     except CalledProcessError:
         fail("The frontend build failed. Run 'npm run build' in frontend/ to see details.")
     ok("Frontend built")
@@ -400,9 +426,9 @@ def start(port: int, debug: bool) -> None:
 def serve(port: int, debug: bool) -> None:
     url = f"http://localhost:{port}"
     print(f"\n  Application will open at: {url}\n")
-    cmd = [str(P.venv_python), "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", str(port)]
+    cmd = [str(PATHS.venv_python), "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", str(port)]
     env = {**os.environ, "LOG_LEVEL": "DEBUG"} if debug else None
-    proc = subprocess.Popen(cmd, cwd=P.backend, env=env)
+    proc = subprocess.Popen(cmd, cwd=PATHS.backend, env=env)
 
     print("  Waiting for the server to start...")
     for _ in range(60):  # up to 30 seconds
@@ -432,14 +458,14 @@ def serve(port: int, debug: bool) -> None:
 
 def data_command(args: list[str]) -> None:
     """backup / restore run in the app's own environment (backend/scripts/backup.py)."""
-    if not P.venv_python.exists():
+    if not PATHS.venv_python.exists():
         fail(f"Install first ({INSTALL_CMD}).")
     # The script runs from backend/; paths the user typed are relative to where they are.
     resolved = [str(Path(a).resolve()) if a.endswith(".zip") or (i and args[i - 1] == "--out") else a
                 for i, a in enumerate(args)]
     if args[0] == "backup" and "--out" not in args:
         resolved += ["--out", os.getcwd()]
-    result = subprocess.run([str(P.venv_python), "scripts/backup.py", *resolved], cwd=P.backend)
+    result = subprocess.run([str(PATHS.venv_python), "scripts/backup.py", *resolved], cwd=PATHS.backend)
     sys.exit(result.returncode)
 
 

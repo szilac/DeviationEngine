@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements first for better caching
+# Copy the lock first for better caching
 COPY requirements.lock .
 
 # Install the locked Python dependencies (exact versions; test tools are not needed here)

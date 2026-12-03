@@ -160,7 +160,7 @@ def system(tmp_path, monkeypatch):
     (root / "frontend" / "dist" / "index.html").write_text("")  # newer than the sources
     paths = launcher.Paths(root)
     fake = FakeSystem(paths)
-    monkeypatch.setattr(launcher, "P", paths)
+    monkeypatch.setattr(launcher, "PATHS", paths)
     monkeypatch.setattr(launcher, "run", fake.run)
     monkeypatch.setattr(launcher, "node_version", lambda: fake.node_version)
     monkeypatch.setattr(launcher, "probe_health", lambda port: fake.health)
@@ -291,3 +291,43 @@ def test_start_rebuilds_a_stale_frontend(system):
     system.commands.clear()
     launcher.main([])
     assert [cmd[-2:] for cmd in system.commands] == [["run", "build"]]
+
+
+def test_start_without_node_says_so(system, capsys):
+    launcher.main(["install"])
+    capsys.readouterr()
+    system.node_version = None
+    with pytest.raises(SystemExit):
+        launcher.main([])
+    out = capsys.readouterr().out
+    assert "Node.js not found" in out and "Dependencies changed" not in out
+
+
+def test_start_with_a_node_too_old_for_vite_says_so(system, capsys):
+    system.node_version = "v22.12.0"
+    launcher.main(["install"])
+    capsys.readouterr()
+    system.node_version = "v22.10.0"  # same major, so the stamp still matches
+    with pytest.raises(SystemExit):
+        launcher.main([])
+    assert "v22.10.0" in capsys.readouterr().out
+
+
+def test_an_unstamped_venv_from_another_python_is_recreated(system):
+    paths = system.paths
+    paths.venv_python.parent.mkdir(parents=True)
+    paths.venv_python.write_text("")
+    (paths.venv / "pyvenv.cfg").write_text("home = /usr/bin\nversion = 3.9.18\n")
+    launcher.main(["install"])
+    assert "--clear" in next(cmd for cmd in system.commands if "venv" in cmd)
+
+
+def test_an_unstamped_venv_from_this_python_is_reused(system):
+    paths = system.paths
+    paths.venv_python.parent.mkdir(parents=True)
+    paths.venv_python.write_text("")
+    major, minor, micro = launcher.sys.version_info[:3]
+    (paths.venv / "pyvenv.cfg").write_text(f"home = /usr/bin\nversion = {major}.{minor}.{micro}\n")
+    launcher.main(["install"])
+    assert not any("venv" in cmd for cmd in system.commands)
+    assert "pip" in system.tools()

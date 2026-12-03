@@ -25,7 +25,8 @@ Installing, running and configuring Deviation Engine. For using the app, see the
 | Node.js | 20.19+ or 22.12+ | tested on 22; npm is included |
 | Git | any | |
 
-Tested on Python 3.12 and Node 22.
+Tested on Python 3.12 and Node 22. On Python 3.11–3.13 the installer gets exactly the package
+versions the app was tested with; on 3.10 some packages get older releases that still support it.
 
 **A model provider**, at least one of:
 
