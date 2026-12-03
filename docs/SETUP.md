@@ -74,7 +74,8 @@ docker compose up -d
 Enter your API key in the browser (Settings). A `backend/.env` is optional; to use one,
 copy `backend/.env.example` to `backend/.env` and uncomment the lines you need.
 
-Open <http://localhost>. Both containers publish their ports on `127.0.0.1` only.
+Open <http://localhost>. Both containers publish their ports on `127.0.0.1` only. Needs Docker
+Compose 2.24 or later (for the optional `backend/.env`).
 
 | Command | What it does |
 |---|---|
