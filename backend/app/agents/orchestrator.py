@@ -7,14 +7,14 @@ state management, error handling, and result passing between agents.
 """
 
 import logging
-from typing import Any, Callable, Dict, List, Optional, TypeVar
+from typing import Any, Awaitable, Callable, Dict, List, Optional, TypeVar
 from dataclasses import dataclass, field
 from enum import Enum
 from datetime import datetime
 import asyncio
 import time
 
-from app.exceptions import AIGenerationError
+from app.exceptions import AIGenerationError, NotConnectedError
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -79,6 +79,22 @@ class WorkflowContext:
     def has_errors(self) -> bool:
         """Check if any errors were encountered."""
         return len(self.errors) > 0
+
+
+@dataclass
+class StepCheckpoint:
+    result: Any
+    state: dict[str, Any]
+
+
+@dataclass
+class WorkflowExecution:
+    """Resume a sequential workflow using the results and state from its finished prefix."""
+
+    start_at_step: str | None
+    checkpoints: dict[str, StepCheckpoint]
+    on_step: Callable[[str, StepStatus, WorkflowContext], Awaitable[None]]
+    prepare_step: Callable[[str, WorkflowContext], Awaitable[None]] | None = None
 
 
 @dataclass
@@ -247,7 +263,8 @@ class Workflow:
     async def execute(
         self,
         initial_state: Optional[Dict[str, Any]] = None,
-        metadata: Optional[Dict[str, Any]] = None
+        metadata: Optional[Dict[str, Any]] = None,
+        execution: WorkflowExecution | None = None,
     ) -> WorkflowContext:
         """
         Execute the workflow.
@@ -278,7 +295,7 @@ class Workflow:
 
         try:
             if self.execution_mode == ExecutionMode.SEQUENTIAL:
-                await self._execute_sequential(context)
+                await self._execute_sequential(context, execution)
             elif self.execution_mode == ExecutionMode.PARALLEL:
                 await self._execute_parallel(context)
             else:
@@ -304,6 +321,8 @@ class Workflow:
 
             return context
 
+        except NotConnectedError:
+            raise
         except Exception as e:
             logger.error(f"Workflow '{self.name}' failed: {e}", exc_info=True)
             raise AIGenerationError(
@@ -315,10 +334,42 @@ class Workflow:
                 }
             ) from e
 
-    async def _execute_sequential(self, context: WorkflowContext) -> None:
+    async def _execute_sequential(
+        self, context: WorkflowContext, execution: WorkflowExecution | None
+    ) -> None:
         """Execute steps sequentially."""
+        resuming = execution is not None
         for step in self.steps:
-            await step.execute(context)
+            if execution is None:
+                await step.execute(context)
+                continue
+            if step.name == execution.start_at_step:
+                resuming = False
+            if resuming:
+                checkpoint = execution.checkpoints.get(step.name)
+                if checkpoint is None:
+                    step.status = StepStatus.SKIPPED
+                else:
+                    context.set_result(step.name, checkpoint.result)
+                    context.state.update(checkpoint.state)
+                    step.status = StepStatus.COMPLETED
+                continue
+
+            if step.condition and not step.condition(context):
+                step.status = StepStatus.SKIPPED
+                await execution.on_step(step.name, step.status, context)
+                continue
+            await execution.on_step(step.name, StepStatus.RUNNING, context)
+            try:
+                if execution.prepare_step:
+                    await execution.prepare_step(step.name, context)
+                await step.execute(context)
+            except Exception as error:
+                step.status = StepStatus.FAILED
+                context.set_error(step.name, error)
+                await execution.on_step(step.name, StepStatus.FAILED, context)
+                raise
+            await execution.on_step(step.name, step.status, context)
 
     async def _execute_parallel(self, context: WorkflowContext) -> None:
         """Execute steps in parallel."""
@@ -374,7 +425,8 @@ class AgentOrchestrator:
         self,
         workflow: Workflow,
         initial_state: Optional[Dict[str, Any]] = None,
-        metadata: Optional[Dict[str, Any]] = None
+        metadata: Optional[Dict[str, Any]] = None,
+        execution: WorkflowExecution | None = None,
     ) -> WorkflowContext:
         """
         Execute a workflow.
@@ -387,7 +439,7 @@ class AgentOrchestrator:
         Returns:
             The workflow context with results
         """
-        return await workflow.execute(initial_state, metadata)
+        return await workflow.execute(initial_state, metadata, execution)
 
 
 # Singleton instance for application-wide use

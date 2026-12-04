@@ -68,11 +68,55 @@ export interface TimelineCreationRequest {
   /** Historical context: auto, Smart Search (rag) or Full Context (full). Absent = the configured default. */
   context_mode?: ContextMode;
 
-  /** Client-generated token for SSE progress subscription. */
-  progress_token?: string;
-
   /** @deprecated Use narrative_mode instead. Kept for backwards compatibility. */
   include_narrative?: boolean;
+}
+
+export type GenerationJobKind =
+  | 'generate-timeline'
+  | 'extend-timeline'
+  | 'generate-skeleton'
+  | 'generate-from-skeleton'
+  | 'generate-extension-skeleton'
+  | 'extend-from-skeleton';
+
+export type GenerationJobStatus = 'queued' | 'running' | 'succeeded' | 'failed' | 'interrupted';
+
+export type GenerationStageName =
+  | 'context'
+  | 'historian'
+  | 'skeleton'
+  | 'skeleton_historian'
+  | 'storyteller'
+  | 'save'
+  | 'world_state'
+  | 'indexing';
+
+export interface GenerationStage {
+  status: 'pending' | 'running' | 'completed' | 'skipped' | 'failed';
+  started_at?: string | null;
+  finished_at?: string | null;
+  error?: string | null;
+}
+
+export interface GenerationJob {
+  id: string;
+  kind: GenerationJobKind;
+  label: string;
+  status: GenerationJobStatus;
+  stages: Partial<Record<GenerationStageName, GenerationStage>>;
+  timeline_id: string | null;
+  generation_id: string | null;
+  skeleton_id: string | null;
+  error: { code: string; message: string } | null;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+  attempt_count: number;
+}
+
+export interface GenerationJobAccepted {
+  job_id: string;
 }
 
 export interface WorldEntity {
@@ -473,9 +517,6 @@ export interface TimelineExtensionRequest {
 
   /** @deprecated Use narrative_mode instead. Kept for backwards compatibility. */
   include_narrative?: boolean;
-
-  /** Client-generated token for SSE progress subscription */
-  progress_token?: string;
 }
 
 /**
@@ -1233,9 +1274,6 @@ export interface GenerateFromSkeletonRequest {
 
   /** Historical context: auto, Smart Search (rag) or Full Context (full). Absent = the configured default. */
   context_mode?: ContextMode;
-
-  /** Client-generated token for SSE progress subscription. */
-  progress_token?: string;
 }
 
 /**

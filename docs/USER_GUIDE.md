@@ -110,8 +110,8 @@ Steps:
 
 3. Generate skeleton:
    - Click "Generate Skeleton".
-   - Wait for AI processing (~30–60 seconds).
-   - The page will display 15–25 key events across the chosen period.
+   - Follow progress on the job page. When generation finishes, click **Open result** to review
+     the key events across the chosen period.
 
 4. Review and edit events:
    Typical actions:
@@ -134,7 +134,7 @@ Steps:
      - advanced_omniscient → high-quality, neutral third-person.
      - advanced_custom_pov → specify a custom perspective in the UI.
    - Click "Generate from Skeleton".
-   - Wait (~60–120 seconds).
+   - Follow progress on the job page, then click **Open result**.
    - Result:
      - A new timeline with at least one Generation:
        - 8-section analytical report.
@@ -160,9 +160,21 @@ Steps:
    - Scenario type.
    - Narrative mode.
 3. Click "Generate Timeline".
-4. Wait for completion and then:
-   - Inspect the generated Generation (analysis + narrative).
-   - Save or extend as needed.
+4. Follow progress on the job page and click **Open result** to inspect the saved report
+   and its narrative. You can extend the timeline from the report.
+
+### 4.3 Following and retrying generation jobs
+
+The job page shows each stage as it runs. Refreshing that page reconnects to the same job.
+Open **Jobs** from the header to see earlier jobs. The Library also shows running and
+interrupted jobs.
+
+If the app stopped during generation, the next startup marks the job **Interrupted**.
+Choose **Retry** on an interrupted or failed job to resume from its first unfinished stage.
+Completed stages keep their results across retries.
+
+Reports are saved before world-state extraction and Smart Search indexing. If either of
+these stages fails, the job page shows the stage error and the saved report is still readable.
 
 ---
 
@@ -542,6 +554,8 @@ If something doesn't work as expected:
   - Refresh the page.
   - Confirm the launcher's terminal (or `npm run dev` in development) is still running.
 - Generation failures:
+  - Open the job and check **Show error** for the failure reason. After resolving the issue,
+    choose **Retry** to resume.
   - Verify your LLM provider configuration (Settings page).
   - Ensure API keys are valid and not rate-limited.
 - Translation errors:
@@ -594,9 +608,9 @@ authoritative; explicit changes should explain the transition.
 
 Configure **World State Extractor** in the existing per-agent model settings. Without
 an override it uses the global model configuration, independently of the historian's
-override. Optional extraction has a 45-second budget, including model creation and
-retries. Extraction failure, invalid output, or timeout saves the valid report with
-no snapshot. Cancellation and database errors still propagate.
+override. Extraction starts after the report is saved and has its own time budget,
+including model creation and retries. Extraction failure, invalid output, or timeout leaves
+the report readable and marks the world-state stage failed.
 
 Only the immediately preceding generation's valid snapshot is carried forward.
 A missing snapshot breaks the accumulation chain: the next report uses existing

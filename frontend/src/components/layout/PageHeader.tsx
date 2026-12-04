@@ -1,15 +1,18 @@
 import { NavLink } from 'react-router-dom';
 import { useConnection } from '../../hooks/useConnection';
+import { useGenerationJobs } from '../../hooks/useGenerationJobs';
 
 const NAV_LINKS = [
   { to: '/console',  label: 'Console'  },
   { to: '/library',  label: 'Library'  },
+  { to: '/jobs',     label: 'Jobs'     },
   { to: '/atlas',    label: 'Atlas'    },
   { to: '/settings', label: 'Settings' },
 ] as const;
 
 export default function PageHeader() {
   const { status, openConnect } = useConnection();
+  const { jobs: runningJobs } = useGenerationJobs('running');
   const connectionLabel = status?.ready
     ? `${status.global.provider} · ${status.global.model}`
     : 'Not connected';
@@ -51,6 +54,7 @@ export default function PageHeader() {
             <NavLink
               key={to}
               to={to}
+              aria-label={to === '/jobs' && runningJobs ? `Jobs, ${runningJobs.length} running` : undefined}
               className={({ isActive }) => [
                 'px-3 py-1 font-mono text-xs tracking-widest uppercase transition-colors duration-150',
                 isActive
@@ -59,6 +63,7 @@ export default function PageHeader() {
               ].join(' ')}
             >
               {label}
+              {to === '/jobs' && runningJobs && <span className="whitespace-nowrap"> ({runningJobs.length} running)</span>}
             </NavLink>
           ))}
 

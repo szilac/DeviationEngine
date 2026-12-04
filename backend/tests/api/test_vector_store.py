@@ -118,6 +118,7 @@ async def test_startup_starts_one_rebuild_only_when_the_option_is_on(
 
     monkeypatch.setattr(main, "init_db", no_init)
     monkeypatch.setattr(main, "AsyncSessionLocal", session)
+    monkeypatch.setattr(main.generation_jobs, "AsyncSessionLocal", session)
     _write_source(sources, "1900-1909")
     await _connect_google(db_session)
 

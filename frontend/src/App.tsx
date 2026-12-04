@@ -7,6 +7,8 @@ import PageTransition from './components/layout/PageTransition';
 import HomePage from './pages/HomePage';
 import ConsolePage from './pages/ConsolePage';
 import LibraryPage from './pages/LibraryPage';
+import JobsPage from './pages/JobsPage';
+import JobViewPage from './pages/JobViewPage';
 import ReportViewPage from './pages/ReportViewPage';
 import GroundTruthReportPage from './pages/GroundTruthReportPage';
 import AboutPage from './pages/AboutPage';
@@ -27,6 +29,8 @@ function AppRoutes() {
         <Route path="/skeleton-workflow" element={<PageTransition><SkeletonWorkflowPage /></PageTransition>} />
         <Route path="/skeletons" element={<Navigate to="/library?tab=skeletons" replace />} />
         <Route path="/library" element={<PageTransition><LibraryPage /></PageTransition>} />
+        <Route path="/jobs" element={<PageTransition><JobsPage /></PageTransition>} />
+        <Route path="/jobs/:jobId" element={<PageTransition><JobViewPage /></PageTransition>} />
         <Route path="/saved" element={<Navigate to="/library" replace />} />
         <Route path="/atlas" element={<PageTransition><TemporalAtlasPage /></PageTransition>} />
         <Route path="/reports/:timelineId" element={<PageTransition><ReportViewPage /></PageTransition>} />

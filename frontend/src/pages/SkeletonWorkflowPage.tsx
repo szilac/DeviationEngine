@@ -24,8 +24,7 @@ import SkeletonEditor from '../components/SkeletonEditor';
 import NarrativeModeSelector from '../components/wizard/NarrativeModeSelector';
 import ContextModeSelector from '../components/ContextModeSelector';
 import InkTitle from '../components/layout/InkTitle';
-import GenerationProgress from '../components/GenerationProgress';
-import { useGenerationProgress } from '../hooks/useGenerationProgress';
+import { useGenerationKey } from '../hooks/useGenerationKey';
 
 const SkeletonWorkflowPage = () => {
   const navigate = useNavigate();
@@ -42,41 +41,40 @@ const SkeletonWorkflowPage = () => {
 
   const [narrativeMode, setNarrativeMode] = useState<NarrativeMode>(NarrativeModeEnum.BASIC);
   const [customPov, setCustomPov] = useState<string>('');
-  const [progressToken, setProgressToken] = useState<string | null>(null);
-  const { steps } = useGenerationProgress(progressToken);
+  const generationKey = useGenerationKey();
+
+  const skeletonId = searchParams.get('id');
+  const sourceJobId = searchParams.get('job');
 
   useEffect(() => {
-    const skeletonId = searchParams.get('id');
-    if (skeletonId) loadSkeleton(skeletonId);
-  }, [searchParams]);
+    if (!skeletonId) return;
+    let disposed = false;
 
-  const loadSkeleton = async (skeletonId: string) => {
-    setIsLoading(true);
-    setError(null);
+    async function loadSkeleton(id: string) {
+      setIsLoading(true);
+      setError(null);
+      const response = await api.getSkeleton(id);
+      if (disposed) return;
+      setIsLoading(false);
+      if (response.error) {
+        setError(response.error.message);
+        return;
+      }
+      const loaded = response.data!;
+      setSkeleton(loaded);
 
-    const response = await api.getSkeleton(skeletonId);
-    if (response.error) { setError(response.error.message); setIsLoading(false); return; }
-
-    const loadedSkeleton = response.data!;
-    setSkeleton(loadedSkeleton);
-
-    if (loadedSkeleton.skeleton_type === 'extension_draft' && loadedSkeleton.parent_timeline_id) {
-      setIsExtensionSkeleton(true);
-      setParentTimelineId(loadedSkeleton.parent_timeline_id);
-      const extMode = sessionStorage.getItem('extensionNarrativeMode');
-      const extPov = sessionStorage.getItem('extensionNarrativeCustomPov');
-      if (extMode) setNarrativeMode(extMode as NarrativeMode);
-      if (extPov) setCustomPov(extPov);
-    } else {
-      setIsExtensionSkeleton(false);
-      setParentTimelineId(null);
-      sessionStorage.removeItem('extensionParentTimelineId');
-      sessionStorage.removeItem('extensionNarrativeMode');
-      sessionStorage.removeItem('extensionNarrativeCustomPov');
+      const extension = loaded.skeleton_type === 'extension_draft' && !!loaded.parent_timeline_id;
+      setIsExtensionSkeleton(extension);
+      setParentTimelineId(extension ? loaded.parent_timeline_id! : null);
+      const extMode = extension && sourceJobId && sessionStorage.getItem(`extensionNarrativeMode:${sourceJobId}`);
+      const extPov = extension && sourceJobId && sessionStorage.getItem(`extensionNarrativeCustomPov:${sourceJobId}`);
+      setNarrativeMode((extMode || NarrativeModeEnum.BASIC) as NarrativeMode);
+      setCustomPov(extPov || '');
     }
 
-    setIsLoading(false);
-  };
+    void loadSkeleton(skeletonId);
+    return () => { disposed = true; };
+  }, [skeletonId, sourceJobId]);
 
   const handleSaveEvents = async (eventsUpdate: SkeletonEventUpdate[], deletedIds: string[]) => {
     if (!skeleton) return;
@@ -107,44 +105,32 @@ const SkeletonWorkflowPage = () => {
       setError('Please provide custom perspective instructions for Advanced Custom POV mode');
       return;
     }
+    const reportRequest: GenerateFromSkeletonRequest = {
+      skeleton_id: skeleton.id,
+      narrative_mode: narrativeMode,
+      narrative_custom_pov: narrativeMode === NarrativeModeEnum.ADVANCED_CUSTOM_POV ? customPov : undefined,
+      context_mode: contextMode,
+    };
+    const extensionRequest = isExtensionSkeleton && parentTimelineId
+      ? { ...reportRequest, timeline_id: parentTimelineId }
+      : null;
+    const key = extensionRequest
+      ? generationKey('extend-from-skeleton', extensionRequest)
+      : generationKey('generate-from-skeleton', reportRequest);
     if (!(await requireConnection())) return;
-    const token = crypto.randomUUID();
-    setProgressToken(token);
     setIsGenerating(true);
     setError(null);
 
     try {
-      if (isExtensionSkeleton && parentTimelineId) {
-        const response = await extendFromSkeleton(
-          parentTimelineId,
-          skeleton.id,
-          narrativeMode,
-          narrativeMode === NarrativeModeEnum.ADVANCED_CUSTOM_POV ? customPov : undefined,
-          token,
-          contextMode,
-        );
-        if (response.error) { setError(response.error.message); setIsGenerating(false); return; }
-        sessionStorage.removeItem('extensionParentTimelineId');
-        sessionStorage.removeItem('extensionNarrativeMode');
-        sessionStorage.removeItem('extensionNarrativeCustomPov');
-        navigate(`/reports/${parentTimelineId}`);
-      } else {
-        const request: GenerateFromSkeletonRequest = {
-          skeleton_id: skeleton.id,
-          narrative_mode: narrativeMode,
-          narrative_custom_pov: narrativeMode === NarrativeModeEnum.ADVANCED_CUSTOM_POV ? customPov : undefined,
-          context_mode: contextMode,
-          progress_token: token,
-        };
-        const response = await api.generateFromSkeleton(request);
-        if (response.error) { setError(response.error.message); setIsGenerating(false); return; }
-        navigate(`/reports/${response.data!.id}`);
-      }
-    } catch (_err) {
+      const response = extensionRequest
+        ? await extendFromSkeleton(extensionRequest, key)
+        : await api.generateFromSkeleton(reportRequest, key);
+      if (response.error) setError(response.error.message);
+      else if (response.data) navigate(`/jobs/${response.data.job_id}`);
+    } catch {
       setError('An unexpected error occurred during report generation');
-      setIsGenerating(false);
     } finally {
-      setProgressToken(null);
+      setIsGenerating(false);
     }
   };
 
@@ -290,13 +276,6 @@ const SkeletonWorkflowPage = () => {
             isGenerating={isGenerating}
           />
         </section>
-
-        {/* Generation progress */}
-        {isGenerating && progressToken && (
-          <div className="mt-5">
-            <GenerationProgress steps={steps} />
-          </div>
-        )}
       </div>
     </div>
   );

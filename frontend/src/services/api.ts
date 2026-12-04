@@ -6,9 +6,11 @@
  */
 
 import axios from 'axios';
-import type { AxiosError, AxiosInstance } from 'axios';
+import type { AxiosInstance } from 'axios';
 import type {
-  ContextMode,
+  GenerationJob,
+  GenerationJobAccepted,
+  GenerationJobStatus,
   TimelineCreationRequest,
   Timeline,
   TimelineListItem,
@@ -78,7 +80,7 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
  */
 const apiClient: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 1200000, // 20 minutes - one request can run several sequential LLM steps (8 min each)
+  timeout: 1200000, // Synchronous media and other long-running requests
   headers: {
     'Content-Type': 'application/json',
   },
@@ -102,36 +104,26 @@ observeConnectionErrors(apiClient);
  * Transform axios errors into our standard ErrorResponse format.
  */
 function handleApiError(error: unknown): ErrorResponse {
-  if (axios.isAxiosError(error)) {
-    const axiosError = error as AxiosError<any>;
-
-    // If backend returned an error response
-    if (axiosError.response?.data) {
-      const data = axiosError.response.data;
-
-      // Handle FastAPI's HTTPException format (uses 'detail' instead of 'message')
-      if (data.detail) {
-        return {
-          error: 'APIError',
-          message: data.detail,
-        };
+  if (axios.isAxiosError<ErrorResponse & { detail?: string | { msg: string }[] }>(error)) {
+    const data = error.response?.data;
+    if (data) {
+      if (typeof data.detail === 'string') return { error: 'APIError', message: data.detail };
+      if (Array.isArray(data.detail)) {
+        const message = data.detail.map(issue => issue.msg).filter(Boolean).join(' ');
+        if (message) return { error: 'APIError', message };
       }
-
-      // Handle our custom error format
-      if (data.error || data.message) {
-        return data;
-      }
+      if (data.error || data.message) return data;
     }
 
     // Network or timeout errors
-    if (axiosError.code === 'ECONNABORTED') {
+    if (error.code === 'ECONNABORTED') {
       return {
         error: 'TimeoutError',
         message: 'Request timed out. Timeline generation may take up to 2 minutes.',
       };
     }
 
-    if (axiosError.code === 'ERR_NETWORK') {
+    if (error.code === 'ERR_NETWORK') {
       return {
         error: 'NetworkError',
         message: 'Unable to connect to the server. Please ensure the backend is running.',
@@ -141,7 +133,7 @@ function handleApiError(error: unknown): ErrorResponse {
     // Generic axios error
     return {
       error: 'RequestError',
-      message: axiosError.message || 'An error occurred while communicating with the server.',
+      message: error.message || 'An error occurred while communicating with the server.',
     };
   }
 
@@ -152,29 +144,52 @@ function handleApiError(error: unknown): ErrorResponse {
   };
 }
 
-/**
- * Generate a new alternate history timeline.
- *
- * @param request - Timeline creation parameters
- * @returns Promise resolving to the generated timeline or error
- */
-export async function generateTimeline(
-  request: TimelineCreationRequest
-): Promise<ApiResponse<Timeline>> {
+async function generationRequest<T>(
+  method: 'get' | 'post',
+  url: string,
+  data?: object,
+  idempotencyKey?: string,
+): Promise<ApiResponse<T>> {
   try {
-    const response = await apiClient.post<Timeline>('/api/generate-timeline', request);
-
-    return {
-      data: response.data,
-      status: response.status,
-    };
+    const response = await apiClient.request<T>({
+      method,
+      url,
+      data,
+      headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
+      timeout: 30000,
+    });
+    return { data: response.data, status: response.status };
   } catch (error) {
-    const errorResponse = handleApiError(error);
     return {
-      error: errorResponse,
+      error: axios.isAxiosError(error) && error.code === 'ECONNABORTED'
+        ? { error: 'TimeoutError', message: 'The server took too long to respond. Please try again.' }
+        : handleApiError(error),
       status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
     };
   }
+}
+
+export function getGenerationJobs(status?: GenerationJobStatus): Promise<ApiResponse<GenerationJob[]>> {
+  return generationRequest('get', status ? `/api/jobs?status=${status}` : '/api/jobs');
+}
+
+export function getGenerationJob(id: string): Promise<ApiResponse<GenerationJob>> {
+  return generationRequest('get', `/api/jobs/${encodeURIComponent(id)}`);
+}
+
+export function retryGenerationJob(id: string): Promise<ApiResponse<GenerationJob>> {
+  return generationRequest('post', `/api/jobs/${encodeURIComponent(id)}/retry`);
+}
+
+export function generationJobEventsUrl(id: string): string {
+  return `${API_BASE_URL.replace(/\/$/, '')}/api/jobs/${encodeURIComponent(id)}/events`;
+}
+
+export function generateTimeline(
+  request: TimelineCreationRequest,
+  idempotencyKey: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', '/api/generate-timeline', request, idempotencyKey);
 }
 
 /**
@@ -279,29 +294,11 @@ export async function deleteGeneration(
  */
 export const deleteReport = deleteGeneration;
 
-/**
- * Extend an existing timeline by additional years.
- *
- * @param request - Extension parameters including timeline ID and additional years
- * @returns Promise resolving to the updated timeline or error
- */
-export async function extendTimeline(
-  request: TimelineExtensionRequest
-): Promise<ApiResponse<Timeline>> {
-  try {
-    const response = await apiClient.post<Timeline>('/api/extend-timeline', request);
-
-    return {
-      data: response.data,
-      status: response.status,
-    };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return {
-      error: errorResponse,
-      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
-    };
-  }
+export function extendTimeline(
+  request: TimelineExtensionRequest,
+  idempotencyKey: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', '/api/extend-timeline', request, idempotencyKey);
 }
 
 /**
@@ -648,29 +645,11 @@ export async function purgeAllData(
  * ============================================================================
  */
 
-/**
- * Generate a skeleton timeline with key events.
- *
- * @param request - Skeleton generation parameters
- * @returns Promise resolving to the generated skeleton or error
- */
-export async function generateSkeleton(
-  request: SkeletonGenerationRequest
-): Promise<ApiResponse<Skeleton>> {
-  try {
-    const response = await apiClient.post<Skeleton>('/api/generate-skeleton', request);
-
-    return {
-      data: response.data,
-      status: response.status,
-    };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return {
-      error: errorResponse,
-      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
-    };
-  }
+export function generateSkeleton(
+  request: SkeletonGenerationRequest,
+  idempotencyKey: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', '/api/generate-skeleton', request, idempotencyKey);
 }
 
 /**
@@ -755,32 +734,11 @@ export async function approveSkeleton(
   }
 }
 
-/**
- * Generate a full timeline report from an approved skeleton.
- *
- * @param request - Skeleton ID and narrative preferences
- * @returns Promise resolving to the generated timeline or error
- */
-export async function generateFromSkeleton(
-  request: GenerateFromSkeletonRequest
-): Promise<ApiResponse<Timeline>> {
-  try {
-    const response = await apiClient.post<Timeline>(
-      '/api/generate-from-skeleton',
-      request
-    );
-
-    return {
-      data: response.data,
-      status: response.status,
-    };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return {
-      error: errorResponse,
-      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
-    };
-  }
+export function generateFromSkeleton(
+  request: GenerateFromSkeletonRequest,
+  idempotencyKey: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', '/api/generate-from-skeleton', request, idempotencyKey);
 }
 
 /**
@@ -866,85 +824,18 @@ export async function getTimelineSkeletonSnapshot(
   }
 }
 
-/**
- * Generate an extension skeleton for an existing timeline.
- *
- * Creates a temporary skeleton with key events for timeline extension
- * that can be reviewed and edited before generating the full report.
- *
- * @param timelineId - UUID of the timeline to extend
- * @param additionalYears - Number of additional years to simulate
- * @param additionalContext - Optional additional information or guidance
- * @returns Promise resolving to the generated extension skeleton or error
- */
-export async function generateExtensionSkeleton(
-  timelineId: string,
-  additionalYears: number,
-  additionalContext?: string,
-  contextMode?: ContextMode,
-): Promise<ApiResponse<Skeleton>> {
-  try {
-    const response = await apiClient.post<Skeleton>('/api/generate-extension-skeleton', {
-      timeline_id: timelineId,
-      additional_years: additionalYears,
-      additional_context: additionalContext || undefined,
-      context_mode: contextMode,
-    });
-
-    return {
-      data: response.data,
-      status: response.status,
-    };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return {
-      error: errorResponse,
-      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
-    };
-  }
+export function generateExtensionSkeleton(
+  request: TimelineExtensionRequest,
+  idempotencyKey: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', '/api/generate-extension-skeleton', request, idempotencyKey);
 }
 
-/**
- * Extend a timeline from an approved extension skeleton.
- *
- * Takes a user-approved extension skeleton and generates a comprehensive
- * extension report that is added to the parent timeline.
- *
- * @param timelineId - UUID of the timeline to extend
- * @param skeletonId - UUID of the approved extension skeleton
- * @param narrativeMode - Mode for narrative generation
- * @param narrativeCustomPov - Custom perspective instructions (for ADVANCED_CUSTOM_POV mode)
- * @returns Promise resolving to the updated timeline or error
- */
-export async function extendFromSkeleton(
-  timelineId: string,
-  skeletonId: string,
-  narrativeMode: string,
-  narrativeCustomPov?: string,
-  progressToken?: string,
-  contextMode?: ContextMode,
-): Promise<ApiResponse<Timeline>> {
-  try {
-    const response = await apiClient.post<Timeline>('/api/extend-from-skeleton', {
-      timeline_id: timelineId,
-      skeleton_id: skeletonId,
-      narrative_mode: narrativeMode,
-      narrative_custom_pov: narrativeCustomPov || undefined,
-      progress_token: progressToken,
-      context_mode: contextMode,
-    });
-
-    return {
-      data: response.data,
-      status: response.status,
-    };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return {
-      error: errorResponse,
-      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
-    };
-  }
+export function extendFromSkeleton(
+  request: GenerateFromSkeletonRequest & { timeline_id: string },
+  idempotencyKey: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', '/api/extend-from-skeleton', request, idempotencyKey);
 }
 
 /**

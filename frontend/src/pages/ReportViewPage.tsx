@@ -1,6 +1,6 @@
 import { useConnection } from '../hooks/useConnection';
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { getTimeline, extendTimeline, generateExtensionSkeleton, deleteTimeline, deleteGeneration, exportTimeline } from '../services/api';
 import type { Timeline, Generation, ErrorResponse, TimelineExtensionRequest, SupportedLanguage } from '../types';
 import { TimelineUtils } from '../types';
@@ -17,6 +17,7 @@ import RippleMapOverlay from '../components/overlays/RippleMapOverlay';
 import NovellaOverlay from '../components/overlays/NovellaOverlay';
 import Dialog from '../components/ui/Dialog';
 import { useScrollSpy } from '../hooks/useScrollSpy';
+import { useGenerationKey } from '../hooks/useGenerationKey';
 
 type ContentTab = 'structured' | 'narrative' | 'images';
 
@@ -34,6 +35,8 @@ const structuredSectionIds = [
 function ReportViewPage() {
   const { timelineId } = useParams<{ timelineId: string }>();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const requestedGenerationId = searchParams.get('generation');
 
   // Core data state
   const [timeline, setTimeline] = useState<Timeline | null>(null);
@@ -76,12 +79,13 @@ function ReportViewPage() {
 
   useEffect(() => {
     if (timeline && timeline.generations.length > 0) {
-      const latest = TimelineUtils.getLatestGeneration(timeline);
-      if (latest) setSelectedGeneration(latest);
+      const requested = timeline.generations.find(generation => generation.id === requestedGenerationId);
+      const generation = requested ?? TimelineUtils.getLatestGeneration(timeline);
+      if (generation) setSelectedGeneration(generation);
     } else {
       setSelectedGeneration(null);
     }
-  }, [timeline]);
+  }, [timeline, requestedGenerationId]);
 
   useEffect(() => {
     if (selectedGeneration) {
@@ -114,6 +118,7 @@ function ReportViewPage() {
   };
 
   const { requireConnection } = useConnection();
+  const generationKey = useGenerationKey();
 
   const handleExtendTimeline = async (
     additionalYears: number,
@@ -124,38 +129,33 @@ function ReportViewPage() {
     contextMode?: import('../types').ContextMode,
   ) => {
     if (!timelineId) return;
+    const request: TimelineExtensionRequest = {
+      timeline_id: timelineId,
+      additional_years: additionalYears,
+      additional_context: additionalContext,
+      context_mode: contextMode,
+      narrative_mode: narrativeMode,
+      narrative_custom_pov: customPov,
+    };
+    const kind = useSkeletonWorkflow ? 'generate-extension-skeleton' : 'extend-timeline';
+    const key = generationKey(kind, request);
     if (!(await requireConnection())) return;
     setIsExtending(true);
     setExtensionError(null);
 
     try {
-      if (useSkeletonWorkflow) {
-        const response = await generateExtensionSkeleton(
-          timelineId, additionalYears, additionalContext, contextMode,
-        );
-        if (response.error) {
-          setExtensionError(response.error);
-        } else if (response.data) {
-          sessionStorage.setItem('extensionNarrativeMode', narrativeMode);
-          if (customPov) sessionStorage.setItem('extensionNarrativeCustomPov', customPov);
-          sessionStorage.setItem('extensionParentTimelineId', timelineId);
-          navigate(`/skeleton-workflow?id=${response.data.id}`);
+      const response = useSkeletonWorkflow
+        ? await generateExtensionSkeleton(request, key)
+        : await extendTimeline(request, key);
+      if (response.error) {
+        setExtensionError(response.error);
+      } else if (response.data) {
+        const { job_id } = response.data;
+        if (useSkeletonWorkflow) {
+          sessionStorage.setItem(`extensionNarrativeMode:${job_id}`, narrativeMode);
+          if (customPov) sessionStorage.setItem(`extensionNarrativeCustomPov:${job_id}`, customPov);
         }
-      } else {
-        const request: TimelineExtensionRequest = {
-          timeline_id: timelineId,
-          additional_years: additionalYears,
-          additional_context: additionalContext,
-          context_mode: contextMode,
-          narrative_mode: narrativeMode,
-          narrative_custom_pov: customPov,
-        };
-        const response = await extendTimeline(request);
-        if (response.error) setExtensionError(response.error);
-        else if (response.data) {
-          setTimeline(response.data);
-          setShowExtend(false);
-        }
+        navigate(`/jobs/${job_id}`);
       }
     } catch {
       setExtensionError({ error: 'UnknownError', message: 'An unexpected error occurred during extension.' });

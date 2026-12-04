@@ -8,11 +8,15 @@ choice never changes silently.
 
 import logging
 import os
+from unittest.mock import AsyncMock
 
 import pytest
+from pydantic_ai.messages import UserPromptPart
 from pydantic_ai.models.test import TestModel
 
 from app.services import llm_service
+from tests.api.generation_helpers import OUTPUTS, REQUEST as _REQUEST
+from tests.api.generation_helpers import result_response, terminal_job
 
 # ---------------------------------------------------------------------------
 # The configured mode: saved, then environment, then `full`
@@ -66,7 +70,6 @@ def test_unknown_mode_is_rejected(test_client, no_env_mode):
 # Generations: what is requested, what is used, what never changes silently
 # ---------------------------------------------------------------------------
 
-from tests.api.test_terminal_log import OUTPUTS, REQUEST as _REQUEST
 
 REQUEST = {k: v for k, v in _REQUEST.items() if k != "context_mode"} | {"narrative_mode": "none"}
 RAG_TEXT = "RAG HISTORICAL CONTEXT"
@@ -99,14 +102,14 @@ class FakeVectorStore:
 
 
 @pytest.fixture
-def world(llm_config, test_client, monkeypatch):
+def world(llm_config, job_client, monkeypatch):
     """Mocked models and vector store; Smart Search is available unless a test says otherwise."""
     monkeypatch.delenv("CONTEXT_RETRIEVAL_MODE", raising=False)
     store = FakeVectorStore()
     from app.services import capabilities, vector_store_service
     monkeypatch.setattr(vector_store_service, "get_vector_store_service", lambda: store)
     state = type("World", (), {"store": store, "model_calls": [], "unavailable": None, "contexts": [],
-                               "client": test_client})()
+                               "client": job_client})()
 
     async def unavailable(db):
         return state.unavailable
@@ -114,20 +117,24 @@ def world(llm_config, test_client, monkeypatch):
     monkeypatch.setattr(capabilities, "smart_search_unavailable", unavailable)
 
     async def model_for(db, agent_type, *args, **kwargs):
-        state.model_calls.append(agent_type)
-        return TestModel(custom_output_args=OUTPUTS[getattr(agent_type, "value", agent_type)])
+        agent = agent_type.value
+        model = TestModel(custom_output_args=OUTPUTS[agent])
+        request = model.request
+
+        async def record(messages, *args, **kwargs):
+            state.model_calls.append(agent)
+            if agent == "historian":
+                state.contexts.extend(
+                    part.content for message in messages for part in message.parts
+                    if isinstance(part, UserPromptPart)
+                )
+            return await request(messages, *args, **kwargs)
+
+        monkeypatch.setattr(model, "request", record)
+        return model
 
     monkeypatch.setattr(llm_service, "resolve_model", model_for)
-
-    from app.api import timelines
-    for module, name in [(timelines, "execute_timeline_generation"), (timelines, "execute_timeline_extension")]:
-        real = getattr(module, name)
-
-        async def spy(*args, _real=real, **kwargs):
-            state.contexts.append(next(a for a in args if isinstance(a, str)))
-            return await _real(*args, **kwargs)
-
-        monkeypatch.setattr(module, name, spy)
+    monkeypatch.setattr(llm_service, "validate_model_connection", AsyncMock())
     return state
 
 
@@ -135,16 +142,25 @@ def _create(world, **extra):
     return world.client.post("/api/generate-timeline", json={**REQUEST, **extra})
 
 
-def _recorded(response):
-    generation = response.json()["generations"][-1]
+def _job(world, response):
+    assert response.status_code == 202, response.text
+    return terminal_job(world.client, response.json()["job_id"])
+
+
+def _result(world, response):
+    return result_response(world.client, _job(world, response)).json()
+
+
+def _recorded(world, response):
+    generation = _result(world, response)["generations"][-1]
     return (generation["context_mode_requested"], generation["context_mode_used"],
             generation["context_fallback_reason"])
 
 
 def test_default_is_full_context_and_never_touches_the_vector_store(world):
     r = _create(world)
-    assert r.status_code == 201, r.text
-    assert _recorded(r) == ("full", "full", None)
+    assert r.status_code == 202, r.text
+    assert _recorded(world, r) == ("full", "full", None)
     assert world.store.calls == []
     assert RAG_TEXT not in world.contexts[0] and world.contexts[0]
 
@@ -152,30 +168,30 @@ def test_default_is_full_context_and_never_touches_the_vector_store(world):
 def test_explicit_full_ignores_a_configured_smart_search(world):
     world.client.put("/api/debug-settings", json={"context_retrieval_mode": "rag"})
     r = _create(world, context_mode="full")
-    assert r.status_code == 201, r.text
-    assert _recorded(r) == ("full", "full", None)
+    assert r.status_code == 202, r.text
+    assert _recorded(world, r) == ("full", "full", None)
     assert world.store.calls == []
 
 
 def test_a_request_without_a_mode_uses_the_saved_default(world):
     world.client.put("/api/debug-settings", json={"context_retrieval_mode": "rag"})
     r = _create(world)
-    assert r.status_code == 201, r.text
-    assert _recorded(r) == ("rag", "rag", None)
-    assert world.contexts == [RAG_TEXT]
+    assert r.status_code == 202, r.text
+    assert _recorded(world, r) == ("rag", "rag", None)
+    assert any(RAG_TEXT in context for context in world.contexts)
 
 
 def test_explicit_smart_search_uses_retrieval(world):
     r = _create(world, context_mode="rag")
-    assert r.status_code == 201, r.text
-    assert _recorded(r) == ("rag", "rag", None)
+    assert r.status_code == 202, r.text
+    assert _recorded(world, r) == ("rag", "rag", None)
     assert world.store.calls == ["ground_truth"]
 
 
 def test_legacy_is_accepted_as_full(world):
     r = _create(world, context_mode="legacy")
-    assert r.status_code == 201, r.text
-    assert _recorded(r) == ("full", "full", None)
+    assert r.status_code == 202, r.text
+    assert _recorded(world, r) == ("full", "full", None)
 
 
 def test_unknown_mode_is_a_validation_error(world):
@@ -185,9 +201,9 @@ def test_unknown_mode_is_a_validation_error(world):
 def test_explicit_smart_search_that_fails_stops_before_any_model_call(world, caplog):
     world.store.error = RuntimeError("embedding quota exhausted")
     r = _create(world, context_mode="rag")
-    assert r.status_code == 409
-    detail = r.json()
-    message = detail.get("message") or detail.get("detail")
+    job = _job(world, r)
+    assert job["status"] == "failed"
+    message = job["error"]["message"]
     assert "embedding quota exhausted" in message and "Full Context" in message and "Auto" in message
     assert world.model_calls == []
     assert not world.contexts                      # the report step never ran
@@ -203,16 +219,16 @@ def test_explicit_smart_search_when_unavailable_stops_before_any_model_call(worl
 
 def test_auto_uses_smart_search_when_it_is_available(world):
     r = _create(world, context_mode="auto")
-    assert r.status_code == 201, r.text
-    assert _recorded(r) == ("auto", "rag", None)
+    assert r.status_code == 202, r.text
+    assert _recorded(world, r) == ("auto", "rag", None)
 
 
 def test_auto_falls_back_when_the_index_is_missing_and_records_why(world, caplog):
     world.unavailable = "The ground truth index is missing."
     caplog.set_level(logging.WARNING)
     r = _create(world, context_mode="auto")
-    assert r.status_code == 201, r.text
-    assert _recorded(r) == ("auto", "full", "The ground truth index is missing.")
+    assert r.status_code == 202, r.text
+    assert _recorded(world, r) == ("auto", "full", "The ground truth index is missing.")
     assert world.store.calls == []
     assert any(x.levelno == logging.WARNING and "index is missing" in x.getMessage() for x in caplog.records)
 
@@ -221,8 +237,8 @@ def test_auto_falls_back_when_retrieval_fails_and_records_why(world, caplog):
     world.store.error = RuntimeError("embedding quota exhausted")
     caplog.set_level(logging.WARNING)
     r = _create(world, context_mode="auto")
-    assert r.status_code == 201, r.text
-    requested, used, reason = _recorded(r)
+    assert r.status_code == 202, r.text
+    requested, used, reason = _recorded(world, r)
     assert (requested, used) == ("auto", "full") and "embedding quota exhausted" in reason
     assert any(x.levelno == logging.WARNING and "embedding quota exhausted" in x.getMessage()
                for x in caplog.records)
@@ -236,10 +252,11 @@ def test_auto_falls_back_when_retrieval_fails_and_records_why(world, caplog):
 
 def _timeline(world):
     r = _create(world, context_mode="full")
-    assert r.status_code == 201, r.text
+    assert r.status_code == 202, r.text
+    timeline = _result(world, r)
     world.model_calls.clear()
     world.contexts.clear()
-    return r.json()["id"]
+    return timeline["id"]
 
 
 def _extend(world, timeline_id, **extra):
@@ -249,24 +266,25 @@ def _extend(world, timeline_id, **extra):
 
 def test_extension_full_does_not_touch_the_vector_store(world):
     r = _extend(world, _timeline(world), context_mode="full")
-    assert r.status_code == 200, r.text
-    assert _recorded(r) == ("full", "full", None)
+    assert r.status_code == 202, r.text
+    assert _recorded(world, r) == ("full", "full", None)
     assert world.store.calls == []
 
 
 def test_extension_smart_search_reads_the_previous_generations(world):
     r = _extend(world, _timeline(world), context_mode="rag")
-    assert r.status_code == 200, r.text
-    assert _recorded(r) == ("rag", "rag", None)
-    assert world.store.calls == ["previous"] and world.contexts == [PREVIOUS_TEXT]
+    assert r.status_code == 202, r.text
+    assert _recorded(world, r) == ("rag", "rag", None)
+    assert world.store.calls == ["previous"] and any(PREVIOUS_TEXT in context for context in world.contexts)
 
 
 def test_extension_with_failing_smart_search_stops_before_any_model_call(world):
     timeline_id = _timeline(world)
     world.store.error = RuntimeError("embedding quota exhausted")
     r = _extend(world, timeline_id, context_mode="rag")
-    assert r.status_code == 409
-    assert "embedding quota exhausted" in (r.json().get("message") or r.json().get("detail"))
+    job = _job(world, r)
+    assert job["status"] == "failed"
+    assert "embedding quota exhausted" in job["error"]["message"]
     assert world.model_calls == []
     assert len(world.client.get(f"/api/timeline/{timeline_id}").json()["generations"]) == 1
 
@@ -275,8 +293,8 @@ def test_extension_in_auto_falls_back_and_records_why(world):
     timeline_id = _timeline(world)
     world.unavailable = "Google connection is not set up."
     r = _extend(world, timeline_id, context_mode="auto")
-    assert r.status_code == 200, r.text
-    assert _recorded(r) == ("auto", "full", "Google connection is not set up.")
+    assert r.status_code == 202, r.text
+    assert _recorded(world, r) == ("auto", "full", "Google connection is not set up.")
 
 
 # ---------------------------------------------------------------------------
@@ -291,11 +309,12 @@ def _timeline_count(world):
 
 def _draft(world, **extra):
     r = world.client.post("/api/generate-skeleton", json={**REQUEST, **extra})
-    assert r.status_code == 201, r.text
-    assert world.client.post(f"/api/skeleton/{r.json()['id']}/approve").status_code == 200
+    assert r.status_code == 202, r.text
+    draft = _result(world, r)
+    assert world.client.post(f"/api/skeleton/{draft['id']}/approve").status_code == 200
     world.store.calls.clear()
     world.model_calls.clear()
-    return r.json()
+    return draft
 
 
 def _from_draft(world, draft, **extra):
@@ -316,23 +335,23 @@ def test_a_draft_without_a_mode_stores_the_configured_one(world):
 def test_a_smart_search_draft_produces_its_report_with_smart_search(world):
     draft = _draft(world, context_mode="rag")
     r = _from_draft(world, draft)
-    assert r.status_code == 201, r.text
-    assert _recorded(r) == ("rag", "rag", None)
+    assert r.status_code == 202, r.text
+    assert _recorded(world, r) == ("rag", "rag", None)
     assert world.store.calls == ["ground_truth"]
 
 
 def test_the_request_can_override_the_draft_mode(world):
     draft = _draft(world, context_mode="rag")
     r = _from_draft(world, draft, context_mode="full")
-    assert r.status_code == 201, r.text
-    assert _recorded(r) == ("full", "full", None)
+    assert r.status_code == 202, r.text
+    assert _recorded(world, r) == ("full", "full", None)
     assert world.store.calls == []
 
 
 def test_a_full_context_draft_never_touches_the_vector_store(world):
     r = _from_draft(world, _draft(world, context_mode="full"))
-    assert r.status_code == 201, r.text
-    assert _recorded(r) == ("full", "full", None)
+    assert r.status_code == 202, r.text
+    assert _recorded(world, r) == ("full", "full", None)
     assert world.store.calls == []
 
 
@@ -340,8 +359,8 @@ def test_draft_report_in_auto_falls_back_and_records_why(world):
     draft = _draft(world, context_mode="auto")
     world.store.error = RuntimeError("embedding quota exhausted")
     r = _from_draft(world, draft)
-    assert r.status_code == 201, r.text
-    requested, used, reason = _recorded(r)
+    assert r.status_code == 202, r.text
+    requested, used, reason = _recorded(world, r)
     assert (requested, used) == ("auto", "full") and "embedding quota exhausted" in reason
 
 
@@ -349,7 +368,8 @@ def test_draft_report_with_failing_smart_search_stops_before_any_model_call(worl
     draft = _draft(world, context_mode="rag")
     world.store.error = RuntimeError("embedding quota exhausted")
     r = _from_draft(world, draft)
-    assert r.status_code == 409
+    job = _job(world, r)
+    assert job["status"] == "failed"
     assert world.model_calls == []
     assert _timeline_count(world) == 0
 
@@ -358,15 +378,15 @@ def test_an_extension_draft_keeps_its_mode_for_the_extension_report(world):
     timeline_id = _timeline(world)
     r = world.client.post("/api/generate-extension-skeleton", json={
         "timeline_id": timeline_id, "additional_years": 10, "narrative_mode": "none", "context_mode": "rag"})
-    assert r.status_code == 201, r.text
-    draft = r.json()
+    assert r.status_code == 202, r.text
+    draft = _result(world, r)
     assert draft["context_mode"] == "rag"
     assert world.client.post(f"/api/skeleton/{draft['id']}/approve").status_code == 200
     world.store.calls.clear()
     r = world.client.post("/api/extend-from-skeleton", json={
         "timeline_id": timeline_id, "skeleton_id": draft["id"], "narrative_mode": "none"})
-    assert r.status_code == 201, r.text
-    assert _recorded(r) == ("rag", "rag", None)
+    assert r.status_code == 202, r.text
+    assert _recorded(world, r) == ("rag", "rag", None)
     assert world.store.calls == ["ground_truth"]
 
 
@@ -449,6 +469,7 @@ def test_explicit_smart_search_without_a_google_connection_is_refused_with_the_r
         return TestModel(custom_output_args=OUTPUTS["historian"])
 
     monkeypatch.setattr(llm_service, "resolve_model", model_for)
+    monkeypatch.setattr(llm_service, "validate_model_connection", AsyncMock())
     r = test_client.post("/api/generate-timeline", json={**REQUEST, "context_mode": "rag"})
     assert r.status_code == 409
     assert "Google connection is not set up." in r.json()["message"]

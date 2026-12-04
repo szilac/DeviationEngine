@@ -22,11 +22,11 @@ async def test_empty_database_gets_schema_and_version(tmp_path):
         await database._check_schema(conn)
     await engine.dispose()
     assert tables == len(database.Base.metadata.tables)
-    assert version == database.SCHEMA_VERSION == 6
+    assert version == database.SCHEMA_VERSION == 7
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("version", [0, 1, 2, 3, 4, 5, database.SCHEMA_VERSION + 1])
+@pytest.mark.parametrize("version", [0, 1, 2, 3, 4, 5, 6, database.SCHEMA_VERSION + 1])
 async def test_other_version_is_refused_and_left_untouched(tmp_path, version):
     engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path}/old.db")
     async with engine.begin() as conn:
@@ -53,6 +53,7 @@ async def test_fresh_profile_starts_without_a_global_model_or_saved_environment_
     from app import main
     from app.db_models import ProviderConnectionDB, TranslationConfigDB
     from app.exceptions import NotConnectedError
+    from app.services import generation_jobs
     from app.services.llm_service import resolve_model
 
     engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path}/settings.db")
@@ -60,6 +61,8 @@ async def test_fresh_profile_starts_without_a_global_model_or_saved_environment_
     monkeypatch.setattr(database, "engine", engine)
     monkeypatch.setattr(database, "AsyncSessionLocal", session_factory)
     monkeypatch.setattr(main, "AsyncSessionLocal", session_factory)
+    monkeypatch.setattr(generation_jobs, "AsyncSessionLocal", session_factory)
+    monkeypatch.setenv("VECTOR_STORE_ENABLED", "false")
     monkeypatch.setenv("DEFAULT_LLM_PROVIDER", "openai")
     monkeypatch.setenv("DEFAULT_LLM_MODEL", "ignored-model")
     monkeypatch.setenv("GEMINI_API_KEY", "gemini-env-key")
@@ -76,6 +79,16 @@ async def test_fresh_profile_starts_without_a_global_model_or_saved_environment_
                 assert response.status_code == 409
                 assert response.json()["code"] == "not_connected"
                 assert "provider" not in response.json()
+                response = await client.post("/api/generate-timeline", json={
+                    "deviation_date": "1914-06-28",
+                    "deviation_description": "Franz Ferdinand escapes unharmed in Sarajevo.",
+                    "simulation_years": 10,
+                    "scenario_type": "local_deviation",
+                    "context_mode": "full",
+                })
+                assert response.status_code == 409, response.text
+                assert response.json()["code"] == "not_connected"
+                assert (await client.get("/api/jobs")).json() == []
                 library = await client.get("/library")
                 assert library.status_code == 200
                 assert library.headers["content-type"].startswith("text/html")

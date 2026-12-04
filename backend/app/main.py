@@ -15,7 +15,7 @@ import logging
 import os
 
 from app.database import init_db, AsyncSessionLocal
-from app.services import capabilities, context_mode, rag_index
+from app.services import capabilities, context_mode, generation_jobs, rag_index
 from app.services.llm_service import get_current_llm_config
 
 from app.exceptions import (
@@ -33,6 +33,7 @@ from app.api import import_export as import_export_router
 from app.api import images as images_router
 from app.api import skeletons as skeletons_router
 from app.api import timelines as timelines_router
+from app.api import jobs as jobs_router
 from app.api import audio as audio_router
 from app.api import vector_store as vector_store_router
 from app.api import characters as characters_router
@@ -80,6 +81,7 @@ app.include_router(import_export_router.router)
 app.include_router(images_router.router)
 app.include_router(skeletons_router.router)
 app.include_router(timelines_router.router)
+app.include_router(jobs_router.router)
 app.include_router(audio_router.router)
 app.include_router(vector_store_router.router)  # Vector Store / RAG Admin
 app.include_router(characters_router.router)  # Historical Figure Chat
@@ -221,6 +223,7 @@ async def startup_event():
 
     try:
         await init_db()
+        await generation_jobs.interrupt_jobs()
         logger.debug("Database initialized")
 
         corpus = capabilities.scan_corpus()
@@ -266,5 +269,6 @@ async def shutdown_event():
     if check and not check.done():
         check.cancel()
         await asyncio.gather(check, return_exceptions=True)
+    await generation_jobs.stop_jobs()
     await rag_index.cancel_rebuild()
     logger.info("Deviation Engine API shutting down...")

@@ -461,10 +461,6 @@ class TimelineCreationRequest(BaseModel):
         description="Historical context: auto, rag (Smart Search) or full (Full Context). 'legacy' means full. "
                     "Absent = the configured default mode."
     )
-    progress_token: Optional[str] = Field(
-        default=None,
-        description="Client-generated token for SSE progress subscription"
-    )
 
     @field_validator("deviation_date")
     @classmethod
@@ -507,10 +503,6 @@ class TimelineExtensionRequest(BaseModel):
         description="Historical context: auto, rag (Smart Search) or full (Full Context). 'legacy' means full. "
                     "Absent = the configured default mode."
     )
-    progress_token: Optional[str] = Field(
-        default=None,
-        description="Client-generated token for SSE progress subscription"
-    )
 
     @field_validator("additional_context")
     @classmethod
@@ -540,10 +532,6 @@ class GenerateFromSkeletonRequest(BaseModel):
         default=None,
         description="Historical context: auto, rag (Smart Search) or full (Full Context). 'legacy' means full. "
                     "Absent = the configured default mode."
-    )
-    progress_token: Optional[str] = Field(
-        default=None,
-        description="Client-generated token for SSE progress subscription"
     )
 
     @field_validator("narrative_custom_pov")
@@ -578,6 +566,53 @@ class ExtendFromSkeletonRequest(BaseModel):
         if v is not None and (len(v) < 10 or len(v) > 500):
             raise ValueError("Custom perspective must be between 10 and 500 characters")
         return v
+
+
+GenerationJobKind = Literal[
+    "generate-timeline", "extend-timeline", "generate-skeleton", "generate-from-skeleton",
+    "generate-extension-skeleton", "extend-from-skeleton",
+]
+GenerationJobStatus = Literal["queued", "running", "succeeded", "failed", "interrupted"]
+GenerationStageStatus = Literal["pending", "running", "completed", "failed", "skipped"]
+
+
+class GenerationJobAccepted(BaseModel):
+    job_id: UUID
+
+
+class GenerationJobError(BaseModel):
+    code: str
+    message: str
+
+
+class GenerationJobStage(BaseModel):
+    status: GenerationStageStatus
+    started_at: datetime | None = None
+    finished_at: datetime | None = None
+    error: str | None = None
+
+
+class GenerationJob(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    kind: GenerationJobKind
+    label: str
+    status: GenerationJobStatus
+    stages: dict[str, GenerationJobStage]
+    timeline_id: UUID | None
+    generation_id: UUID | None
+    skeleton_id: UUID | None
+    error: GenerationJobError | None
+    created_at: datetime
+    started_at: datetime | None
+    finished_at: datetime | None
+    attempt_count: int
+
+    @field_validator("created_at", "started_at", "finished_at")
+    @classmethod
+    def restore_sqlite_timezone(cls, value: datetime | None) -> datetime | None:
+        return value.replace(tzinfo=timezone.utc) if value and value.tzinfo is None else value
 
 
 class TimelineBranchRequest(BaseModel):

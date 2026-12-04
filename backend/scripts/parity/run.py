@@ -14,8 +14,8 @@ Output: backend/parity/<git-sha>/<mode>/<case>/ with calls/NN_<agent>.txt,
 calls.json, api.json (API responses) and meta.json (provenance, context checks).
 Compare two runs with scripts/parity/judge.py.
 
-The cases call the six timeline/skeleton endpoints. When the API changes (item 17
-jobs, item 15 forms), adapt the `_post` helper and the case flows, not the premises.
+The cases submit jobs through the six timeline/skeleton endpoints and record the
+result resources after the jobs finish.
 """
 
 import argparse
@@ -32,6 +32,7 @@ import time
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+from uuid import uuid4
 
 BACKEND = Path(__file__).resolve().parents[2]
 REPO = BACKEND.parent
@@ -98,6 +99,14 @@ CASES = {
 }
 
 RAG_FALLBACK_MARKERS = ("Smart Search retrieval failed", "fell back to Full Context")
+GENERATION_RESULTS = {
+    "/api/generate-timeline": "timeline",
+    "/api/extend-timeline": "timeline",
+    "/api/generate-skeleton": "skeleton",
+    "/api/generate-from-skeleton": "timeline",
+    "/api/generate-extension-skeleton": "skeleton",
+    "/api/extend-from-skeleton": "timeline",
+}
 
 
 # ---------------------------------------------------------------------------
@@ -289,11 +298,39 @@ async def run_mode(mode: str, case_names: list, out_root: Path, store: Path, mod
 
 
 async def _post(client, path, body, api, key):
-    r = await client.post(path, json=body)
-    api[key] = {"status": r.status_code, "body": r.json() if r.content else None}
+    resource = GENERATION_RESULTS.get(path)
+    headers = {"Idempotency-Key": str(uuid4())} if resource else None
+    r = await client.post(path, json=body, headers=headers)
+    response_body = r.json() if r.content else None
+    api[key] = {"status": r.status_code, "body": response_body}
     if r.status_code >= 400:
         raise RuntimeError(f"{path} -> {r.status_code}: {r.text[:500]}")
-    return r.json()
+    if resource is None:
+        return response_body
+    if r.status_code != 202:
+        raise RuntimeError(f"{path} -> expected a job, got HTTP {r.status_code}")
+
+    job_id = response_body["job_id"]
+    while True:
+        r = await client.get(f"/api/jobs/{job_id}")
+        r.raise_for_status()
+        job = r.json()
+        if job["status"] not in ("queued", "running"):
+            break
+        await asyncio.sleep(1)
+
+    if job["status"] != "succeeded":
+        api[key]["job"] = job
+        raise RuntimeError(f"{path} -> job {job_id} {job['status']}: {job.get('error')}")
+    result_id = job.get(f"{resource}_id")
+    if not result_id:
+        raise RuntimeError(f"{path} -> job {job_id} succeeded without a {resource} ID")
+
+    r = await client.get(f"/api/{resource}/{result_id}")
+    r.raise_for_status()
+    result = r.json()
+    api[key] = {"status": r.status_code, "body": result}
+    return result
 
 
 def _create_body(c, context_mode):

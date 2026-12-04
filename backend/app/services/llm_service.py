@@ -380,8 +380,8 @@ async def get_all_llm_configs(db: AsyncSession) -> "AllLLMConfigsResponse":
     )
 
 
-async def resolve_model(db: AsyncSession, agent_type: AgentType | None = None) -> Model:
-    """Build a model from the enabled override or global model and its shared connection."""
+async def validate_model_connection(db: AsyncSession, agent_type: AgentType | None = None):
+    """Resolve the model settings and check that a connection is configured locally."""
     override = await get_agent_llm_config(db, agent_type) if agent_type is not None else None
     config = override if override is not None else await get_current_llm_config(db)
     provider = config.provider
@@ -395,6 +395,13 @@ async def resolve_model(db: AsyncSession, agent_type: AgentType | None = None) -
         configured = bool(connection.api_key)
     if not configured:
         raise NotConnectedError(f"Connection for provider '{provider}' is not configured", provider)
+    return config, connection
+
+
+async def resolve_model(db: AsyncSession, agent_type: AgentType | None = None) -> Model:
+    """Build a model from the enabled override or global model and its shared connection."""
+    config, connection = await validate_model_connection(db, agent_type)
+    provider = config.provider
 
     try:
         if provider == "google":

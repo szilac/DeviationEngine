@@ -31,6 +31,29 @@ from uuid import uuid4
 from app.database import Base
 
 
+class GenerationJobDB(Base):
+    __tablename__ = "generation_jobs"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    kind = Column(String, nullable=False)
+    idempotency_key = Column(String(200), unique=True)
+    request = Column(JSON, nullable=False)
+    label = Column(Text, nullable=False)
+    status = Column(String, nullable=False, index=True)
+    stages = Column(JSON, nullable=False)
+    stage_outputs = Column(JSON, nullable=False)
+    # Keep result references even if the user later deletes the result.
+    timeline_id = Column(String(36))
+    generation_id = Column(String(36))
+    skeleton_id = Column(String(36))
+    error = Column(JSON)
+    created_at = Column(DateTime(timezone=True), nullable=False, index=True)
+    started_at = Column(DateTime(timezone=True))
+    finished_at = Column(DateTime(timezone=True))
+    attempt_count = Column(Integer, nullable=False, default=0)
+    revision = Column(Integer, nullable=False, default=0)
+
+
 class TimelineDB(Base):
     """
     Timeline metadata with branching support.

@@ -2,53 +2,50 @@ import { useConnection } from '../hooks/useConnection';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DeviationConsole from '../components/DeviationConsole';
-import GenerationProgress from '../components/GenerationProgress';
-import { useGenerationProgress } from '../hooks/useGenerationProgress';
+import { useGenerationKey } from '../hooks/useGenerationKey';
 import { generateTimeline, generateSkeleton } from '../services/api';
 import type { TimelineCreationRequest, SkeletonGenerationRequest, ErrorResponse } from '../types';
 
 function ConsolePage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<ErrorResponse | null>(null);
-  const [progressToken, setProgressToken] = useState<string | null>(null);
-  const { steps } = useGenerationProgress(progressToken);
+  const generationKey = useGenerationKey();
   const { requireConnection } = useConnection();
 
   const navigate = useNavigate();
 
   const handleSubmit = async (request: TimelineCreationRequest) => {
+    const key = generationKey('generate-timeline', request);
     if (!(await requireConnection())) return;
-    const token = crypto.randomUUID();
-    setProgressToken(token);
     setIsLoading(true);
     setError(null);
     try {
-      const response = await generateTimeline({ ...request, progress_token: token });
+      const response = await generateTimeline(request, key);
       if (response.error) {
         setError(response.error);
       } else if (response.data) {
-        navigate(`/reports/${response.data.id}`);
+        navigate(`/jobs/${response.data.job_id}`);
       }
-    } catch (_err) {
+    } catch {
       setError({ error: 'GenerationError', message: 'An unexpected error occurred during timeline generation. Please try again.' });
     } finally {
       setIsLoading(false);
-      setProgressToken(null);
     }
   };
 
   const handleSkeletonSubmit = async (request: SkeletonGenerationRequest) => {
+    const key = generationKey('generate-skeleton', request);
     if (!(await requireConnection())) return;
     setIsLoading(true);
     setError(null);
     try {
-      const response = await generateSkeleton(request);
+      const response = await generateSkeleton(request, key);
       if (response.error) {
         setError(response.error);
       } else if (response.data) {
-        navigate(`/skeleton-workflow?id=${response.data.id}`);
+        navigate(`/jobs/${response.data.job_id}`);
       }
-    } catch (_err) {
+    } catch {
       setError({ error: 'GenerationError', message: 'An unexpected error occurred while generating skeleton. Please try again.' });
     } finally {
       setIsLoading(false);
@@ -64,13 +61,6 @@ function ConsolePage() {
           isLoading={isLoading}
           onBack={() => navigate('/')}
         />
-
-        {/* Generation Progress */}
-        {isLoading && progressToken && (
-          <div className="mt-8 max-w-4xl mx-auto">
-            <GenerationProgress steps={steps} />
-          </div>
-        )}
 
         {/* Error Toast */}
         {error && (

@@ -10,63 +10,17 @@ This module tests:
 """
 
 from uuid import UUID, uuid4
-from unittest.mock import patch, AsyncMock, MagicMock
+from unittest.mock import patch, MagicMock
 import httpx
 import pytest
 from starlette.testclient import TestClient
+
+from tests.api.generation_helpers import REQUEST, result_response, terminal_job
 
 
 # ============================================================================
 # Timeline Generation Tests
 # ============================================================================
-
-
-def test_generate_timeline_returns_201(test_client: TestClient):
-    """Test that generate timeline returns 201 Created."""
-    with patch("app.api.timelines.get_history_service") as mock_history, \
-         patch("app.api.timelines.execute_timeline_generation") as mock_workflow, \
-         patch("app.api.timelines.timeline_service.create_timeline_with_initial_generation") as mock_create:
-
-        # Mock history service
-        mock_history_inst = MagicMock()
-        mock_history_inst.get_context_for_deviation.return_value = "Historical context"
-        mock_history.return_value = mock_history_inst
-
-        # Mock workflow
-        mock_workflow.return_value = {
-            "structured_report": MagicMock(
-                executive_summary="Summary",
-                political_changes="Politics",
-                conflicts_and_wars="Wars",
-                economic_impacts="Economy",
-                social_developments="Social",
-                technological_shifts="Tech",
-                key_figures="Figures",
-                long_term_implications="Implications"
-            ),
-            "narrative_prose": "Narrative",
-            "report_model_provider": "google",
-            "report_model_name": "gemini",
-            "narrative_model_provider": "google",
-            "narrative_model_name": "gemini"
-        }
-
-        # Mock timeline creation
-        timeline_id = uuid4()
-        mock_create.return_value = timeline_id
-
-        response = test_client.post(
-            "/api/generate-timeline",
-            json={
-                "deviation_date": "1914-06-28",
-                "deviation_description": "Test deviation with minimum 20 characters",
-                "simulation_years": 10,
-                "scenario_type": "local_deviation",
-                "narrative_mode": "none"
-            }
-        )
-
-        assert response.status_code in [201, 400, 500]
 
 
 def test_generate_timeline_invalid_date_400(test_client: TestClient):
@@ -227,54 +181,6 @@ def test_delete_generation_only_one_remaining_400(test_client: TestClient):
 # ============================================================================
 
 
-def test_extend_timeline_returns_201(test_client: TestClient):
-    """Test that extend timeline returns 201 Created."""
-    timeline_id = uuid4()
-
-    with patch("app.api.timelines.timeline_service.get_timeline_by_id") as mock_get_timeline, \
-         patch("app.api.timelines.execute_timeline_extension") as mock_workflow, \
-         patch("app.api.timelines.timeline_service.extend_timeline_with_new_generation") as mock_extend:
-
-        # Mock timeline
-        mock_timeline = MagicMock()
-        mock_timeline.id = timeline_id
-        mock_timeline.root_deviation_date = "1914-06-28"
-        mock_timeline.generations = [MagicMock(end_year=1924)]
-        mock_get_timeline.return_value = mock_timeline
-
-        # Mock workflow
-        mock_workflow.return_value = {
-            "structured_report": MagicMock(
-                executive_summary="Summary",
-                political_changes="Politics",
-                conflicts_and_wars="Wars",
-                economic_impacts="Economy",
-                social_developments="Social",
-                technological_shifts="Tech",
-                key_figures="Figures",
-                long_term_implications="Implications"
-            ),
-            "narrative_prose": "Narrative",
-            "report_model_provider": "google",
-            "report_model_name": "gemini"
-        }
-
-        # Mock extension
-        new_generation_id = uuid4()
-        mock_extend.return_value = new_generation_id
-
-        response = test_client.post(
-            "/api/extend-timeline",
-            json={
-                "timeline_id": str(timeline_id),
-                "additional_years": 10,
-                "narrative_mode": "none"
-            }
-        )
-
-        assert response.status_code in [201, 404, 400, 422, 500]
-
-
 def test_extend_timeline_not_found_404(test_client: TestClient):
     """Test that extend returns 404 for nonexistent timeline."""
     timeline_id = uuid4()
@@ -299,95 +205,30 @@ def test_extend_timeline_not_found_404(test_client: TestClient):
 # ============================================================================
 
 
-def test_timeline_workflow_integration(test_client: TestClient):
-    """Test complete timeline workflow: generate → extend → delete."""
-    timeline_id = uuid4()
+def test_timeline_workflow_integration(job_client, llm_config, mocked_agents):
+    """Generate, extend, then delete a persisted timeline."""
+    initial = job_client.post("/api/generate-timeline", json={**REQUEST, "narrative_mode": "none"})
+    assert initial.status_code == 202, initial.text
+    first = terminal_job(job_client, initial.json()["job_id"])
+    timeline = result_response(job_client, first).json()
+    timeline_id = timeline["id"]
+    assert [g["id"] for g in timeline["generations"]] == [first["generation_id"]]
 
-    with patch("app.api.timelines.get_history_service") as mock_history, \
-         patch("app.api.timelines.execute_timeline_generation") as mock_gen_workflow, \
-         patch("app.api.timelines.timeline_service.create_timeline_with_initial_generation") as mock_create, \
-         patch("app.api.timelines.timeline_service.get_timeline_by_id") as mock_get, \
-         patch("app.api.timelines.execute_timeline_extension") as mock_ext_workflow, \
-         patch("app.api.timelines.timeline_service.extend_timeline_with_new_generation") as mock_extend, \
-         patch("app.api.timelines.timeline_service.delete_timeline") as mock_delete:
-
-        # Step 1: Generate timeline
-        mock_history_inst = MagicMock()
-        mock_history_inst.get_context_for_deviation.return_value = "Context"
-        mock_history.return_value = mock_history_inst
-
-        mock_gen_workflow.return_value = {
-            "structured_report": MagicMock(
-                executive_summary="Summary",
-                political_changes="Politics",
-                conflicts_and_wars="Wars",
-                economic_impacts="Economy",
-                social_developments="Social",
-                technological_shifts="Tech",
-                key_figures="Figures",
-                long_term_implications="Implications"
-            ),
-            "narrative_prose": "Narrative",
-            "report_model_provider": "google",
-            "report_model_name": "gemini"
-        }
-        mock_create.return_value = timeline_id
-
-        response1 = test_client.post(
-            "/api/generate-timeline",
-            json={
-                "deviation_date": "1914-06-28",
-                "deviation_description": "Test deviation with minimum 20 characters",
-                "simulation_years": 10,
-                "scenario_type": "local_deviation",
-                "narrative_mode": "none"
-            }
-        )
-
-        # Step 2: Extend timeline
-        mock_timeline = MagicMock()
-        mock_timeline.id = timeline_id
-        mock_timeline.root_deviation_date = "1914-06-28"
-        mock_timeline.generations = [MagicMock(end_year=1924)]
-        mock_get.return_value = mock_timeline
-
-        mock_ext_workflow.return_value = {
-            "structured_report": MagicMock(
-                executive_summary="Summary",
-                political_changes="Politics",
-                conflicts_and_wars="Wars",
-                economic_impacts="Economy",
-                social_developments="Social",
-                technological_shifts="Tech",
-                key_figures="Figures",
-                long_term_implications="Implications"
-            ),
-            "narrative_prose": "Narrative",
-            "report_model_provider": "google",
-            "report_model_name": "gemini"
-        }
-        mock_extend.return_value = uuid4()
-
-        response2 = test_client.post(
-            "/api/extend-timeline",
-            json={
-                "timeline_id": str(timeline_id),
-                "additional_years": 10,
-                "narrative_mode": "none"
-            }
-        )
-
-        # Step 3: Delete timeline
-        mock_delete.return_value = True
-        response3 = test_client.delete(f"/api/timeline/{timeline_id}")
-
-        # At least one step should succeed
-        assert any(r.status_code in [200, 201, 204] for r in [response1, response2, response3])
-
+    extension = job_client.post("/api/extend-timeline", json={
+        "timeline_id": timeline_id, "additional_years": 10, "narrative_mode": "none",
+        "context_mode": "full",
+    })
+    assert extension.status_code == 202, extension.text
+    second = terminal_job(job_client, extension.json()["job_id"])
+    assert second["timeline_id"] == timeline_id
+    updated = result_response(job_client, second).json()
+    assert [g["id"] for g in updated["generations"]] == [first["generation_id"], second["generation_id"]]
+    assert job_client.delete(f"/api/timeline/{timeline_id}").status_code == 204
+    assert job_client.get(f"/api/timeline/{timeline_id}").status_code == 404
 
 @pytest.mark.parametrize("provider", ["openai", "cliproxy"])
 def test_post_generate_timeline_without_provider_connection_returns_409(
-    test_client, monkeypatch, llm_config, provider,
+    job_client, monkeypatch, llm_config, provider,
 ):
     async def unexpected_provider_call(*_args, **_kwargs):
         pytest.fail("A disconnected model must not make a provider request")
@@ -399,14 +240,12 @@ def test_post_generate_timeline_without_provider_connection_returns_409(
     for variable in ("OPENAI_API_KEY", "CLIPROXY_BASE_URL", "CLIPROXY_API_KEY"):
         monkeypatch.delenv(variable, raising=False)
 
-    assert test_client.post(f"/api/models/enabled/{provider}", json={"model_id": "test-model"}).status_code == 200
-    assert test_client.put("/api/llm-config", json={
+    assert job_client.post(f"/api/models/enabled/{provider}", json={"model_id": "test-model"}).status_code == 200
+    assert job_client.put("/api/llm-config", json={
         "provider": provider, "model_name": "test-model",
     }).status_code == 200
 
-    history = MagicMock(get_context_for_deviation=AsyncMock(return_value="Historical context"))
-    monkeypatch.setattr("app.api.timelines.get_history_service", lambda: history)
-    response = test_client.post("/api/generate-timeline", json={
+    response = job_client.post("/api/generate-timeline", json={
         "deviation_date": "1914-06-28",
         "deviation_description": "Test deviation with minimum 20 characters",
         "simulation_years": 10,
@@ -417,3 +256,4 @@ def test_post_generate_timeline_without_provider_connection_returns_409(
     assert response.json()["code"] == "not_connected"
     assert response.json()["error"] == "NotConnectedError"
     assert response.json().get("provider") == provider
+    assert job_client.get("/api/jobs").json() == []

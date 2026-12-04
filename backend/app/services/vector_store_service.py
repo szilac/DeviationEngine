@@ -365,7 +365,7 @@ class VectorStoreService:
             chunk_id = f"gen_{generation_id}_{section_name}"
 
             # Generate embedding
-            embedding = self._embed_texts([section_content])[0]
+            embedding = (await asyncio.to_thread(self._embed_texts, [section_content]))[0]
 
             # Prepare metadata
             full_metadata = {
@@ -447,7 +447,9 @@ class VectorStoreService:
                 logger.info(f"  Query {i}: {query}")
 
         # Generate query embeddings using RETRIEVAL_QUERY task type
-        query_embeddings = self._embed_texts(queries, task_type=self.embedding_query_task_type)
+        query_embeddings = await asyncio.to_thread(
+            self._embed_texts, queries, task_type=self.embedding_query_task_type,
+        )
 
         # Retrieve with each query
         all_results = []
@@ -609,7 +611,9 @@ class VectorStoreService:
                 logger.info(f"  Query {i}: {query}")
 
         # Generate query embeddings
-        query_embeddings = self._embed_texts(queries, task_type=self.embedding_query_task_type)
+        query_embeddings = await asyncio.to_thread(
+            self._embed_texts, queries, task_type=self.embedding_query_task_type,
+        )
 
         # Retrieve from both reports and narratives collections
         all_results = []
@@ -1164,7 +1168,7 @@ class VectorStoreService:
         year_start: int,
         year_end: int,
         db: AsyncSession
-    ):
+    ) -> bool:
         """
         Index a generation in the background (non-blocking).
 
@@ -1181,8 +1185,6 @@ class VectorStoreService:
             year_end: End year of this generation
             db: Database session
         """
-        import asyncio
-
         logger.info(
             f"Starting background indexing for generation {generation_id}\n"
             f"  Timeline: {timeline_id}\n"
@@ -1219,7 +1221,7 @@ class VectorStoreService:
         if narrative:
             try:
                 chunk_id = f"gen_{generation_id}_narrative"
-                embedding = self._embed_texts([narrative])[0]
+                embedding = (await asyncio.to_thread(self._embed_texts, [narrative]))[0]
 
                 self.collections["narratives"].add(
                     ids=[chunk_id],
@@ -1249,6 +1251,7 @@ class VectorStoreService:
             logger.info(
                 f"Generation {generation_id}: Successfully indexed all {indexed_sections} sections"
             )
+        return not failed_sections
 
 
 def get_vector_store_service() -> VectorStoreService:

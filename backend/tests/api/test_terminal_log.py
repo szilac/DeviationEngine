@@ -9,49 +9,9 @@ produce are counted and checked for the milestones a user needs.
 import logging
 
 import pytest
-from pydantic_ai.models.test import TestModel
-
-from app.services import llm_service
+from tests.api.generation_helpers import REQUEST, TIMELINE, terminal_job
 
 MAX_INFO_LINES = 25
-SECTIONS = ["executive_summary", "political_changes", "conflicts_and_wars", "economic_impacts",
-            "social_developments", "technological_shifts", "key_figures", "long_term_implications"]
-TIMELINE = {"timeline_name": "The Left Turn", **{s: f"{s} text." for s in SECTIONS}, "narrative_prose": None}
-OUTPUTS = {
-    "historian": TIMELINE,
-    "skeleton_historian": TIMELINE,
-    "storyteller": {"narrative_prose": "The car turned left on Appel Quay."},
-    "skeleton": {
-        "summary": "Europe avoids war.",
-        "events": [  # 1914-1933: the report then covers 20 years, matching the world-state year (1934)
-            {"event_date": f"{1914 + round(i * 19 / 14)}-06-28", "location": "Vienna",
-             "description": f"Event {i} unfolds in Vienna."}
-            for i in range(15)
-        ],
-    },
-    "world_state_extractor": {
-        "as_of_year": 1934, "summary": "Europe at peace.",
-        "entities": [{"name": "Austria-Hungary", "type": "nation", "status": "federal monarchy"}],
-        "relations": [],
-    },
-}
-REQUEST = {
-    "deviation_date": "1914-06-28",
-    "deviation_description": "Archduke Franz Ferdinand's driver takes the correct turn in Sarajevo.",
-    "simulation_years": 20,
-    "scenario_type": "local_deviation",
-    "context_mode": "full",
-}
-
-
-@pytest.fixture
-def mocked_agents(monkeypatch):
-    async def model_for(db, agent_type, *args, **kwargs):
-        return TestModel(custom_output_args=OUTPUTS[getattr(agent_type, "value", agent_type)])
-
-    monkeypatch.setattr(llm_service, "resolve_model", model_for)
-    from app.services.vector_store_service import get_vector_store_service
-    monkeypatch.setattr(get_vector_store_service(), "enabled", False)  # no embeddings offline
 
 
 def _info_lines(caplog):
@@ -62,17 +22,23 @@ def _info_lines(caplog):
 
 def _run_direct(client):
     r = client.post("/api/generate-timeline", json={**REQUEST, "narrative_mode": "advanced_omniscient"})
-    assert r.status_code == 201, r.text
+    assert r.status_code == 202, r.text
+    job = terminal_job(client, r.json()["job_id"])
+    assert job["status"] == "succeeded", job
 
 
 def _run_skeleton(client):
     r = client.post("/api/generate-skeleton", json={**REQUEST, "narrative_mode": "none"})
-    assert r.status_code == 201, r.text
-    skeleton_id = r.json()["id"]
+    assert r.status_code == 202, r.text
+    job = terminal_job(client, r.json()["job_id"])
+    assert job["status"] == "succeeded", job
+    skeleton_id = job["skeleton_id"]
     assert client.post(f"/api/skeleton/{skeleton_id}/approve").status_code == 200
     r = client.post("/api/generate-from-skeleton", json={"skeleton_id": skeleton_id, "narrative_mode": "none",
                                                          "context_mode": "full"})
-    assert r.status_code == 201, r.text
+    assert r.status_code == 202, r.text
+    job = terminal_job(client, r.json()["job_id"])
+    assert job["status"] == "succeeded", job
 
 
 def _has(lines, *fragments):
@@ -80,12 +46,12 @@ def _has(lines, *fragments):
 
 
 @pytest.mark.parametrize("flow", [_run_direct, _run_skeleton], ids=["direct", "skeleton"])
-def test_generation_fits_on_one_screen(llm_config, test_client, mocked_agents, caplog, flow):
+def test_generation_fits_on_one_screen(llm_config, job_client, mocked_agents, caplog, flow):
     caplog.set_level(logging.INFO)
-    flow(test_client)
+    flow(job_client)
     lines = _info_lines(caplog)
     assert len(lines) <= MAX_INFO_LINES, "\n".join(lines)
-    assert _has(lines, "generation request") or _has(lines, "Generating report from skeleton")   # started
+    assert _has(lines, "Started generate-", " job ")                                               # started
     assert _has(lines, "Generated context")                                                        # context
     assert _has(lines, "LLM model")                                                                # models
     assert _has(lines, "completed successfully in")                                                # step + duration
@@ -93,14 +59,14 @@ def test_generation_fits_on_one_screen(llm_config, test_client, mocked_agents, c
     assert not [l for l in lines if l.startswith("WARNING")], "\n".join(lines)
 
 
-def test_reviewed_report_keeps_the_generated_name(llm_config, test_client, mocked_agents):
-    _run_skeleton(test_client)
-    timelines = test_client.get("/api/timelines").json()
+def test_reviewed_report_keeps_the_generated_name(llm_config, job_client, mocked_agents):
+    _run_skeleton(job_client)
+    timelines = job_client.get("/api/timelines").json()
     timelines = timelines if isinstance(timelines, list) else timelines["timelines"]
     assert [t["timeline_name"] for t in timelines] == [TIMELINE["timeline_name"]]
 
 
-def test_context_fallback_is_a_warning(llm_config, test_client, mocked_agents, caplog, monkeypatch):
+def test_context_fallback_is_a_warning(llm_config, job_client, mocked_agents, caplog, monkeypatch):
     from app.services import capabilities
     from app.services.history_service import get_history_service
 
@@ -113,15 +79,17 @@ def test_context_fallback_is_a_warning(llm_config, test_client, mocked_agents, c
     monkeypatch.setattr(capabilities, "smart_search_unavailable", available)
     monkeypatch.setattr(get_history_service(), "get_context_for_deviation_rag", failing_rag)
     caplog.set_level(logging.INFO)
-    r = test_client.post("/api/generate-timeline", json={**REQUEST, "context_mode": "auto", "narrative_mode": "none"})
-    assert r.status_code == 201, r.text
+    r = job_client.post("/api/generate-timeline", json={**REQUEST, "context_mode": "auto", "narrative_mode": "none"})
+    assert r.status_code == 202, r.text
+    job = terminal_job(job_client, r.json()["job_id"])
+    assert job["status"] == "succeeded", job
     assert any(r.levelno == logging.WARNING and "fell back to Full Context" in r.getMessage()
                and "embedding quota exhausted" in r.getMessage() for r in caplog.records)
 
 
-def test_debug_level_keeps_the_detail(llm_config, test_client, mocked_agents, caplog):
+def test_debug_level_keeps_the_detail(llm_config, job_client, mocked_agents, caplog):
     caplog.set_level(logging.DEBUG)
-    _run_direct(test_client)
+    _run_direct(job_client)
     messages = [r.getMessage() for r in caplog.records]
     assert any("Executing workflow step" in m for m in messages)
     assert any(m.startswith("Request completed") for m in messages)

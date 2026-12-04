@@ -11,11 +11,12 @@ from typing import Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agents.orchestrator import orchestrator, WorkflowContext
+from app.agents.orchestrator import orchestrator, WorkflowContext, WorkflowExecution
 from app.agents.world_state_extractor_agent import previous_snapshot, render_world_state_constraints, try_extract_world_state
-from app.services import context_mode, generation_progress
+from app.services import context_mode, llm_service
 from app.agents import historian_agent, storyteller_agent, skeleton_agent, skeleton_historian_agent
 from app.models import (
+    AgentType,
     TimelineCreationRequest,
     TimelineExtensionRequest,
     NarrativeMode,
@@ -26,6 +27,14 @@ from app.exceptions import AIGenerationError
 
 # Configure logging
 logger = logging.getLogger(__name__)
+
+HISTORIAN_STEP = "generate_structured_report"
+EXTENSION_HISTORIAN_STEP = "extend_timeline_structured"
+SKELETON_STEP = "generate_skeleton_events"
+EXTENSION_SKELETON_STEP = "generate_extension_skeleton_events"
+SKELETON_HISTORIAN_STEP = "generate_report_from_skeleton"
+EXTENSION_SKELETON_HISTORIAN_STEP = "generate_extension_report_from_skeleton"
+STORYTELLER_STEP = "generate_advanced_narrative"
 
 
 def _skeleton_event_inputs(skeleton) -> list:
@@ -43,7 +52,7 @@ def _skeleton_event_inputs(skeleton) -> list:
     ]
 
 
-async def _retrieve_skeleton_context(
+async def retrieve_skeleton_context(
     db: AsyncSession,
     requested: Optional[str],
     *,
@@ -51,13 +60,14 @@ async def _retrieve_skeleton_context(
     scenario_type: str,
     deviation_date: date,
     skeleton,
+    decision: context_mode.ContextDecision | None = None,
 ):
     """Decide the context mode and retrieve the report context, before any report call."""
     from app.services.history_service import get_history_service
 
     history_service = get_history_service()
     skeleton_events = _skeleton_event_inputs(skeleton)
-    decision = await context_mode.decide(db, requested)
+    decision = decision or await context_mode.decide(db, requested)
     (historical_context, debug_info), decision = await context_mode.retrieve(
         decision,
         lambda mode: history_service.get_context_for_skeleton_rag(
@@ -232,7 +242,7 @@ def create_timeline_generation_workflow(
 
     # Step 1: Generate structured report (always executed)
     workflow.add_step(
-        name="generate_structured_report",
+        name=HISTORIAN_STEP,
         func=_generate_structured_report,
         timeout=480.0,  # 8 minutes max (Anthropic needs more time for large structured outputs)
         retry_count=1,  # Retry once on failure
@@ -240,7 +250,7 @@ def create_timeline_generation_workflow(
 
     # Step 2: Generate advanced narrative (conditional)
     workflow.add_step(
-        name="generate_advanced_narrative",
+        name=STORYTELLER_STEP,
         func=_generate_advanced_narrative,
         condition=lambda ctx: ctx.get("deviation_request").narrative_mode in [
             NarrativeMode.ADVANCED_OMNISCIENT,
@@ -346,7 +356,7 @@ def create_timeline_extension_workflow(
 
     # Step 1: Generate extension structured report
     workflow.add_step(
-        name="extend_timeline_structured",
+        name=EXTENSION_HISTORIAN_STEP,
         func=_extend_timeline_structured,
         timeout=480.0,
         retry_count=1,
@@ -355,7 +365,7 @@ def create_timeline_extension_workflow(
     # Step 2: Generate advanced narrative (conditional)
     # Note: We reuse the same function, it works with extension_request too
     workflow.add_step(
-        name="generate_advanced_narrative",
+        name=STORYTELLER_STEP,
         func=_generate_advanced_narrative,
         condition=lambda ctx: ctx.get("extension_request").narrative_mode in [
             NarrativeMode.ADVANCED_OMNISCIENT,
@@ -368,11 +378,44 @@ def create_timeline_extension_workflow(
     return workflow
 
 
+def uses_storyteller(mode: NarrativeMode | None) -> bool:
+    return mode in (NarrativeMode.ADVANCED_OMNISCIENT, NarrativeMode.ADVANCED_CUSTOM_POV)
+
+
+async def resolve_workflow_model(db: AsyncSession, agent_type: AgentType):
+    config = await llm_service.get_agent_llm_config(db, agent_type)
+    if config is None:
+        config = await llm_service.get_current_llm_config(db)
+    model = await llm_service.resolve_model(db, agent_type)
+    logger.info("Using %s LLM model: %s/%s", agent_type.value, config.provider, config.model_name)
+    return model, (config.provider, config.model_name)
+
+
+async def _inline_model(db: AsyncSession, agent_type: AgentType, execution: WorkflowExecution | None):
+    # Jobs prepare models only for steps they actually run.
+    if execution is not None:
+        return None, (None, None)
+    return await resolve_workflow_model(db, agent_type)
+
+
+async def _inline_report_models(db: AsyncSession, lead: AgentType, execution: WorkflowExecution | None):
+    model, details = await _inline_model(db, lead, execution)
+    storyteller, storyteller_details = await _inline_model(db, AgentType.STORYTELLER, execution)
+    return {
+        f"{lead.value}_model": model,
+        "model": model,
+        "model_details": details,
+        "storyteller_model": storyteller,
+        "storyteller_details": storyteller_details,
+    }
+
+
 async def execute_timeline_generation(
     deviation_request: TimelineCreationRequest,
     historical_context: str,
     db_session: AsyncSession,
-    progress_token: Optional[str] = None,
+    *,
+    execution: WorkflowExecution | None = None,
 ) -> dict:
     """
     Execute the complete timeline generation workflow.
@@ -385,41 +428,7 @@ async def execute_timeline_generation(
     Returns:
         Dictionary with structured_report, narrative_prose, and model info keys
     """
-    from app.services import llm_service
-    from app.models import AgentType
-
-    # Get agent-specific configs to track what models will be used
-    historian_agent_config = await llm_service.get_agent_llm_config(
-        db_session, AgentType.HISTORIAN
-    )
-    storyteller_agent_config = await llm_service.get_agent_llm_config(
-        db_session, AgentType.STORYTELLER
-    )
-
-    # Get global config for fallback
-    global_config = await llm_service.get_current_llm_config(db_session)
-
-    # Determine which config will be used for historian
-    historian_config = historian_agent_config if historian_agent_config else global_config
-    historian_provider = historian_config.provider
-    historian_model_name = historian_config.model_name
-
-    # Determine which config will be used for storyteller
-    storyteller_config = storyteller_agent_config if storyteller_agent_config else global_config
-    storyteller_provider = storyteller_config.provider
-    storyteller_model_name = storyteller_config.model_name
-
-    # Create agent-specific models
-    historian_model = await llm_service.resolve_model(
-        db_session, AgentType.HISTORIAN
-    )
-    storyteller_model = await llm_service.resolve_model(
-        db_session, AgentType.STORYTELLER
-    )
-    logger.info(
-        f"Using per-agent LLM models: historian={historian_provider}/{historian_model_name}, "
-        f"storyteller={storyteller_provider}/{storyteller_model_name}"
-    )
+    model_state = await _inline_report_models(db_session, AgentType.HISTORIAN, execution)
 
     workflow = create_timeline_generation_workflow(deviation_request, historical_context)
 
@@ -427,14 +436,8 @@ async def execute_timeline_generation(
     initial_state = {
         "deviation_request": deviation_request,
         "historical_context": historical_context,
-        "historian_model": historian_model,
-        "storyteller_model": storyteller_model,
-        "model": historian_model,  # Keep for backward compatibility
+        **model_state,
     }
-
-    await generation_progress.publish(progress_token, {
-        "step": "historian", "status": "started", "label": "Analysing historical deviation"
-    })
 
     # Execute workflow
     result_context = await orchestrator.execute_workflow(
@@ -444,22 +447,14 @@ async def execute_timeline_generation(
             "deviation_date": str(deviation_request.deviation_date),
             "simulation_years": deviation_request.simulation_years,
             "narrative_mode": deviation_request.narrative_mode.value,
-        }
+        },
+        execution=execution,
     )
 
-    await generation_progress.publish(progress_token, {
-        "step": "historian", "status": "completed", "label": "Historical analysis complete"
-    })
-    if deviation_request.narrative_mode in [NarrativeMode.ADVANCED_OMNISCIENT, NarrativeMode.ADVANCED_CUSTOM_POV]:
-        await generation_progress.publish(progress_token, {
-            "step": "storyteller", "status": "started", "label": "Generating narrative prose"
-        })
-        await generation_progress.publish(progress_token, {
-            "step": "storyteller", "status": "completed", "label": "Narrative complete"
-        })
-
     # Extract final results
-    structured_report = result_context.get_result("generate_structured_report")
+    structured_report = result_context.get_result(HISTORIAN_STEP)
+    historian_provider, historian_model_name = result_context.get("model_details")
+    storyteller_provider, storyteller_model_name = result_context.get("storyteller_details")
     final_narrative = _select_final_narrative(result_context)
     timeline_name = result_context.get("timeline_name")  # Get timeline name from context
 
@@ -484,7 +479,7 @@ async def execute_timeline_generation(
         root_year=deviation_request.deviation_date.year,
         prior=None,
         db_session=db_session,
-    )
+    ) if execution is None else None
 
     return {
         "world_state_snapshot": world_state_snapshot,
@@ -499,12 +494,25 @@ async def execute_timeline_generation(
     }
 
 
+def extension_narrative_request(timeline, request) -> TimelineCreationRequest:
+    """The root timeline and narrative options used by extension workflows."""
+    return TimelineCreationRequest(
+        deviation_date=timeline.root_deviation_date,
+        deviation_description=timeline.root_deviation_description,
+        simulation_years=timeline.total_years_simulated,
+        scenario_type=timeline.scenario_type,
+        narrative_mode=request.narrative_mode,
+        narrative_custom_pov=request.narrative_custom_pov,
+    )
+
+
 async def execute_timeline_extension(
     extension_request: TimelineExtensionRequest,
     timeline,  # Timeline model
     historical_context: str,
     db_session: AsyncSession,
-    progress_token: Optional[str] = None,
+    *,
+    execution: WorkflowExecution | None = None,
 ) -> dict:
     """
     Execute the complete timeline extension workflow.
@@ -518,41 +526,7 @@ async def execute_timeline_extension(
     Returns:
         Dictionary with structured_report, narrative_prose, and model info keys
     """
-    from app.services import llm_service
-    from app.models import AgentType
-
-    # Get agent-specific configs to track what models will be used
-    historian_agent_config = await llm_service.get_agent_llm_config(
-        db_session, AgentType.HISTORIAN
-    )
-    storyteller_agent_config = await llm_service.get_agent_llm_config(
-        db_session, AgentType.STORYTELLER
-    )
-
-    # Get global config for fallback
-    global_config = await llm_service.get_current_llm_config(db_session)
-
-    # Determine which config will be used for historian
-    historian_config = historian_agent_config if historian_agent_config else global_config
-    historian_provider = historian_config.provider
-    historian_model_name = historian_config.model_name
-
-    # Determine which config will be used for storyteller
-    storyteller_config = storyteller_agent_config if storyteller_agent_config else global_config
-    storyteller_provider = storyteller_config.provider
-    storyteller_model_name = storyteller_config.model_name
-
-    # Create agent-specific models
-    historian_model = await llm_service.resolve_model(
-        db_session, AgentType.HISTORIAN
-    )
-    storyteller_model = await llm_service.resolve_model(
-        db_session, AgentType.STORYTELLER
-    )
-    logger.info(
-        f"Using per-agent LLM models for extension: historian={historian_provider}/{historian_model_name}, "
-        f"storyteller={storyteller_provider}/{storyteller_model_name}"
-    )
+    model_state = await _inline_report_models(db_session, AgentType.HISTORIAN, execution)
 
     workflow = create_timeline_extension_workflow(
         extension_request,
@@ -560,16 +534,7 @@ async def execute_timeline_extension(
         historical_context
     )
 
-    # Create a deviation_request from timeline's root deviation for narrative generation
-    from datetime import date as date_type
-    deviation_request_for_narrative = TimelineCreationRequest(
-        deviation_date=date_type.fromisoformat(timeline.root_deviation_date) if isinstance(timeline.root_deviation_date, str) else timeline.root_deviation_date,
-        deviation_description=timeline.root_deviation_description,
-        simulation_years=timeline.total_years_simulated,
-        scenario_type=timeline.scenario_type,
-        narrative_mode=extension_request.narrative_mode,
-        narrative_custom_pov=extension_request.narrative_custom_pov
-    )
+    deviation_request_for_narrative = extension_narrative_request(timeline, extension_request)
 
     # Initialize context with agent-specific models
     prior = previous_snapshot(timeline)
@@ -578,16 +543,10 @@ async def execute_timeline_extension(
         "extension_request": extension_request,
         "timeline": timeline,
         "historical_context": historical_context,
-        "historian_model": historian_model,
-        "storyteller_model": storyteller_model,
-        "model": historian_model,  # Keep for backward compatibility
+        **model_state,
         # For narrative generation, we use the original deviation_request from the timeline
         "deviation_request": deviation_request_for_narrative,
     }
-
-    await generation_progress.publish(progress_token, {
-        "step": "historian", "status": "started", "label": "Analysing historical deviation"
-    })
 
     # Execute workflow
     result_context = await orchestrator.execute_workflow(
@@ -597,22 +556,14 @@ async def execute_timeline_extension(
             "timeline_id": str(timeline.id),
             "additional_years": extension_request.additional_years,
             "narrative_mode": extension_request.narrative_mode.value,
-        }
+        },
+        execution=execution,
     )
 
-    await generation_progress.publish(progress_token, {
-        "step": "historian", "status": "completed", "label": "Historical analysis complete"
-    })
-    if extension_request.narrative_mode in [NarrativeMode.ADVANCED_OMNISCIENT, NarrativeMode.ADVANCED_CUSTOM_POV]:
-        await generation_progress.publish(progress_token, {
-            "step": "storyteller", "status": "started", "label": "Generating narrative prose"
-        })
-        await generation_progress.publish(progress_token, {
-            "step": "storyteller", "status": "completed", "label": "Narrative complete"
-        })
-
     # Extract final results
-    structured_report = result_context.get_result("extend_timeline_structured")
+    structured_report = result_context.get_result(EXTENSION_HISTORIAN_STEP)
+    historian_provider, historian_model_name = result_context.get("model_details")
+    storyteller_provider, storyteller_model_name = result_context.get("storyteller_details")
     final_narrative = _select_final_narrative(result_context)
     timeline_name = result_context.get("timeline_name")  # Get timeline name from context
 
@@ -637,7 +588,7 @@ async def execute_timeline_extension(
         root_year=(date.fromisoformat(timeline.root_deviation_date) if isinstance(timeline.root_deviation_date, str) else timeline.root_deviation_date).year,
         prior=prior,
         db_session=db_session,
-    )
+    ) if execution is None else None
 
     return {
         "world_state_snapshot": world_state_snapshot,
@@ -781,7 +732,7 @@ def create_skeleton_generation_workflow(
 
     # Step 1: Generate skeleton events
     workflow.add_step(
-        name="generate_skeleton_events",
+        name=SKELETON_STEP,
         func=_generate_skeleton_events,
         timeout=480.0,  # 8 minutes max (Anthropic needs more time for large structured outputs)
         retry_count=1,
@@ -816,7 +767,7 @@ def create_report_from_skeleton_workflow(
 
     # Step 1: Generate structured report from skeleton
     workflow.add_step(
-        name="generate_report_from_skeleton",
+        name=SKELETON_HISTORIAN_STEP,
         func=_generate_report_from_skeleton_events,
         timeout=480.0,
         retry_count=1,
@@ -824,7 +775,7 @@ def create_report_from_skeleton_workflow(
 
     # Step 2: Generate advanced narrative (conditional)
     workflow.add_step(
-        name="generate_advanced_narrative",
+        name=STORYTELLER_STEP,
         func=_generate_advanced_narrative,
         condition=lambda ctx: ctx.get("deviation_request").narrative_mode in [
             NarrativeMode.ADVANCED_OMNISCIENT,
@@ -841,6 +792,8 @@ async def execute_skeleton_generation(
     skeleton_request: TimelineCreationRequest,
     historical_context: str,
     db_session: AsyncSession,
+    *,
+    execution: WorkflowExecution | None = None,
 ) -> dict:
     """
     Execute the complete skeleton generation workflow.
@@ -853,13 +806,9 @@ async def execute_skeleton_generation(
     Returns:
         Dictionary with skeleton_output key
     """
-    from app.services import llm_service
-    from app.models import AgentType
-
-    skeleton_model = await llm_service.resolve_model(
-        db_session, AgentType.SKELETON
+    skeleton_model, skeleton_details = await _inline_model(
+        db_session, AgentType.SKELETON, execution
     )
-    logger.info(f"Using skeleton agent LLM model: {type(skeleton_model).__name__}")
 
     workflow = create_skeleton_generation_workflow(skeleton_request, historical_context)
 
@@ -868,6 +817,7 @@ async def execute_skeleton_generation(
         "skeleton_request": skeleton_request,
         "historical_context": historical_context,
         "skeleton_model": skeleton_model,
+        "model_details": skeleton_details,
         "model": skeleton_model,  # Keep for backward compatibility
     }
 
@@ -879,14 +829,17 @@ async def execute_skeleton_generation(
             "deviation_date": str(skeleton_request.deviation_date),
             "simulation_years": skeleton_request.simulation_years,
             "scenario_type": skeleton_request.scenario_type.value,
-        }
+        },
+        execution=execution,
     )
 
     # Extract final results
-    skeleton_output = result_context.get_result("generate_skeleton_events")
+    skeleton_output = result_context.get_result(SKELETON_STEP)
 
     return {
         "skeleton_output": skeleton_output,
+        "skeleton_provider": result_context.get("model_details")[0],
+        "skeleton_model_name": result_context.get("model_details")[1],
         "workflow_metadata": result_context.metadata,
     }
 
@@ -895,7 +848,9 @@ async def execute_report_from_skeleton(
     skeleton,  # SkeletonResponse
     deviation_request: TimelineCreationRequest,
     db_session: AsyncSession,
-    progress_token: Optional[str] = None,
+    *,
+    execution: WorkflowExecution | None = None,
+    prepared_context: tuple[str, context_mode.ContextDecision] | None = None,
 ) -> dict:
     """
     Execute the complete report generation from skeleton workflow.
@@ -908,10 +863,7 @@ async def execute_report_from_skeleton(
     Returns:
         Dictionary with structured_report, narrative_prose, and model info keys
     """
-    from app.services import llm_service
-    from app.models import AgentType
-
-    historical_context, decision = await _retrieve_skeleton_context(
+    historical_context, decision = prepared_context or await retrieve_skeleton_context(
         db_session,
         deviation_request.context_mode,
         deviation_description=skeleton.deviation_description,
@@ -920,39 +872,7 @@ async def execute_report_from_skeleton(
         skeleton=skeleton,
     )
 
-    # Get agent-specific configs to track what models will be used
-    skeleton_historian_agent_config = await llm_service.get_agent_llm_config(
-        db_session, AgentType.SKELETON_HISTORIAN
-    )
-    storyteller_agent_config = await llm_service.get_agent_llm_config(
-        db_session, AgentType.STORYTELLER
-    )
-
-    # Get global config for fallback
-    global_config = await llm_service.get_current_llm_config(db_session)
-
-    # Determine which config will be used for skeleton_historian
-    skeleton_historian_config = skeleton_historian_agent_config if skeleton_historian_agent_config else global_config
-    skeleton_historian_provider = skeleton_historian_config.provider
-    skeleton_historian_model_name = skeleton_historian_config.model_name
-
-    # Determine which config will be used for storyteller
-    storyteller_config = storyteller_agent_config if storyteller_agent_config else global_config
-    storyteller_provider = storyteller_config.provider
-    storyteller_model_name = storyteller_config.model_name
-
-    # Create agent-specific models
-    skeleton_historian_model = await llm_service.resolve_model(
-        db_session, AgentType.SKELETON_HISTORIAN
-    )
-    storyteller_model = await llm_service.resolve_model(
-        db_session, AgentType.STORYTELLER
-    )
-    logger.info(
-        f"Using per-agent LLM models for skeleton report: "
-        f"skeleton_historian={skeleton_historian_provider}/{skeleton_historian_model_name}, "
-        f"storyteller={storyteller_provider}/{storyteller_model_name}"
-    )
+    model_state = await _inline_report_models(db_session, AgentType.SKELETON_HISTORIAN, execution)
 
     # Determine if historian should generate narrative
     # BASIC: historian generates narrative
@@ -966,16 +886,10 @@ async def execute_report_from_skeleton(
     initial_state = {
         "skeleton": skeleton,
         "deviation_request": deviation_request,
-        "skeleton_historian_model": skeleton_historian_model,
-        "storyteller_model": storyteller_model,
-        "model": skeleton_historian_model,  # Keep for backward compatibility
+        **model_state,
         "include_narrative": include_narrative,
         "historical_context": historical_context,
     }
-
-    await generation_progress.publish(progress_token, {
-        "step": "historian", "status": "started", "label": "Analysing historical deviation"
-    })
 
     # Execute workflow
     result_context = await orchestrator.execute_workflow(
@@ -985,22 +899,14 @@ async def execute_report_from_skeleton(
             "skeleton_id": str(skeleton.id),
             "event_count": len(skeleton.events),
             "narrative_mode": deviation_request.narrative_mode.value,
-        }
+        },
+        execution=execution,
     )
 
-    await generation_progress.publish(progress_token, {
-        "step": "historian", "status": "completed", "label": "Historical analysis complete"
-    })
-    if deviation_request.narrative_mode in [NarrativeMode.ADVANCED_OMNISCIENT, NarrativeMode.ADVANCED_CUSTOM_POV]:
-        await generation_progress.publish(progress_token, {
-            "step": "storyteller", "status": "started", "label": "Generating narrative prose"
-        })
-        await generation_progress.publish(progress_token, {
-            "step": "storyteller", "status": "completed", "label": "Narrative complete"
-        })
-
     # Extract final results
-    structured_report = result_context.get_result("generate_report_from_skeleton")
+    structured_report = result_context.get_result(SKELETON_HISTORIAN_STEP)
+    skeleton_historian_provider, skeleton_historian_model_name = result_context.get("model_details")
+    storyteller_provider, storyteller_model_name = result_context.get("storyteller_details")
     final_narrative = _select_final_narrative(result_context)
     timeline_name = result_context.get("timeline_name")  # Get timeline name from context
 
@@ -1025,7 +931,7 @@ async def execute_report_from_skeleton(
         root_year=deviation_request.deviation_date.year,
         prior=None,
         db_session=db_session,
-    )
+    ) if execution is None else None
 
     return {
         "world_state_snapshot": world_state_snapshot,
@@ -1219,6 +1125,8 @@ async def execute_extension_skeleton_generation(
     extension_request,  # ExtensionSkeletonRequest
     historical_context: str,
     db_session: AsyncSession,
+    *,
+    execution: WorkflowExecution | None = None,
 ) -> dict:
     """
     Execute workflow to generate an extension skeleton.
@@ -1235,13 +1143,9 @@ async def execute_extension_skeleton_generation(
     Returns:
         Dictionary with skeleton_output and extension_start_year keys
     """
-    from app.services import llm_service
-    from app.models import AgentType
-
-    skeleton_model = await llm_service.resolve_model(
-        db_session, AgentType.SKELETON
+    skeleton_model, skeleton_details = await _inline_model(
+        db_session, AgentType.SKELETON, execution
     )
-    logger.info(f"Using skeleton agent LLM model for extension skeleton: {type(skeleton_model).__name__}")
 
     # Create workflow
     workflow = orchestrator.create_workflow(
@@ -1251,7 +1155,7 @@ async def execute_extension_skeleton_generation(
 
     # Add step to generate extension skeleton events
     workflow.add_step(
-        name="generate_extension_skeleton_events",
+        name=EXTENSION_SKELETON_STEP,
         func=_generate_extension_skeleton_events,
         timeout=480.0,
         retry_count=1,
@@ -1263,6 +1167,7 @@ async def execute_extension_skeleton_generation(
         "extension_request": extension_request,
         "historical_context": historical_context,
         "skeleton_model": skeleton_model,
+        "model_details": skeleton_details,
         "model": skeleton_model,  # Keep for backward compatibility
     }
 
@@ -1274,15 +1179,18 @@ async def execute_extension_skeleton_generation(
             "timeline_id": str(timeline.id),
             "additional_years": extension_request.additional_years,
             "has_additional_context": bool(extension_request.additional_context),
-        }
+        },
+        execution=execution,
     )
 
     # Extract results
-    skeleton_output = result_context.get_result("generate_extension_skeleton_events")
+    skeleton_output = result_context.get_result(EXTENSION_SKELETON_STEP)
     extension_start_year = result_context.get("extension_start_year")
 
     return {
         "skeleton_output": skeleton_output,
+        "skeleton_provider": result_context.get("model_details")[0],
+        "skeleton_model_name": result_context.get("model_details")[1],
         "extension_start_year": extension_start_year,
         "workflow_metadata": result_context.metadata,
     }
@@ -1293,6 +1201,9 @@ async def execute_extension_from_skeleton(
     skeleton,  # SkeletonResponse (approved extension skeleton)
     extension_request,  # ExtendFromSkeletonRequest
     db_session: AsyncSession,
+    *,
+    execution: WorkflowExecution | None = None,
+    prepared_context: tuple[str, context_mode.ContextDecision] | None = None,
 ) -> dict:
     """
     Execute workflow to extend timeline from approved extension skeleton.
@@ -1308,15 +1219,12 @@ async def execute_extension_from_skeleton(
     Returns:
         Dictionary with structured_report, narrative_prose, and model info keys
     """
-    from app.services import llm_service
-    from app.models import AgentType
-
     deviation_date = (
         date.fromisoformat(timeline.root_deviation_date)
         if isinstance(timeline.root_deviation_date, str)
         else timeline.root_deviation_date
     )
-    historical_context, decision = await _retrieve_skeleton_context(
+    historical_context, decision = prepared_context or await retrieve_skeleton_context(
         db_session,
         extension_request.context_mode,
         deviation_description=timeline.root_deviation_description,
@@ -1325,39 +1233,7 @@ async def execute_extension_from_skeleton(
         skeleton=skeleton,
     )
 
-    # Get agent-specific configs to track what models will be used
-    skeleton_historian_agent_config = await llm_service.get_agent_llm_config(
-        db_session, AgentType.SKELETON_HISTORIAN
-    )
-    storyteller_agent_config = await llm_service.get_agent_llm_config(
-        db_session, AgentType.STORYTELLER
-    )
-
-    # Get global config for fallback
-    global_config = await llm_service.get_current_llm_config(db_session)
-
-    # Determine which config will be used for skeleton_historian
-    skeleton_historian_config = skeleton_historian_agent_config if skeleton_historian_agent_config else global_config
-    skeleton_historian_provider = skeleton_historian_config.provider
-    skeleton_historian_model_name = skeleton_historian_config.model_name
-
-    # Determine which config will be used for storyteller
-    storyteller_config = storyteller_agent_config if storyteller_agent_config else global_config
-    storyteller_provider = storyteller_config.provider
-    storyteller_model_name = storyteller_config.model_name
-
-    # Create agent-specific models
-    skeleton_historian_model = await llm_service.resolve_model(
-        db_session, AgentType.SKELETON_HISTORIAN
-    )
-    storyteller_model = await llm_service.resolve_model(
-        db_session, AgentType.STORYTELLER
-    )
-    logger.info(
-        f"Using per-agent LLM models for extension from skeleton: "
-        f"skeleton_historian={skeleton_historian_provider}/{skeleton_historian_model_name}, "
-        f"storyteller={storyteller_provider}/{storyteller_model_name}"
-    )
+    model_state = await _inline_report_models(db_session, AgentType.SKELETON_HISTORIAN, execution)
 
     # Determine if historian should generate narrative for extension
     # BASIC: historian generates narrative
@@ -1373,7 +1249,7 @@ async def execute_extension_from_skeleton(
 
     # Add step to generate extension report from skeleton
     workflow.add_step(
-        name="generate_extension_report_from_skeleton",
+        name=EXTENSION_SKELETON_HISTORIAN_STEP,
         func=_generate_extension_report_from_skeleton,
         timeout=480.0,
         retry_count=1,
@@ -1381,7 +1257,7 @@ async def execute_extension_from_skeleton(
 
     # Add advanced narrative step (conditional)
     workflow.add_step(
-        name="generate_advanced_narrative",
+        name=STORYTELLER_STEP,
         func=_generate_advanced_narrative,
         condition=lambda ctx: ctx.get("extension_request").narrative_mode in [
             NarrativeMode.ADVANCED_OMNISCIENT,
@@ -1391,26 +1267,14 @@ async def execute_extension_from_skeleton(
         retry_count=1,
     )
 
-    # Initialize context
-    # Create a deviation_request from timeline's root deviation for narrative generation
-    from datetime import date as date_type
-    deviation_request_for_narrative = TimelineCreationRequest(
-        deviation_date=date_type.fromisoformat(timeline.root_deviation_date) if isinstance(timeline.root_deviation_date, str) else timeline.root_deviation_date,
-        deviation_description=timeline.root_deviation_description,
-        simulation_years=timeline.total_years_simulated,
-        scenario_type=timeline.scenario_type,
-        narrative_mode=extension_request.narrative_mode,
-        narrative_custom_pov=extension_request.narrative_custom_pov
-    )
+    deviation_request_for_narrative = extension_narrative_request(timeline, extension_request)
 
     initial_state = {
         "skeleton": skeleton,
         "timeline": timeline,
         "extension_request": extension_request,
         "deviation_request": deviation_request_for_narrative,  # Add for narrative generation
-        "skeleton_historian_model": skeleton_historian_model,
-        "storyteller_model": storyteller_model,
-        "model": skeleton_historian_model,  # Keep for backward compatibility
+        **model_state,
         "include_narrative": include_narrative,
         "historical_context": historical_context,
     }
@@ -1424,11 +1288,14 @@ async def execute_extension_from_skeleton(
             "skeleton_id": str(skeleton.id),
             "event_count": len(skeleton.events),
             "narrative_mode": extension_request.narrative_mode.value,
-        }
+        },
+        execution=execution,
     )
 
     # Extract final results
-    structured_report = result_context.get_result("generate_extension_report_from_skeleton")
+    structured_report = result_context.get_result(EXTENSION_SKELETON_HISTORIAN_STEP)
+    skeleton_historian_provider, skeleton_historian_model_name = result_context.get("model_details")
+    storyteller_provider, storyteller_model_name = result_context.get("storyteller_details")
     final_narrative = _select_final_narrative(result_context)
     timeline_name = result_context.get("timeline_name")  # Get timeline name from context
 
@@ -1453,7 +1320,7 @@ async def execute_extension_from_skeleton(
         root_year=(date.fromisoformat(timeline.root_deviation_date) if isinstance(timeline.root_deviation_date, str) else timeline.root_deviation_date).year,
         prior=previous_snapshot(timeline),
         db_session=db_session,
-    )
+    ) if execution is None else None
 
     return {
         "world_state_snapshot": world_state_snapshot,
