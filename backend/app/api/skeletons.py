@@ -42,7 +42,7 @@ from app.agents.workflows import (
     execute_extension_from_skeleton,
 )
 from app.agents.historian_agent import TimelineOutput
-from app.exceptions import HistoricalContextError, AIGenerationError
+from app.exceptions import HistoricalContextError, AIGenerationError, NotConnectedError
 
 logger = logging.getLogger(__name__)
 
@@ -122,6 +122,8 @@ async def generate_skeleton_endpoint(request: TimelineCreationRequest, db: Async
         logger.debug(f"Skeleton generated successfully: {skeleton.id}")
         return skeleton
 
+    except NotConnectedError:
+        raise
     except HistoricalContextError as e:
         logger.error(f"Historical context error: {e.message}")
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=e.message)
@@ -451,7 +453,7 @@ async def generate_from_skeleton_endpoint(
         })
         return created_timeline
 
-    except HTTPException:
+    except (HTTPException, NotConnectedError):
         raise
     except Exception as e:
         logger.error(f"Unexpected error generating from skeleton: {e}", exc_info=True)
@@ -585,6 +587,8 @@ async def generate_extension_skeleton_endpoint(
         )
         return skeleton
 
+    except NotConnectedError:
+        raise
     except HistoricalContextError as e:
         logger.error(f"Historical context error: {e.message}")
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=e.message)
@@ -751,7 +755,7 @@ async def extend_from_skeleton_endpoint(
         logger.info(f"Timeline {request.timeline_id} extended successfully from skeleton {request.skeleton_id}")
         return updated_timeline
 
-    except HTTPException:
+    except (HTTPException, NotConnectedError):
         raise
     except Exception as e:
         logger.error(f"Unexpected error extending from skeleton: {e}", exc_info=True)

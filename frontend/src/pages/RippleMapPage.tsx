@@ -1,3 +1,4 @@
+import { useConnection } from '../hooks/useConnection';
 /**
  * RippleMapPage
  *
@@ -175,8 +176,11 @@ export default function RippleMapPage() {
   }, []);
 
   // ── Generate ripple map ────────────────────────────────────────────────────────
+  const { requireConnection } = useConnection();
+
   const handleGenerate = async () => {
     if (!timelineId || selectedGenIds.size === 0) return;
+    if (!(await requireConnection())) return;
     setGenerating(true);
     setError(null);
     const res = await generateRippleMap(timelineId, [...selectedGenIds]);
@@ -192,6 +196,7 @@ export default function RippleMapPage() {
   // ── Add new generations to existing map ────────────────────────────────────────
   const handleAddGenerations = async () => {
     if (!timelineId || newGenIds.length === 0) return;
+    if (!(await requireConnection())) return;
     setGenerating(true);
     setError(null);
     const res = await addGenerationsToRippleMap(timelineId, newGenIds);

@@ -26,7 +26,9 @@ from app.models import (
     TranslationConfigResponse,
 )
 from app.db_models import GenerationDB, TranslationConfigDB
+from app.services.connections import deepl_tier, resolve_connection
 from app.exceptions import (
+    NotConnectedError,
     GenerationNotFoundError,
     TranslationError,
     TranslationNotConfiguredError,
@@ -68,11 +70,6 @@ async def translate_generation(
     from datetime import datetime, timezone
 
     try:
-        # Get translation service
-        translation_service = await get_translation_service(
-            db, TranslationMethod.LLM if request.method == "llm" else TranslationMethod.DEEPL
-        )
-
         # Get generation to check if translation exists (for cached flag)
         result = await db.execute(
             select(GenerationDB).where(GenerationDB.id == str(generation_id))
@@ -81,6 +78,11 @@ async def translate_generation(
 
         if not generation:
             raise GenerationNotFoundError(str(generation_id))
+
+        # Get translation service
+        translation_service = await get_translation_service(
+            db, TranslationMethod.LLM if request.method == "llm" else TranslationMethod.DEEPL
+        )
 
         # Check if already cached
         cached = False
@@ -115,6 +117,8 @@ async def translate_generation(
             translated_at=datetime.now(timezone.utc),
         )
 
+    except NotConnectedError:
+        raise
     except GenerationNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e.message))
     except TranslationNotConfiguredError as e:
@@ -162,11 +166,6 @@ async def translate_narrative(
     from datetime import datetime, timezone
 
     try:
-        # Get translation service
-        translation_service = await get_translation_service(
-            db, TranslationMethod.LLM if request.method == "llm" else TranslationMethod.DEEPL
-        )
-
         # Get generation to check cached status
         result = await db.execute(
             select(GenerationDB).where(GenerationDB.id == str(generation_id))
@@ -175,6 +174,11 @@ async def translate_narrative(
 
         if not generation:
             raise GenerationNotFoundError(str(generation_id))
+
+        # Get translation service
+        translation_service = await get_translation_service(
+            db, TranslationMethod.LLM if request.method == "llm" else TranslationMethod.DEEPL
+        )
 
         # Check if already cached
         cached = False
@@ -207,6 +211,8 @@ async def translate_narrative(
             translated_at=datetime.now(timezone.utc),
         )
 
+    except NotConnectedError:
+        raise
     except GenerationNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e.message))
     except TranslationNotConfiguredError as e:
@@ -328,6 +334,13 @@ async def update_translation_config(
     from datetime import datetime, timezone
     from sqlalchemy import update as sql_update
 
+    api_tier = request.api_tier
+    if api_tier == "auto":
+        key = resolve_connection("deepl").api_key
+        if not key:
+            raise NotConnectedError("DeepL API key is not configured.", "deepl")
+        api_tier = deepl_tier(key)
+
     try:
         # Check if config exists
         result = await db.execute(
@@ -343,7 +356,7 @@ async def update_translation_config(
                 sql_update(TranslationConfigDB)
                 .where(TranslationConfigDB.id == 1)
                 .values(
-                    api_tier=request.api_tier,
+                    api_tier=api_tier,
                     enabled=request.enabled,
                     updated_at=now,
                 )
@@ -352,7 +365,7 @@ async def update_translation_config(
             # Create new config
             new_config = TranslationConfigDB(
                 id=1,
-                api_tier=request.api_tier,
+                api_tier=api_tier,
                 enabled=request.enabled,
                 updated_at=now,
             )

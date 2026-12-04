@@ -26,7 +26,7 @@ from app.models import (
 from app.db_models import GenerationDB
 from app.services import timeline_service, media_service
 from app.agents.workflows import execute_image_prompt_generation
-from app.exceptions import AIGenerationError
+from app.exceptions import AIGenerationError, NotConnectedError
 
 logger = logging.getLogger(__name__)
 
@@ -189,7 +189,7 @@ async def generate_image_prompts_endpoint(
     except AIGenerationError as e:
         logger.error(f"AI generation error: {e.message}")
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=e.message)
-    except HTTPException:
+    except (HTTPException, NotConnectedError):
         raise
     except Exception as e:
         logger.error(f"Unexpected error during image prompt generation: {e}", exc_info=True)

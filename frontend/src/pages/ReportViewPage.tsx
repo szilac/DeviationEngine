@@ -1,3 +1,4 @@
+import { useConnection } from '../hooks/useConnection';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { getTimeline, extendTimeline, generateExtensionSkeleton, deleteTimeline, deleteGeneration, exportTimeline } from '../services/api';
@@ -112,6 +113,8 @@ function ReportViewPage() {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const { requireConnection } = useConnection();
+
   const handleExtendTimeline = async (
     additionalYears: number,
     narrativeMode: import('../types').NarrativeMode,
@@ -120,6 +123,7 @@ function ReportViewPage() {
     useSkeletonWorkflow?: boolean
   ) => {
     if (!timelineId) return;
+    if (!(await requireConnection())) return;
     setIsExtending(true);
     setExtensionError(null);
 

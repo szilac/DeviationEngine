@@ -19,6 +19,7 @@ from app.services.llm_service import get_current_llm_config
 
 from app.exceptions import (
     DeviationEngineError,
+    NotConnectedError,
 )
 from app.middleware import RequestLoggingMiddleware
 # NEW: Import routers for refactoring
@@ -123,14 +124,12 @@ async def deviation_engine_error_handler(
         }
     )
 
-    return JSONResponse(
-        status_code=exc.status_code,
-        content={
-            "error": type(exc).__name__,
-            "message": exc.message,
-            "details": exc.details,
-        }
-    )
+    content = {"error": type(exc).__name__, "message": exc.message, "details": exc.details}
+    if isinstance(exc, NotConnectedError):
+        content["code"] = "not_connected"
+        if exc.provider:
+            content["provider"] = exc.provider
+    return JSONResponse(status_code=exc.status_code, content=content)
 
 
 @app.exception_handler(ValueError)

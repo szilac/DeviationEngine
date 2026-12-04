@@ -23,7 +23,7 @@ from app.models import (
     LLMProvider, LLMConfigRequest, LLMConfigResponse,
     AgentType, AgentLLMConfigRequest, AgentLLMConfigResponse, AllLLMConfigsResponse
     )
-from app.exceptions import ConfigurationError
+from app.exceptions import ConfigurationError, NotConnectedError
 from app.services.connections import resolve_connection
 from app.services.model_catalog import require_enabled_model, selection_lock
 
@@ -48,10 +48,7 @@ async def get_current_llm_config(db: AsyncSession) -> LLMConfigDB:
 
         if config is None:
             logger.error("LLM configuration not found in database")
-            raise ConfigurationError(
-                "LLM configuration not initialized. Please restart the application.",
-                details={"config_id": 1}
-            )
+            raise NotConnectedError("No model selected. Connect a provider and choose a global model.")
 
         logger.debug(f"Retrieved LLM config: provider={config.provider}, model={config.model_name}")
         return config
@@ -389,18 +386,15 @@ async def resolve_model(db: AsyncSession, agent_type: AgentType | None = None) -
     config = override if override is not None else await get_current_llm_config(db)
     provider = config.provider
     if not provider or not config.model_name:
-        raise ConfigurationError("No model selected — refresh models in Settings and choose one")
+        raise NotConnectedError("No model selected. Connect a provider and choose a global model.", provider)
     connection = resolve_connection(provider)
 
     if provider == "cliproxy":
-        configured = bool(connection.base_url)
+        configured = connection.source != "none" and bool(connection.base_url)
     else:
         configured = bool(connection.api_key)
     if not configured:
-        raise ConfigurationError(
-            f"Connection for provider '{provider}' is not configured",
-            details={"provider": provider},
-        )
+        raise NotConnectedError(f"Connection for provider '{provider}' is not configured", provider)
 
     try:
         if provider == "google":

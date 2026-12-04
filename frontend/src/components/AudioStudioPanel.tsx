@@ -1,3 +1,4 @@
+import { useConnection } from '../hooks/useConnection';
 import { useState, useEffect } from 'react';
 import { useNotebookLMEnabled } from '../hooks/useNotebookLMEnabled';
 import type { Timeline, AudioScript, ScriptPreset } from '../types';
@@ -76,6 +77,8 @@ export default function AudioStudioPanel({
     }
   };
 
+  const { requireConnection } = useConnection();
+
   const handleGenerateScript = async () => {
     if (!selectedPresetId) { setError('Please select a preset'); return; }
     if (selection.generationIds.size === 0) { setError('Please select at least one chronicle'); return; }
@@ -84,6 +87,7 @@ export default function AudioStudioPanel({
       return;
     }
 
+    if (!(await requireConnection())) return;
     try {
       setIsGeneratingScript(true);
       setError(null);

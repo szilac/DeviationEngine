@@ -2,7 +2,6 @@
 
 import asyncio
 from collections import defaultdict
-from collections.abc import AsyncIterator, Callable
 from datetime import datetime, timezone
 
 import httpx
@@ -13,6 +12,7 @@ from app.db_models import AgentLLMConfigDB, EnabledModelDB, LLMConfigDB
 from app.exceptions import ConfigurationError
 from app.models import EnabledModelResponse, EnabledModelsRequest, LLMProvider, ModelRefreshResponse
 from app.services.connections import Connection, resolve_connection
+from app.services.provider_catalog import fetch_models
 
 DEFAULT_MODEL_PREFERENCES = {
     "google": ("gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-flash-latest"),
@@ -21,11 +21,6 @@ DEFAULT_MODEL_PREFERENCES = {
     "openrouter": ("deepseek/deepseek-v3.2", "z-ai/glm-5", "moonshotai/kimi-k2.5"),
     "cliproxy": ("gemini-4-neon-xhigh", "claude-sonnet-5-5", "gpt-6.2-sol"),
 }
-
-_OPENAI_EXCLUDED = (
-    "embedding", "tts", "whisper", "transcribe", "dall-e", "gpt-image",
-    "moderation", "realtime", "audio",
-)
 
 # Serialize selection writes with settings writes so a model cannot be disabled
 # between validation and saving a setting that uses it.
@@ -37,95 +32,9 @@ class ModelInUseError(Exception):
     """A requested removal would invalidate saved settings."""
 
 
-async def _get_page(
-    client: httpx.AsyncClient, url: str, headers: dict, params: dict | None = None
-) -> dict:
-    response = await client.get(url, headers=headers, params=params)
-    response.raise_for_status()
-    payload = response.json()
-    if not isinstance(payload, dict):
-        raise ValueError("Expected a catalogue object")
-    return payload
-
-
-async def _get_pages(
-    client: httpx.AsyncClient,
-    url: str,
-    headers: dict,
-    items_key: str,
-    cursor_param: str,
-    next_cursor: Callable[[dict], str | None],
-) -> AsyncIterator[list[dict]]:
-    params = None
-    seen = set()
-    while True:
-        page = await _get_page(client, url, headers, params)
-        yield _page_items(page, items_key)
-        cursor = next_cursor(page)
-        if cursor is None:
-            return
-        if not isinstance(cursor, str) or not cursor or cursor in seen:
-            raise ValueError("Invalid catalogue pagination cursor")
-        seen.add(cursor)
-        params = {cursor_param: cursor}
-
-
-def _page_items(page: dict, key: str) -> list[dict]:
-    items = page.get(key)
-    if not isinstance(items, list) or not all(isinstance(item, dict) for item in items):
-        raise ValueError("Expected a list of catalogue entries")
-    return items
-
-
-async def _fetch_models(client: httpx.AsyncClient, provider: str, connection: Connection) -> list[str]:
-    if provider == "google":
-        pages = _get_pages(
-            client, "https://generativelanguage.googleapis.com/v1beta/models",
-            {"x-goog-api-key": connection.api_key}, "models", "pageToken",
-            lambda page: page.get("nextPageToken") or None,
-        )
-        ids = [
-            entry["name"].removeprefix("models/")
-            async for page in pages for entry in page
-            if "generateContent" in entry.get("supportedGenerationMethods", [])
-        ]
-    elif provider == "anthropic":
-        pages = _get_pages(
-            client, "https://api.anthropic.com/v1/models",
-            {"x-api-key": connection.api_key, "anthropic-version": "2023-06-01"}, "data", "after_id",
-            lambda page: page["last_id"] if page.get("has_more") else None,
-        )
-        ids = [entry["id"] async for page in pages for entry in page]
-    else:
-        urls = {
-            "openai": "https://api.openai.com/v1/models",
-            "openrouter": "https://openrouter.ai/api/v1/models",
-        }
-        url = f"{connection.base_url.rstrip('/')}/models" if provider == "cliproxy" else urls[provider]
-        headers = {"Authorization": f"Bearer {connection.api_key}"} if connection.api_key else {}
-        entries = _page_items(await _get_page(client, url, headers), "data")
-        if provider == "openrouter":
-            entries = [
-                entry for entry in entries
-                if all(
-                    "text" in (entry.get("architecture") or {}).get(modality, [])
-                    for modality in ("input_modalities", "output_modalities")
-                )
-            ]
-        ids = [entry["id"] for entry in entries]
-        if provider == "openai":
-            ids = [
-                model_id for model_id in ids
-                if not any(term in model_id.lower() for term in _OPENAI_EXCLUDED)
-            ]
-
-    ids = {model_id.strip() for model_id in ids}
-    return sorted(model_id for model_id in ids if 0 < len(model_id) <= 100)
-
-
 async def _fetch_result(client: httpx.AsyncClient, provider: str, connection: Connection):
     try:
-        return await _fetch_models(client, provider, connection), None
+        return await fetch_models(client, provider, connection), None
     except httpx.HTTPStatusError as exc:
         return [], f"Model catalogue returned HTTP {exc.response.status_code}"
     except httpx.TimeoutException:
@@ -168,12 +77,15 @@ async def list_enabled_models(db: AsyncSession) -> dict[LLMProvider, list[Enable
     return result
 
 
-async def refresh_models(db: AsyncSession, client: httpx.AsyncClient) -> dict[str, ModelRefreshResponse]:
+async def refresh_models(
+    db: AsyncSession, client: httpx.AsyncClient, provider_filter: LLMProvider | None = None,
+) -> dict[str, ModelRefreshResponse]:
     # Keep refreshes ordered even if different providers finish at different times.
     async with _refresh_lock:
         connections = {
             provider.value: connection for provider in LLMProvider
-            if (connection := resolve_connection(provider.value)).source != "none"
+            if (provider_filter is None or provider == provider_filter)
+            and (connection := resolve_connection(provider.value)).source != "none"
         }
         listings = await asyncio.gather(*(
             _fetch_result(client, provider, connection) for provider, connection in connections.items()
@@ -219,7 +131,10 @@ async def replace_enabled_models(
         rows = await db.scalars(select(EnabledModelDB).where(EnabledModelDB.provider == provider.value))
         current = {row.model_id: row for row in rows}
         selected = {model.model_id: model for model in request.models}
-        removed = current.keys() - selected.keys()
+        removed = set() if request.preserve_existing else current.keys() - selected.keys()
+        default_model_id = request.default_model_id
+        if request.preserve_existing:
+            default_model_id = next((row.model_id for row in current.values() if row.is_default), default_model_id)
         if removed:
             usage = await _model_usage(db)
             conflicts = [
@@ -233,7 +148,7 @@ async def replace_enabled_models(
         for model_id, row in current.items():
             if model_id in removed:
                 await db.delete(row)
-            elif row.is_default and model_id != request.default_model_id:
+            elif row.is_default and model_id != default_model_id:
                 row.is_default = False
         # Release the unique default slot before setting the new default.
         await db.flush()
@@ -246,7 +161,7 @@ async def replace_enabled_models(
                 if selection.source == "fetched":
                     row.last_seen_at = now
                 db.add(row)
-            row.is_default = model_id == request.default_model_id
+            row.is_default = model_id == default_model_id
 
         await db.commit()
         return (await list_enabled_models(db))[provider]

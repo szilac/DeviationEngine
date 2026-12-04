@@ -1,3 +1,4 @@
+import { useConnection } from '../hooks/useConnection';
 /**
  * Library Page - Unified Library with Timelines and Skeletons
  *
@@ -194,7 +195,10 @@ const LibraryPage = () => {
     finally { setDeletingId(null); }
   };
 
+  const { requireConnection } = useConnection();
+
   const handleGenerateFromSkeleton = async (skeletonId: string) => {
+    if (!(await requireConnection())) return;
     if (!confirm('Generate a timeline report from this skeleton?')) return;
     setGeneratingFromSkeleton(skeletonId);
     try {

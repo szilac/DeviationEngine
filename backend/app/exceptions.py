@@ -97,6 +97,15 @@ class ConfigurationError(DeviationEngineError):
         )
 
 
+class NotConnectedError(ConfigurationError):
+    """Raised when a model has no selected configuration or usable connection."""
+
+    def __init__(self, message: str, provider: str | None = None):
+        super().__init__(message, details={"provider": provider} if provider else None)
+        self.status_code = 409
+        self.provider = provider
+
+
 class TranslationError(DeviationEngineError):
     """Base exception for translation errors."""
 

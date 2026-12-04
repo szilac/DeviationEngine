@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+import { useConnection } from '../../hooks/useConnection';
 
 const NAV_LINKS = [
   { to: '/console',  label: 'Console'  },
@@ -8,6 +9,10 @@ const NAV_LINKS = [
 ] as const;
 
 export default function PageHeader() {
+  const { status, openConnect } = useConnection();
+  const connectionLabel = status?.ready
+    ? `${status.global.provider} · ${status.global.model}`
+    : 'Not connected';
   return (
     <header
       className="sticky top-0 z-10 bg-vellum border-b border-border"
@@ -20,7 +25,7 @@ export default function PageHeader() {
       >
         Skip to main content
       </a>
-      <div className="flex items-center justify-between px-6 h-14">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 min-h-14 px-3 py-2 sm:px-6">
 
         {/* Logo */}
         <NavLink
@@ -69,6 +74,15 @@ export default function PageHeader() {
             <span aria-hidden="true">|ψ⟩ About</span>
           </NavLink>
         </nav>
+        <button
+          type="button"
+          className="min-w-0 max-w-full truncate border border-border px-2 py-1 font-mono text-xs text-gold hover:border-gold cursor-pointer"
+          aria-haspopup="dialog"
+          title={connectionLabel}
+          onClick={() => openConnect()}
+        >
+          {connectionLabel}
+        </button>
       </div>
     </header>
   );

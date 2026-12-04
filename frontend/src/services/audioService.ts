@@ -5,6 +5,7 @@
  */
 
 import axios from 'axios';
+import { observeConnectionErrors } from './api';
 import type {
   ScriptPreset,
   AudioScript,
@@ -30,6 +31,8 @@ const api = axios.create({
     'Content-Type': 'application/json',
   },
 });
+
+observeConnectionErrors(api);
 
 // ===== PRESETS =====
 

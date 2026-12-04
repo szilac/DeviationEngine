@@ -38,6 +38,7 @@ from app.agents.workflows import (
     execute_timeline_extension,
 )
 from app.exceptions import (
+    NotConnectedError,
     TimelineNotFoundError,
     HistoricalContextError,
     AIGenerationError,
@@ -285,7 +286,7 @@ async def generate_timeline_endpoint(
         })
         return timeline
 
-    except (HistoricalContextError, AIGenerationError, ValidationError):
+    except (HistoricalContextError, AIGenerationError, ValidationError, NotConnectedError):
         # Re-raise custom exceptions (handled by exception handlers)
         raise
     except ValueError as e:
@@ -852,7 +853,7 @@ async def extend_timeline_endpoint(
         })
         return extended_timeline
 
-    except (TimelineNotFoundError, AIGenerationError, ValidationError):
+    except (TimelineNotFoundError, AIGenerationError, ValidationError, NotConnectedError):
         # Re-raise custom exceptions (handled by exception handlers)
         raise
     except ValueError as e:

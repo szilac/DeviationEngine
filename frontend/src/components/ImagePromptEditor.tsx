@@ -1,3 +1,4 @@
+import { useConnection } from '../hooks/useConnection';
 import { useState, useEffect } from 'react';
 import type { ImagePromptSkeleton, ImagePrompt, ImagePromptUpdate, Timeline } from '../types';
 import { ImageUtils, ImagePromptSkeletonStatus } from '../types';
@@ -112,8 +113,11 @@ const ImagePromptEditor = ({ skeletonId, timeline, onComplete, onCancel }: Image
     }
   };
 
+  const { requireConnection } = useConnection();
+
   const handleGenerateImages = async () => {
     if (!skeleton) return;
+    if (!(await requireConnection())) return;
     setIsGenerating(true);
     setError(null);
     try {

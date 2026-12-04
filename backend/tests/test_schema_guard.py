@@ -22,11 +22,11 @@ async def test_empty_database_gets_schema_and_version(tmp_path):
         await database._check_schema(conn)
     await engine.dispose()
     assert tables == len(database.Base.metadata.tables)
-    assert version == database.SCHEMA_VERSION == 3
+    assert version == database.SCHEMA_VERSION == 4
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("version", [0, 1, 2, database.SCHEMA_VERSION + 1])
+@pytest.mark.parametrize("version", [0, 1, 2, 3, database.SCHEMA_VERSION + 1])
 async def test_other_version_is_refused_and_left_untouched(tmp_path, version):
     engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path}/old.db")
     async with engine.begin() as conn:
@@ -52,7 +52,7 @@ async def test_fresh_profile_starts_without_a_global_model_or_saved_environment_
 
     from app import main
     from app.db_models import ProviderConnectionDB, TranslationConfigDB
-    from app.exceptions import ConfigurationError
+    from app.exceptions import NotConnectedError
     from app.services.llm_service import resolve_model
 
     engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path}/settings.db")
@@ -72,6 +72,10 @@ async def test_fresh_profile_starts_without_a_global_model_or_saved_environment_
             async with AsyncClient(transport=ASGITransport(app=main.app), base_url="http://test") as client:
                 selection = (await client.get("/api/llm-config")).json()
                 assert (selection["provider"], selection["model_name"]) == (None, None)
+                response = await client.post("/api/novellas/example/continue", json={"generation_ids": ["example"]})
+                assert response.status_code == 409
+                assert response.json()["code"] == "not_connected"
+                assert "provider" not in response.json()
                 library = await client.get("/library")
                 assert library.status_code == 200
                 assert library.headers["content-type"].startswith("text/html")
@@ -79,7 +83,7 @@ async def test_fresh_profile_starts_without_a_global_model_or_saved_environment_
                 assert timelines.status_code == 200
 
             async with session_factory() as session:
-                with pytest.raises(ConfigurationError, match="No model selected — refresh models in Settings and choose one"):
+                with pytest.raises(NotConnectedError, match="No model selected"):
                     await resolve_model(session)
                 translation = await session.get(TranslationConfigDB, 1)
                 assert (translation.api_tier, translation.enabled) == ("pro", 1)

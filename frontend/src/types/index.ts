@@ -520,6 +520,8 @@ export interface ErrorResponse {
 
   /** Additional error details (optional) */
   details?: Record<string, unknown>;
+  code?: string;
+  provider?: ConnectionProvider;
 }
 
 /**
@@ -689,6 +691,26 @@ export interface ProviderConnection {
 
 export type ProviderConnections = Record<ConnectionProvider, ProviderConnection>;
 
+export interface ProviderConnectionStatus {
+  source: ConnectionSource;
+  state: 'none' | 'saved' | 'connected' | 'failed';
+  checked_at: string | null;
+  error: string | null;
+}
+
+export interface ConnectionStatus {
+  providers: Record<ConnectionProvider, ProviderConnectionStatus>;
+  ready: boolean;
+  global: { provider: LLMProvider | null; model: string | null };
+}
+
+export interface ConnectionTest {
+  ok: boolean;
+  checked_at: string;
+  error?: string;
+  quota?: number;
+}
+
 export interface ConnectionUpdate {
   api_key?: string;
   base_url?: string;
@@ -747,6 +769,7 @@ export type EnabledModels = Record<LLMProvider, EnabledModel[]>;
 export interface EnabledModelsRequest {
   models: ModelSelection[];
   default_model_id: string | null;
+  preserve_existing?: boolean;
 }
 
 export interface ProviderModelRefresh {
@@ -1607,8 +1630,8 @@ export interface TranslationConfig {
  * Request to update translation configuration.
  */
 export interface TranslationConfigRequest {
-  /** API tier (free or pro) */
-  api_tier: 'free' | 'pro';
+  /** Use the key's tier when connecting from the browser. */
+  api_tier: 'free' | 'pro' | 'auto';
   /** Enable/disable translation service */
   enabled: boolean;
 }

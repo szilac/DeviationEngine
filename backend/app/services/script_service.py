@@ -498,7 +498,7 @@ async def translate_script(
     from app.db_models import ScriptTranslationDB
     from app.models import ScriptTranslation
     from app.services.translation_service import get_translation_service
-    from app.exceptions import TranslationError
+    from app.exceptions import NotConnectedError, TranslationError
 
     # Normalize language code to lowercase
     lang_code = language_code.lower()
@@ -578,6 +578,8 @@ async def translate_script(
                 metadata={'tone': 'casual'} if content_type == 'podcast_script' else {},
                 model=translator_model
             )
+        except NotConnectedError:
+            raise
         except Exception as e:
             logger.error(f"LLM translation error: {e}", exc_info=True)
             raise TranslationError(
@@ -592,6 +594,8 @@ async def translate_script(
         # Use DeepL translation
         try:
             translation_service = await get_translation_service(db)
+        except NotConnectedError:
+            raise
         except Exception as e:
             logger.error(f"Failed to get translation service: {e}")
             raise TranslationError(

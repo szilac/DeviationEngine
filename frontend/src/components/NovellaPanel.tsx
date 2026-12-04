@@ -1,3 +1,4 @@
+import { useConnection } from '../hooks/useConnection';
 import { useState, useEffect } from 'react';
 import type { Timeline, TimelineNovella, NovellaGenerateRequest, NovellaContinueRequest } from '../types';
 import {
@@ -63,8 +64,11 @@ export default function NovellaPanel({ timeline }: NovellaPanelProps) {
     if (res.data) setNovellas(res.data);
   };
 
+  const { requireConnection } = useConnection();
+
   const handleGenerate = async () => {
     if (selectedGenIds.length === 0) return;
+    if (!(await requireConnection())) return;
     setIsLoading(true);
     setError(null);
     try {

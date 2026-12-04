@@ -1,3 +1,4 @@
+import { useConnection } from '../hooks/useConnection';
 import { useState } from 'react';
 import type { Timeline } from '../types';
 import { ImageUtils } from '../types';
@@ -29,7 +30,10 @@ const ImageGenerationDialog = ({
     );
   };
 
+  const { requireConnection } = useConnection();
+
   const handleGenerate = async () => {
+    if (!(await requireConnection())) return;
     setIsGenerating(true);
     setError(null);
     try {

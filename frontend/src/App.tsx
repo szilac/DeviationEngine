@@ -1,4 +1,5 @@
 import { BrowserRouter as Router, Route, Routes, Navigate, useLocation } from 'react-router-dom';
+import ConnectionProvider from './components/ConnectionProvider';
 import { AnimatePresence } from 'motion/react';
 import PageHeader from './components/layout/PageHeader';
 import ManuscriptRuling from './components/layout/ManuscriptRuling';
@@ -44,13 +45,15 @@ function AppRoutes() {
 function App() {
   return (
     <Router>
-      <div className="min-h-screen bg-vellum text-ink font-body">
-        <ManuscriptRuling />
-        <PageHeader />
-        <main id="main-content">
-          <AppRoutes />
-        </main>
-      </div>
+      <ConnectionProvider>
+        <div className="min-h-screen bg-vellum text-ink font-body">
+          <ManuscriptRuling />
+          <PageHeader />
+          <main id="main-content">
+            <AppRoutes />
+          </main>
+        </div>
+      </ConnectionProvider>
     </Router>
   );
 }

@@ -28,7 +28,7 @@ Installing, running and configuring Deviation Engine. For using the app, see the
 Tested on Python 3.12 and Node 22. On Python 3.11–3.13 the installer gets exactly the package
 versions the app was tested with; on 3.10 some packages get older releases that still support it.
 
-**A model provider**, at least one of:
+**A model provider for generation**, from this list:
 
 | Provider | Key from | Cost |
 |---|---|---|
@@ -55,8 +55,9 @@ cd DeviationEngine
 ./start.sh          # Windows: start.bat — every time
 ```
 
-Then enter your API key in the browser: Settings → **§ I. Language Model** (see
-[Connecting a model provider](#connecting-a-model-provider)). No file needs editing.
+Open the app and browse the Library or Atlas. When you want to generate content, click **Not
+connected** in the header to set up a provider in the browser.
+[Connecting a model provider](#connecting-a-model-provider) walks through the steps.
 
 **`./install.sh`** (`python3 start.py install`) needs the network. It:
 
@@ -99,7 +100,7 @@ reach it.
 docker compose up -d
 ```
 
-Enter your API key in the browser (Settings). A `backend/.env` is optional; to use one,
+Enter your API key through **Not connected** in the browser header. A `backend/.env` is optional; to use one,
 copy `backend/.env.example` to `backend/.env` and uncomment the lines you need.
 
 Open <http://localhost>. Both containers publish their ports on `127.0.0.1` only. Needs Docker
@@ -131,10 +132,19 @@ from the container yet.
 
 ## Connecting a model provider
 
-Each provider has one shared connection. In **Settings → Language Model → Provider connections**,
-choose a provider and save its API key or local endpoint. Set the DeepL key in **Advanced
-Configuration → Translation**. Settings shows the source as **Saved**, **From environment**, or
-**Not set**. Saved keys are write-only.
+Click **Not connected** or the current provider and model in the header. Each provider has one
+shared connection.
+
+1. Choose a provider and enter its API key or CLIProxy URL.
+2. Click **Save and test**. For a saved or environment connection, click **Test connection**.
+   A failed check leaves the connection saved and shows the provider error. A successful check
+   shows when the provider connected and refreshes the model list for that provider.
+3. Choose a global model and click **Set as global model**. The header shows the selected
+   provider and model when the app is ready.
+
+Checking the connection is free. Generations are billed by your provider. DeepL has its own
+connection and shows its remaining character quota after a successful test. A successful DeepL
+setup enables DeepL translation from the browser.
 
 A saved value takes precedence over its environment fallback. Set API keys in `backend/.env`
 with `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`,
@@ -142,10 +152,9 @@ with `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KE
 `http://localhost:8317/v1` if an API key is configured without a URL. To use an
 unauthenticated proxy, save its Base URL or set `CLIPROXY_BASE_URL`.
 
-After connecting a provider, click **Refresh models** in **Settings → Language Model**.
-Tick the models you want available, choose a provider default, and click **Save enabled models**.
-Use **Add by ID** if a connected provider omits a model you want. Then choose a provider and
-enabled model and click **Save configuration** to set the global model.
+To manage several models for a provider, open **Settings → Language Model**. Click **Refresh
+models**, choose which models to enable, and click **Save enabled models**. Use **Add by ID** if
+the provider omits a model you want. Saved keys are write-only.
 
 In **Advanced Configuration → Per-Agent Models**, agents can choose from the same enabled
 models and use their provider's shared connection. A later refresh marks models that are
@@ -179,10 +188,8 @@ More: [help.router-for.me](https://help.router-for.me/).
 3. **Log in once**, from the `cliproxyapi` folder: `./cli-proxy-api -antigravity-login` (or
    `-claude-login`, `-codex-login`).
 4. **Run** `./cli-proxy-api` and keep it running while you use the app.
-5. **In the app:** Settings → Advanced Configuration → **§ V. Integrations** → enable
-   **CLIProxy**. In **§ I. Language Model → Provider connections**, save the proxy's Base URL
-   and its key if required. Click **Refresh models**, enable the models you want, then choose
-   **CLIProxy (Subscription)** and an enabled model and save the configuration.
+5. **In the app:** click **Not connected**, choose **CLIProxy**, enter the proxy URL and its key
+   if required, and click **Save and test**. Choose a model and click **Set as global model**.
 
 To check which models your proxy serves: `curl http://localhost:8317/v1/models`. A different
 proxy URL can be saved on the CLIProxy connection or set with `CLIPROXY_BASE_URL` in `backend/.env`.

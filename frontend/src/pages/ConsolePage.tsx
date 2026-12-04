@@ -1,3 +1,4 @@
+import { useConnection } from '../hooks/useConnection';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DeviationConsole from '../components/DeviationConsole';
@@ -11,9 +12,12 @@ function ConsolePage() {
   const [error, setError] = useState<ErrorResponse | null>(null);
   const [progressToken, setProgressToken] = useState<string | null>(null);
   const { steps } = useGenerationProgress(progressToken);
+  const { requireConnection } = useConnection();
+
   const navigate = useNavigate();
 
   const handleSubmit = async (request: TimelineCreationRequest) => {
+    if (!(await requireConnection())) return;
     const token = crypto.randomUUID();
     setProgressToken(token);
     setIsLoading(true);
@@ -34,6 +38,7 @@ function ConsolePage() {
   };
 
   const handleSkeletonSubmit = async (request: SkeletonGenerationRequest) => {
+    if (!(await requireConnection())) return;
     setIsLoading(true);
     setError(null);
     try {

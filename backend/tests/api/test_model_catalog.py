@@ -236,3 +236,20 @@ def test_refresh_uses_configured_proxy_without_requiring_a_key(test_client, mock
     assert result["cliproxy"]["error"] is None
     assert result["cliproxy"]["preferred_default"] == "gemini-4-neon-xhigh"
     assert result["cliproxy"]["model_ids"] == ["gemini-4-neon-xhigh", "proxy-specific-model"]
+
+
+def test_put_enabled_models_merge_preserves_other_models(test_client, llm_config):
+    url = "/api/models/enabled/openai"
+    assert test_client.put(url, json={
+        "models": [{"model_id": "existing-model", "source": "manual"}],
+        "default_model_id": "existing-model",
+    }).status_code == 200
+    updated = test_client.put(url, json={
+        "models": [{"model_id": "next-model", "source": "fetched"}],
+        "default_model_id": "next-model",
+        "preserve_existing": True,
+    })
+    assert updated.status_code == 200
+    assert {model["model_id"]: model["is_default"] for model in updated.json()} == {
+        "existing-model": True, "next-model": False,
+    }

@@ -797,6 +797,31 @@ class ConnectionUpdateResponse(ConnectionResponse):
     environment_fallbacks: Optional[List[str]] = None
 
 
+class ConnectionTestResponse(BaseModel):
+    ok: bool
+    checked_at: datetime
+    error: str | None = None
+    quota: int | None = None
+
+
+class ProviderConnectionStatus(BaseModel):
+    source: ConnectionSource
+    state: Literal["none", "saved", "connected", "failed"]
+    checked_at: datetime | None = None
+    error: str | None = None
+
+
+class GlobalConnectionModel(BaseModel):
+    provider: LLMProvider | None
+    model: str | None
+
+
+class ConnectionStatusResponse(BaseModel):
+    providers: dict[str, ProviderConnectionStatus]
+    ready: bool
+    global_model: GlobalConnectionModel = Field(serialization_alias="global")
+
+
 ModelID = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 ModelSource = Literal["fetched", "manual"]
 
@@ -831,6 +856,9 @@ class ModelSelection(ManualModelRequest):
 class EnabledModelsRequest(BaseModel):
     models: list[ModelSelection]
     default_model_id: ModelID | None = None
+    preserve_existing: bool = Field(
+        default=False, description="Add models while retaining the existing selection and default.",
+    )
 
     @model_validator(mode="after")
     def validate_selection(self):
@@ -1094,15 +1122,15 @@ class TranslationConfigRequest(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    api_tier: str = Field(default="free", description="API tier (free or pro)")
+    api_tier: str = Field(default="free", description="API tier (free, pro, or auto)")
     enabled: bool = Field(default=True, description="Enable/disable translation service")
 
     @field_validator("api_tier")
     @classmethod
     def validate_api_tier(cls, v: str) -> str:
         """Validate API tier."""
-        if v.lower() not in ("free", "pro"):
-            raise ValueError("API tier must be 'free' or 'pro'")
+        if v.lower() not in ("free", "pro", "auto"):
+            raise ValueError("API tier must be 'free', 'pro', or 'auto'")
         return v.lower()
 
 

@@ -59,18 +59,19 @@ use the app.
 
 ## 3. First Run Checklist
 
-Before creating content:
+You can open the Library, read saved reports, view saved Ripple Maps, and explore the Temporal
+Atlas before connecting a provider.
 
-1. Open http://localhost:5173.
-2. Verify the home/landing page loads without errors.
-3. Open the Settings page:
-   - Confirm your LLM provider is configured under **§ I. Language Model** (Gemini, OpenRouter, Anthropic, or OpenAI).
-   - (Optional) Go to **Advanced Configuration** → **§ III. Translation** to configure DeepL.
-   - (Optional) Go to **Advanced Configuration** → **§ V. Integrations** → toggle **NotebookLM Podcast Generation** if you have `nlm` installed and authenticated.
-   - (Optional) Go to **Advanced Configuration** → **§ V. Integrations** → enable **CLIProxy** if you want to use Antigravity (free, Gemini 3 Pro), a Claude subscription, or an OpenAI subscription instead of API keys (see inline instructions).
-4. Return to the console/home to start creating your first scenario.
+1. Click **Not connected** in the header.
+2. Choose a provider and enter its API key or CLIProxy URL. Click **Save and test**. If the
+   connection is already saved or comes from the environment, click **Test connection**.
+3. After the test passes, choose a global model from the refreshed list and click **Set as global
+   model**. The header shows the provider and model once you can generate content.
 
-If any step fails, consult setup docs or backend logs.
+If you start a generation first, the same dialog opens over the form. After connecting, submit
+the form again. Choose **DeepL** in the dialog to connect it separately and see the remaining
+translation quota. To set up NotebookLM after installing and authenticating the `nlm` CLI, use
+**Settings → Advanced Configuration → § V. Integrations**.
 
 ---
 
@@ -465,10 +466,10 @@ generating; add style notes such as *"photorealistic 1920s documentary"*.
 
 ## 14. Choosing Models
 
-In **Settings → § I. Language Model**, configure a provider connection and click **Refresh models**.
-Enable the models you want to use, set a default for each provider, and click **Save enabled models**.
-Use **Add by ID** if the provider list omits a model you need. Then choose an enabled model and
-click **Save configuration**. A fresh profile has no global model until you save one.
+Use the header’s connection button to test a provider and set a global model. To manage
+multiple models, open **Settings → § I. Language Model** and click **Refresh models**. Choose
+which models to enable and select a provider default, then click **Save enabled models**.
+Use **Add by ID** if the provider list omits a model you need.
 
 Use **Settings → Advanced Configuration → § II. Per-Agent Models** to choose an enabled model for
 an agent. Agents without an override use the global model. If a refresh flags a model as retired,

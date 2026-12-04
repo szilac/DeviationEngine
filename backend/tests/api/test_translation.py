@@ -384,3 +384,20 @@ async def test_translation_config_crud_workflow(test_client: TestClient):
     verify_response = test_client.get("/api/translation/config")
     verify_data = verify_response.json()
     assert verify_data["enabled"] == True
+
+
+@pytest.mark.asyncio
+async def test_post_translate_with_disabled_deepl_returns_not_connected(
+    async_test_client, timeline_with_generation, monkeypatch,
+):
+    from app.services import connections
+
+    monkeypatch.setattr(connections, "_saved", {})
+    monkeypatch.setenv("DEEPL_API_KEY", "test-key:fx")
+    generation_id = timeline_with_generation.generations[0].id
+    response = await async_test_client.post(f"/api/generations/{generation_id}/translate", json={
+        "target_language": "hu", "method": "deepl",
+    })
+    assert response.status_code == 409
+    assert response.json()["code"] == "not_connected"
+    assert response.json()["provider"] == "deepl"

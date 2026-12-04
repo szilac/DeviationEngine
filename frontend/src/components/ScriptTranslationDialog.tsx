@@ -1,3 +1,4 @@
+import { useConnection } from '../hooks/useConnection';
 import { useState } from 'react';
 import { X, Zap, Brain } from 'lucide-react';
 import type { AudioScript, ScriptTranslation } from '../types';
@@ -27,8 +28,11 @@ export default function ScriptTranslationDialog({
     setSelectedLanguages(next);
   };
 
+  const { requireConnection } = useConnection();
+
   const handleTranslate = async () => {
     if (selectedLanguages.size === 0) { setError('Select at least one language'); return; }
+    if (!(await requireConnection(method === 'deepl' ? 'deepl' : undefined))) return;
     setIsTranslating(true);
     setError(null);
     try {

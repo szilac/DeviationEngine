@@ -1,7 +1,11 @@
 """Provider connection API behavior, including write-only credentials."""
 
 
+import httpx
 import pytest
+
+from app.api.settings import catalog_client
+from app.main import app
 
 from app.services import connections
 
@@ -118,3 +122,99 @@ async def test_post_purge_data_preserves_saved_connections(
     listed = await async_test_client.get("/api/connections")
     assert listed.json()["google"]["source"] == "saved"
     assert "reset-secret" not in listed.text
+
+
+def test_get_connections_status_is_local_and_tracks_saved_connection(test_client, monkeypatch):
+    async def unexpected_client(*_args, **_kwargs):
+        pytest.fail("Status must not use a provider client")
+
+    monkeypatch.setitem(app.dependency_overrides, catalog_client, unexpected_client)
+    monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", unexpected_client)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    status = test_client.get("/api/connections/status").json()
+    assert status["providers"]["openai"]["state"] == "none"
+    assert status["ready"] is False
+    test_client.put("/api/connections/openai", json={"api_key": "test-key"})
+    status = test_client.get("/api/connections/status").json()
+    assert status["providers"]["openai"] == {
+        "source": "saved", "state": "saved", "checked_at": None, "error": None,
+    }
+    assert status["ready"] is False
+
+
+@pytest.fixture
+def provider_http(test_client, monkeypatch):
+    for fields in connections.PROVIDER_ENV.values():
+        for variable in fields.values():
+            monkeypatch.delenv(variable, raising=False)
+
+    def install(handler):
+        async def mock_client():
+            async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+                yield client
+
+        monkeypatch.setitem(app.dependency_overrides, catalog_client, mock_client)
+
+    return install
+
+
+def test_post_connection_test_checks_openrouter_and_controls_readiness(
+    test_client, llm_config, provider_http,
+):
+    def provider(request):
+        assert request.method == "GET"
+        assert str(request.url) == "https://openrouter.ai/api/v1/key"
+        if request.headers["authorization"] == "Bearer correct-key":
+            return httpx.Response(200, json={"data": {}})
+        return httpx.Response(401, json={"error": {"message": "Invalid key: wrong-key"}})
+
+    provider_http(provider)
+    url = "/api/connections/openrouter"
+    status_url = "/api/connections/status"
+    test_client.put(url, json={"api_key": "wrong-key"})
+    failed = test_client.post(f"{url}/test").json()
+    assert failed["ok"] is False
+    assert "401" in failed["error"]
+    assert "Invalid key" in failed["error"]
+    assert "wrong-key" not in failed["error"]
+    status = test_client.get(status_url).json()["providers"]["openrouter"]
+    assert status == {
+        "source": "saved", "state": "failed", "error": failed["error"],
+        "checked_at": failed["checked_at"],
+    }
+    test_client.put(url, json={"api_key": "correct-key"})
+    assert test_client.get(status_url).json()["providers"]["openrouter"]["state"] == "saved"
+    assert test_client.post(f"{url}/test").json()["ok"] is True
+    assert test_client.get(status_url).json()["ready"] is False
+    assert test_client.post("/api/models/enabled/openrouter", json={"model_id": "test/model"}).status_code == 200
+    assert test_client.put("/api/llm-config", json={
+        "provider": "openrouter", "model_name": "test/model",
+    }).status_code == 200
+    status = test_client.get(status_url).json()
+    assert status["global"] == {"provider": "openrouter", "model": "test/model"}
+    assert status["providers"]["openrouter"]["state"] == "connected"
+    assert status["ready"] is True
+    test_client.delete(url)
+    assert test_client.get(status_url).json()["ready"] is False
+
+
+@pytest.mark.parametrize(("key", "host"), [
+    ("test-key:fx", "api-free.deepl.com"), ("test-key", "api.deepl.com"),
+])
+def test_post_connection_test_returns_deepl_environment_quota(test_client, provider_http, monkeypatch, key, host):
+    def provider(request):
+        assert request.method == "GET"
+        assert str(request.url) == f"https://{host}/v2/usage"
+        assert request.headers["authorization"] == f"DeepL-Auth-Key {key}"
+        return httpx.Response(200, json={"character_limit": 500_000, "character_count": 220})
+
+    provider_http(provider)
+    monkeypatch.setenv("DEEPL_API_KEY", key)
+    result = test_client.post("/api/connections/deepl/test").json()
+    assert result["ok"] is True
+    assert result["quota"] == 499_780
+    status = test_client.get("/api/connections/status").json()["providers"]["deepl"]
+    assert status["source"] == "env"
+    assert status["state"] == "connected"
+    test_client.delete("/api/connections")
+    assert test_client.get("/api/connections/status").json()["providers"]["deepl"]["state"] == "saved"

@@ -1,3 +1,4 @@
+import { useConnection } from '../../hooks/useConnection';
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { Timeline, RippleMap, CausalNode, CausalDomain } from '../../types';
@@ -99,8 +100,11 @@ export default function RippleMapOverlay({ open, onClose, timeline }: RippleMapO
     if (rippleMap) setActiveGenerationIds(new Set(rippleMap.included_generation_ids));
   }, [rippleMap]);
 
+  const { requireConnection } = useConnection();
+
   const handleGenerate = async () => {
     if (selectedGenIds.size === 0) return;
+    if (!(await requireConnection())) return;
     setGenerating(true);
     setError(null);
     const res = await generateRippleMap(timeline.id, [...selectedGenIds]);
@@ -115,6 +119,7 @@ export default function RippleMapOverlay({ open, onClose, timeline }: RippleMapO
 
   const handleAddGenerations = async () => {
     if (newGenIds.length === 0) return;
+    if (!(await requireConnection())) return;
     setGenerating(true);
     setError(null);
     const res = await addGenerationsToRippleMap(timeline.id, newGenIds);

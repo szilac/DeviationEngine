@@ -1,3 +1,4 @@
+import { useConnection } from '../hooks/useConnection';
 /**
  * Per-Language Audio Generation Implementation
  *
@@ -173,9 +174,12 @@ export default function ScriptEditor({ script, onUpdate, onClose, onDelete }: Sc
     }
   };
 
+  const { requireConnection } = useConnection();
+
   const generateAudioForCurrentLanguage = async () => {
     const languageCode = selectedLanguage;
     if (generatingLanguages.has(languageCode)) return;
+    if (!(await requireConnection('google'))) return;
     try {
       setGeneratingLanguages(prev => new Set([...prev, languageCode]));
       setError(null);

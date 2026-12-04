@@ -678,6 +678,17 @@ class ProviderConnectionDB(Base):
     )
 
 
+class ConnectionCheckDB(Base):
+    """Last explicit test of a provider, including environment connections."""
+
+    __tablename__ = "connection_checks"
+
+    provider = Column(String(50), primary_key=True)
+    checked_at = Column(DateTime, nullable=False)
+    ok = Column(Boolean, nullable=False)
+    error = Column(Text, nullable=True)
+
+
 class LLMConfigDB(Base):
     """
     Singleton table for global LLM configuration.

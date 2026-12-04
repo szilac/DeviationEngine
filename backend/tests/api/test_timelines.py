@@ -11,6 +11,8 @@ This module tests:
 
 from uuid import UUID, uuid4
 from unittest.mock import patch, AsyncMock, MagicMock
+import httpx
+import pytest
 from starlette.testclient import TestClient
 
 
@@ -381,3 +383,37 @@ def test_timeline_workflow_integration(test_client: TestClient):
 
         # At least one step should succeed
         assert any(r.status_code in [200, 201, 204] for r in [response1, response2, response3])
+
+
+@pytest.mark.parametrize("provider", ["openai", "cliproxy"])
+def test_post_generate_timeline_without_provider_connection_returns_409(
+    test_client, monkeypatch, llm_config, provider,
+):
+    async def unexpected_provider_call(*_args, **_kwargs):
+        pytest.fail("A disconnected model must not make a provider request")
+
+    from app.services import connections
+
+    monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", unexpected_provider_call)
+    monkeypatch.setattr(connections, "_saved", {})
+    for variable in ("OPENAI_API_KEY", "CLIPROXY_BASE_URL", "CLIPROXY_API_KEY"):
+        monkeypatch.delenv(variable, raising=False)
+
+    assert test_client.post(f"/api/models/enabled/{provider}", json={"model_id": "test-model"}).status_code == 200
+    assert test_client.put("/api/llm-config", json={
+        "provider": provider, "model_name": "test-model",
+    }).status_code == 200
+
+    history = MagicMock(get_context_for_deviation=AsyncMock(return_value="Historical context"))
+    monkeypatch.setattr("app.api.timelines.get_history_service", lambda: history)
+    response = test_client.post("/api/generate-timeline", json={
+        "deviation_date": "1914-06-28",
+        "deviation_description": "Test deviation with minimum 20 characters",
+        "simulation_years": 10,
+        "scenario_type": "local_deviation",
+        "narrative_mode": "none",
+    })
+    assert response.status_code == 409
+    assert response.json()["code"] == "not_connected"
+    assert response.json()["error"] == "NotConnectedError"
+    assert response.json().get("provider") == provider

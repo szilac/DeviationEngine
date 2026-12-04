@@ -1,3 +1,4 @@
+import { useConnection } from '../hooks/useConnection';
 import React, { useState, useEffect, useRef } from 'react';
 import type { Character, ChatSession, ChatMessage as ChatMessageType } from '../types';
 import {
@@ -42,20 +43,23 @@ const ChatInterface = ({ character, session, onClose, onSessionUpdate }: ChatInt
 
   useEffect(() => { inputRef.current?.focus(); }, []);
 
-  const handleSend = async () => {
-    const text = inputText.trim();
-    if (!text || isSending || !session.is_active) return;
+  const { requireConnection } = useConnection();
 
-    setInputText('');
+  const handleSend = async () => {
+    const submittedInput = inputText;
+    const text = submittedInput.trim();
+    if (!text || isSending || !session.is_active) return;
+    if (!(await requireConnection())) return;
+
     setIsSending(true);
     setError(null);
 
     const response = await sendChatMessage(session.id, text);
     if (response.data) {
+      setInputText((current) => current === submittedInput ? '' : current);
       setMessages((prev) => [...prev, response.data!.user_message, response.data!.character_response]);
-    } else {
+    } else if (response.error?.code !== 'not_connected') {
       setError(response.error?.message || 'Failed to send message');
-      setInputText(text);
     }
     setIsSending(false);
     inputRef.current?.focus();
@@ -63,6 +67,7 @@ const ChatInterface = ({ character, session, onClose, onSessionUpdate }: ChatInt
 
   const handleRegenerate = async () => {
     if (isSending || messages.length === 0) return;
+    if (!(await requireConnection())) return;
     setIsSending(true);
     setError(null);
     const response = await regenerateChatResponse(session.id);

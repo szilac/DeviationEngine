@@ -1,3 +1,4 @@
+import { useConnection } from '../hooks/useConnection';
 /**
  * Skeleton Workflow Page
  *
@@ -95,12 +96,15 @@ const SkeletonWorkflowPage = () => {
     setIsSaving(false);
   };
 
+  const { requireConnection } = useConnection();
+
   const handleGenerateReport = async () => {
     if (!skeleton) return;
     if (narrativeMode === NarrativeModeEnum.ADVANCED_CUSTOM_POV && !customPov.trim()) {
       setError('Please provide custom perspective instructions for Advanced Custom POV mode');
       return;
     }
+    if (!(await requireConnection())) return;
     const token = crypto.randomUUID();
     setProgressToken(token);
     setIsGenerating(true);

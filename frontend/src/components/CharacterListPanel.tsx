@@ -1,3 +1,4 @@
+import { useConnection } from '../hooks/useConnection';
 import React, { useState, useEffect, useCallback } from 'react';
 import type { Character, Timeline, ChatSession, CreateCustomCharacterRequest, CharacterProfileSummary } from '../types';
 import { CharacterProfileStatus } from '../types';
@@ -99,8 +100,11 @@ const CharacterListPanel: React.FC<CharacterListPanelProps> = ({ timeline }) => 
     setShowProfileYearPicker(character);
   };
 
+  const { requireConnection } = useConnection();
+
   const handleConfirmGenerateProfile = async () => {
     if (!showProfileYearPicker || !profileYearInput) return;
+    if (!(await requireConnection())) return;
     const character = showProfileYearPicker;
     setIsGeneratingProfile(true);
     setError(null);
@@ -113,14 +117,16 @@ const CharacterListPanel: React.FC<CharacterListPanelProps> = ({ timeline }) => 
           : c
       )
     );
-    setShowProfileYearPicker(null);
-
     const response = await generateCharacterProfile(character.id, Number(profileYearInput));
     if (response.data) {
+      setShowProfileYearPicker(null);
       setCharacters((prev) =>
         prev.map((c) => (c.id === character.id ? response.data!.character : c))
       );
+    } else if (response.error?.code === 'not_connected') {
+      setCharacters((prev) => prev.map((c) => (c.id === character.id ? character : c)));
     } else {
+      setShowProfileYearPicker(null);
       // Revert on failure
       setCharacters((prev) =>
         prev.map((c) =>

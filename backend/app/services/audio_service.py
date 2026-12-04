@@ -27,7 +27,7 @@ from app.services.connections import resolve_connection
 from app.db_models import AudioScriptDB, AudioFileDB, ScriptTranslationDB
 from app.models import AudioFile, AudioGenerationRequest
 from app.services import script_service
-from app.exceptions import ValidationError, NotFoundError, AIGenerationError
+from app.exceptions import ValidationError, NotFoundError, AIGenerationError, NotConnectedError
 from app.paths import AUDIO_DIR, from_stored_path, to_stored_path
 
 logger = logging.getLogger(__name__)
@@ -139,6 +139,8 @@ async def generate_audio_from_script(
             voice_config=voice_config,
             voice_count=voice_count
         )
+    except NotConnectedError:
+        raise
     except Exception as e:
         logger.error(f"TTS generation failed: {e}", exc_info=True)
         raise AIGenerationError(
@@ -277,10 +279,7 @@ async def _generate_tts_audio(
     """
     api_key = resolve_connection("google").api_key
     if not api_key:
-        raise ValidationError(
-            "Google connection is not configured",
-            details={"provider": "google"}
-        )
+        raise NotConnectedError("Google connection is not configured.", "google")
 
     client = genai.Client(api_key=api_key)
 

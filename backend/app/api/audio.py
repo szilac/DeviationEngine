@@ -35,6 +35,7 @@ from app.models import (
 from app.db_models import GenerationDB, ScriptTranslationDB
 from app.services import preset_service, script_service, audio_service
 from app.exceptions import (
+    NotConnectedError,
     AIGenerationError,
     ValidationError,
     NotFoundError,
@@ -250,6 +251,9 @@ async def generate_script_endpoint(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=e.message
         )
+    except NotConnectedError:
+        await db.rollback()
+        raise
     except Exception as e:
         logger.error(f"Error generating script: {e}", exc_info=True)
         await db.rollback()
@@ -478,6 +482,9 @@ async def translate_script_endpoint(
         logger.warning(f"Script not found: {script_id}")
         await db.rollback()
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    except NotConnectedError:
+        await db.rollback()
+        raise
     except TranslationNotConfiguredError as e:
         logger.warning(f"Translation service not configured: {e}")
         await db.rollback()
@@ -655,6 +662,9 @@ async def generate_audio_endpoint(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=e.message
         )
+    except NotConnectedError:
+        await db.rollback()
+        raise
     except Exception as e:
         logger.error(f"Error generating audio: {e}", exc_info=True)
         await db.rollback()

@@ -4,12 +4,19 @@ import asyncio
 import os
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from urllib.parse import quote, quote_plus
 
+import httpx
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db_models import ProviderConnectionDB
-from app.models import ConnectionResponse, ConnectionSource, ConnectionUpdate, ConnectionUpdateResponse
+from app.db_models import ConnectionCheckDB, EnabledModelDB, LLMConfigDB, ProviderConnectionDB
+from app.models import (
+    ConnectionResponse, ConnectionSource, ConnectionStatusResponse, ConnectionTestResponse, ConnectionUpdate,
+    ConnectionUpdateResponse, GlobalConnectionModel, ProviderConnectionStatus,
+)
+
+from app.services.provider_catalog import fetch_models
 
 # Fields supported by each provider, mapped to their environment fallbacks.
 PROVIDER_ENV = {
@@ -38,6 +45,7 @@ class _SavedConnection:
 
 _saved: dict[str, _SavedConnection] = {}
 _write_lock = asyncio.Lock()
+_connection_revisions = dict.fromkeys(PROVIDER_ENV, 0)
 
 
 def _nonempty(value: str | None) -> str | None:
@@ -97,6 +105,122 @@ async def load_connections(db: AsyncSession) -> None:
         _saved = {row.provider: saved for row in rows if (saved := _snapshot(row)) is not None}
 
 
+async def get_connection_status(db: AsyncSession) -> ConnectionStatusResponse:
+    async with _write_lock:
+        checks = {row.provider: row for row in await db.scalars(select(ConnectionCheckDB))}
+        providers = {}
+        for provider in PROVIDER_ENV:
+            source = resolve_connection(provider).source
+            check = checks.get(provider) if source != "none" else None
+            if check is None:
+                providers[provider] = ProviderConnectionStatus(
+                    source=source, state="none" if source == "none" else "saved",
+                )
+            else:
+                providers[provider] = ProviderConnectionStatus(
+                    source=source,
+                    state="connected" if check.ok else "failed",
+                    checked_at=check.checked_at.replace(tzinfo=timezone.utc),
+                    error=check.error,
+                )
+
+        config = await db.get(LLMConfigDB, 1)
+        provider = config.provider if config else None
+        model = config.model_name if config else None
+        ready = bool(
+            provider in providers and model and providers[provider].state == "connected"
+            and await db.get(EnabledModelDB, (provider, model)) is not None
+        )
+        return ConnectionStatusResponse(
+            providers=providers, ready=ready,
+            global_model=GlobalConnectionModel(provider=provider, model=model),
+        )
+
+
+def deepl_tier(api_key: str) -> str:
+    return "free" if api_key.endswith(":fx") else "pro"
+
+
+async def _probe_connection(
+    provider: str, connection: Connection, client: httpx.AsyncClient
+) -> int | None:
+    if provider == "openrouter":
+        response = await client.get(
+            "https://openrouter.ai/api/v1/key",
+            headers={"Authorization": f"Bearer {connection.api_key}"},
+        )
+        response.raise_for_status()
+    elif provider == "deepl":
+        host = "api-free.deepl.com" if deepl_tier(connection.api_key) == "free" else "api.deepl.com"
+        response = await client.get(
+            f"https://{host}/v2/usage",
+            headers={"Authorization": f"DeepL-Auth-Key {connection.api_key}"},
+        )
+        response.raise_for_status()
+        usage = response.json()
+        return int(usage["character_limit"]) - int(usage["character_count"])
+    else:
+        await fetch_models(client, provider, connection)
+    return None
+
+
+def _provider_http_error(response: httpx.Response, api_key: str | None) -> str:
+    summary = f"Provider returned HTTP {response.status_code}"
+    try:
+        payload = response.json()
+    except ValueError:
+        return summary
+    if not isinstance(payload, dict):
+        return summary
+
+    error = payload.get("error")
+    message = error.get("message") if isinstance(error, dict) else payload.get("message")
+    if not isinstance(message, str):
+        return summary
+    if api_key:
+        for secret in {api_key, quote(api_key, safe=""), quote_plus(api_key)}:
+            message = message.replace(secret, "[redacted]")
+
+    message = " ".join(message.split())[:300]
+    return f"{summary} ({message})" if message else summary
+
+
+async def test_connection(
+    db: AsyncSession, provider: str, client: httpx.AsyncClient
+) -> ConnectionTestResponse:
+    async with _write_lock:
+        connection = resolve_connection(provider)
+        revision = _connection_revisions[provider]
+
+    error = None
+    quota = None
+    if connection.source == "none":
+        error = "Save a connection before testing it."
+    else:
+        try:
+            quota = await _probe_connection(provider, connection, client)
+        except httpx.HTTPStatusError as exc:
+            error = _provider_http_error(exc.response, connection.api_key)
+        except httpx.TimeoutException:
+            error = "Provider request timed out"
+        except (httpx.RequestError, httpx.InvalidURL):
+            error = "Could not reach the provider"
+        except (ValueError, KeyError, TypeError, AttributeError):
+            error = "Invalid provider response"
+
+    async with _write_lock:
+        checked_at = datetime.now(timezone.utc)
+        if revision != _connection_revisions[provider] or connection != resolve_connection(provider):
+            return ConnectionTestResponse(
+                ok=False, checked_at=checked_at, error="Connection changed during the test",
+            )
+        await db.merge(ConnectionCheckDB(
+            provider=provider, checked_at=checked_at, ok=error is None, error=error,
+        ))
+        await db.commit()
+        return ConnectionTestResponse(ok=error is None, checked_at=checked_at, error=error, quota=quota)
+
+
 async def save_connection(
     db: AsyncSession, provider: str, request: ConnectionUpdate
 ) -> ConnectionUpdateResponse:
@@ -120,7 +244,9 @@ async def save_connection(
         elif existing is not None:
             await db.delete(row)
 
+        await db.execute(delete(ConnectionCheckDB).where(ConnectionCheckDB.provider == provider))
         await db.commit()
+        _connection_revisions[provider] += 1
         if saved is None:
             _saved.pop(provider, None)
         else:
@@ -133,11 +259,14 @@ async def save_connection(
 
 async def clear_connections(db: AsyncSession, provider: str | None = None) -> list[str]:
     async with _write_lock:
-        statement = delete(ProviderConnectionDB)
-        if provider is not None:
-            statement = statement.where(ProviderConnectionDB.provider == provider)
-        await db.execute(statement)
+        for table in (ProviderConnectionDB, ConnectionCheckDB):
+            statement = delete(table)
+            if provider is not None:
+                statement = statement.where(table.provider == provider)
+            await db.execute(statement)
         await db.commit()
+        for cleared_provider in (PROVIDER_ENV if provider is None else (provider,)):
+            _connection_revisions[cleared_provider] += 1
 
         if provider is None:
             _saved.clear()

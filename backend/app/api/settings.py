@@ -30,6 +30,8 @@ from app.models import (
     DebugSettings,
     DebugSettingsUpdate,
     ConnectionResponse,
+    ConnectionStatusResponse,
+    ConnectionTestResponse,
     ConnectionUpdate,
     ConnectionUpdateResponse,
     ConnectionsClearedResponse,
@@ -46,6 +48,11 @@ router = APIRouter(prefix="/api", tags=["settings"], route_class=SecretSettingsR
 @router.get("/connections", response_model=dict[str, ConnectionResponse])
 async def get_connections():
     return {provider: connections.connection_response(provider) for provider in connections.PROVIDER_ENV}
+
+
+@router.get("/connections/status", response_model=ConnectionStatusResponse)
+async def get_connection_status(db: AsyncSession = Depends(get_db)):
+    return await connections.get_connection_status(db)
 
 
 @router.put(
@@ -157,11 +164,22 @@ async def catalog_client():
         yield client
 
 
+@router.post(
+    "/connections/{provider}/test", response_model=ConnectionTestResponse, response_model_exclude_none=True,
+)
+async def test_provider_connection(
+    provider: str, db: AsyncSession = Depends(get_db), client: httpx.AsyncClient = Depends(catalog_client)
+):
+    _check_connection_provider(provider)
+    return await connections.test_connection(db, provider, client)
+
+
 @router.post("/models/refresh", response_model=dict[LLMProvider, ModelRefreshResponse])
 async def refresh_models(
-    db: AsyncSession = Depends(get_db), client: httpx.AsyncClient = Depends(catalog_client)
+    provider: LLMProvider | None = None,
+    db: AsyncSession = Depends(get_db), client: httpx.AsyncClient = Depends(catalog_client),
 ):
-    return await model_catalog.refresh_models(db, client)
+    return await model_catalog.refresh_models(db, client, provider)
 
 
 @router.get("/models/enabled", response_model=dict[LLMProvider, list[EnabledModelResponse]])

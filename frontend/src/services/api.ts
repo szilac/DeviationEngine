@@ -19,6 +19,8 @@ import type {
   LLMConfig,
   LLMConfigRequest,
   ConnectionProvider,
+  ConnectionStatus,
+  ConnectionTest,
   ConnectionUpdate,
   ConnectionsCleared,
   ProviderConnection,
@@ -78,6 +80,20 @@ const apiClient: AxiosInstance = axios.create({
     'Content-Type': 'application/json',
   },
 });
+
+export const CONNECTIONS_CHANGED = 'connections-changed';
+export const CONNECTION_REQUIRED = 'connection-required';
+
+export function observeConnectionErrors(client: AxiosInstance) {
+  client.interceptors.response.use(undefined, (error: unknown) => {
+    if (axios.isAxiosError<ErrorResponse>(error) && error.response?.data?.code === 'not_connected') {
+      window.dispatchEvent(new CustomEvent(CONNECTION_REQUIRED, { detail: error.response.data.provider }));
+    }
+    return Promise.reject(error);
+  });
+}
+
+observeConnectionErrors(apiClient);
 
 /**
  * Transform axios errors into our standard ErrorResponse format.
@@ -365,6 +381,7 @@ export async function updateLLMConfig(
 ): Promise<ApiResponse<LLMConfig>> {
   try {
     const response = await apiClient.put<LLMConfig>('/api/llm-config', config);
+    window.dispatchEvent(new Event(CONNECTIONS_CHANGED));
 
     return {
       data: response.data,
@@ -374,6 +391,30 @@ export async function updateLLMConfig(
     const errorResponse = handleApiError(error);
     return {
       error: errorResponse,
+      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
+    };
+  }
+}
+
+export async function getConnectionStatus(): Promise<ApiResponse<ConnectionStatus>> {
+  try {
+    const response = await apiClient.get<ConnectionStatus>('/api/connections/status', { timeout: 10000 });
+    return { data: response.data, status: response.status };
+  } catch (error) {
+    return {
+      error: handleApiError(error),
+      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
+    };
+  }
+}
+
+export async function testConnection(provider: ConnectionProvider): Promise<ApiResponse<ConnectionTest>> {
+  try {
+    const response = await apiClient.post<ConnectionTest>(`/api/connections/${provider}/test`);
+    return { data: response.data, status: response.status };
+  } catch (error) {
+    return {
+      error: handleApiError(error),
       status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
     };
   }
@@ -397,6 +438,7 @@ export async function updateConnection(
 ): Promise<ApiResponse<ProviderConnection>> {
   try {
     const response = await apiClient.put<ProviderConnection>(`/api/connections/${provider}`, connection);
+    window.dispatchEvent(new Event(CONNECTIONS_CHANGED));
     return { data: response.data, status: response.status };
   } catch (error) {
     return {
@@ -409,6 +451,7 @@ export async function updateConnection(
 export async function clearSavedConnections(): Promise<ApiResponse<ConnectionsCleared>> {
   try {
     const response = await apiClient.delete<ConnectionsCleared>('/api/connections');
+    window.dispatchEvent(new Event(CONNECTIONS_CHANGED));
     return { data: response.data, status: response.status };
   } catch (error) {
     return {
@@ -440,9 +483,9 @@ export async function getEnabledModels(): Promise<ApiResponse<EnabledModels>> {
   }
 }
 
-export async function refreshModels(): Promise<ApiResponse<ModelRefresh>> {
+export async function refreshModels(provider?: LLMProvider): Promise<ApiResponse<ModelRefresh>> {
   try {
-    const response = await apiClient.post<ModelRefresh>('/api/models/refresh');
+    const response = await apiClient.post<ModelRefresh>('/api/models/refresh', null, { params: { provider } });
     return { data: response.data, status: response.status };
   } catch (error) {
     return {
@@ -458,6 +501,7 @@ export async function replaceEnabledModels(
 ): Promise<ApiResponse<EnabledModel[]>> {
   try {
     const response = await apiClient.put<EnabledModel[]>(`/api/models/enabled/${provider}`, selection);
+    window.dispatchEvent(new Event(CONNECTIONS_CHANGED));
     return { data: response.data, status: response.status };
   } catch (error) {
     return {
