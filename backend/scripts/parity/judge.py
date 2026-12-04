@@ -126,9 +126,10 @@ async def judge_case(model, case: str, mode: str, ref: dict, cand: dict) -> dict
         return out
 
     prompt = render_prompt(
-        "parity_judge/user.jinja2", premise=CASES[case], key_events=ref["events"] or cand["events"],
-        sections=SECTIONS,
-        runs=[{"label": "X", "generations": x["generations"]}, {"label": "Y", "generations": y["generations"]}],
+        "parity_judge/user.jinja2", premise=CASES[case], sections=SECTIONS,
+        # Each run drafts its own key events, so each is judged against its own approved list.
+        runs=[{"label": "X", "generations": x["generations"], "events": x["events"]},
+              {"label": "Y", "generations": y["generations"], "events": y["events"]}],
     )
     out = (await agent.run(prompt)).output
     scores = {}
