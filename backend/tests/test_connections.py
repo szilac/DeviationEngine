@@ -90,20 +90,6 @@ async def test_model_uses_explicit_connection_key(
 
 
 @pytest.mark.asyncio
-async def test_ollama_uses_explicit_endpoint(db_session, llm_config, monkeypatch):
-    llm_config.provider = "ollama"
-    await db_session.commit()
-    monkeypatch.setenv("OLLAMA_BASE_URL", "http://env-ollama.test/v1")
-    await connections.save_connection(
-        db_session, "ollama", ConnectionUpdate(base_url="http://saved-ollama.test/v1")
-    )
-
-    model = await llm_service.resolve_model(db_session)
-    assert model.client.api_key == "ollama"
-    assert str(model.client.base_url).rstrip("/") == "http://saved-ollama.test/v1"
-
-
-@pytest.mark.asyncio
 async def test_embedding_client_is_reused_and_rebuilt_on_key_change(db_session, monkeypatch):
     monkeypatch.setenv("VECTOR_STORE_ENABLED", "false")
     monkeypatch.setenv("GEMINI_API_KEY", "environment-key")

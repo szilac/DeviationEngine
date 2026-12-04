@@ -12,13 +12,13 @@ import AgentLLMConfigManager from '../components/AgentLLMConfigManager';
 import TranslationConfigManager from '../components/TranslationConfigManager';
 import DebugSettingsManager from '../components/DebugSettingsManager';
 import {
-  getAvailableModels,
+  getEnabledModels,
   getAllLLMConfigs,
   setAgentLLMConfig,
   deleteAgentLLMConfig,
 } from '../services/api';
 import type {
-  AvailableModels,
+  EnabledModels,
   AllLLMConfigs,
   AgentType,
   AgentLLMConfigRequest,
@@ -46,7 +46,7 @@ type AdvancedSectionId = (typeof ADVANCED_SECTIONS)[number]['id'];
 
 export default function AdvancedSettingsPage() {
   const [allLLMConfigs, setAllLLMConfigs] = useState<AllLLMConfigs | null>(null);
-  const [availableModels, setAvailableModels] = useState<AvailableModels | null>(null);
+  const [enabledModels, setEnabledModels] = useState<EnabledModels | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [agentError, setAgentError] = useState<string | null>(null);
@@ -62,15 +62,17 @@ export default function AdvancedSettingsPage() {
       try {
         const [allConfigsResponse, modelsResponse] = await Promise.all([
           getAllLLMConfigs(),
-          getAvailableModels(),
+          getEnabledModels(),
         ]);
         if (allConfigsResponse.error) {
           setAgentError(allConfigsResponse.error.message);
         } else if (allConfigsResponse.data) {
           setAllLLMConfigs(allConfigsResponse.data);
         }
-        if (modelsResponse.data) {
-          setAvailableModels(modelsResponse.data);
+        if (modelsResponse.error) {
+          setAgentError(modelsResponse.error.message);
+        } else if (modelsResponse.data) {
+          setEnabledModels(modelsResponse.data);
         }
       } catch {
         setAgentError('Failed to load settings. Please try again.');
@@ -187,7 +189,7 @@ export default function AdvancedSettingsPage() {
                         {section.id === 'agents' && (
                           <AgentLLMConfigManager
                             allConfigs={allLLMConfigs}
-                            availableModels={availableModels}
+                            enabledModels={enabledModels}
                             onSaveAgentConfig={handleSaveAgentConfig}
                             onDeleteAgentConfig={handleDeleteAgentConfig}
                             isLoading={isSaving}

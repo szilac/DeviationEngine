@@ -22,11 +22,11 @@ async def test_empty_database_gets_schema_and_version(tmp_path):
         await database._check_schema(conn)
     await engine.dispose()
     assert tables == len(database.Base.metadata.tables)
-    assert version == database.SCHEMA_VERSION == 2
+    assert version == database.SCHEMA_VERSION == 3
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("version", [0, 1, database.SCHEMA_VERSION + 1])
+@pytest.mark.parametrize("version", [0, 1, 2, database.SCHEMA_VERSION + 1])
 async def test_other_version_is_refused_and_left_untouched(tmp_path, version):
     engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path}/old.db")
     async with engine.begin() as conn:
@@ -43,18 +43,23 @@ async def test_other_version_is_refused_and_left_untouched(tmp_path, version):
 
 
 @pytest.mark.asyncio
-async def test_initialization_seeds_model_defaults_without_saving_environment_credentials(
+async def test_fresh_profile_starts_without_a_global_model_or_saved_environment_credentials(
     tmp_path, monkeypatch
 ):
+    from httpx import ASGITransport, AsyncClient
     from sqlalchemy import select
     from sqlalchemy.ext.asyncio import async_sessionmaker
 
-    from app.db_models import LLMConfigDB, ProviderConnectionDB, TranslationConfigDB
+    from app import main
+    from app.db_models import ProviderConnectionDB, TranslationConfigDB
+    from app.exceptions import ConfigurationError
+    from app.services.llm_service import resolve_model
 
     engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path}/settings.db")
     session_factory = async_sessionmaker(engine, expire_on_commit=False)
     monkeypatch.setattr(database, "engine", engine)
     monkeypatch.setattr(database, "AsyncSessionLocal", session_factory)
+    monkeypatch.setattr(main, "AsyncSessionLocal", session_factory)
     monkeypatch.setenv("DEFAULT_LLM_PROVIDER", "openai")
     monkeypatch.setenv("DEFAULT_LLM_MODEL", "ignored-model")
     monkeypatch.setenv("GEMINI_API_KEY", "gemini-env-key")
@@ -63,12 +68,21 @@ async def test_initialization_seeds_model_defaults_without_saving_environment_cr
     monkeypatch.setenv("DEEPL_ENABLED", "true")
 
     try:
-        await database.init_db()
-        async with session_factory() as session:
-            model = await session.get(LLMConfigDB, 1)
-            translation = await session.get(TranslationConfigDB, 1)
-            assert (model.provider, model.model_name) == ("google", "gemini-2.5-flash")
-            assert (translation.api_tier, translation.enabled) == ("pro", 1)
-            assert (await session.scalars(select(ProviderConnectionDB))).all() == []
+        async with main.app.router.lifespan_context(main.app):
+            async with AsyncClient(transport=ASGITransport(app=main.app), base_url="http://test") as client:
+                selection = (await client.get("/api/llm-config")).json()
+                assert (selection["provider"], selection["model_name"]) == (None, None)
+                library = await client.get("/library")
+                assert library.status_code == 200
+                assert library.headers["content-type"].startswith("text/html")
+                timelines = await client.get("/api/timelines")
+                assert timelines.status_code == 200
+
+            async with session_factory() as session:
+                with pytest.raises(ConfigurationError, match="No model selected — refresh models in Settings and choose one"):
+                    await resolve_model(session)
+                translation = await session.get(TranslationConfigDB, 1)
+                assert (translation.api_tier, translation.enabled) == ("pro", 1)
+                assert (await session.scalars(select(ProviderConnectionDB))).all() == []
     finally:
         await engine.dispose()

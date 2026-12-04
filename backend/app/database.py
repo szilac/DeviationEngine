@@ -81,7 +81,7 @@ async def get_db() -> AsyncSession:
 
 # Bump with every schema change. A database recording any other version is refused at
 # startup: there are no migrations (pre-rework databases are version 0).
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 class SchemaVersionError(RuntimeError):
@@ -123,7 +123,7 @@ async def init_db():
 
     logger.debug("Database initialized with foreign key enforcement enabled")
 
-    # Seed default LLM configuration if not exists
+    # Create an empty LLM configuration if it does not exist
     await _seed_llm_config()
 
     # Seed default translation configuration if not exists
@@ -139,7 +139,7 @@ async def init_db():
 
 
 async def _seed_llm_config():
-    """Create the singleton LLM config with the application defaults."""
+    """Create the singleton LLM config without a model selection."""
     # Import here to avoid circular imports
     from app.db_models import LLMConfigDB
     from datetime import datetime, timezone
@@ -153,8 +153,6 @@ async def _seed_llm_config():
             if existing_config is None:
                 default_config = LLMConfigDB(
                     id=1,
-                    provider="google",
-                    model_name="gemini-2.5-flash",
                     created_at=datetime.now(timezone.utc),
                     updated_at=datetime.now(timezone.utc)
                 )
@@ -162,9 +160,7 @@ async def _seed_llm_config():
                 session.add(default_config)
                 await session.commit()
 
-                logger.info(
-                    "Seeded default LLM config: provider=google, model=gemini-2.5-flash"
-                )
+                logger.info("Initialized LLM config without a model selection")
             else:
                 logger.debug("LLM config already exists, skipping seed")
 

@@ -138,12 +138,19 @@ Configuration → Translation**. Settings shows the source as **Saved**, **From 
 
 A saved value takes precedence over its environment fallback. Set API keys in `backend/.env`
 with `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`,
-`CLIPROXY_API_KEY`, or `DEEPL_API_KEY`. Local endpoints fall back to `CLIPROXY_BASE_URL` or
-`OLLAMA_BASE_URL`. CLIProxy uses `http://localhost:8317/v1` when no URL is configured.
+`CLIPROXY_API_KEY`, or `DEEPL_API_KEY`. CLIProxy reads `CLIPROXY_BASE_URL` and uses
+`http://localhost:8317/v1` if an API key is configured without a URL. To use an
+unauthenticated proxy, save its Base URL or set `CLIPROXY_BASE_URL`.
 
-Agents can still choose their own provider and model in **Advanced Configuration → Per-Agent
-Models**. Each agent uses its selected provider's shared connection. Per-agent keys and endpoints
-have been removed. See the [User Guide](USER_GUIDE.md#14-choosing-models) for model advice.
+After connecting a provider, click **Refresh models** in **Settings → Language Model**.
+Tick the models you want available, choose a provider default, and click **Save enabled models**.
+Use **Add by ID** if a connected provider omits a model you want. Then choose a provider and
+enabled model and click **Save configuration** to set the global model.
+
+In **Advanced Configuration → Per-Agent Models**, agents can choose from the same enabled
+models and use their provider's shared connection. A later refresh marks models that are
+missing and shows which settings use them. To remove an in-use model, change those settings
+first. See the [User Guide](USER_GUIDE.md#14-choosing-models) for model advice.
 
 In the Advanced Configuration data section, **Clear saved connections** removes saved keys and URLs
 and lists active environment fallbacks. **Reset creative work** deletes generated work and keeps
@@ -173,8 +180,9 @@ More: [help.router-for.me](https://help.router-for.me/).
    `-claude-login`, `-codex-login`).
 4. **Run** `./cli-proxy-api` and keep it running while you use the app.
 5. **In the app:** Settings → Advanced Configuration → **§ V. Integrations** → enable
-   **CLIProxy**; then Settings → **§ I. Language Model** → **CLIProxy (Subscription)** → pick a
-   model and save.
+   **CLIProxy**. In **§ I. Language Model → Provider connections**, save the proxy's Base URL
+   and its key if required. Click **Refresh models**, enable the models you want, then choose
+   **CLIProxy (Subscription)** and an enabled model and save the configuration.
 
 To check which models your proxy serves: `curl http://localhost:8317/v1/models`. A different
 proxy URL can be saved on the CLIProxy connection or set with `CLIPROXY_BASE_URL` in `backend/.env`.

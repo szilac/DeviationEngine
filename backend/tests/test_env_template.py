@@ -14,8 +14,6 @@ TEMPLATE = BACKEND / ".env.example"
 
 # Read by the code today but deliberately left out of the template.
 NOT_IN_TEMPLATE = {
-    # Read today, removed by item 7 (Ollama support goes).
-    "OLLAMA_BASE_URL",
     # Read only by the unused app/core/ package, deleted by item 20.
     "API_HOST",
     "API_PORT",

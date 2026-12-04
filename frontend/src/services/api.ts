@@ -23,7 +23,11 @@ import type {
   ConnectionsCleared,
   ProviderConnection,
   ProviderConnections,
-  AvailableModels,
+  EnabledModels,
+  EnabledModel,
+  EnabledModelsRequest,
+  LLMProvider,
+  ModelRefresh,
   Skeleton,
   SkeletonGenerationRequest,
   SkeletonEventsUpdateRequest,
@@ -415,13 +419,13 @@ export async function clearSavedConnections(): Promise<ApiResponse<ConnectionsCl
 }
 
 /**
- * Get available models for each provider.
+ * Get enabled models for each provider.
  *
- * @returns Promise resolving to lists of available models or error
+ * @returns Promise resolving to lists of enabled models or error
  */
-export async function getAvailableModels(): Promise<ApiResponse<AvailableModels>> {
+export async function getEnabledModels(): Promise<ApiResponse<EnabledModels>> {
   try {
-    const response = await apiClient.get<AvailableModels>('/api/llm-models');
+    const response = await apiClient.get<EnabledModels>('/api/models/enabled');
 
     return {
       data: response.data,
@@ -431,6 +435,33 @@ export async function getAvailableModels(): Promise<ApiResponse<AvailableModels>
     const errorResponse = handleApiError(error);
     return {
       error: errorResponse,
+      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
+    };
+  }
+}
+
+export async function refreshModels(): Promise<ApiResponse<ModelRefresh>> {
+  try {
+    const response = await apiClient.post<ModelRefresh>('/api/models/refresh');
+    return { data: response.data, status: response.status };
+  } catch (error) {
+    return {
+      error: handleApiError(error),
+      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
+    };
+  }
+}
+
+export async function replaceEnabledModels(
+  provider: LLMProvider,
+  selection: EnabledModelsRequest,
+): Promise<ApiResponse<EnabledModel[]>> {
+  try {
+    const response = await apiClient.put<EnabledModel[]>(`/api/models/enabled/${provider}`, selection);
+    return { data: response.data, status: response.status };
+  } catch (error) {
+    return {
+      error: handleApiError(error),
       status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
     };
   }
@@ -1908,7 +1939,7 @@ export const api = {
   // LLM Configuration API functions
   getLLMConfig,
   updateLLMConfig,
-  getAvailableModels,
+  getEnabledModels,
   // Per-Agent LLM Configuration API functions
   getAllLLMConfigs,
   getAgentLLMConfig,

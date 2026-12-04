@@ -9,7 +9,7 @@ import type {
   AgentType,
   AgentLLMConfigRequest,
   AllLLMConfigs,
-  AvailableModels,
+  EnabledModels,
   LLMProvider,
 } from '../types';
 import { AgentConfigUtils, AgentType as AgentTypeEnum } from '../types';
@@ -17,7 +17,7 @@ import { useCLIProxyEnabled } from '../hooks/useCLIProxyEnabled';
 
 interface AgentLLMConfigManagerProps {
   allConfigs: AllLLMConfigs | null;
-  availableModels: AvailableModels | null;
+  enabledModels: EnabledModels | null;
   onSaveAgentConfig: (agentType: AgentType, config: AgentLLMConfigRequest) => Promise<boolean>;
   onDeleteAgentConfig: (agentType: AgentType) => Promise<void>;
   isLoading: boolean;
@@ -47,7 +47,7 @@ const ChevronIcon = ({ open }: { open: boolean }) => (
 
 export default function AgentLLMConfigManager({
   allConfigs,
-  availableModels,
+  enabledModels,
   onSaveAgentConfig,
   onDeleteAgentConfig,
   isLoading,
@@ -92,8 +92,8 @@ export default function AgentLLMConfigManager({
         });
       } else {
         setFormState({
-          provider: allConfigs.global_config.provider,
-          modelName: allConfigs.global_config.model_name,
+          provider: allConfigs.global_config.provider ?? 'google',
+          modelName: allConfigs.global_config.model_name ?? '',
           maxTokens: '',
           temperature: '',
           enabled: true,
@@ -101,15 +101,6 @@ export default function AgentLLMConfigManager({
       }
     }
   }, [editingAgent, allConfigs]);
-
-  useEffect(() => {
-    if (availableModels && formState.provider) {
-      const models = availableModels[formState.provider];
-      if (models && models.length > 0 && !models.includes(formState.modelName)) {
-        setFormState((prev) => ({ ...prev, modelName: models[0] }));
-      }
-    }
-  }, [formState.provider, availableModels]);
 
   const handleSave = async (agentType: AgentType) => {
     setSaveSuccess(null);
@@ -142,7 +133,7 @@ export default function AgentLLMConfigManager({
     setEditingAgent(null);
   };
 
-  const currentModels = availableModels?.[formState.provider] || [];
+  const currentModels = enabledModels?.[formState.provider] || [];
   const hasOverride = (agentType: AgentType) =>
     allConfigs?.agents_with_overrides.includes(agentType) || false;
 
@@ -213,7 +204,6 @@ export default function AgentLLMConfigManager({
                         <dd className="font-mono text-xs text-ink">
                           {effectiveConfig?.provider === 'google' && 'Google Gemini'}
                           {effectiveConfig?.provider === 'openrouter' && 'OpenRouter'}
-                          {effectiveConfig?.provider === 'ollama' && 'Ollama (Local)'}
                           {effectiveConfig?.provider === 'anthropic' && 'Anthropic Claude'}
                           {effectiveConfig?.provider === 'openai' && 'OpenAI (ChatGPT)'}
                           {effectiveConfig?.provider === 'cliproxy' && 'CLIProxy (Subscription)'}
@@ -221,15 +211,15 @@ export default function AgentLLMConfigManager({
                       </div>
                       <div className="flex justify-between items-baseline">
                         <dt className="font-caption text-xs text-dim tracking-wide uppercase">Model</dt>
-                        <dd className="font-mono text-xs text-ink">{effectiveConfig?.model_name}</dd>
+                        <dd className="font-mono text-xs text-ink">{effectiveConfig?.model_name ?? 'No model selected'}</dd>
                       </div>
-                      {config?.max_tokens && (
+                      {config?.enabled && config.max_tokens && (
                         <div className="flex justify-between items-baseline">
                           <dt className="font-caption text-xs text-dim tracking-wide uppercase">Max Tokens</dt>
                           <dd className="font-mono text-xs text-ink">{config.max_tokens}</dd>
                         </div>
                       )}
-                      {config?.temperature && (
+                      {config?.enabled && config.temperature && (
                         <div className="flex justify-between items-baseline">
                           <dt className="font-caption text-xs text-dim tracking-wide uppercase">Temperature</dt>
                           <dd className="font-mono text-xs text-ink">{config.temperature}</dd>
@@ -251,9 +241,9 @@ export default function AgentLLMConfigManager({
                                    font-mono text-xs tracking-widest uppercase px-4 py-2
                                    transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                       >
-                        {hasOverride(agentType) ? 'EDIT' : 'SET CUSTOM'}
+                        {config ? 'EDIT' : 'SET CUSTOM'}
                       </button>
-                      {hasOverride(agentType) && (
+                      {config && (
                         <button
                           onClick={() => handleDelete(agentType)}
                           disabled={isLoading}
@@ -277,7 +267,10 @@ export default function AgentLLMConfigManager({
                       <div className="relative">
                         <select
                           value={formState.provider}
-                          onChange={(e) => setFormState((prev) => ({ ...prev, provider: e.target.value as LLMProvider }))}
+                          onChange={(e) => {
+                            const provider = e.target.value as LLMProvider;
+                            setFormState((prev) => ({ ...prev, provider, modelName: '' }));
+                          }}
                           className={bottomSelect}
                           disabled={isLoading}
                         >
@@ -285,7 +278,7 @@ export default function AgentLLMConfigManager({
                           <option value="openrouter" style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>OpenRouter</option>
                           <option value="anthropic" style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>Anthropic Claude</option>
                           <option value="openai" style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>OpenAI (ChatGPT)</option>
-                          {clipProxyEnabled && (
+                          {(clipProxyEnabled || Boolean(enabledModels?.cliproxy.length) || formState.provider === 'cliproxy') && (
                             <option value="cliproxy" style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>CLIProxy (Subscription)</option>
                           )}
                         </select>
@@ -307,8 +300,11 @@ export default function AgentLLMConfigManager({
                           className={bottomSelect}
                           disabled={isLoading || currentModels.length === 0}
                         >
+                          <option value="" disabled>Choose an enabled model</option>
                           {currentModels.map((model) => (
-                            <option key={model} value={model} style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>{model}</option>
+                            <option key={model.model_id} value={model.model_id} style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>
+                              {model.model_id}{model.retired_at ? ' (retired)' : ''}
+                            </option>
                           ))}
                         </select>
                         <span className="absolute right-0 top-1/2 -translate-y-1/2 text-dim pointer-events-none">

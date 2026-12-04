@@ -10,6 +10,7 @@ import logging
 from collections import deque
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -140,13 +141,11 @@ def _extract_model_info(model) -> tuple[Optional[str], Optional[str]]:
     if "Google" in type(model).__name__ or "Gemini" in type(model).__name__:
         provider = "google"
     elif "OpenAI" in type(model).__name__:
-        # model.provider is a pydantic-ai Provider object (openai/openrouter); the
-        # plain "openai" provider also backs ollama and cliproxy, so tell them apart by URL
-        provider_obj = getattr(model, "provider", None)
-        provider = getattr(provider_obj, "name", None) or "openai"
-        base_url = str(getattr(provider_obj, "base_url", "") or "")
-        if provider == "openai" and "api.openai.com" not in base_url:
-            provider = "ollama" if "11434" in base_url else "cliproxy"
+        # Both direct OpenAI and CLIProxy use the OpenAI chat model.
+        provider = model.system
+        base_url = model.base_url
+        if provider == "openai" and urlsplit(base_url).hostname != "api.openai.com":
+            provider = "cliproxy"
     elif "Anthropic" in type(model).__name__:
         provider = "anthropic"
     else:

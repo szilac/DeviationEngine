@@ -22,6 +22,7 @@ from sqlalchemy import (
     Index,
     JSON,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.orm import relationship, backref
 from datetime import datetime, timezone
@@ -671,7 +672,7 @@ class ProviderConnectionDB(Base):
 
     __table_args__ = (
         CheckConstraint(
-            "provider IN ('google', 'openrouter', 'anthropic', 'openai', 'cliproxy', 'deepl', 'ollama')",
+            "provider IN ('google', 'openrouter', 'anthropic', 'openai', 'cliproxy', 'deepl')",
             name="valid_connection_provider",
         ),
     )
@@ -697,8 +698,8 @@ class LLMConfigDB(Base):
     id = Column(Integer, primary_key=True)
 
     # Provider configuration
-    provider = Column(String(50), nullable=False)
-    model_name = Column(String(100), nullable=False)
+    provider = Column(String(50), nullable=True)
+    model_name = Column(String(100), nullable=True)
 
     # Metadata
     created_at = Column(
@@ -715,13 +716,35 @@ class LLMConfigDB(Base):
     __table_args__ = (
         CheckConstraint("id = 1", name="singleton_constraint"),
         CheckConstraint(
-            "provider IN ('google', 'openrouter', 'ollama', 'anthropic', 'openai', 'cliproxy')",
+            "provider IN ('google', 'openrouter', 'anthropic', 'openai', 'cliproxy')",
             name="valid_provider",
         ),
     )
 
     def __repr__(self) -> str:
         return f"<LLMConfig provider={self.provider} model={self.model_name}>"
+
+
+class EnabledModelDB(Base):
+    """A model the user enabled for a provider."""
+
+    __tablename__ = "enabled_models"
+
+    provider = Column(String(50), primary_key=True)
+    model_id = Column(String(100), primary_key=True)
+    is_default = Column(Boolean, nullable=False, default=False)
+    source = Column(String(7), nullable=False)
+    last_seen_at = Column(DateTime)
+    retired_at = Column(DateTime)
+
+    __table_args__ = (
+        CheckConstraint(
+            "provider IN ('google', 'openrouter', 'anthropic', 'openai', 'cliproxy')",
+            name="valid_model_provider",
+        ),
+        CheckConstraint("source IN ('fetched', 'manual')", name="valid_model_source"),
+        Index("one_default_per_provider", "provider", unique=True, sqlite_where=text("is_default = 1")),
+    )
 
 
 class AgentLLMConfigDB(Base):
@@ -779,7 +802,7 @@ class AgentLLMConfigDB(Base):
             name="valid_agent_type",
         ),
         CheckConstraint(
-            "provider IN ('google', 'openrouter', 'ollama', 'anthropic', 'openai', 'cliproxy')",
+            "provider IN ('google', 'openrouter', 'anthropic', 'openai', 'cliproxy')",
             name="valid_agent_provider",
         ),
         CheckConstraint("enabled IN (0, 1)", name="valid_enabled"),

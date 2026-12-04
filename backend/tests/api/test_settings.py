@@ -4,7 +4,6 @@ Tests for settings and LLM configuration API endpoints.
 Tests:
 - GET /api/llm-config - Get current LLM configuration
 - PUT /api/llm-config - Update LLM configuration
-- GET /api/llm-models - Get available LLM models
 - GET /api/llm/agents - Get all LLM configurations
 - POST /api/llm/agents/{agent_type} - Set agent-specific config
 - DELETE /api/llm/agents/{agent_type} - Delete agent-specific config
@@ -14,10 +13,13 @@ Tests:
 import pytest
 from fastapi.testclient import TestClient
 
-from app.services.llm_service import AVAILABLE_MODELS
+GOOGLE_MODEL = "gemini-pro"
 
-# Read from the live list so hand edits to AVAILABLE_MODELS don't break these tests
-GOOGLE_MODEL = AVAILABLE_MODELS["google"][0]
+
+@pytest.fixture(autouse=True)
+def enable_test_model(test_client):
+    response = test_client.post("/api/models/enabled/google", json={"model_id": GOOGLE_MODEL})
+    assert response.status_code == 200
 
 
 # ============================================================================
@@ -40,14 +42,10 @@ def test_get_llm_config_response_structure(test_client: TestClient, llm_config):
     assert set(response.json()) == {"provider", "model_name", "updated_at"}
 
 
-def test_get_llm_config_valid_provider(test_client: TestClient):
-    """Test that LLM config returns valid provider when available."""
+def test_get_llm_config_valid_provider(test_client: TestClient, llm_config):
     response = test_client.get("/api/llm-config")
-
-    # Only check provider if request succeeded
-    if response.status_code == 200:
-        data = response.json()
-        assert data["provider"] in ["google", "openrouter", "ollama", "anthropic", "openai"]
+    assert response.status_code == 200
+    assert response.json()["provider"] == "google"
 
 
 # ============================================================================
@@ -90,52 +88,6 @@ def test_update_llm_config_invalid_provider_400(test_client: TestClient):
     response = test_client.put("/api/llm-config", json=request_data)
     # Should return validation error (422 or 400)
     assert response.status_code in [400, 422]
-
-
-# ============================================================================
-# GET /api/llm-models Tests
-# ============================================================================
-
-
-def test_get_llm_models_returns_200(test_client: TestClient):
-    """Test that get available models endpoint returns 200 OK."""
-    response = test_client.get("/api/llm-models")
-    assert response.status_code in [200, 500]
-
-
-def test_get_llm_models_response_structure(test_client: TestClient):
-    """Test that available models response has correct structure."""
-    response = test_client.get("/api/llm-models")
-    data = response.json()
-
-    # Check required keys for each provider
-    assert "google" in data
-    assert "openrouter" in data
-    assert "ollama" in data
-    assert "anthropic" in data
-    assert "openai" in data
-
-
-def test_get_llm_models_returns_lists(test_client: TestClient):
-    """Test that available models returns lists for each provider."""
-    response = test_client.get("/api/llm-models")
-    data = response.json()
-
-    # Each provider should have a list
-    assert isinstance(data["google"], list)
-    assert isinstance(data["openrouter"], list)
-    assert isinstance(data["ollama"], list)
-    assert isinstance(data["anthropic"], list)
-    assert isinstance(data["openai"], list)
-
-
-def test_get_llm_models_google_has_models(test_client: TestClient):
-    """Test that Google provider has at least one model."""
-    response = test_client.get("/api/llm-models")
-    data = response.json()
-
-    # Google should have models (gemini models)
-    assert len(data["google"]) > 0
 
 
 # ============================================================================

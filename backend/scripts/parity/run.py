@@ -244,6 +244,9 @@ async def run_mode(mode: str, case_names: list, out_root: Path, store: Path, mod
         r = await client.put("/api/connections/cliproxy", json={"base_url": proxy})
         if r.status_code >= 400:
             raise RuntimeError(f"cliproxy connection -> {r.status_code}: {r.text[:500]}")
+        r = await client.post("/api/models/enabled/cliproxy", json={"model_id": model})
+        if not r.is_success:
+            raise RuntimeError(f"enable model -> {r.status_code}: {r.text[:500]}")
         r = await client.put("/api/llm-config", json={"provider": "cliproxy", "model_name": model})
         if r.status_code >= 400:
             raise RuntimeError(f"llm-config -> {r.status_code}: {r.text[:500]}")

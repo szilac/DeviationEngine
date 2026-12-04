@@ -19,7 +19,6 @@ PROVIDER_ENV = {
     "openai": {"api_key": "OPENAI_API_KEY"},
     "cliproxy": {"api_key": "CLIPROXY_API_KEY", "base_url": "CLIPROXY_BASE_URL"},
     "deepl": {"api_key": "DEEPL_API_KEY"},
-    "ollama": {"base_url": "OLLAMA_BASE_URL"},
 }
 
 

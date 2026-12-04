@@ -465,8 +465,14 @@ generating; add style notes such as *"photorealistic 1920s documentary"*.
 
 ## 14. Choosing Models
 
-Every agent can use its own provider and model: Settings → Advanced Configuration → **§ II.
-Per-Agent Models**. Without an override an agent uses the global model from **§ I**.
+In **Settings → § I. Language Model**, configure a provider connection and click **Refresh models**.
+Enable the models you want to use, set a default for each provider, and click **Save enabled models**.
+Use **Add by ID** if the provider list omits a model you need. Then choose an enabled model and
+click **Save configuration**. A fresh profile has no global model until you save one.
+
+Use **Settings → Advanced Configuration → § II. Per-Agent Models** to choose an enabled model for
+an agent. Agents without an override use the global model. If a refresh flags a model as retired,
+review the affected settings and choose replacements yourself.
 
 | Agent | Recommendation |
 |---|---|

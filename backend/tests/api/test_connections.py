@@ -18,7 +18,7 @@ def test_get_connections_reports_environment_and_saved_sources(test_client, monk
 
     response = test_client.get("/api/connections")
     assert response.status_code == 200
-    assert set(response.json()) == {"google", "openrouter", "anthropic", "openai", "cliproxy", "deepl", "ollama"}
+    assert set(response.json()) == {"google", "openrouter", "anthropic", "openai", "cliproxy", "deepl"}
     assert response.json()["google"] == {"source": "env", "base_url": None, "updated_at": None}
     assert response.json()["openai"]["source"] == "none"
     assert "environment-secret" not in response.text
@@ -89,7 +89,7 @@ def test_put_configuration_rejects_legacy_credentials(test_client):
         ("PUT", "/api/llm-config", {"provider": "google", "model_name": "gemini-2.5-flash",
                                   "api_key_google": "obsolete-secret"}),
         ("POST", "/api/llm/agents/historian", {"agent_type": "historian", "provider": "cliproxy",
-                                            "model_name": "gpt-6-luna", "ollama_base_url": "obsolete-secret"}),
+                                            "model_name": "gpt-6-luna", "base_url": "obsolete-secret"}),
         ("PUT", "/api/translation/config", {"api_key": "obsolete-secret", "api_tier": "free"}),
     ]
     for method, path, body in requests:

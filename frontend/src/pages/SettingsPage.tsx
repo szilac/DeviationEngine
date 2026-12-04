@@ -10,17 +10,17 @@ import LLMConfigForm from '../components/LLMConfigForm';
 import {
   getLLMConfig,
   updateLLMConfig,
-  getAvailableModels,
+  getEnabledModels,
 } from '../services/api';
 import type {
   LLMConfig,
   LLMConfigRequest,
-  AvailableModels,
+  EnabledModels,
 } from '../types';
 
 export default function SettingsPage() {
   const [currentConfig, setCurrentConfig] = useState<LLMConfig | null>(null);
-  const [availableModels, setAvailableModels] = useState<AvailableModels | null>(null);
+  const [enabledModels, setEnabledModels] = useState<EnabledModels | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -32,7 +32,7 @@ export default function SettingsPage() {
       try {
         const [configResponse, modelsResponse] = await Promise.all([
           getLLMConfig(),
-          getAvailableModels(),
+          getEnabledModels(),
         ]);
         if (configResponse.error) {
           setError(configResponse.error.message);
@@ -42,7 +42,7 @@ export default function SettingsPage() {
         if (modelsResponse.error) {
           setError(modelsResponse.error.message);
         } else if (modelsResponse.data) {
-          setAvailableModels(modelsResponse.data);
+          setEnabledModels(modelsResponse.data);
         }
       } catch {
         setError('Failed to load settings. Please try again.');
@@ -105,7 +105,12 @@ export default function SettingsPage() {
               <div className="border-t border-border px-6 py-6">
                 <LLMConfigForm
                   currentConfig={currentConfig}
-                  availableModels={availableModels}
+                  enabledModels={enabledModels}
+                  onModelsChange={(provider, models) => setEnabledModels((previous) => ({
+                    google: [], openai: [], anthropic: [], openrouter: [], cliproxy: [],
+                    ...previous,
+                    [provider]: models,
+                  }))}
                   onSave={handleSave}
                   isLoading={isSaving}
                   error={error}
@@ -134,7 +139,7 @@ export default function SettingsPage() {
         )}
 
         {/* Global config summary */}
-        {currentConfig && !isLoading && (
+        {currentConfig?.model_name && !isLoading && (
           <div className="mt-8 border border-border bg-surface">
             <div className="px-6 pt-5 pb-2">
               <div className="rubric-label mb-4">§ Global Configuration Summary</div>
@@ -146,7 +151,6 @@ export default function SettingsPage() {
                 <dd className="font-mono text-xs text-ink">
                   {currentConfig.provider === 'google' && 'Google Gemini'}
                   {currentConfig.provider === 'openrouter' && 'OpenRouter'}
-                  {currentConfig.provider === 'ollama' && 'Ollama (Local)'}
                   {currentConfig.provider === 'anthropic' && 'Anthropic Claude'}
                   {currentConfig.provider === 'openai' && 'OpenAI (ChatGPT)'}
                   {currentConfig.provider === 'cliproxy' && 'CLIProxy (Subscription)'}

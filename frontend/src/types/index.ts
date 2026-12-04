@@ -676,7 +676,7 @@ export const TimelineUtils = {
 /**
  * LLM provider options.
  */
-export type LLMProvider = 'google' | 'openrouter' | 'ollama' | 'anthropic' | 'openai' | 'cliproxy';
+export type LLMProvider = 'google' | 'openrouter' | 'anthropic' | 'openai' | 'cliproxy';
 
 export type ConnectionProvider = LLMProvider | 'deepl';
 export type ConnectionSource = 'saved' | 'env' | 'none';
@@ -705,10 +705,10 @@ export interface ConnectionsCleared {
  */
 export interface LLMConfig {
   /** Current LLM provider */
-  provider: LLMProvider;
+  provider: LLMProvider | null;
 
   /** Current model identifier */
-  model_name: string;
+  model_name: string | null;
 
   /** Last update timestamp (UTC) */
   updated_at: string;
@@ -724,33 +724,40 @@ export interface LLMConfigRequest {
   provider: LLMProvider;
 
   /** Model identifier */
-  model_name: string;
+  model_name?: string;
 }
 
-/**
- * Available models response interface.
- *
- * Contains lists of available models per provider.
- */
-export interface AvailableModels {
-  /** Available Google Gemini models */
-  google: string[];
+export type ModelSource = 'fetched' | 'manual';
 
-  /** Available OpenRouter models */
-  openrouter: string[];
-
-  /** Available Ollama models */
-  ollama: string[];
-
-  /** Available Anthropic Claude models */
-  anthropic: string[];
-
-  /** Available OpenAI models */
-  openai: string[];
-
-  /** Available CLIProxyAPI models */
-  cliproxy: string[];
+export interface ModelSelection {
+  model_id: string;
+  source: ModelSource;
 }
+
+export interface EnabledModel extends ModelSelection {
+  is_default: boolean;
+  last_seen_at: string | null;
+  retired_at: string | null;
+  used_by: string[];
+  suggested_replacement: string | null;
+}
+
+export type EnabledModels = Record<LLMProvider, EnabledModel[]>;
+
+export interface EnabledModelsRequest {
+  models: ModelSelection[];
+  default_model_id: string | null;
+}
+
+export interface ProviderModelRefresh {
+  model_ids: string[];
+  preferred_default: string | null;
+  enabled_models: EnabledModel[];
+  error: string | null;
+}
+
+export type ModelRefresh = Partial<Record<LLMProvider, ProviderModelRefresh>>;
+
 
 /**
  * ============================================================================
@@ -843,7 +850,7 @@ export interface AllLLMConfigs {
   global_config: LLMConfig;
 
   /** Per-agent configuration overrides */
-  agent_configs: Record<AgentType, AgentLLMConfig>;
+  agent_configs: Partial<Record<AgentType, AgentLLMConfig>>;
 
   /** List of agents that have overrides configured */
   agents_with_overrides: AgentType[];
@@ -922,7 +929,7 @@ export const AgentConfigUtils = {
     agentType: AgentType
   ): LLMConfig | AgentLLMConfig => {
     const override = allConfigs.agent_configs[agentType];
-    return override || allConfigs.global_config;
+    return override?.enabled ? override : allConfigs.global_config;
   },
 };
 

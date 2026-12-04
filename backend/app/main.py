@@ -197,7 +197,7 @@ async def general_exception_handler(
 # NOTE: Translation endpoints (/api/generations/*/translate, /api/translation/*) moved to app/api/translation.py
 # NOTE: Image endpoints (9 total: /api/image-prompts/*, /api/images/*, /api/timelines/*/images) moved to app/api/images.py
 # NOTE: Import/Export endpoints (/api/timeline/{id}/export, /api/timeline/import) moved to app/api/import_export.py
-# NOTE: Settings endpoints (/api/llm-config, /api/llm-models, /api/llm/agents/*) moved to app/api/settings.py
+# NOTE: Settings endpoints (/api/llm-config, /api/models/*, /api/llm/agents/*) moved to app/api/settings.py
 # NOTE: Audio endpoints (20 total) moved to app/api/audio.py
 # NOTE: Skeleton endpoints ( total) moved to app/api/skeleton.py
 # NOTE: Timeline endpoints (7 total: /api/generate-timeline, /api/timelines, /api/timeline/*, /api/extend-timeline) moved to app/api/timelines.py
@@ -228,7 +228,7 @@ async def startup_event():
         try:
             async with AsyncSessionLocal() as db:
                 config = await get_current_llm_config(db)
-            model = f"{config.provider}/{config.model_name}"
+            model = f"{config.provider}/{config.model_name}" if config.model_name else "unselected"
         except Exception:
             model = "not configured"
         logger.info(

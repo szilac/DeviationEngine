@@ -5,14 +5,16 @@
  */
 
 import { useState, useEffect } from 'react';
-import type { LLMProvider, LLMConfig, LLMConfigRequest, AvailableModels, ProviderConnections } from '../types';
+import type { LLMProvider, LLMConfig, LLMConfigRequest, EnabledModels, EnabledModel, ProviderConnections } from '../types';
 import { useCLIProxyEnabled } from '../hooks/useCLIProxyEnabled';
 import { getConnections, updateConnection } from '../services/api';
 import ConnectionSourceBadge from './ConnectionSourceBadge';
+import ModelCatalogPicker from './ModelCatalogPicker';
 
 interface LLMConfigFormProps {
   currentConfig: LLMConfig | null;
-  availableModels: AvailableModels | null;
+  enabledModels: EnabledModels | null;
+  onModelsChange: (provider: LLMProvider, models: EnabledModel[]) => void;
   onSave: (config: LLMConfigRequest) => Promise<boolean>;
   isLoading: boolean;
   error: string | null;
@@ -24,13 +26,14 @@ const bottomSelect = "w-full appearance-none bg-transparent border-0 border-b bo
 
 export default function LLMConfigForm({
   currentConfig,
-  availableModels,
+  enabledModels,
+  onModelsChange,
   onSave,
   isLoading,
   error,
 }: LLMConfigFormProps) {
-  const [provider, setProvider] = useState<LLMProvider>('google');
-  const [modelName, setModelName] = useState('');
+  const [provider, setProvider] = useState<LLMProvider>(currentConfig?.provider ?? 'google');
+  const [modelName, setModelName] = useState<string | undefined>();
   const [connections, setConnections] = useState<ProviderConnections | null>(null);
   const [connectionProvider, setConnectionProvider] = useState<LLMProvider>('google');
   const [apiKey, setApiKey] = useState('');
@@ -40,22 +43,6 @@ export default function LLMConfigForm({
   const [connectionSaved, setConnectionSaved] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [clipProxyEnabled] = useCLIProxyEnabled();
-
-  useEffect(() => {
-    if (currentConfig) {
-      setProvider(currentConfig.provider);
-      setModelName(currentConfig.model_name);
-    }
-  }, [currentConfig]);
-
-  useEffect(() => {
-    if (availableModels && provider) {
-      const models = availableModels[provider];
-      if (models && models.length > 0 && !models.includes(modelName)) {
-        setModelName(models[0]);
-      }
-    }
-  }, [provider, availableModels, modelName]);
 
   useEffect(() => {
     let active = true;
@@ -71,18 +58,17 @@ export default function LLMConfigForm({
     e.preventDefault();
     setSaveSuccess(false);
 
-    if (await onSave({ provider, model_name: modelName })) {
+    if (await onSave({ provider, model_name: selectedModel || undefined })) {
+      setModelName(undefined);
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
     }
   };
 
   const handleReset = () => {
-    if (currentConfig) {
-      setProvider(currentConfig.provider);
-      setModelName(currentConfig.model_name);
-      setSaveSuccess(false);
-    }
+    setProvider(currentConfig?.provider ?? 'google');
+    setModelName(undefined);
+    setSaveSuccess(false);
   };
 
   const selectConnection = (nextProvider: LLMProvider) => {
@@ -120,17 +106,22 @@ export default function LLMConfigForm({
     anthropic: 'Anthropic Claude',
     openai: 'OpenAI',
     cliproxy: 'CLIProxy',
-    ollama: 'Ollama',
   };
   const connection = connections?.[connectionProvider];
-  const usesBaseUrl = connectionProvider === 'cliproxy' || connectionProvider === 'ollama';
+  const usesBaseUrl = connectionProvider === 'cliproxy';
 
-  const currentModels = availableModels?.[provider] || [];
+  const currentModels = enabledModels?.[provider] ?? [];
+  const savedModel = currentConfig?.provider === provider ? currentConfig.model_name : null;
+  const providerDefault = currentConfig?.provider && currentConfig.provider !== provider
+    ? currentModels.find((model) => model.is_default)?.model_id
+    : undefined;
+  const candidate = modelName ?? savedModel ?? providerDefault;
+  const selectedModel = currentModels.some((model) => model.model_id === candidate) ? candidate ?? '' : '';
+
 
   const providerHint: Record<LLMProvider, string> = {
     google: 'Direct Google Gemini API access',
     openrouter: 'OpenRouter provides access to multiple LLM providers',
-    ollama: 'Run models locally with Ollama',
     anthropic: 'Direct Anthropic Claude API access',
     openai: 'Direct OpenAI API access',
     cliproxy: 'Use your existing Claude Pro/Max or OpenAI subscription via CLIProxyAPI — no extra API token costs. Run CLIProxyAPI locally and point it at your subscription.',
@@ -138,6 +129,11 @@ export default function LLMConfigForm({
 
   return (
     <div className="space-y-6">
+      <ModelCatalogPicker
+        enabledModels={enabledModels}
+        onModelsChange={onModelsChange}
+        providerNames={providerNames}
+      />
       <form onSubmit={handleSubmit} className="space-y-6">
 
         {/* Provider */}
@@ -147,7 +143,10 @@ export default function LLMConfigForm({
             <select
               id="provider"
               value={provider}
-              onChange={(e) => setProvider(e.target.value as LLMProvider)}
+              onChange={(e) => {
+                setProvider(e.target.value as LLMProvider);
+                setModelName(undefined);
+              }}
               className={bottomSelect}
               disabled={isLoading}
             >
@@ -155,7 +154,7 @@ export default function LLMConfigForm({
               <option value="openrouter" style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>OpenRouter</option>
               <option value="anthropic" style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>Anthropic Claude</option>
               <option value="openai" style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>OpenAI (ChatGPT)</option>
-              {clipProxyEnabled && (
+              {(clipProxyEnabled || Boolean(enabledModels?.cliproxy.length) || provider === 'cliproxy') && (
                 <option value="cliproxy" style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>CLIProxy (Subscription)</option>
               )}
             </select>
@@ -172,18 +171,21 @@ export default function LLMConfigForm({
         <div>
           <label htmlFor="model" className={fieldLabel}>
             Model
-            <span className="ml-2 text-faint normal-case font-mono">{currentModels.length} available</span>
+            <span className="ml-2 text-faint normal-case font-mono">{currentModels.length} enabled</span>
           </label>
           <div className="relative">
             <select
               id="model"
-              value={modelName}
+              value={selectedModel}
               onChange={(e) => setModelName(e.target.value)}
               className={bottomSelect}
               disabled={isLoading || currentModels.length === 0}
             >
+              <option value="" disabled>Choose an enabled model</option>
               {currentModels.map((model) => (
-                <option key={model} value={model} style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>{model}</option>
+                <option key={model.model_id} value={model.model_id} style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>
+                  {model.model_id}{model.retired_at ? ' (retired)' : ''}
+                </option>
               ))}
             </select>
             <span className="absolute right-0 top-1/2 -translate-y-1/2 text-dim pointer-events-none">
@@ -219,7 +221,7 @@ export default function LLMConfigForm({
         <div className="sticky bottom-0 bg-parchment border-t border-border pt-3 pb-3 -mx-6 px-6 flex gap-3 mt-4">
           <button
             type="submit"
-            disabled={isLoading || !modelName}
+            disabled={isLoading || !selectedModel}
             className="flex-1 bg-gold/10 hover:bg-gold/20 border border-gold text-gold
                        font-mono text-xs tracking-widest uppercase px-6 py-2.5
                        transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
@@ -259,24 +261,22 @@ export default function LLMConfigForm({
             );
           })}
         </div>
-        {connectionProvider !== 'ollama' && (
-          <div>
-            <label htmlFor="connection-api-key" className={fieldLabel}>
-              {providerNames[connectionProvider]} API Key
-            </label>
-            <input
-              id="connection-api-key"
-              type="password"
-              value={apiKey}
-              onChange={(e) => setApiKey(e.target.value)}
-              placeholder="Enter a new API key"
-              autoComplete="new-password"
-              spellCheck={false}
-              className={bottomInput}
-              disabled={!connections || savingConnection}
-            />
-          </div>
-        )}
+        <div>
+          <label htmlFor="connection-api-key" className={fieldLabel}>
+            {providerNames[connectionProvider]} API Key
+          </label>
+          <input
+            id="connection-api-key"
+            type="password"
+            value={apiKey}
+            onChange={(e) => setApiKey(e.target.value)}
+            placeholder="Enter a new API key"
+            autoComplete="new-password"
+            spellCheck={false}
+            className={bottomInput}
+            disabled={!connections || savingConnection}
+          />
+        </div>
         {usesBaseUrl && (
           <div>
             <label htmlFor="connection-base-url" className={fieldLabel}>
@@ -287,7 +287,7 @@ export default function LLMConfigForm({
               type="text"
               value={baseUrl ?? connection?.base_url ?? ''}
               onChange={(e) => setBaseUrl(e.target.value)}
-              placeholder={connectionProvider === 'cliproxy' ? 'http://localhost:8317/v1' : 'http://localhost:11434/v1'}
+              placeholder="http://localhost:8317/v1"
               autoComplete="off"
               spellCheck={false}
               className={bottomInput}

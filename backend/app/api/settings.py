@@ -3,12 +3,13 @@ Settings API endpoints.
 
 This module handles:
 - LLM provider configuration (global and per-agent)
-- Available LLM models listing
+- Provider model refresh and enabled models
 - API key management for different providers
 """
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
+import httpx
 import logging
 import os
 
@@ -17,7 +18,10 @@ from app.database import get_db
 from app.models import (
     LLMConfigResponse,
     LLMConfigRequest,
-    AvailableModelsResponse,
+    EnabledModelResponse,
+    EnabledModelsRequest,
+    ManualModelRequest,
+    ModelRefreshResponse,
     AllLLMConfigsResponse,
     AgentLLMConfigRequest,
     AgentLLMConfigResponse,
@@ -30,7 +34,7 @@ from app.models import (
     ConnectionUpdateResponse,
     ConnectionsClearedResponse,
 )
-from app.services import connections, llm_service
+from app.services import connections, llm_service, model_catalog
 from app.exceptions import ConfigurationError
 
 logger = logging.getLogger(__name__)
@@ -148,34 +152,38 @@ async def update_llm_configuration(
         )
 
 
-@router.get(
-    "/llm-models",
-    response_model=AvailableModelsResponse,
-    summary="Get available LLM models",
-    description="Retrieve list of available models for each provider",
-)
-async def get_available_models() -> AvailableModelsResponse:
-    """
-    Get lists of available models for each LLM provider.
+async def catalog_client():
+    async with httpx.AsyncClient(timeout=10) as client:
+        yield client
 
-    Returns:
-        AvailableModelsResponse: Available models per provider
 
-    Raises:
-        HTTPException: If model list cannot be retrieved
-    """
+@router.post("/models/refresh", response_model=dict[LLMProvider, ModelRefreshResponse])
+async def refresh_models(
+    db: AsyncSession = Depends(get_db), client: httpx.AsyncClient = Depends(catalog_client)
+):
+    return await model_catalog.refresh_models(db, client)
+
+
+@router.get("/models/enabled", response_model=dict[LLMProvider, list[EnabledModelResponse]])
+async def list_enabled_models(db: AsyncSession = Depends(get_db)):
+    return await model_catalog.list_enabled_models(db)
+
+
+@router.put("/models/enabled/{provider}", response_model=list[EnabledModelResponse])
+async def replace_enabled_models(
+    provider: LLMProvider, request: EnabledModelsRequest, db: AsyncSession = Depends(get_db)
+):
     try:
-        models = llm_service.get_available_models()
-        logger.debug(
-            f"Retrieved available models: {len(models.google)} Google, {len(models.openrouter)} OpenRouter"
-        )
-        return models
-    except Exception as e:
-        logger.error(f"Unexpected error getting available models: {e}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to retrieve available models",
-        )
+        return await model_catalog.replace_enabled_models(db, provider, request)
+    except model_catalog.ModelInUseError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+
+
+@router.post("/models/enabled/{provider}", response_model=EnabledModelResponse)
+async def add_manual_model(
+    provider: LLMProvider, request: ManualModelRequest, db: AsyncSession = Depends(get_db)
+):
+    return await model_catalog.add_manual_model(db, provider, request.model_id)
 
 
 # ============================================================================

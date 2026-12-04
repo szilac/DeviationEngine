@@ -11,9 +11,9 @@ This module defines data models for the redesigned schema supporting:
 
 from datetime import datetime, date, timezone
 from enum import Enum
-from pydantic import BaseModel, Field, field_validator, model_validator, ConfigDict
+from pydantic import BaseModel, Field, field_validator, model_validator, ConfigDict, StringConstraints
 from uuid import UUID, uuid4
-from typing import List, Optional, Dict, Any, Literal
+from typing import List, Optional, Dict, Any, Literal, Annotated
 
 
 # ============================================================================
@@ -88,7 +88,6 @@ class LLMProvider(str, Enum):
 
     GOOGLE = "google"
     OPENROUTER = "openrouter"
-    OLLAMA = "ollama"
     ANTHROPIC = "anthropic"
     OPENAI = "openai"
     CLIPROXY = "cliproxy"
@@ -798,13 +797,17 @@ class ConnectionUpdateResponse(ConnectionResponse):
     environment_fallbacks: Optional[List[str]] = None
 
 
+ModelID = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+ModelSource = Literal["fetched", "manual"]
+
+
 class LLMConfigRequest(BaseModel):
     """Request model for updating LLM configuration."""
 
     model_config = ConfigDict(extra="forbid")
 
-    provider: LLMProvider = Field(..., description="LLM provider to use")
-    model_name: str = Field(..., min_length=1, max_length=100, description="Model identifier")
+    provider: LLMProvider
+    model_name: ModelID | None = None
 
 
 class LLMConfigResponse(BaseModel):
@@ -812,20 +815,58 @@ class LLMConfigResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
-    provider: LLMProvider = Field(..., description="Current LLM provider")
-    model_name: str = Field(..., description="Current model identifier")
-    updated_at: datetime = Field(..., description="Last update timestamp (UTC)")
+    provider: LLMProvider | None
+    model_name: str | None
+    updated_at: datetime
 
 
-class AvailableModelsResponse(BaseModel):
-    """Response model for available models per provider."""
+class ManualModelRequest(BaseModel):
+    model_id: ModelID
 
-    google: List[str] = Field(..., description="Available Google Gemini models")
-    openrouter: List[str] = Field(..., description="Available OpenRouter models")
-    ollama: List[str] = Field(..., description="Available Ollama models")
-    anthropic: List[str] = Field(..., description="Available Anthropic Claude models")
-    openai: List[str] = Field(..., description="Available OpenAI models")
-    cliproxy: List[str] = Field(..., description="Available CLIProxyAPI models")
+
+class ModelSelection(ManualModelRequest):
+    source: ModelSource
+
+
+class EnabledModelsRequest(BaseModel):
+    models: list[ModelSelection]
+    default_model_id: ModelID | None = None
+
+    @model_validator(mode="after")
+    def validate_selection(self):
+        ids = {model.model_id for model in self.models}
+        if len(ids) != len(self.models):
+            raise ValueError("Selected model IDs must be unique")
+        if self.default_model_id is not None and self.default_model_id not in ids:
+            raise ValueError("The default model must be selected")
+        return self
+
+
+class EnabledModelResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    model_id: str
+    is_default: bool
+    source: ModelSource
+    last_seen_at: datetime | None
+    retired_at: datetime | None
+    used_by: list[str] = Field(default_factory=list)
+    suggested_replacement: str | None = None
+
+    @field_validator("last_seen_at", "retired_at")
+    @classmethod
+    def as_utc(cls, value: datetime | None) -> datetime | None:
+        # SQLite returns stored UTC timestamps without timezone information.
+        if value is not None and value.tzinfo is None:
+            return value.replace(tzinfo=timezone.utc)
+        return value
+
+
+class ModelRefreshResponse(BaseModel):
+    model_ids: list[str] = Field(default_factory=list)
+    preferred_default: str | None = None
+    enabled_models: list[EnabledModelResponse]
+    error: str | None = None
 
 
 class AgentLLMConfigRequest(BaseModel):
@@ -835,7 +876,7 @@ class AgentLLMConfigRequest(BaseModel):
 
     agent_type: AgentType = Field(..., description="Type of agent to configure")
     provider: LLMProvider = Field(..., description="LLM provider to use")
-    model_name: str = Field(..., min_length=1, max_length=100, description="Model identifier")
+    model_name: ModelID
 
     # Optional model settings overrides
     max_tokens: Optional[int] = Field(None, ge=1024, le=32768, description="Max tokens override")
@@ -869,7 +910,7 @@ class AllLLMConfigsResponse(BaseModel):
     agent_configs: Dict[AgentType, AgentLLMConfigResponse] = Field(
         ..., description="Per-agent configurations (only includes configured agents)"
     )
-    agents_with_overrides: List[AgentType] = Field(..., description="Agents with custom configs")
+    agents_with_overrides: List[AgentType] = Field(..., description="Agents with active overrides")
     agents_using_global: List[AgentType] = Field(..., description="Agents using global config")
 
 

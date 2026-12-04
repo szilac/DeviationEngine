@@ -14,39 +14,6 @@ def test_llm_provider_has_openai():
     assert LLMProvider.OPENAI == "openai"
 
 
-def test_available_models_response_has_anthropic_and_openai():
-    from app.models import AvailableModelsResponse
-    resp = AvailableModelsResponse(
-        google=["gemini-2.5-flash"],
-        openrouter=["openai/gpt-4o"],
-        ollama=["llama3.2:3b"],
-        anthropic=["claude-sonnet-4-5"],
-        openai=["gpt-4o"],
-        cliproxy=["gpt-4o"],
-    )
-    assert "claude-sonnet-4-5" in resp.anthropic
-    assert "gpt-4o" in resp.openai
-
-
-def test_available_models_has_anthropic_models():
-    from app.services.llm_service import AVAILABLE_MODELS
-    assert "anthropic" in AVAILABLE_MODELS
-    assert len(AVAILABLE_MODELS["anthropic"]) > 0
-
-
-def test_available_models_has_openai_models():
-    from app.services.llm_service import AVAILABLE_MODELS
-    assert "openai" in AVAILABLE_MODELS
-    assert len(AVAILABLE_MODELS["openai"]) > 0
-
-
-def test_available_models_openrouter_no_duplicates():
-    from app.services.llm_service import AVAILABLE_MODELS
-    openrouter_models = AVAILABLE_MODELS["openrouter"]
-    assert len(openrouter_models) == len(set(openrouter_models)), \
-        "openrouter AVAILABLE_MODELS contains duplicate entries"
-
-
 @pytest.mark.asyncio
 async def test_create_model_raises_on_missing_anthropic_key(
     db_session: AsyncSession, monkeypatch
