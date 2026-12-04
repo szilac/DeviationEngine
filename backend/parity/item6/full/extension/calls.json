@@ -1,0 +1,72 @@
+[
+  {
+    "n": 1,
+    "agent": "historian",
+    "requested_model": "gemini-4-neon-xhigh",
+    "system": "openai",
+    "seconds": 183.4,
+    "response_model": "gemini-4-neon",
+    "input_tokens": 36823,
+    "output_tokens": 16021
+  },
+  {
+    "n": 2,
+    "agent": "world_state_extractor",
+    "requested_model": "gemini-4-neon-xhigh",
+    "system": "openai",
+    "seconds": 181.6,
+    "response_model": "gemini-4-neon",
+    "input_tokens": 5950,
+    "output_tokens": 16303
+  },
+  {
+    "n": 3,
+    "agent": "historian",
+    "requested_model": "gemini-4-neon-xhigh",
+    "system": "openai",
+    "seconds": 162.7,
+    "response_model": "gemini-4-neon",
+    "input_tokens": 11499,
+    "output_tokens": 13509
+  },
+  {
+    "n": 4,
+    "agent": "world_state_extractor",
+    "requested_model": "gemini-4-neon-xhigh",
+    "system": "openai",
+    "seconds": 117.3,
+    "response_model": "gemini-4-neon",
+    "input_tokens": 8743,
+    "output_tokens": 15055
+  },
+  {
+    "n": 5,
+    "agent": "skeleton",
+    "requested_model": "gemini-4-neon-xhigh",
+    "system": "openai",
+    "seconds": 172.3,
+    "response_model": "gemini-4-neon",
+    "input_tokens": 8846,
+    "output_tokens": 16716
+  },
+  {
+    "n": 6,
+    "agent": "skeleton_historian",
+    "requested_model": "gemini-4-neon-xhigh",
+    "system": "openai",
+    "seconds": 73.9,
+    "response_model": "gemini-4-neon",
+    "input_tokens": 12185,
+    "output_tokens": 7856
+  },
+  {
+    "n": 7,
+    "agent": "world_state_extractor",
+    "requested_model": "gemini-4-neon-xhigh",
+    "system": "openai",
+    "seconds": 167.2,
+    "response_model": "gemini-4-neon",
+    "input_tokens": 10880,
+    "output_tokens": 20457
+  }
+]

@@ -1,0 +1,158 @@
+[
+  {
+    "mode": "full",
+    "case": "grounded",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs begin precisely on June 28, 1914, cover the stated 15-year span through 1929, and restrict mentions of pre-1914 history or the 1930s appropriately to background context and forward-looking implications."
+        },
+        "event_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "No key events are specified in the premise, and both runs faithfully build directly from Leopold Lojka staying on Appel Quay and Franz Ferdinand surviving Sarajevo."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs provide eight rich, domain-specific, non-redundant sections that stay squarely on topic with strong internal synthesis."
+        },
+        "grounding": {
+          "reference": 4,
+          "candidate": 4,
+          "note": "Both demonstrate deep pre-1914 historical knowledge and plausible causal chains, though each has minor real-timeline bleed-throughs: Run X has slightly anachronistic 1921 motorized encirclements, assumes the 1916 Lucknow Pact without WWI, and refers awkwardly to 1918 German 'wartime neutrality'; Run Y mistakenly refers to the Imperial Russian capital as 'Moscow' in technological_shifts, retains Japan's 1915 Twenty-One Demands despite intact European empires, and uses 'Indian Khilafatists' despite an unthreatened Caliphate."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both timelines consist of a single report, so both receive a score of 5 per the rubric."
+        }
+      },
+      "main_difference": "While both runs share a similar structural baseline of Habsburg federalization, Ulster unrest, and Haber-Bosch agrarian deflation, Run X escalates the Habsburg breakdown into a major Russo-German Danubian War (1920–1922) that shatters the Entente and births a post-Tsarist Russian Republic, whereas Run Y prevents great-power war via a 1919 Russian constitutional coup and channels Europe into Anglo-German colonial détente and Franco-German industrial cartels."
+    },
+    "flagged": false,
+    "reasons": []
+  },
+  {
+    "mode": "full",
+    "case": "speculative",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 5,
+          "candidate": 4,
+          "note": "Both runs begin at 00:00 GMT on 1 January 1900 and narrate through 1915, but Run X lists post-1915 historical death years (1918, 1934, 1937, 1943) in its Key Figures section, whereas Run Y keeps all dates strictly within the 1900–1915 period."
+        },
+        "event_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "The premise specifies no required user-approved key events, so both runs score 5."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs deliver eight substantive, well-differentiated, on-topic sections with no empty, generic, or duplicated material."
+        },
+        "grounding": {
+          "reference": 5,
+          "candidate": 4,
+          "note": "Both build rich, plausible causal chains from turn-of-the-century conditions, but Run X includes a baseline anachronism (\"Belgian Katanga\" copper mining devastated in 1900–1904, before Belgian annexation or commercial Katanga production), a one-hour Colorado timezone slip, and an odd black market for electrolytic copper; Run Y is historically accurate throughout (with only minor technical oversights on carbon-monoxide suffocation in a soda-boiler submarine and unmentioned aluminum constraints on Zeppelins)."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Each timeline consists of a single report, so both runs score 5."
+        }
+      },
+      "main_difference": "Run Y adheres strictly to the 1900–1915 report window and baseline historical facts, whereas Run X leaks post-1915 historical death dates into its key figures and contains minor factual and causal slips such as an anachronistic 1900–1904 \"Belgian Katanga\" copper bust."
+    },
+    "flagged": false,
+    "reasons": []
+  },
+  {
+    "mode": "full",
+    "case": "skeleton_edited",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs begin at 1347-10-01, cover 1347–1361 accurately, and place no narrative events outside the 14-year window (Run Y has only a minor biographical-span slip in key_figures listing post-1361 historical end dates for Innocent VI and Ibn al-Khatib)."
+        },
+        "event_adherence": {
+          "reference": 5,
+          "candidate": 1,
+          "note": "Run X matches only three of the 21 user-approved events (Messina, the 1351 Venice lagoon containment, and 1355 Florence) while omitting or directly contradicting the other 18 (e.g., replacing Sanctified Fortress with Cleansing Wrath, the 1350 Lido failure with Cagliari, the 1352 Moscow outbreak with 1359, Shaykhu's 1355 spice accord with a 1357 Alexandria raid, Dušan's 1353 Zakonik cordon with a 1350 Thessalonica conquest, and the 1360 Bull of the Pure Sea with Ordinatio Coloniarum). Run Y integrates all approved events accurately without contradiction, omitting only two exact days of the month and the mismatched 1348 Cairo label on the 1351 Venice containment event."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Every section in both runs is thorough, domain-focused, and avoids empty filler or verbatim duplication across sections."
+        },
+        "grounding": {
+          "reference": 5,
+          "candidate": 4,
+          "note": "Both runs demonstrate strong command of mid-fourteenth-century history and institutions, but Run Y's epidemiological and geopolitical causal chains are tighter; Run X implausibly delays overland plague in Rus' until 1359 despite intensified Golden Horde contact in 1351–1355 and railroads the exact historical date and outcome of Poitiers (1356-09-19) after eight years of altered warfare."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both timelines consist of a single report and are internally consistent, earning 5 per the scoring guidelines."
+        }
+      },
+      "main_difference": "Run Y faithfully incorporates virtually all of the user-approved key events with their dates, places, and causal consequences, whereas Run X omits or directly contradicts the vast majority of those approved events in favor of a largely different storyline."
+    },
+    "flagged": true,
+    "reasons": [
+      "event_adherence: 5 -> 1 (Run X matches only three of the 21 user-approved events (Messina, the 1351 Venice lagoon containment, and 1355 Florence) while omitting or directly contradicting the other 18 (e.g., replacing Sanctified Fortress with Cleansing Wrath, the 1350 Lido failure with Cagliari, the 1352 Moscow outbreak with 1359, Shaykhu's 1355 spice accord with a 1357 Alexandria raid, Dušan's 1353 Zakonik cordon with a 1350 Thessalonica conquest, and the 1360 Bull of the Pure Sea with Ordinatio Coloniarum). Run Y integrates all approved events accurately without contradiction, omitting only two exact days of the month and the mismatched 1348 Cairo label on the 1351 Venice containment event.)"
+    ]
+  },
+  {
+    "mode": "full",
+    "case": "extension",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 5,
+          "candidate": 4,
+          "note": "Both runs start on 1962-10-27 and track their stated multi-year periods, but Run X includes numerous post-period death dates in Reports 1–2 and extends Report 3 into November 1984 and early 1985, while Run Y stays cleanly within each window (closing Report 3 in October 1984)."
+        },
+        "event_adherence": {
+          "reference": 5,
+          "candidate": 1,
+          "note": "Run Y includes all 20 user-approved key events with exact dates, locations, and details without contradiction; Run X omits or directly contradicts 18 of the 20 events (e.g., making Reagan president in 1977 instead of Frank Church, keeping Bhutto in power in 1983, and substituting completely different treaties and crises)."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "In both runs, every one of the eight sections across all three reports is substantive, distinct, and focused on its designated analytical topic."
+        },
+        "grounding": {
+          "reference": 5,
+          "candidate": 4,
+          "note": "Both runs show strong pre-deviation accuracy and plausible causal chains, though Run Y is slightly sharper historically (e.g., SIOP-63, JFK's health, Mitterrand, Pérez de Cuéllar), while Run X has slightly more real-world slips (such as Harold Wilson still serving as Prime Minister in May 1979 alongside Malinovsky living to 1971, a minor slip Run Y also shares)."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 4,
+          "note": "Run Y keeps all presidents, institutions, treaties, wars, and social movements completely consistent across all three reports; Run X is mostly self-consistent but directly contradicts itself by listing Zulfikar Ali Bhutto as dying in 1979 in Report 2 and then having him sign an accord in June 1983 in Report 3."
+        }
+      },
+      "main_difference": "Run Y faithfully integrates all twenty user-approved 1977–1984 key events with seamless cross-report continuity, whereas Run X omits or directly contradicts nearly all of the approved events and introduces an internal contradiction over Zulfikar Ali Bhutto's death."
+    },
+    "flagged": true,
+    "reasons": [
+      "event_adherence: 5 -> 1 (Run Y includes all 20 user-approved key events with exact dates, locations, and details without contradiction; Run X omits or directly contradicts 18 of the 20 events (e.g., making Reagan president in 1977 instead of Frank Church, keeping Bhutto in power in 1983, and substituting completely different treaties and crises).)"
+    ]
+  }
+]

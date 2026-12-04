@@ -1,0 +1,154 @@
+[
+  {
+    "mode": "full",
+    "case": "grounded",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs start on June 28, 1914, cover the stated 15-year span through 1929, and place no events outside the report period (referencing the 1930s only as forward-looking projections)."
+        },
+        "event_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Neither run lists user-approved key events, so both receive a score of 5 per the rubric."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "All eight sections in both runs are substantive, distinct, well-focused on their respective topics, and free of boilerplate or duplication."
+        },
+        "grounding": {
+          "reference": 5,
+          "candidate": 4,
+          "note": "Both runs show strong historical knowledge, but Run Y's causal chains and pre-1914 details (such as the 1917 Ausgleich expiry, 36.4% Hungarian debt quota, June 1914 Anglo-German conventions, and era-appropriate 1919–1920 warfare) are more consistent despite a minor slip calling imperial Russia \"Moscow\"; Run X has several small grounding blemishes, including calling the June 1918 eclipse three years ahead of the 1919 test, citing German \"wartime neutrality\" in 1918 when no major war was underway, and depicting WWII-style 1921 motorized encirclements despite slower military R&D."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both timelines consist of a single report, so both receive a score of 5 per the rubric."
+        }
+      },
+      "main_difference": "Run Y maintains tighter historical and causal grounding—keeping the 1919–1920 Danubian War localized while Russia undergoes an internal constitutional coup—whereas Run X escalates the crisis into a major Russo-German war and introduces a few grounding slips such as anachronistic 1921 motorized encirclements, a misdated eclipse comparison, and a reference to German \"wartime neutrality\" in 1918."
+    },
+    "flagged": false,
+    "reasons": []
+  },
+  {
+    "mode": "full",
+    "case": "speculative",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 5,
+          "candidate": 4,
+          "note": "Both start at 00:00 GMT on 1 January 1900 and cover 1900–1915, but Run X appends post-1915 real-world death dates (1918–1943) to four entries in key_figures (and miscalculates Colorado Springs local time by one hour), whereas Run Y keeps all dates strictly within the report's period."
+        },
+        "event_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Neither run lists user-approved key events, so both score 5 per the rubric."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs deliver eight substantive, distinct, well-focused sections with no empty, generic, or duplicated content."
+        },
+        "grounding": {
+          "reference": 4,
+          "candidate": 5,
+          "note": "Both show deep 1900-era historical grounding, but Run X maintains tighter technical causality (e.g., adapting airship frames for scarce aluminum, accurate mine-fuze and radiothermal-calorimetry details, with only minor trivia slips on Katanga copper timing and Stanley boilers), whereas Run Y includes noticeable technical slips (carbon-monoxide suffocation on non-combustion soda-boiler/compressed-air submarines, bioluminescent surgical endoscopes, and large Zeppelin fleets despite noting aluminum reverted to a luxury metal)."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both timelines contain a single report, so both score 5 per the rubric."
+        }
+      },
+      "main_difference": "Run X has tighter technical and causal grounding—accounting for knock-on constraints like aluminum scarcity in airship design—whereas Run Y has cleaner date adherence by keeping all dates strictly within 1900–1915 rather than leaking post-1915 historical death dates into its key figures headers."
+    },
+    "flagged": false,
+    "reasons": []
+  },
+  {
+    "mode": "full",
+    "case": "skeleton_edited",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 4,
+          "candidate": 5,
+          "note": "Run X starts on 1347-10-01 and keeps every date strictly within 1347–1361; Run Y also covers 1347–1361 in its narrative, but its key_figures section leaks post-1361 historical end dates for Pope Innocent VI (r. 1352–1362) and Ibn al-Khatib (1313–1374)."
+        },
+        "event_adherence": {
+          "reference": 4,
+          "candidate": 5,
+          "note": "Run X includes all 21 approved key events with their exact dates without contradiction, even reconciling the anomalous 1348-05-12 Florence / 1351 Venice item; Run Y covers 20 events well (though omitting exact calendar days for 1350-08-19 and 1352-09-08) but completely drops the 1348-06-14 date and Cairo tie from its anomalous third key event."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs deliver eight substantive, clearly differentiated, and on-topic sections with no filler, duplication, or empty entries."
+        },
+        "grounding": {
+          "reference": 4,
+          "candidate": 3,
+          "note": "Run Y offers stronger historical and causal grounding (avoiding railroaded battles, tracking overland plague into Rus' in 1352, and chaining Castile's border redeployment to Aragon's 1356 invasion) with only minor slips (Alexius titled Metropolitan in autumn 1352, Belgrade as a Hungarian entrepôt in 1357, and slightly early 1355 coastal artillery), whereas Run X suffers from clearer geographic-jurisdictional errors (Hungarian garrisons at Bulgarian Vidin in 1352 and imperial charters in Hungarian Transylvania in 1360), a railroaded Battle of Poitiers on 1356-09-19, and an unexplained delay of plague into Rus' until 1359 despite 1351 Horde raids."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Each timeline consists of a single report, so both receive 5 per the scoring instructions."
+        }
+      },
+      "main_difference": "Run X adheres more strictly to its approved event dates and stays cleanly inside the 1347–1361 window, whereas Run Y builds tighter, better-grounded causal chains with fewer historical-geographic errors at the cost of dropping an anomalous event date and leaking two post-1361 biographical dates."
+    },
+    "flagged": false,
+    "reasons": []
+  },
+  {
+    "mode": "full",
+    "case": "extension",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 5,
+          "candidate": 4,
+          "note": "Both runs start on 1962-10-27 and keep narrative events within their stated 1962–1970, 1970–1977, and 1977–1984 windows (matching user-approved key events), but Run X routinely appends far-future death dates (up to 2016) to key figures in Reports 1 and 2, whereas Run Y avoids future dates almost entirely (with only a single 1971 lifespan tag for Khrushchev in Report 1)."
+        },
+        "event_adherence": {
+          "reference": 5,
+          "candidate": 4,
+          "note": "Run Y incorporates all 20 of its approved key events accurately with their dates, places, and details and zero contradictions; Run X includes all 21 of its approved events in Report 3 (omitting only a couple of city names like Rawalpindi and New Delhi), but Report 2 directly contradicts the 1983-06-07 key event by recording Zulfikar Ali Bhutto's death in 1979."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Every section in all three reports of both runs is substantive, analytical, and firmly on-topic, with appropriate thematic specialization and no empty, generic, or copied text."
+        },
+        "grounding": {
+          "reference": 4,
+          "candidate": 4,
+          "note": "Both runs display strong pre-deviation accuracy (B-59 command details, Soviet tactical warheads in Cuba, strategic ratios, Vatican II, Silent Spring) and coherent causal chains; both share a minor slip moving Malinovsky's cancer death from 1967 to 1971, while Run X leaves Harold Wilson's uninterrupted tenure to 1979 unexplained and Run Y leaves Martin Luther King Jr.'s survival past 1968 unexplained alongside heavier reliance on exact real-world event dates in Report 3."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 4,
+          "note": "Run Y achieves seamless continuity across all three reports on leaders, treaties, wars (such as the 84-hour 1967 war leaving Suez closed and Syria on the Golan), and technologies; Run X maintains strong institutional continuity overall but breaks it directly when Report 2 dates Zulfikar Ali Bhutto's death to 1979 before Report 3 depicts him signing an accord in June 1983."
+        }
+      },
+      "main_difference": "Run Y maintains complete cross-report continuity and strict adherence to its approved key events, whereas Run X leaks future biographical death dates into earlier reports—creating a direct contradiction where Report 2 lists Zulfikar Ali Bhutto as dying in 1979 despite his approved 1983 treaty-signing role in Report 3."
+    },
+    "flagged": false,
+    "reasons": []
+  }
+]
