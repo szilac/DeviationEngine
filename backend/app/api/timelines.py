@@ -31,7 +31,7 @@ from app.models import (
     GenerationType,
 )
 from app.db_models import GenerationDB as GenerationDB
-from app.services import timeline_service, skeleton_service
+from app.services import context_mode, timeline_service, skeleton_service
 from app.services.history_service import get_history_service
 from app.agents.workflows import (
     execute_timeline_generation,
@@ -42,6 +42,7 @@ from app.exceptions import (
     TimelineNotFoundError,
     HistoricalContextError,
     AIGenerationError,
+    ContextRetrievalError,
     ValidationError,
 )
 
@@ -118,13 +119,17 @@ async def generate_timeline_endpoint(
 
         # Get historical context from ground truth service (uses RAG if available)
         history_service = get_history_service()
-        historical_context = await history_service.get_context_for_deviation(
-            deviation_date=request.deviation_date,
-            simulation_years=request.simulation_years,
-            deviation_description=request.deviation_description,
-            scenario_type=request.scenario_type.value,
-            use_rag=request.use_rag,
-            db=db
+        decision = await context_mode.decide(db, request.context_mode)
+        historical_context, decision = await context_mode.retrieve(
+            decision,
+            lambda mode: history_service.get_context_for_deviation(
+                deviation_date=request.deviation_date,
+                simulation_years=request.simulation_years,
+                deviation_description=request.deviation_description,
+                scenario_type=request.scenario_type.value,
+                context_mode=mode,
+                db=db
+            ),
         )
 
         if not historical_context:
@@ -197,6 +202,9 @@ async def generate_timeline_endpoint(
             narrative_mode=request.narrative_mode,
             narrative_prose=narrative_prose,
             narrative_custom_pov=request.narrative_custom_pov if hasattr(request, 'narrative_custom_pov') else None,
+            context_mode_requested=decision.requested,
+            context_mode_used=decision.used,
+            context_fallback_reason=decision.fallback_reason,
             report_model_provider=historian_provider,
             report_model_name=historian_model_name,
             narrative_model_provider=storyteller_provider,
@@ -286,7 +294,7 @@ async def generate_timeline_endpoint(
         })
         return timeline
 
-    except (HistoricalContextError, AIGenerationError, ValidationError, NotConnectedError):
+    except (HistoricalContextError, AIGenerationError, ValidationError, NotConnectedError, ContextRetrievalError):
         # Re-raise custom exceptions (handled by exception handlers)
         raise
     except ValueError as e:
@@ -701,26 +709,23 @@ async def extend_timeline_endpoint(
         extension_end_year = original_end_year + request.additional_years
 
         # Get context from previous generations (NOT ground truth)
-        historical_context = ""
-        try:
-            # Use extension-specific RAG to retrieve from previous generations
-            historical_context, debug_info = await history_service.get_context_for_extension_rag(
+        decision = await context_mode.decide(db, request.context_mode)
+        (historical_context, debug_info), decision = await context_mode.retrieve(
+            decision,
+            lambda mode: history_service.get_context_for_extension_rag(
                 timeline_id=str(request.timeline_id),
                 extension_start_year=original_end_year,
                 deviation_description=original_timeline.root_deviation_description,
                 scenario_type=original_timeline.scenario_type,
-                use_rag=request.use_rag,
+                context_mode=mode,
                 db=db
-            )
+            ),
+        )
 
-            if debug_info and debug_info.get("final_chunks", 0) > 0:
-                logger.info(
-                    f"Extension RAG retrieval: {debug_info['final_chunks']} chunks "
-                    f"from previous generations, ~{debug_info.get('total_tokens', 0):.0f} tokens"
-                )
-        except Exception as e:
-            logger.warning(
-                f"Could not retrieve previous generation context for extension: {e}"
+        if debug_info and debug_info.get("final_chunks", 0) > 0:
+            logger.info(
+                f"Extension RAG retrieval: {debug_info['final_chunks']} chunks "
+                f"from previous generations, ~{debug_info.get('total_tokens', 0):.0f} tokens"
             )
 
         # Generate timeline extension using orchestrator
@@ -788,6 +793,7 @@ async def extend_timeline_endpoint(
             storyteller_provider=storyteller_provider,
             storyteller_model_name=storyteller_model_name,
             world_state_snapshot=workflow_result.get("world_state_snapshot"),
+            context_decision=decision,
         )
 
         # Index extension content in background for future RAG retrieval
@@ -853,7 +859,7 @@ async def extend_timeline_endpoint(
         })
         return extended_timeline
 
-    except (TimelineNotFoundError, AIGenerationError, ValidationError, NotConnectedError):
+    except (TimelineNotFoundError, AIGenerationError, ValidationError, NotConnectedError, ContextRetrievalError):
         # Re-raise custom exceptions (handled by exception handlers)
         raise
     except ValueError as e:

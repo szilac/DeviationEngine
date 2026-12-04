@@ -15,7 +15,7 @@ import logging
 import os
 
 from app.database import init_db, AsyncSessionLocal
-from app.services import capabilities, rag_index
+from app.services import capabilities, context_mode, rag_index
 from app.services.llm_service import get_current_llm_config
 
 from app.exceptions import (
@@ -237,14 +237,16 @@ async def startup_event():
         except Exception:
             logger.warning("Could not start the automatic index update", exc_info=True)
 
+        mode = "unknown"
         try:
             async with AsyncSessionLocal() as db:
                 config = await get_current_llm_config(db)
+                mode, _ = await context_mode.get_configured(db)
             model = f"{config.provider}/{config.model_name}" if config.model_name else "unselected"
         except Exception:
             model = "not configured"
         logger.info(
-            f"Ready: model {model}, context mode {os.getenv('CONTEXT_RETRIEVAL_MODE', 'rag')}, "
+            f"Ready: model {model}, context mode {mode}, "
             f"vector store {'on' if os.getenv('VECTOR_STORE_ENABLED', 'true').lower() == 'true' else 'off'}, "
             f"{corpus.reports} historical reports"
         )

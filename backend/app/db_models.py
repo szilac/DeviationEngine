@@ -163,6 +163,11 @@ class GenerationDB(Base):
         source_skeleton_id: FK to skeleton used for generation (if any)
         source_context: Additional context used for generation
 
+        # Context mode
+        context_mode_requested: auto, rag or full, as asked for
+        context_mode_used: rag or full, as used
+        context_fallback_reason: Why Auto used full instead of rag (if it did)
+
         # Model tracking
         report_model_provider: LLM provider for structured report
         report_model_name: Model name for structured report
@@ -236,6 +241,11 @@ class GenerationDB(Base):
         nullable=True,
     )
     source_context = Column(Text, nullable=True)
+
+    # === CONTEXT MODE ===
+    context_mode_requested = Column(String(10), nullable=True)
+    context_mode_used = Column(String(10), nullable=True)
+    context_fallback_reason = Column(Text, nullable=True)
 
     # === MODEL TRACKING ===
     report_model_provider = Column(String(50), nullable=True)
@@ -440,6 +450,7 @@ class SkeletonDB(Base):
     deviation_date = Column(String(10), nullable=True)
     deviation_description = Column(Text, nullable=True)
     scenario_type = Column(String(50), nullable=True)
+    context_mode = Column(String(10), nullable=True)
 
     # For extension/branch drafts
     parent_timeline_id = Column(

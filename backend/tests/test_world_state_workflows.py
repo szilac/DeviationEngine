@@ -82,8 +82,8 @@ async def test_four_workflows_extract_once(monkeypatch, fake_agents, path, advan
     from app.models import TimelineCreationRequest, NarrativeMode
     timeline = timeline_with_state()
     mode = NarrativeMode.ADVANCED_OMNISCIENT if advanced else NarrativeMode.NONE
-    request = TimelineCreationRequest(deviation_date=date(1914, 6, 28), deviation_description='A different history unfolds', simulation_years=10, scenario_type=ScenarioType.LOCAL_DEVIATION, narrative_mode=mode)
-    extension = TimelineExtensionRequest(timeline_id=timeline.id, additional_years=10, narrative_mode=mode)
+    request = TimelineCreationRequest(deviation_date=date(1914, 6, 28), deviation_description='A different history unfolds', simulation_years=10, scenario_type=ScenarioType.LOCAL_DEVIATION, narrative_mode=mode, context_mode='full')
+    extension = TimelineExtensionRequest(timeline_id=timeline.id, additional_years=10, narrative_mode=mode, context_mode='full')
     expected = state(1934 if 'extension' in path else 1924).model_dump(mode='json')
     helper = AsyncMock(return_value=expected)
     monkeypatch.setattr(workflows, 'try_extract_world_state', helper, raising=False)

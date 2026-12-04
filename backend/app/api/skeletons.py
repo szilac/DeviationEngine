@@ -33,7 +33,7 @@ from app.models import (
     ExtendFromSkeletonRequest,
 )
 from app.db_models import SkeletonDB
-from app.services import timeline_service, skeleton_service, llm_service
+from app.services import context_mode, timeline_service, skeleton_service, llm_service
 from app.services.history_service import get_history_service
 from app.agents.workflows import (
     execute_skeleton_generation,
@@ -42,7 +42,7 @@ from app.agents.workflows import (
     execute_extension_from_skeleton,
 )
 from app.agents.historian_agent import TimelineOutput
-from app.exceptions import HistoricalContextError, AIGenerationError, NotConnectedError
+from app.exceptions import HistoricalContextError, AIGenerationError, ContextRetrievalError, NotConnectedError
 
 logger = logging.getLogger(__name__)
 
@@ -77,13 +77,17 @@ async def generate_skeleton_endpoint(request: TimelineCreationRequest, db: Async
     try:
         # Get historical context using RAG
         history_service = get_history_service()
-        historical_context = await history_service.get_context_for_deviation(
-            deviation_date=request.deviation_date,
-            simulation_years=request.simulation_years,
-            deviation_description=request.deviation_description,
-            scenario_type=request.scenario_type.value,
-            use_rag=request.use_rag,
-            db=db
+        decision = await context_mode.decide(db, request.context_mode)
+        historical_context, decision = await context_mode.retrieve(
+            decision,
+            lambda mode: history_service.get_context_for_deviation(
+                deviation_date=request.deviation_date,
+                simulation_years=request.simulation_years,
+                deviation_description=request.deviation_description,
+                scenario_type=request.scenario_type.value,
+                context_mode=mode,
+                db=db
+            ),
         )
 
         if not historical_context:
@@ -115,6 +119,7 @@ async def generate_skeleton_endpoint(request: TimelineCreationRequest, db: Async
             agent_output=skeleton_output,
             model_provider=llm_config.provider if llm_config else None,
             model_name=llm_config.model_name if llm_config else None,
+            context_mode=decision.requested,
         )
 
         await db.commit()
@@ -122,7 +127,7 @@ async def generate_skeleton_endpoint(request: TimelineCreationRequest, db: Async
         logger.debug(f"Skeleton generated successfully: {skeleton.id}")
         return skeleton
 
-    except NotConnectedError:
+    except (NotConnectedError, ContextRetrievalError):
         raise
     except HistoricalContextError as e:
         logger.error(f"Historical context error: {e.message}")
@@ -303,7 +308,7 @@ async def generate_from_skeleton_endpoint(
             scenario_type=scenario_type,
             narrative_mode=request.narrative_mode,
             narrative_custom_pov=request.narrative_custom_pov,
-            use_rag=request.use_rag,
+            context_mode=request.context_mode or skeleton.context_mode,
         )
 
         # Execute report from skeleton workflow
@@ -321,6 +326,7 @@ async def generate_from_skeleton_endpoint(
         historian_model_name = result.get("historian_model_name")
         storyteller_provider = result.get("storyteller_provider")
         storyteller_model_name = result.get("storyteller_model_name")
+        decision = result["context_decision"]
 
         # Create Timeline object first to get its ID
         timeline = Timeline(
@@ -351,6 +357,9 @@ async def generate_from_skeleton_endpoint(
             narrative_prose=narrative_prose,
             narrative_custom_pov=deviation_request.narrative_custom_pov,
             source_skeleton_id=skeleton.id,
+            context_mode_requested=decision.requested,
+            context_mode_used=decision.used,
+            context_fallback_reason=decision.fallback_reason,
             report_model_provider=historian_provider,
             report_model_name=historian_model_name,
             narrative_model_provider=storyteller_provider,
@@ -453,7 +462,7 @@ async def generate_from_skeleton_endpoint(
         })
         return created_timeline
 
-    except (HTTPException, NotConnectedError):
+    except (HTTPException, NotConnectedError, ContextRetrievalError):
         raise
     except Exception as e:
         logger.error(f"Unexpected error generating from skeleton: {e}", exc_info=True)
@@ -537,13 +546,17 @@ async def generate_extension_skeleton_endpoint(
 
         # Get context from previous generations (NOT ground truth)
         history_service = get_history_service()
-        historical_context, debug_info = await history_service.get_context_for_extension_rag(
-            timeline_id=str(request.timeline_id),
-            extension_start_year=extension_start_year,
-            deviation_description=db_timeline.root_deviation_description,
-            scenario_type=db_timeline.scenario_type,
-            use_rag=request.use_rag,
-            db=db
+        decision = await context_mode.decide(db, request.context_mode)
+        (historical_context, debug_info), decision = await context_mode.retrieve(
+            decision,
+            lambda mode: history_service.get_context_for_extension_rag(
+                timeline_id=str(request.timeline_id),
+                extension_start_year=extension_start_year,
+                deviation_description=db_timeline.root_deviation_description,
+                scenario_type=db_timeline.scenario_type,
+                context_mode=mode,
+                db=db
+            ),
         )
 
         if not historical_context:
@@ -578,6 +591,7 @@ async def generate_extension_skeleton_endpoint(
             agent_output=skeleton_output,
             model_provider=llm_config.provider if llm_config else None,
             model_name=llm_config.model_name if llm_config else None,
+            context_mode=decision.requested,
         )
 
         await db.commit()
@@ -587,7 +601,7 @@ async def generate_extension_skeleton_endpoint(
         )
         return skeleton
 
-    except NotConnectedError:
+    except (NotConnectedError, ContextRetrievalError):
         raise
     except HistoricalContextError as e:
         logger.error(f"Historical context error: {e.message}")
@@ -664,6 +678,9 @@ async def extend_from_skeleton_endpoint(
         # Convert DB timeline to Pydantic model for workflow
         timeline_pydantic = Timeline.model_validate(db_timeline)
 
+        # The draft keeps its mode unless the request names one
+        request = request.model_copy(update={"context_mode": request.context_mode or skeleton.context_mode})
+
         # Execute extension from skeleton workflow
         result = await execute_extension_from_skeleton(
             timeline=timeline_pydantic, skeleton=skeleton, extension_request=request, db_session=db
@@ -676,6 +693,7 @@ async def extend_from_skeleton_endpoint(
         historian_model_name = result.get("historian_model_name")
         storyteller_provider = result.get("storyteller_provider")
         storyteller_model_name = result.get("storyteller_model_name")
+        decision = result["context_decision"]
 
         # Create TimelineOutput for database storage
         timeline_output_for_db = TimelineOutput(
@@ -709,6 +727,7 @@ async def extend_from_skeleton_endpoint(
             storyteller_model_name=storyteller_model_name,
             source_skeleton_id=request.skeleton_id,  # Link generation to source skeleton
             world_state_snapshot=result.get("world_state_snapshot"),
+            context_decision=decision,
         )
 
         await db.commit()
@@ -755,7 +774,7 @@ async def extend_from_skeleton_endpoint(
         logger.info(f"Timeline {request.timeline_id} extended successfully from skeleton {request.skeleton_id}")
         return updated_timeline
 
-    except (HTTPException, NotConnectedError):
+    except (HTTPException, NotConnectedError, ContextRetrievalError):
         raise
     except Exception as e:
         logger.error(f"Unexpected error extending from skeleton: {e}", exc_info=True)

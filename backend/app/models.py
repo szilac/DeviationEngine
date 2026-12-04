@@ -11,7 +11,7 @@ This module defines data models for the redesigned schema supporting:
 
 from datetime import datetime, date, timezone
 from enum import Enum
-from pydantic import BaseModel, Field, field_validator, model_validator, ConfigDict, StringConstraints
+from pydantic import BaseModel, BeforeValidator, Field, field_validator, model_validator, ConfigDict, StringConstraints
 from uuid import UUID, uuid4
 from typing import List, Optional, Dict, Any, Literal, Annotated
 
@@ -268,6 +268,13 @@ class Generation(BaseModel):
     source_skeleton_id: Optional[UUID] = Field(None, description="Skeleton used for generation")
     source_context: Optional[str] = Field(None, description="Additional context used")
 
+    # Context mode
+    context_mode_requested: Optional[Literal["auto", "rag", "full"]] = Field(
+        None, description="Context mode asked for (absent on generations made before it was recorded)"
+    )
+    context_mode_used: Optional[Literal["rag", "full"]] = Field(None, description="Context mode actually used")
+    context_fallback_reason: Optional[str] = Field(None, description="Why Auto used Full Context instead of Smart Search")
+
     # Model tracking
     report_model_provider: Optional[str] = Field(None, description="LLM provider for report")
     report_model_name: Optional[str] = Field(None, description="Model for report")
@@ -421,6 +428,16 @@ class TimelineListItem(BaseModel):
 # ============================================================================
 
 
+def _legacy_means_full(value: Any) -> Any:
+    if isinstance(value, str):
+        value = value.strip().lower()
+        return "full" if value == "legacy" else value
+    return value
+
+
+ContextModeName = Annotated[Literal["auto", "rag", "full"], BeforeValidator(_legacy_means_full)]
+
+
 class TimelineCreationRequest(BaseModel):
     """Request for creating a new root timeline."""
 
@@ -439,24 +456,15 @@ class TimelineCreationRequest(BaseModel):
     narrative_custom_pov: Optional[str] = Field(
         None, description="Custom perspective instructions (for ADVANCED_CUSTOM_POV)"
     )
-    use_rag: Optional[bool] = Field(
+    context_mode: Optional[ContextModeName] = Field(
         default=None,
-        description="Use AI Smart Search (RAG) for historical context. If None, uses global CONTEXT_RETRIEVAL_MODE setting"
+        description="Historical context: auto, rag (Smart Search) or full (Full Context). 'legacy' means full. "
+                    "Absent = the configured default mode."
     )
     progress_token: Optional[str] = Field(
         default=None,
         description="Client-generated token for SSE progress subscription"
     )
-
-    @model_validator(mode='after')
-    def set_default_use_rag(self):
-        """Set use_rag from environment if not explicitly provided."""
-        if self.use_rag is None:
-            import os
-            # Read from environment variable (same as debug settings)
-            context_mode = os.getenv("CONTEXT_RETRIEVAL_MODE", "rag").lower()
-            self.use_rag = (context_mode == "rag")
-        return self
 
     @field_validator("deviation_date")
     @classmethod
@@ -494,24 +502,15 @@ class TimelineExtensionRequest(BaseModel):
     narrative_custom_pov: Optional[str] = Field(
         None, description="Custom perspective instructions (for ADVANCED_CUSTOM_POV)"
     )
-    use_rag: Optional[bool] = Field(
+    context_mode: Optional[ContextModeName] = Field(
         default=None,
-        description="Use AI Smart Search (RAG) for historical context. If None, uses global CONTEXT_RETRIEVAL_MODE setting"
+        description="Historical context: auto, rag (Smart Search) or full (Full Context). 'legacy' means full. "
+                    "Absent = the configured default mode."
     )
     progress_token: Optional[str] = Field(
         default=None,
         description="Client-generated token for SSE progress subscription"
     )
-
-    @model_validator(mode='after')
-    def set_default_use_rag(self):
-        """Set use_rag from environment if not explicitly provided."""
-        if self.use_rag is None:
-            import os
-            # Read from environment variable (same as debug settings)
-            context_mode = os.getenv("CONTEXT_RETRIEVAL_MODE", "rag").lower()
-            self.use_rag = (context_mode == "rag")
-        return self
 
     @field_validator("additional_context")
     @classmethod
@@ -537,24 +536,15 @@ class GenerateFromSkeletonRequest(BaseModel):
     skeleton_id: UUID
     narrative_mode: Optional[NarrativeMode] = NarrativeMode.BASIC
     narrative_custom_pov: Optional[str] = None
-    use_rag: Optional[bool] = Field(
+    context_mode: Optional[ContextModeName] = Field(
         default=None,
-        description="Use AI Smart Search (RAG) for historical context. If None, uses global CONTEXT_RETRIEVAL_MODE setting"
+        description="Historical context: auto, rag (Smart Search) or full (Full Context). 'legacy' means full. "
+                    "Absent = the configured default mode."
     )
     progress_token: Optional[str] = Field(
         default=None,
         description="Client-generated token for SSE progress subscription"
     )
-
-    @model_validator(mode='after')
-    def set_default_use_rag(self):
-        """Set use_rag from environment if not explicitly provided."""
-        if self.use_rag is None:
-            import os
-            # Read from environment variable (same as debug settings)
-            context_mode = os.getenv("CONTEXT_RETRIEVAL_MODE", "rag").lower()
-            self.use_rag = (context_mode == "rag")
-        return self
 
     @field_validator("narrative_custom_pov")
     @classmethod
@@ -573,20 +563,11 @@ class ExtendFromSkeletonRequest(BaseModel):
     skeleton_id: UUID
     narrative_mode: Optional[NarrativeMode] = NarrativeMode.BASIC
     narrative_custom_pov: Optional[str] = None
-    use_rag: Optional[bool] = Field(
+    context_mode: Optional[ContextModeName] = Field(
         default=None,
-        description="Use AI Smart Search (RAG) for historical context. If None, uses global CONTEXT_RETRIEVAL_MODE setting"
+        description="Historical context: auto, rag (Smart Search) or full (Full Context). 'legacy' means full. "
+                    "Absent = the configured default mode."
     )
-
-    @model_validator(mode='after')
-    def set_default_use_rag(self):
-        """Set use_rag from environment if not explicitly provided."""
-        if self.use_rag is None:
-            import os
-            # Read from environment variable (same as debug settings)
-            context_mode = os.getenv("CONTEXT_RETRIEVAL_MODE", "rag").lower()
-            self.use_rag = (context_mode == "rag")
-        return self
 
     @field_validator("narrative_custom_pov")
     @classmethod
@@ -701,6 +682,10 @@ class SkeletonResponse(BaseModel):
     extension_end_year: Optional[int] = Field(None, description="Extension end year")
     branch_point_year: Optional[int] = Field(None, description="Branch point year")
     branch_deviation_description: Optional[str] = Field(None, description="Branch deviation")
+
+    context_mode: Optional[Literal["auto", "rag", "full"]] = Field(
+        None, description="Context mode this draft was created with; its report uses it unless overridden"
+    )
 
     # Model metadata
     model_provider: Optional[str] = Field(None, description="LLM provider used")
@@ -1458,8 +1443,11 @@ class RagCapability(BaseModel):
 
 
 class ContextCapability(BaseModel):
-    configured: str
-    effective: Literal["rag", "legacy"]
+    configured: Literal["auto", "rag", "full"]
+    source: Literal["saved", "env", "default"]
+    effective: Literal["rag", "full", "unavailable"] = Field(
+        description="What a request without a mode does now; unavailable = Smart Search chosen but it cannot run."
+    )
     reason: str | None = None
 
 
@@ -1526,7 +1514,7 @@ class DebugSettings(BaseModel):
     rag_debug_mode: bool = Field(default=False, description="Enable RAG retrieval debugging logs")
     debug_agent_prompts: bool = Field(default=False, description="Save agent prompts to files")
     vector_store_enabled: bool = Field(default=True, description="Enable vector RAG (false = legacy mode)")
-    context_retrieval_mode: str = Field(default="rag", description="Context retrieval mode: 'rag' or 'legacy'")
+    context_retrieval_mode: str = Field(default="full", description="Default context mode: 'auto', 'rag' or 'full'")
 
 
 class DebugSettingsUpdate(BaseModel):
@@ -1535,7 +1523,9 @@ class DebugSettingsUpdate(BaseModel):
     rag_debug_mode: Optional[bool] = Field(None, description="Enable RAG retrieval debugging logs")
     debug_agent_prompts: Optional[bool] = Field(None, description="Save agent prompts to files")
     vector_store_enabled: Optional[bool] = Field(None, description="Enable vector RAG (false = legacy mode)")
-    context_retrieval_mode: Optional[str] = Field(None, description="Context retrieval mode: 'rag' or 'legacy'")
+    context_retrieval_mode: Optional[str] = Field(
+        None, description="Default context mode to save: 'auto', 'rag' or 'full' ('legacy' = 'full')"
+    )
 
 
 # ============================================================================

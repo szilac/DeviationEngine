@@ -1,5 +1,5 @@
-import { useCapabilities } from '../hooks/useCapabilities';
 import { useConnection } from '../hooks/useConnection';
+import { useContextMode } from '../hooks/useContextMode';
 /**
  * Skeleton Workflow Page
  *
@@ -22,6 +22,7 @@ import { NarrativeMode as NarrativeModeEnum } from '../types';
 import { api, extendFromSkeleton } from '../services/api';
 import SkeletonEditor from '../components/SkeletonEditor';
 import NarrativeModeSelector from '../components/wizard/NarrativeModeSelector';
+import ContextModeSelector from '../components/ContextModeSelector';
 import InkTitle from '../components/layout/InkTitle';
 import GenerationProgress from '../components/GenerationProgress';
 import { useGenerationProgress } from '../hooks/useGenerationProgress';
@@ -98,10 +99,10 @@ const SkeletonWorkflowPage = () => {
   };
 
   const { requireConnection } = useConnection();
-  const { capabilities } = useCapabilities();
+  const { mode: contextMode, setMode: setContextMode, blocked: smartSearchBlocked } = useContextMode(skeleton?.context_mode);
 
   const handleGenerateReport = async () => {
-    if (!skeleton) return;
+    if (!skeleton || smartSearchBlocked) return;
     if (narrativeMode === NarrativeModeEnum.ADVANCED_CUSTOM_POV && !customPov.trim()) {
       setError('Please provide custom perspective instructions for Advanced Custom POV mode');
       return;
@@ -120,7 +121,7 @@ const SkeletonWorkflowPage = () => {
           narrativeMode,
           narrativeMode === NarrativeModeEnum.ADVANCED_CUSTOM_POV ? customPov : undefined,
           token,
-          capabilities?.context.effective === 'rag',
+          contextMode,
         );
         if (response.error) { setError(response.error.message); setIsGenerating(false); return; }
         sessionStorage.removeItem('extensionParentTimelineId');
@@ -132,7 +133,7 @@ const SkeletonWorkflowPage = () => {
           skeleton_id: skeleton.id,
           narrative_mode: narrativeMode,
           narrative_custom_pov: narrativeMode === NarrativeModeEnum.ADVANCED_CUSTOM_POV ? customPov : undefined,
-          use_rag: capabilities?.context.effective === 'rag',
+          context_mode: contextMode,
           progress_token: token,
         };
         const response = await api.generateFromSkeleton(request);
@@ -243,7 +244,7 @@ const SkeletonWorkflowPage = () => {
             {(skeleton.status === 'approved' || skeleton.status === 'report_generated') && (
               <button
                 onClick={handleGenerateReport}
-                disabled={isGenerating}
+                disabled={isGenerating || !!smartSearchBlocked}
                 className="font-mono text-[9px] tracking-widest uppercase border border-gold text-gold px-5 py-2 hover:bg-gold/10 hover:shadow-[var(--shadow-gold)] transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {isGenerating ? 'Generating…' : 'Generate Full Report'}
@@ -267,6 +268,14 @@ const SkeletonWorkflowPage = () => {
               onModeChange={setNarrativeMode}
               onCustomPovChange={setCustomPov}
             />
+            <div className="mt-5 pt-4 border-t border-border">
+              <ContextModeSelector name="draft-context-mode" value={contextMode} onChange={setContextMode} disabled={isGenerating} />
+              {skeleton.context_mode && (
+                <p className="font-caption text-xs text-faint mt-2">
+                  This draft was created with {skeleton.context_mode === 'rag' ? 'Smart Search' : skeleton.context_mode === 'full' ? 'Full Context' : 'Auto'}.
+                </p>
+              )}
+            </div>
           </section>
         )}
 

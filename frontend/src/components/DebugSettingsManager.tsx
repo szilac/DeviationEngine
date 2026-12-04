@@ -2,7 +2,7 @@
  * Debug Settings Manager Component.
  *
  * Provides UI controls for managing debug settings including RAG debug mode,
- * agent prompt logging, and RAG vs Legacy mode toggle.
+ * agent prompt logging, and the default context mode (Auto / Smart Search / Full Context).
  */
 
 import { useState, useEffect } from 'react';
@@ -12,7 +12,7 @@ import {
   CAPABILITIES_CHANGED, getDebugSettings, updateDebugSettings, purgeAllData, clearSavedConnections,
   startIndexRebuild, setIndexAutoUpdate,
 } from '../services/api';
-import type { DebugSettings, DebugSettingsUpdate, PurgeDataResponse, ConnectionProvider, RagStatus } from '../types';
+import type { ContextMode, DebugSettings, DebugSettingsUpdate, PurgeDataResponse, ConnectionProvider, RagStatus } from '../types';
 
 interface DebugSettingsManagerProps {
   isLoading?: boolean;
@@ -163,7 +163,7 @@ export default function DebugSettingsManager({ isLoading: parentLoading }: Debug
     }
   };
 
-  const handleModeChange = async (mode: 'rag' | 'legacy') => {
+  const handleModeChange = async (mode: ContextMode) => {
     if (!settings) return;
     setIsSaving(true); setError(null); setSuccessMessage(null);
     const update: DebugSettingsUpdate = { context_retrieval_mode: mode };
@@ -173,7 +173,7 @@ export default function DebugSettingsManager({ isLoading: parentLoading }: Debug
         setError(response.error.message);
       } else if (response.data) {
         setSettings(response.data);
-        setSuccessMessage('Context retrieval mode updated');
+        setSuccessMessage('Default context mode saved');
         setTimeout(() => setSuccessMessage(null), 3000);
       }
     } catch {
@@ -267,10 +267,16 @@ export default function DebugSettingsManager({ isLoading: parentLoading }: Debug
       <div className="space-y-3">
         <p className="rubric-label">Default Context Mode for New Timelines</p>
         <p className="font-caption text-sm text-dim">
-          Choose the preferred context mode for new timelines.
+          Saved here and used whenever a form does not choose a mode.
+          {capabilities?.context.source === 'env' && ' Currently taken from the CONTEXT_RETRIEVAL_MODE environment variable.'}
+          {capabilities?.context.source === 'default' && ' Nothing saved yet: Full Context is the default.'}
         </p>
-        <div className="grid grid-cols-2 gap-3">
-          {(['rag', 'legacy'] as const).map((mode) => {
+        <div className="grid grid-cols-3 gap-3">
+          {([
+            ['auto', 'Auto', 'Smart Search when available, otherwise Full Context (the report says which)'],
+            ['rag', 'Smart Search', 'AI finds the most relevant context (far fewer tokens); fails with an error when it cannot run'],
+            ['full', 'Full Context', 'Loads all historical data from the period; nothing to set up'],
+          ] as const).map(([mode, title, description]) => {
             const isActive = capabilities?.context.configured === mode;
             return (
               <button
@@ -286,16 +292,9 @@ export default function DebugSettingsManager({ isLoading: parentLoading }: Debug
               >
                 <div className={`font-mono text-xs tracking-widest uppercase mb-1.5
                   ${isActive ? 'text-gold' : 'text-dim'}`}>
-                  {mode === 'rag' ? 'Smart Search' : 'Full Context'}
-                  {mode === 'rag' && (
-                    <span className="ml-2 text-success normal-case">(Recommended)</span>
-                  )}
+                  {title}
                 </div>
-                <div className="font-caption text-xs text-dim">
-                  {mode === 'rag'
-                    ? 'AI finds most relevant context (~99% fewer tokens)'
-                    : 'Loads all historical data from period'}
-                </div>
+                <div className="font-caption text-xs text-dim">{description}</div>
               </button>
             );
           })}

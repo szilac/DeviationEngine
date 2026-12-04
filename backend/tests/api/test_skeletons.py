@@ -45,6 +45,7 @@ def test_generate_skeleton_returns_201(test_client: TestClient):
         skeleton_id = uuid4()
         mock_create.return_value = MagicMock(
             id=skeleton_id,
+            context_mode=None,
             deviation_date="1914-06-28",
             deviation_description="Test",
             status="draft"
@@ -104,6 +105,7 @@ def test_get_skeleton_by_id_returns_200(test_client: TestClient):
         now = datetime.utcnow()
         mock_get.return_value = MagicMock(
             id=skeleton_id,
+            context_mode=None,
             timeline_id=None,
             generation_id=None,
             skeleton_type=SkeletonType.TIMELINE_DRAFT,
@@ -156,6 +158,7 @@ def test_update_skeleton_events_returns_200(test_client: TestClient):
         now = datetime.utcnow()
         mock_update.return_value = MagicMock(
             id=skeleton_id,
+            context_mode=None,
             timeline_id=None,
             generation_id=None,
             skeleton_type=SkeletonType.TIMELINE_DRAFT,
@@ -220,6 +223,7 @@ def test_approve_skeleton_returns_200(test_client: TestClient):
         now = datetime.utcnow()
         mock_approve.return_value = MagicMock(
             id=skeleton_id,
+            context_mode=None,
             timeline_id=None,
             generation_id=None,
             skeleton_type=SkeletonType.TIMELINE_DRAFT,
@@ -386,7 +390,7 @@ def test_generate_extension_skeleton_returns_201(test_client: TestClient):
         }
 
         # Mock skeleton creation
-        mock_create.return_value = MagicMock(id=uuid4(), status="draft")
+        mock_create.return_value = MagicMock(id=uuid4(), status="draft", context_mode=None)
 
         response = test_client.post(
             "/api/generate-extension-skeleton",
@@ -429,6 +433,7 @@ def test_skeleton_workflow_integration(test_client: TestClient):
         now = datetime.utcnow()
         mock_skeleton = MagicMock(
             id=skeleton_id,
+            context_mode=None,
             timeline_id=None,
             generation_id=None,
             skeleton_type=SkeletonType.TIMELINE_DRAFT,

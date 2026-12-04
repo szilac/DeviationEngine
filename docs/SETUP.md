@@ -223,7 +223,9 @@ Smart Search (RAG) retrieves only the relevant parts of the historical sources (
 tokens than full context). It needs the sources in `backend/resources/ground_truth/` indexed into the
 vector store, and a Google connection that has passed **Test connection**: the embeddings come from
 the Gemini API (`gemini-embedding-001`), so indexing and every search need that key. New timelines
-use full historical reports when Smart Search is unavailable. If the create form reports a missing or
+use the default context mode (Full Context unless you change it; see **Context mode** in the User
+Guide). Auto falls back to full context when Smart Search is unavailable; an explicit Smart Search
+choice stops with an error instead. If the create form reports a missing or
 unreadable corpus, restore the bundled files in `backend/resources/ground_truth/` and restart the app.
 
 **The manifest.** The index keeps its own bookkeeping in
@@ -260,7 +262,7 @@ never rebuilt automatically.
 
 The 103 source reports make about 2,700 chunks. On Gemini's **free tier** (1,000 embedding
 requests a day) a full build takes **about three days**: rebuild again each day until the state is
-`fresh`. Without an index, generation uses full context.
+`fresh`. Without an index, Auto and Full Context still work; Smart Search does not.
 
 **Carrying over an index built by an older version.** Older versions tracked the index in
 `timelines.db`. To keep an index you already built, write its manifest once from the old database
@@ -321,7 +323,7 @@ The app and Docker Compose both read `backend/.env`; real environment variables 
 Most users only set API keys, and those can be set in the app instead.
 
 The groups: provider keys and `CLIPROXY_BASE_URL`; data location (`DATA_DIR`,
-`VECTOR_STORE_PATH`); context mode (`CONTEXT_RETRIEVAL_MODE`, `rag` or `legacy`); translation
+`VECTOR_STORE_PATH`); context mode (`CONTEXT_RETRIEVAL_MODE`: `auto`, `rag` or `full`; `legacy` means `full`; default `full`; a mode saved in Settings wins); translation
 and images (`DEEPL_API_KEY`, `DEEPL_API_TIER`, `DEEPL_ENABLED`, `POLLINATIONS_API_KEY`); RAG and
 embedding tuning (`VECTOR_STORE_ENABLED`, `EMBEDDING_*`, `RAG_*`); diagnostics (`LOG_LEVEL`,
 `RAG_DEBUG_MODE`, `DEBUG_AGENT_PROMPTS`).
@@ -343,7 +345,7 @@ or set `LOG_LEVEL=DEBUG`. Full prompts go to files, not the terminal (Agent Prom
 | *Scan Timeline* finds few figures | The spaCy model is missing (the installer warned). Run `./install.sh` again. |
 | Page loads but shows no data | Is the backend running? Open <http://localhost:8000/api/health>. |
 | Generation fails with an API error | Check the key (no quotes or spaces), the provider's rate limits, or switch provider in Settings. |
-| Smart Search not used | Index the sources, set a Gemini key, check `VECTOR_STORE_ENABLED=true`. A failed retrieval falls back to full context with a warning in the terminal. |
+| Smart Search not used | Index the sources, set a Gemini key, check `VECTOR_STORE_ENABLED=true`, and choose Smart Search or Auto in the form or Settings (the default is Full Context). In Auto a failed retrieval falls back to full context with a warning in the terminal and a note on the report; with Smart Search chosen, generation stops with a 409 error and nothing is sent to the model. |
 | CLIProxy errors | Is `./cli-proxy-api` running? Log in again if the session expired; check the model is in `curl http://localhost:8317/v1/models`. |
 | NotebookLM audio never appears | Install the `nlm` CLI, run `nlm login`, and click **Re-check NotebookLM** in Audio Studio. |
 | Port 8000 busy | The launcher names the program holding it. Stop it, or start on another port: `./start.sh --port 8001`. |

@@ -497,18 +497,33 @@ review the affected settings and choose replacements yourself.
 - **Subscriptions** (Claude, OpenAI, Antigravity) work through CLIProxy: see
   [SETUP.md](SETUP.md#cliproxy-use-a-subscription-instead-of-an-api-key).
 
-### Context mode: Smart Search or Full Context
+### Context mode: Auto, Smart Search or Full Context
 
 Set the default in Settings → Advanced Configuration → **§ IV. Debug & Vector Store → Default
-Context Mode**; the creation form can override it.
+Context Mode**; it is saved and survives a restart. The default is **Full Context** until you change
+it (the `CONTEXT_RETRIEVAL_MODE` environment variable applies only while nothing is saved). The
+create form (**Advanced: context mode** on the review step), the extend dialog and a skeleton draft
+can choose a mode for that one generation.
 
 | Mode | Tokens | Quality | Best for |
 |---|---|---|---|
+| **Auto** | Smart Search when available, otherwise high | as the mode it used | letting the app decide |
 | **Smart Search (RAG)** | very low (~90% fewer) | good; occasionally misses relevant context | cost-conscious use |
 | **Full Context** | high | rich and consistent; may overwhelm small context windows | capable large-context models |
 
-Full Context sends all historical sources for the period and, for extensions, all previous
-reports. Smart Search needs the index and a Gemini key ([SETUP.md](SETUP.md#smart-search-index)).
+Full Context sends all historical sources for the period and never touches the vector store; for
+an extension it does no search over the earlier generations. Smart Search needs the index and a
+tested Google connection ([SETUP.md](SETUP.md#smart-search-index)).
+
+An explicit choice is never changed silently. If Smart Search is chosen but unavailable, the form
+says why, with a **Set up** link, and will not submit. If retrieval fails during a run, the request
+stops with an error that names the cause and suggests Full Context or Auto, before any model is
+called. Only **Auto** falls back to Full Context, and it says so.
+
+Every generation records the mode requested, the mode used and, for an Auto fallback, the reason;
+the report view shows them under "Historical context". A skeleton draft keeps the mode it was
+created with; its report uses that mode unless you choose another on the draft page. `legacy` is an
+accepted alias for `full`.
 
 ### Diagnostics
 

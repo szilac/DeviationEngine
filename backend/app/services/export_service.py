@@ -200,6 +200,9 @@ def _serialize_generation(db_generation) -> Dict[str, Any]:
             "source_context": db_generation.source_context,
         },
         "metadata": {
+            "context_mode_requested": db_generation.context_mode_requested,
+            "context_mode_used": db_generation.context_mode_used,
+            "context_fallback_reason": db_generation.context_fallback_reason,
             "report_model_provider": db_generation.report_model_provider,
             "report_model_name": db_generation.report_model_name,
             "narrative_model_provider": db_generation.narrative_model_provider,

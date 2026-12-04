@@ -1245,68 +1245,6 @@ class VectorStoreService:
                 f"Generation {generation_id}: Successfully indexed all {indexed_sections} sections"
             )
 
-    async def retrieve_relevant_ground_truth_safe(
-        self,
-        deviation_description: str,
-        scenario_type: str,
-        year_start: int,
-        year_end: int,
-        fallback_loader: Optional[callable] = None,
-        custom_queries: Optional[List[str]] = None,
-        top_k: Optional[int] = None,
-        debug: bool = False
-    ) -> Tuple[str, Optional[Dict]]:
-        """
-        Retrieve relevant ground truth with graceful fallback to legacy mode.
-
-        If RAG fails (rate limits, vector store unavailable, etc.), automatically
-        falls back to provided fallback_loader function.
-
-        Args:
-            deviation_description: Description of the historical deviation
-            scenario_type: Type of scenario
-            year_start: Start year for filtering
-            year_end: End year for filtering
-            fallback_loader: Optional function to call if RAG fails (legacy loader)
-            custom_queries: Optional list of custom queries to use instead of auto-generated ones
-            top_k: Number of chunks to retrieve
-            debug: Return debug information
-
-        Returns:
-            Tuple of (formatted_context, debug_info)
-        """
-        try:
-            # Try RAG retrieval
-            return await self.retrieve_relevant_ground_truth(
-                deviation_description=deviation_description,
-                scenario_type=scenario_type,
-                year_start=year_start,
-                year_end=year_end,
-                custom_queries=custom_queries,
-                top_k=top_k,
-                debug=debug
-            )
-        except Exception as e:
-            logger.warning(f"RAG retrieval failed: {e}")
-
-            # Fall back to legacy mode if provided
-            if fallback_loader:
-                logger.info("Falling back to legacy full-text loading")
-                try:
-                    legacy_context = fallback_loader(year_start, year_end)
-                    debug_info = {
-                        "mode": "legacy_fallback",
-                        "reason": str(e),
-                        "estimated_tokens": len(legacy_context.split()) * 1.3
-                    } if debug else None
-                    return legacy_context, debug_info
-                except Exception as fallback_error:
-                    logger.error(f"Legacy fallback also failed: {fallback_error}")
-                    raise
-
-            # No fallback provided, re-raise
-            raise
-
 
 def get_vector_store_service() -> VectorStoreService:
     """

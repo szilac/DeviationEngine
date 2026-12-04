@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api import timelines, skeletons
 from app.db_models import GenerationDB
 from app.models import StructuredReport
+from app.services.context_mode import ContextDecision
 from tests.test_world_state import state
 from tests.test_world_state_workflows import output, fake_history, fake_agents
 
@@ -35,7 +36,7 @@ async def test_http_snapshot_paths(async_test_client, db_session, async_engine, 
     await db_session.commit()
     expected = state(1934 if extension else 1924).model_dump(mode='json') if populated else None
     report = StructuredReport(start_year=10 if extension else 0, end_year=20 if extension else 10, period_years=10, report_order=2 if extension else 1, **output().model_dump(exclude={'timeline_name', 'narrative_prose'}))
-    fake = AsyncMock(return_value=dict(structured_report=report, narrative_prose=None, workflow_metadata={}, historian_provider='test', historian_model_name='test', world_state_snapshot=expected))
+    fake = AsyncMock(return_value=dict(structured_report=report, narrative_prose=None, workflow_metadata={}, historian_provider='test', historian_model_name='test', world_state_snapshot=expected, context_decision=ContextDecision('full', 'full')))
     endpoints = {
         'direct': (timelines, 'execute_timeline_generation', '/api/generate-timeline', dict(deviation_date='1914-06-28', deviation_description='A different history unfolds', simulation_years=10, scenario_type='local_deviation')),
         'direct_extension': (timelines, 'execute_timeline_extension', '/api/extend-timeline', dict(timeline_id=timeline_with_generation.id, additional_years=10)),
@@ -44,7 +45,7 @@ async def test_http_snapshot_paths(async_test_client, db_session, async_engine, 
     }
     module, name, url, body = endpoints[path]
     monkeypatch.setattr(module, name, fake)
-    response = await async_test_client.post(url, json={**body, 'narrative_mode': 'none', 'use_rag': False})
+    response = await async_test_client.post(url, json={**body, 'narrative_mode': 'none', 'context_mode': 'full'})
     assert response.status_code == status, response.text
     latest = response.json()['generations'][-1]
     assert latest['world_state_snapshot'] == expected
@@ -73,7 +74,7 @@ async def test_real_extension_failure_still_saves(async_test_client, db_session,
     skeleton_with_events.extension_start_year = 10
     skeleton_with_events.extension_end_year = 20
     await db_session.commit()
-    body = dict(timeline_id=timeline_with_generation.id, narrative_mode='none', use_rag=False)
+    body = dict(timeline_id=timeline_with_generation.id, narrative_mode='none', context_mode='full')
     if path == 'direct':
         url, status = '/api/extend-timeline', 200
         body['additional_years'] = 10

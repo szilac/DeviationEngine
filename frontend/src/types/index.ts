@@ -65,8 +65,8 @@ export interface TimelineCreationRequest {
   /** Custom perspective instructions (required for ADVANCED_CUSTOM_POV mode) */
   narrative_custom_pov?: string;
 
-  /** Use AI Smart Search (RAG) for historical context. Defaults to true. */
-  use_rag?: boolean;
+  /** Historical context: auto, Smart Search (rag) or Full Context (full). Absent = the configured default. */
+  context_mode?: ContextMode;
 
   /** Client-generated token for SSE progress subscription. */
   progress_token?: string;
@@ -197,6 +197,16 @@ export interface Generation {
 
   /** Additional source context */
   source_context?: string | null;
+
+  // === CONTEXT MODE ===
+  /** Context mode asked for (absent on generations made before it was recorded) */
+  context_mode_requested?: ContextMode | null;
+
+  /** Context mode actually used */
+  context_mode_used?: 'rag' | 'full' | null;
+
+  /** Why Auto used Full Context instead of Smart Search */
+  context_fallback_reason?: string | null;
 
   // === MODEL TRACKING ===
   /** LLM provider used for report generation (optional) */
@@ -458,8 +468,8 @@ export interface TimelineExtensionRequest {
   /** Custom perspective instructions (required for ADVANCED_CUSTOM_POV mode) */
   narrative_custom_pov?: string;
 
-  /** Use AI Smart Search (RAG) for historical context. Defaults to true. */
-  use_rag?: boolean;
+  /** Historical context: auto, Smart Search (rag) or Full Context (full). Absent = the configured default. */
+  context_mode?: ContextMode;
 
   /** @deprecated Use narrative_mode instead. Kept for backwards compatibility. */
   include_narrative?: boolean;
@@ -753,12 +763,21 @@ export interface IndexRebuildStart {
   progress: RagStatus['progress'];
 }
 
+/** Where a generation's historical context comes from. 'legacy' is accepted by the API as 'full'. */
+export type ContextMode = 'auto' | 'rag' | 'full';
+
 export interface Capabilities {
   generation: ConnectionStatus & { retired_models: EnabledModels };
   embeddings: Availability;
   tts: Availability;
   rag: RagStatus;
-  context: { configured: string; effective: 'rag' | 'legacy'; reason: string | null };
+  context: {
+    configured: ContextMode;
+    source: 'saved' | 'env' | 'default';
+    /** What a request without a mode does now; 'unavailable' = Smart Search chosen but it cannot run. */
+    effective: 'rag' | 'full' | 'unavailable';
+    reason: string | null;
+  };
   corpus: {
     ok: boolean;
     reports: number;
@@ -1113,6 +1132,9 @@ export interface Skeleton {
   /** Scenario type - only for timeline_draft */
   scenario_type: string | null;
 
+  /** Context mode the draft was created with; its report uses it unless overridden */
+  context_mode?: ContextMode | null;
+
   // For extension/branch drafts
   /** Parent timeline ID - for extension_draft and branch_draft */
   parent_timeline_id: string | null;
@@ -1161,8 +1183,8 @@ export interface SkeletonGenerationRequest {
   /** Type of deviation scenario */
   scenario_type: ScenarioType;
 
-  /** Use AI Smart Search (RAG) for historical context. Defaults to true. */
-  use_rag?: boolean;
+  /** Historical context: auto, Smart Search (rag) or Full Context (full). Absent = the configured default. */
+  context_mode?: ContextMode;
 }
 
 /**
@@ -1209,8 +1231,8 @@ export interface GenerateFromSkeletonRequest {
   /** Custom perspective instructions (required for ADVANCED_CUSTOM_POV mode) */
   narrative_custom_pov?: string | null;
 
-  /** Use AI Smart Search (RAG) for historical context. Defaults to true. */
-  use_rag?: boolean;
+  /** Historical context: auto, Smart Search (rag) or Full Context (full). Absent = the configured default. */
+  context_mode?: ContextMode;
 
   /** Client-generated token for SSE progress subscription. */
   progress_token?: string;
@@ -2093,8 +2115,8 @@ export interface DebugSettings {
   /** Enable vector RAG (false = legacy mode) */
   vector_store_enabled: boolean;
 
-  /** Context retrieval mode: 'rag' or 'legacy' */
-  context_retrieval_mode: 'rag' | 'legacy';
+  /** Default context mode (saved) */
+  context_retrieval_mode: ContextMode;
 }
 
 /**
@@ -2110,8 +2132,8 @@ export interface DebugSettingsUpdate {
   /** Enable vector RAG (false = legacy mode) */
   vector_store_enabled?: boolean;
 
-  /** Context retrieval mode: 'rag' or 'legacy' */
-  context_retrieval_mode?: 'rag' | 'legacy';
+  /** Default context mode to save */
+  context_retrieval_mode?: ContextMode;
 }
 
 /**

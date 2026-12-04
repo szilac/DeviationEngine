@@ -47,7 +47,8 @@ def test_capabilities_reports_degraded_local_state_without_probing(test_client, 
     assert data["rag"]["state"] == "missing"
     assert (data["rag"]["chunks"], data["rag"]["usable"], data["rag"]["auto_update"]) == (0, False, False)
     assert data["context"] == {
-        "configured": "rag", "effective": "legacy", "reason": "Google connection is not set up.",
+        "configured": "rag", "source": "env", "effective": "unavailable",
+        "reason": "Google connection is not set up.",
     }
     assert data["corpus"] == {
         "ok": False, "reports": 0, "first_year": None, "last_year": None,
@@ -127,7 +128,7 @@ async def test_capabilities_reports_index_and_retired_models(async_test_client, 
     data = response.json()
     assert data["generation"]["ready"] is True
     assert data["generation"]["retired_models"]["google"][0]["used_by"] == ["global"]
-    assert data["context"] == {"configured": "rag", "effective": "rag", "reason": None}
+    assert data["context"] == {"configured": "rag", "source": "env", "effective": "rag", "reason": None}
     assert (data["rag"]["state"], data["rag"]["chunks"], data["rag"]["usable"]) == ("fresh", 2, True)
     assert data["corpus"] == {"ok": True, "reports": 2, "first_year": 1900, "last_year": 1919, "reason": None}
     assert data["translation"]["ai"]["available"] is True

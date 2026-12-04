@@ -40,7 +40,7 @@ REQUEST = {
     "deviation_description": "Archduke Franz Ferdinand's driver takes the correct turn in Sarajevo.",
     "simulation_years": 20,
     "scenario_type": "local_deviation",
-    "use_rag": False,
+    "context_mode": "full",
 }
 
 
@@ -71,7 +71,7 @@ def _run_skeleton(client):
     skeleton_id = r.json()["id"]
     assert client.post(f"/api/skeleton/{skeleton_id}/approve").status_code == 200
     r = client.post("/api/generate-from-skeleton", json={"skeleton_id": skeleton_id, "narrative_mode": "none",
-                                                         "use_rag": False})
+                                                         "context_mode": "full"})
     assert r.status_code == 201, r.text
 
 
@@ -101,16 +101,22 @@ def test_reviewed_report_keeps_the_generated_name(llm_config, test_client, mocke
 
 
 def test_context_fallback_is_a_warning(llm_config, test_client, mocked_agents, caplog, monkeypatch):
+    from app.services import capabilities
     from app.services.history_service import get_history_service
+
+    async def available(db):
+        return None
 
     async def failing_rag(*args, **kwargs):
         raise RuntimeError("embedding quota exhausted")
 
+    monkeypatch.setattr(capabilities, "smart_search_unavailable", available)
     monkeypatch.setattr(get_history_service(), "get_context_for_deviation_rag", failing_rag)
     caplog.set_level(logging.INFO)
-    r = test_client.post("/api/generate-timeline", json={**REQUEST, "use_rag": True, "narrative_mode": "none"})
+    r = test_client.post("/api/generate-timeline", json={**REQUEST, "context_mode": "auto", "narrative_mode": "none"})
     assert r.status_code == 201, r.text
-    assert any(r.levelno == logging.WARNING and "falling back" in r.getMessage() for r in caplog.records)
+    assert any(r.levelno == logging.WARNING and "fell back to Full Context" in r.getMessage()
+               and "embedding quota exhausted" in r.getMessage() for r in caplog.records)
 
 
 def test_debug_level_keeps_the_detail(llm_config, test_client, mocked_agents, caplog):

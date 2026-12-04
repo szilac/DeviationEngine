@@ -37,7 +37,6 @@ BACKEND = Path(__file__).resolve().parents[2]
 REPO = BACKEND.parent
 sys.path.insert(0, str(BACKEND))
 
-MODES = {"full": "legacy", "rag": "rag"}  # our name -> CONTEXT_RETRIEVAL_MODE value
 DEFAULT_MODEL = "gemini-4-neon-xhigh"
 DEFAULT_PROXY = "http://localhost:8317/v1"
 
@@ -98,7 +97,7 @@ CASES = {
     },
 }
 
-RAG_FALLBACK_MARKERS = ("RAG failed", "RAG mode failed", "falling back to legacy")
+RAG_FALLBACK_MARKERS = ("Smart Search retrieval failed", "fell back to Full Context")
 
 
 # ---------------------------------------------------------------------------
@@ -205,7 +204,6 @@ async def run_mode(mode: str, case_names: list, out_root: Path, store: Path, mod
     os.environ.update({
         "VECTOR_STORE_PATH": str(work / "vector_store"),
         "VECTOR_STORE_ENABLED": "true",
-        "CONTEXT_RETRIEVAL_MODE": MODES[mode],
         "DEBUG_AGENT_PROMPTS": "false",
         "RAG_DEBUG_MODE": "false",
     })
@@ -232,6 +230,12 @@ async def run_mode(mode: str, case_names: list, out_root: Path, store: Path, mod
         except Exception as e:
             print(f"[rag] ABORTED: embeddings unavailable ({type(e).__name__}: {str(e)[:200]})", flush=True)
             return
+        # That call is the connection test: explicit Smart Search needs Google to count as connected.
+        from datetime import datetime, timezone
+        from app.db_models import ConnectionCheckDB
+        async with Session() as db:
+            db.add(ConnectionCheckDB(provider="google", ok=True, checked_at=datetime.now(timezone.utc)))
+            await db.commit()
 
     # The app's own get_db (commit on success) already uses the swapped engine.
     app.router.on_startup.clear()
@@ -263,13 +267,13 @@ async def run_mode(mode: str, case_names: list, out_root: Path, store: Path, mod
             error = None
             try:
                 with record_model_calls(calls, case_dir / "calls"):
-                    await FLOWS[name](client, CASES[name], mode == "rag", api)
+                    await FLOWS[name](client, CASES[name], mode, api)
             except Exception as e:  # recorded, the other cases still run
                 error = f"{type(e).__name__}: {e}"
             fallbacks = [w for w in sink.records if any(m in w for m in RAG_FALLBACK_MARKERS)]
             meta = {
                 "case": name, "mode": mode, "git_sha": _git("rev-parse", "--short", "HEAD"),
-                "context_mode_env": MODES[mode], "premise": CASES[name],
+                "context_mode": mode, "premise": CASES[name],
                 "model": model, "proxy": proxy, "seconds": round(time.monotonic() - started, 1),
                 "error": error, "rag_fallbacks": fallbacks, "warnings": sink.records[:50],
                 "valid": error is None and not (mode == "rag" and fallbacks),
@@ -292,17 +296,17 @@ async def _post(client, path, body, api, key):
     return r.json()
 
 
-def _create_body(c, use_rag):
+def _create_body(c, context_mode):
     keys = ("deviation_date", "deviation_description", "simulation_years", "scenario_type", "narrative_mode")
-    return {**{k: c[k] for k in keys}, "use_rag": use_rag}
+    return {**{k: c[k] for k in keys}, "context_mode": context_mode}
 
 
-async def flow_direct(client, c, use_rag, api):
-    await _post(client, "/api/generate-timeline", _create_body(c, use_rag), api, "generate_timeline")
+async def flow_direct(client, c, context_mode, api):
+    await _post(client, "/api/generate-timeline", _create_body(c, context_mode), api, "generate_timeline")
 
 
-async def flow_skeleton_edited(client, c, use_rag, api):
-    sk = await _post(client, "/api/generate-skeleton", _create_body(c, use_rag), api, "generate_skeleton")
+async def flow_skeleton_edited(client, c, context_mode, api):
+    sk = await _post(client, "/api/generate-skeleton", _create_body(c, context_mode), api, "generate_skeleton")
     events = sorted(sk["events"], key=lambda e: e["event_order"])
     edited = events[min(2, len(events) - 1)]
     update = {
@@ -318,20 +322,20 @@ async def flow_skeleton_edited(client, c, use_rag, api):
     r.raise_for_status()
     await _post(client, f"/api/skeleton/{sk['id']}/approve", None, api, "approve")
     await _post(client, "/api/generate-from-skeleton",
-                {"skeleton_id": sk["id"], "narrative_mode": c["narrative_mode"], "use_rag": use_rag},
+                {"skeleton_id": sk["id"], "narrative_mode": c["narrative_mode"], "context_mode": context_mode},
                 api, "generate_from_skeleton")
 
 
-async def flow_extension(client, c, use_rag, api):
-    tl = await _post(client, "/api/generate-timeline", _create_body(c, use_rag), api, "generate_timeline")
+async def flow_extension(client, c, context_mode, api):
+    tl = await _post(client, "/api/generate-timeline", _create_body(c, context_mode), api, "generate_timeline")
     ext = {"timeline_id": tl["id"], "additional_years": c["additional_years"],
-           "additional_context": c["additional_context"], "narrative_mode": c["narrative_mode"], "use_rag": use_rag}
+           "additional_context": c["additional_context"], "narrative_mode": c["narrative_mode"], "context_mode": context_mode}
     await _post(client, "/api/extend-timeline", ext, api, "extend_timeline")
     sk = await _post(client, "/api/generate-extension-skeleton", ext, api, "generate_extension_skeleton")
     await _post(client, f"/api/skeleton/{sk['id']}/approve", None, api, "approve")
     await _post(client, "/api/extend-from-skeleton",
                 {"timeline_id": tl["id"], "skeleton_id": sk["id"], "narrative_mode": c["narrative_mode"],
-                 "use_rag": use_rag},
+                 "context_mode": context_mode},
                 api, "extend_from_skeleton")
 
 

@@ -106,6 +106,21 @@ class NotConnectedError(ConfigurationError):
         self.provider = provider
 
 
+class ContextRetrievalError(DeviationEngineError):
+    """Raised when Smart Search was chosen explicitly and cannot supply the historical context."""
+
+    def __init__(self, cause: str):
+        super().__init__(
+            message=(
+                f"Smart Search could not retrieve the historical context: {cause} "
+                "Switch to Full Context or Auto and try again."
+            ),
+            details={"cause": cause},
+            status_code=409,
+        )
+        self.cause = cause
+
+
 class TranslationError(DeviationEngineError):
     """Base exception for translation errors."""
 

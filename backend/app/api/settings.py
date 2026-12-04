@@ -36,7 +36,7 @@ from app.models import (
     ConnectionUpdateResponse,
     ConnectionsClearedResponse,
 )
-from app.services import connections, llm_service, model_catalog
+from app.services import connections, context_mode, llm_service, model_catalog
 from app.exceptions import ConfigurationError
 
 logger = logging.getLogger(__name__)
@@ -429,7 +429,7 @@ async def get_agent_llm_configuration(agent_type: str, db: AsyncSession = Depend
     summary="Get debug settings",
     description="Retrieve current debug settings for RAG and agent prompts",
 )
-async def get_debug_settings() -> DebugSettings:
+async def get_debug_settings(db: AsyncSession = Depends(get_db)) -> DebugSettings:
     """
     Get current debug settings.
 
@@ -443,7 +443,7 @@ async def get_debug_settings() -> DebugSettings:
         rag_debug = os.getenv("RAG_DEBUG_MODE", "false").lower() == "true"
         agent_prompts_debug = os.getenv("DEBUG_AGENT_PROMPTS", "false").lower() == "true"
         vector_store_enabled = os.getenv("VECTOR_STORE_ENABLED", "true").lower() == "true"
-        context_retrieval_mode = os.getenv("CONTEXT_RETRIEVAL_MODE", "rag").lower()
+        context_retrieval_mode, _ = await context_mode.get_configured(db)
 
         settings = DebugSettings(
             rag_debug_mode=rag_debug,
@@ -469,7 +469,9 @@ async def get_debug_settings() -> DebugSettings:
     summary="Update debug settings",
     description="Update debug settings (requires restart for some changes to take effect)",
 )
-async def update_debug_settings(settings_update: DebugSettingsUpdate) -> DebugSettings:
+async def update_debug_settings(
+    settings_update: DebugSettingsUpdate, db: AsyncSession = Depends(get_db)
+) -> DebugSettings:
     """
     Update debug settings.
 
@@ -504,23 +506,24 @@ async def update_debug_settings(settings_update: DebugSettingsUpdate) -> DebugSe
             logger.info(f"Updated VECTOR_STORE_ENABLED to {settings_update.vector_store_enabled}")
 
         if settings_update.context_retrieval_mode is not None:
-            # Validate the value
-            if settings_update.context_retrieval_mode not in ["rag", "legacy"]:
+            if context_mode.normalize(settings_update.context_retrieval_mode) is None:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="context_retrieval_mode must be 'rag' or 'legacy'"
+                    detail="context_retrieval_mode must be 'auto', 'rag' or 'full'"
                 )
-            os.environ["CONTEXT_RETRIEVAL_MODE"] = settings_update.context_retrieval_mode
-            logger.info(f"Updated CONTEXT_RETRIEVAL_MODE to {settings_update.context_retrieval_mode}")
+            saved = await context_mode.set_configured(db, settings_update.context_retrieval_mode)
+            logger.info(f"Saved the default context mode: {saved}")
 
         # Return current settings
         return DebugSettings(
             rag_debug_mode=os.getenv("RAG_DEBUG_MODE", "false").lower() == "true",
             debug_agent_prompts=os.getenv("DEBUG_AGENT_PROMPTS", "false").lower() == "true",
             vector_store_enabled=os.getenv("VECTOR_STORE_ENABLED", "true").lower() == "true",
-            context_retrieval_mode=os.getenv("CONTEXT_RETRIEVAL_MODE", "rag").lower(),
+            context_retrieval_mode=(await context_mode.get_configured(db))[0],
         )
 
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Unexpected error updating debug settings: {e}", exc_info=True)
         raise HTTPException(

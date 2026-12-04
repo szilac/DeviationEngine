@@ -141,7 +141,7 @@ class TestE2EVectorRAGPipeline:
             deviation_date=deviation_date,
             simulation_years=simulation_years,
             deviation_description="",  # Empty description
-            use_rag=False  # Force legacy
+            context_mode="full"
         )
 
         assert context, "Should get context from legacy mode"

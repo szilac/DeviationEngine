@@ -27,6 +27,7 @@ from app.models import (
     NarrativeMode,
 )
 from app.agents.historian_agent import TimelineOutput
+from app.services.context_mode import ContextDecision
 
 logger = logging.getLogger(__name__)
 
@@ -142,6 +143,9 @@ async def create_timeline_with_initial_generation(
         narrative_prose=initial_generation_output.narrative_prose,
         narrative_custom_pov=first_gen.narrative_custom_pov,
         source_skeleton_id=str(first_gen.source_skeleton_id) if first_gen.source_skeleton_id else (str(source_skeleton_id) if source_skeleton_id else None),
+        context_mode_requested=first_gen.context_mode_requested,
+        context_mode_used=first_gen.context_mode_used,
+        context_fallback_reason=first_gen.context_fallback_reason,
         report_model_provider=model_provider,
         report_model_name=model_name,
         narrative_model_provider=narrative_model_provider,
@@ -178,6 +182,7 @@ async def extend_timeline_with_new_generation(
     storyteller_model_name: Optional[str] = None,
     source_skeleton_id: Optional[UUID] = None,
     world_state_snapshot: Optional[dict] = None,
+    context_decision: Optional[ContextDecision] = None,
 ) -> Optional[GenerationDB]:
     """
     Add a new generation to an existing timeline (extension).
@@ -194,6 +199,7 @@ async def extend_timeline_with_new_generation(
         storyteller_provider: Provider used for narrative (optional)
         storyteller_model_name: Model name used for narrative (optional)
         source_skeleton_id: Skeleton used for generation (optional)
+        context_decision: Context mode requested and used (optional)
 
     Returns:
         GenerationDB: New extension generation if successful, None otherwise
@@ -274,6 +280,9 @@ async def extend_timeline_with_new_generation(
         narrative_prose=extension_output.narrative_prose,
         narrative_custom_pov=narrative_custom_pov,
         source_skeleton_id=str(source_skeleton_id) if source_skeleton_id else None,
+        context_mode_requested=context_decision.requested if context_decision else None,
+        context_mode_used=context_decision.used if context_decision else None,
+        context_fallback_reason=context_decision.fallback_reason if context_decision else None,
         report_model_provider=model_provider,
         report_model_name=model_name,
         narrative_model_provider=narrative_model_provider,

@@ -43,6 +43,7 @@ async def create_timeline_draft_skeleton(
     agent_output: SkeletonAgentOutput,
     model_provider: Optional[str] = None,
     model_name: Optional[str] = None,
+    context_mode: Optional[str] = None,
 ) -> SkeletonResponse:
     """
     Create a skeleton for a new timeline (timeline draft).
@@ -69,6 +70,7 @@ async def create_timeline_draft_skeleton(
         deviation_date=deviation_date.isoformat(),
         deviation_description=deviation_description,
         scenario_type=scenario_type.value,
+        context_mode=context_mode,
         status=SkeletonStatus.PENDING.value,
         model_provider=model_provider,
         model_name=model_name,
@@ -117,6 +119,7 @@ async def create_extension_draft_skeleton(
     agent_output: SkeletonAgentOutput,
     model_provider: Optional[str] = None,
     model_name: Optional[str] = None,
+    context_mode: Optional[str] = None,
 ) -> SkeletonResponse:
     """
     Create a skeleton for timeline extension (extension draft).
@@ -151,6 +154,7 @@ async def create_extension_draft_skeleton(
         parent_timeline_id=str(parent_timeline_id),
         extension_start_year=extension_start_year,
         extension_end_year=extension_end_year,
+        context_mode=context_mode,
         status=SkeletonStatus.PENDING.value,
         model_provider=model_provider,
         model_name=model_name,
@@ -334,6 +338,7 @@ async def get_skeleton(db: AsyncSession, skeleton_id: UUID) -> Optional[Skeleton
         else None,
         deviation_description=skeleton.deviation_description,
         scenario_type=ScenarioType(skeleton.scenario_type) if skeleton.scenario_type else None,
+        context_mode=skeleton.context_mode,
         parent_timeline_id=UUID(skeleton.parent_timeline_id)
         if skeleton.parent_timeline_id
         else None,
@@ -588,6 +593,7 @@ async def update_skeleton_events(
         else None,
         deviation_description=skeleton.deviation_description,
         scenario_type=ScenarioType(skeleton.scenario_type) if skeleton.scenario_type else None,
+        context_mode=skeleton.context_mode,
         parent_timeline_id=UUID(skeleton.parent_timeline_id)
         if skeleton.parent_timeline_id
         else None,

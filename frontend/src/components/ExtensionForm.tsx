@@ -5,13 +5,15 @@
  */
 
 import { useState } from 'react';
-import type { Timeline } from '../types';
+import type { ContextMode, Timeline } from '../types';
 import { NarrativeMode } from '../types';
 import { NARRATIVE_MODE_CONFIG } from '../styles/wizard';
 import { InfoIcon } from './Tooltip';
+import ContextModeSelector from './ContextModeSelector';
+import { useContextMode } from '../hooks/useContextMode';
 
 interface ExtensionFormProps {
-  onSubmit: (additionalYears: number, narrativeMode: NarrativeMode, customPov?: string, additionalContext?: string, useSkeletonWorkflow?: boolean) => void;
+  onSubmit: (additionalYears: number, narrativeMode: NarrativeMode, customPov?: string, additionalContext?: string, useSkeletonWorkflow?: boolean, contextMode?: ContextMode) => void;
   isLoading: boolean;
   timeline: Timeline;
 }
@@ -22,9 +24,11 @@ const ExtensionForm = ({ onSubmit, isLoading, timeline }: ExtensionFormProps) =>
   const [narrativeCustomPov, setNarrativeCustomPov] = useState('');
   const [additionalContext, setAdditionalContext] = useState('');
   const [useSkeletonWorkflow, setUseSkeletonWorkflow] = useState(false);
+  const { mode: contextMode, setMode: setContextMode, blocked: smartSearchBlocked } = useContextMode();
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit(additionalYears, narrativeMode, narrativeCustomPov, additionalContext, useSkeletonWorkflow);
+    if (smartSearchBlocked) return;
+    onSubmit(additionalYears, narrativeMode, narrativeCustomPov, additionalContext, useSkeletonWorkflow, contextMode);
   };
 
   const totalYearsSimulated = timeline.generations.length > 0
@@ -224,11 +228,20 @@ const ExtensionForm = ({ onSubmit, isLoading, timeline }: ExtensionFormProps) =>
         </div>
       </div>
 
+      <details className="border border-border bg-surface/20 p-4" open={!!smartSearchBlocked}>
+        <summary className="font-mono text-[10px] tracking-widest uppercase text-dim cursor-pointer">
+          Advanced: context mode
+        </summary>
+        <div className="mt-3">
+          <ContextModeSelector name="extension-context-mode" value={contextMode} onChange={setContextMode} disabled={isLoading} />
+        </div>
+      </details>
+
       {/* Submit */}
       <div className="flex justify-end pt-1">
         <button
           type="submit"
-          disabled={isLoading}
+          disabled={isLoading || !!smartSearchBlocked}
           className="px-6 py-2.5 font-mono text-[10px] tracking-widest uppercase border border-gold text-gold hover:bg-gold/10 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
         >
           {isLoading && <span className="w-3 h-3 border border-gold border-t-transparent animate-spin" />}

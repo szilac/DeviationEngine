@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.orchestrator import orchestrator, WorkflowContext
 from app.agents.world_state_extractor_agent import previous_snapshot, render_world_state_constraints, try_extract_world_state
-from app.services import generation_progress
+from app.services import context_mode, generation_progress
 from app.agents import historian_agent, storyteller_agent, skeleton_agent, skeleton_historian_agent
 from app.models import (
     TimelineCreationRequest,
@@ -26,6 +26,55 @@ from app.exceptions import AIGenerationError
 
 # Configure logging
 logger = logging.getLogger(__name__)
+
+
+def _skeleton_event_inputs(skeleton) -> list:
+    """The skeleton's events, in order, in the shape the skeleton historian takes."""
+    from app.agents.skeleton_historian_agent import SkeletonEventInput
+
+    return [
+        SkeletonEventInput(
+            event_date=event.event_date.isoformat(),
+            location=event.location,
+            description=event.description,
+            event_order=event.event_order
+        )
+        for event in sorted(skeleton.events, key=lambda e: e.event_order)
+    ]
+
+
+async def _retrieve_skeleton_context(
+    db: AsyncSession,
+    requested: Optional[str],
+    *,
+    deviation_description: str,
+    scenario_type: str,
+    deviation_date: date,
+    skeleton,
+):
+    """Decide the context mode and retrieve the report context, before any report call."""
+    from app.services.history_service import get_history_service
+
+    history_service = get_history_service()
+    skeleton_events = _skeleton_event_inputs(skeleton)
+    decision = await context_mode.decide(db, requested)
+    (historical_context, debug_info), decision = await context_mode.retrieve(
+        decision,
+        lambda mode: history_service.get_context_for_skeleton_rag(
+            deviation_description=deviation_description,
+            scenario_type=scenario_type,
+            deviation_date=deviation_date,
+            skeleton_events=skeleton_events,
+            context_mode=mode,
+            db=db
+        ),
+    )
+    logger.debug(
+        f"Retrieved ground truth context for skeleton: "
+        f"{debug_info.get('final_chunks', 0)} chunks, "
+        f"~{debug_info.get('total_tokens', 0):.0f} tokens"
+    )
+    return historical_context, decision
 
 
 async def _generate_structured_report(context: WorkflowContext) -> StructuredReport:
@@ -661,59 +710,15 @@ async def _generate_report_from_skeleton_events(context: WorkflowContext) -> Str
     # Use skeleton_historian-specific model if available, fallback to general model
     model = context.get("skeleton_historian_model") or context.get("model")
     include_narrative = context.get("include_narrative", False)
-    db = context.get("db")
 
     logger.debug(
         f"Generating report from skeleton {skeleton.id} with {len(skeleton.events)} events"
     )
 
-    # Convert skeleton events to input format for agent
-    from app.agents.skeleton_historian_agent import SkeletonEventInput
-    skeleton_events = [
-        SkeletonEventInput(
-            event_date=event.event_date.isoformat(),
-            location=event.location,
-            description=event.description,
-            event_order=event.event_order
-        )
-        for event in sorted(skeleton.events, key=lambda e: e.event_order)
-    ]
+    skeleton_events = _skeleton_event_inputs(skeleton)
 
-    # Retrieve ground truth historical context
-    from app.services.history_service import get_history_service
-    history_service = get_history_service()
-
-    try:
-        # Extract use_rag from deviation_request
-        use_rag = deviation_request.use_rag if hasattr(deviation_request, 'use_rag') else True
-
-        historical_context, debug_info = await history_service.get_context_for_skeleton_rag(
-            deviation_description=skeleton.deviation_description,
-            scenario_type=deviation_request.scenario_type.value,
-            deviation_date=skeleton.deviation_date,
-            skeleton_events=skeleton_events,
-            use_rag=use_rag,
-            db=db
-        )
-        logger.debug(
-            f"Retrieved ground truth context for skeleton: "
-            f"{debug_info.get('final_chunks', 0)} chunks, "
-            f"~{debug_info.get('total_tokens', 0):.0f} tokens"
-        )
-    except Exception as e:
-        logger.warning(
-            f"Failed to retrieve ground truth context for skeleton, using legacy: {e}"
-        )
-        # Fallback to legacy (respect user's use_rag choice)
-        use_rag = deviation_request.use_rag if hasattr(deviation_request, 'use_rag') else True
-        historical_context = await history_service.get_context_for_deviation(
-            deviation_date=skeleton.deviation_date,
-            simulation_years=skeleton.period_years,
-            deviation_description=skeleton.deviation_description,
-            scenario_type=deviation_request.scenario_type.value,
-            use_rag=use_rag,
-            db=db
-        )
+    # The historical context was retrieved (and the context mode decided) before the workflow started
+    historical_context = context.get("historical_context")
 
     # Call skeleton historian agent with historical context
     timeline_output = await skeleton_historian_agent.generate_report_from_skeleton(
@@ -906,6 +911,15 @@ async def execute_report_from_skeleton(
     from app.services import llm_service
     from app.models import AgentType
 
+    historical_context, decision = await _retrieve_skeleton_context(
+        db_session,
+        deviation_request.context_mode,
+        deviation_description=skeleton.deviation_description,
+        scenario_type=deviation_request.scenario_type.value,
+        deviation_date=skeleton.deviation_date,
+        skeleton=skeleton,
+    )
+
     # Get agent-specific configs to track what models will be used
     skeleton_historian_agent_config = await llm_service.get_agent_llm_config(
         db_session, AgentType.SKELETON_HISTORIAN
@@ -956,7 +970,7 @@ async def execute_report_from_skeleton(
         "storyteller_model": storyteller_model,
         "model": skeleton_historian_model,  # Keep for backward compatibility
         "include_narrative": include_narrative,
-        "db": db_session,  # Pass database session for ground truth retrieval
+        "historical_context": historical_context,
     }
 
     await generation_progress.publish(progress_token, {
@@ -1023,6 +1037,7 @@ async def execute_report_from_skeleton(
         "historian_model_name": skeleton_historian_model_name,
         "storyteller_provider": narrative_provider,
         "storyteller_model_name": narrative_model_name,
+        "context_decision": decision,
     }
 
 
@@ -1132,28 +1147,16 @@ async def _generate_extension_report_from_skeleton(context: WorkflowContext) -> 
     """
     skeleton = context.get("skeleton")
     timeline = context.get("timeline")
-    extension_request = context.get("extension_request")
     # Use skeleton_historian-specific model if available, fallback to general model
     model = context.get("skeleton_historian_model") or context.get("model")
     include_narrative = context.get("include_narrative", False)
-    db = context.get("db")
 
     logger.debug(
         f"Generating extension report from skeleton {skeleton.id} "
         f"with {len(skeleton.events)} events"
     )
 
-    # Convert skeleton events to input format for agent
-    from app.agents.skeleton_historian_agent import SkeletonEventInput
-    skeleton_events = [
-        SkeletonEventInput(
-            event_date=event.event_date.isoformat(),
-            location=event.location,
-            description=event.description,
-            event_order=event.event_order
-        )
-        for event in sorted(skeleton.events, key=lambda e: e.event_order)
-    ]
+    skeleton_events = _skeleton_event_inputs(skeleton)
 
     # Calculate generation order
     next_order = len(timeline.generations) + 1
@@ -1169,41 +1172,8 @@ async def _generate_extension_report_from_skeleton(context: WorkflowContext) -> 
     else:
         deviation_date = timeline.root_deviation_date
 
-    # Retrieve ground truth historical context for extension period
-    from app.services.history_service import get_history_service
-    history_service = get_history_service()
-
-    try:
-        # Extract use_rag from extension_request
-        use_rag = extension_request.use_rag if hasattr(extension_request, 'use_rag') else True
-
-        historical_context, debug_info = await history_service.get_context_for_skeleton_rag(
-            deviation_description=timeline.root_deviation_description,
-            scenario_type=timeline.scenario_type.value if hasattr(timeline.scenario_type, 'value') else timeline.scenario_type,
-            deviation_date=deviation_date,
-            skeleton_events=skeleton_events,
-            use_rag=use_rag,
-            db=db
-        )
-        logger.debug(
-            f"Retrieved ground truth context for extension skeleton: "
-            f"{debug_info.get('final_chunks', 0)} chunks, "
-            f"~{debug_info.get('total_tokens', 0):.0f} tokens"
-        )
-    except Exception as e:
-        logger.warning(
-            f"Failed to retrieve ground truth context for extension skeleton, using legacy: {e}"
-        )
-        # Fallback to legacy (respect user's use_rag choice)
-        use_rag = extension_request.use_rag if hasattr(extension_request, 'use_rag') else True
-        historical_context = await history_service.get_context_for_deviation(
-            deviation_date=deviation_date,
-            simulation_years=skeleton.period_years,
-            deviation_description=timeline.root_deviation_description,
-            scenario_type=timeline.scenario_type.value if hasattr(timeline.scenario_type, 'value') else timeline.scenario_type,
-            use_rag=use_rag,
-            db=db
-        )
+    # The historical context was retrieved (and the context mode decided) before the workflow started
+    historical_context = context.get("historical_context")
 
     # Call skeleton historian agent with extension context
     timeline_output = await skeleton_historian_agent.generate_report_from_skeleton(
@@ -1341,6 +1311,20 @@ async def execute_extension_from_skeleton(
     from app.services import llm_service
     from app.models import AgentType
 
+    deviation_date = (
+        date.fromisoformat(timeline.root_deviation_date)
+        if isinstance(timeline.root_deviation_date, str)
+        else timeline.root_deviation_date
+    )
+    historical_context, decision = await _retrieve_skeleton_context(
+        db_session,
+        extension_request.context_mode,
+        deviation_description=timeline.root_deviation_description,
+        scenario_type=timeline.scenario_type.value if hasattr(timeline.scenario_type, 'value') else timeline.scenario_type,
+        deviation_date=deviation_date,
+        skeleton=skeleton,
+    )
+
     # Get agent-specific configs to track what models will be used
     skeleton_historian_agent_config = await llm_service.get_agent_llm_config(
         db_session, AgentType.SKELETON_HISTORIAN
@@ -1428,7 +1412,7 @@ async def execute_extension_from_skeleton(
         "storyteller_model": storyteller_model,
         "model": skeleton_historian_model,  # Keep for backward compatibility
         "include_narrative": include_narrative,
-        "db": db_session,  # Pass database session for ground truth retrieval
+        "historical_context": historical_context,
     }
 
     # Execute workflow
@@ -1481,6 +1465,7 @@ async def execute_extension_from_skeleton(
         "historian_model_name": skeleton_historian_model_name,
         "storyteller_provider": narrative_provider,
         "storyteller_model_name": narrative_model_name,
+        "context_decision": decision,
     }
 
 

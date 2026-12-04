@@ -8,6 +8,7 @@
 import axios from 'axios';
 import type { AxiosError, AxiosInstance } from 'axios';
 import type {
+  ContextMode,
   TimelineCreationRequest,
   Timeline,
   TimelineListItem,
@@ -878,14 +879,14 @@ export async function generateExtensionSkeleton(
   timelineId: string,
   additionalYears: number,
   additionalContext?: string,
-  useRag?: boolean,
+  contextMode?: ContextMode,
 ): Promise<ApiResponse<Skeleton>> {
   try {
     const response = await apiClient.post<Skeleton>('/api/generate-extension-skeleton', {
       timeline_id: timelineId,
       additional_years: additionalYears,
       additional_context: additionalContext || undefined,
-      use_rag: useRag,
+      context_mode: contextMode,
     });
 
     return {
@@ -919,7 +920,7 @@ export async function extendFromSkeleton(
   narrativeMode: string,
   narrativeCustomPov?: string,
   progressToken?: string,
-  useRag?: boolean,
+  contextMode?: ContextMode,
 ): Promise<ApiResponse<Timeline>> {
   try {
     const response = await apiClient.post<Timeline>('/api/extend-from-skeleton', {
@@ -928,7 +929,7 @@ export async function extendFromSkeleton(
       narrative_mode: narrativeMode,
       narrative_custom_pov: narrativeCustomPov || undefined,
       progress_token: progressToken,
-      use_rag: useRag,
+      context_mode: contextMode,
     });
 
     return {

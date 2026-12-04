@@ -99,6 +99,21 @@ const StructuredReportView = ({
         </div>
       )}
 
+      {/* ── Context mode ──────────────────────────────────────────── */}
+      {generation.context_mode_used && (
+        <div className="mb-6 font-mono text-[10px] text-faint tracking-wide" data-testid="context-mode-used">
+          <span>Historical context</span>
+          <span className="mx-2">·</span>
+          <span className="text-quantum">{generation.context_mode_used === 'rag' ? 'Smart Search' : 'Full Context'}</span>
+          {generation.context_mode_requested === 'auto' && <span> (Auto)</span>}
+          {generation.context_fallback_reason && (
+            <span className="block mt-1 normal-case tracking-normal text-warning">
+              Auto used Full Context instead of Smart Search: {generation.context_fallback_reason}
+            </span>
+          )}
+        </div>
+      )}
+
       {/* ── Translation notice ────────────────────────────────────── */}
       {translatedContent && currentLanguage !== 'en' && (
         <div className="mb-6 border border-gold-dim px-4 py-2.5 font-mono text-[10px] text-dim tracking-widest uppercase">

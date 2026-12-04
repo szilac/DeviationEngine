@@ -10,7 +10,9 @@ import type { TimelineCreationRequest, SkeletonGenerationRequest } from '../type
 import { ScenarioType, NarrativeMode } from '../types';
 import type { ScenarioExample } from '../data/scenarioExamples';
 import { useCapabilities } from '../hooks/useCapabilities';
+import { useContextMode } from '../hooks/useContextMode';
 import CapabilityNotice from './CapabilityNotice';
+import ContextModeSelector from './ContextModeSelector';
 
 import Stepper from './Stepper';
 import type { StepDefinition } from './Stepper';
@@ -65,7 +67,7 @@ const DeviationConsole: React.FC<DeviationConsoleProps> = ({
   const { capabilities, capabilitiesError } = useCapabilities();
   const dateRange = capabilities?.date_range;
   const corpus = capabilities?.corpus;
-  const useRag = capabilities?.context.effective === 'rag';
+  const { mode: contextMode, setMode: setContextMode, blocked: smartSearchBlocked } = useContextMode();
   const dateError = !formData.deviation_date
     ? 'Deviation date is required'
     : dateRange && (formData.deviation_date < dateRange.min || formData.deviation_date > dateRange.max)
@@ -151,7 +153,7 @@ const DeviationConsole: React.FC<DeviationConsoleProps> = ({
   };
 
   const isReview = currentStep === totalSteps - 1;
-  const canSubmit = corpus?.ok === true && !!dateRange && !dateError;
+  const canSubmit = corpus?.ok === true && !!dateRange && !dateError && !smartSearchBlocked;
 
   const handleSubmit = () => {
     if (!canSubmit) return;
@@ -164,7 +166,7 @@ const DeviationConsole: React.FC<DeviationConsoleProps> = ({
         deviation_description: formData.deviation_description,
         simulation_years: formData.simulation_years,
         scenario_type: formData.scenario_type,
-        use_rag: useRag,
+        context_mode: contextMode,
       };
       onSkeletonSubmit(skeletonRequest);
     } else {
@@ -175,7 +177,7 @@ const DeviationConsole: React.FC<DeviationConsoleProps> = ({
         scenario_type: formData.scenario_type,
         narrative_mode: formData.narrative_mode,
         narrative_custom_pov: formData.narrative_mode === NarrativeMode.ADVANCED_CUSTOM_POV ? formData.narrative_custom_pov : undefined,
-        use_rag: useRag,
+        context_mode: contextMode,
       };
       onSubmit(directRequest);
     }
@@ -273,18 +275,6 @@ const DeviationConsole: React.FC<DeviationConsoleProps> = ({
         {corpus?.reason && (
           <CapabilityNotice reason={corpus.reason} setup={{ to: '/settings/advanced#debug' }} />
         )}
-        {capabilities?.embeddings.reason && (
-          <CapabilityNotice reason={`Embeddings: ${capabilities.embeddings.reason}`} setup={{ provider: 'google' }} />
-        )}
-        {capabilities?.rag.state === 'missing' && (
-          <CapabilityNotice reason="Smart Search (RAG) index is missing." setup={{ to: '/settings/advanced#debug' }} />
-        )}
-        {capabilities?.rag.state === 'disabled' && (
-          <CapabilityNotice reason="Smart Search (RAG) vector store is disabled." setup={{ to: '/settings/advanced#debug' }} />
-        )}
-        {capabilities?.context.configured === 'rag' && !useRag && (
-          <p className="font-caption text-xs text-dim">This timeline will use full historical reports.</p>
-        )}
         {isReview && dateRange && dateError && <p role="alert" className="font-caption text-xs text-rubric">{dateError}</p>}
       </div>
 
@@ -292,6 +282,17 @@ const DeviationConsole: React.FC<DeviationConsoleProps> = ({
       <div className="bg-parchment border border-border p-8 corner-brackets">
         {renderStepContent()}
       </div>
+
+      {isReview && (
+        <details className="mt-4 border border-border bg-surface/20 p-4" open={contextMode === 'rag' && !!smartSearchBlocked}>
+          <summary className="font-mono text-[10px] tracking-widest uppercase text-dim cursor-pointer">
+            Advanced: context mode
+          </summary>
+          <div className="mt-3">
+            <ContextModeSelector name="console-context-mode" value={contextMode} onChange={setContextMode} disabled={isLoading} />
+          </div>
+        </details>
+      )}
 
       {/* Navigation */}
       <StepperNavigation

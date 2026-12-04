@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import models, paths
 from app.db_models import TranslationConfigDB
-from app.services import connections, model_catalog, notebooklm_service, rag_index
+from app.services import connections, context_mode, model_catalog, notebooklm_service, rag_index
 from app.services.history_service import REPORT_FILENAME
 from app.services.vector_store_service import vector_store_is_enabled
 
@@ -88,27 +88,18 @@ def _connection_availability(name: str, status: models.ProviderConnectionStatus)
     return models.Availability(available=status.state == "connected", reason=reasons.get(status.state))
 
 
-def _context_status(rag: models.RagCapability, embeddings: models.Availability) -> models.ContextCapability:
-    configured = os.getenv("CONTEXT_RETRIEVAL_MODE", "rag").lower()
-    if configured == "rag" and rag.usable and embeddings.available:
-        return models.ContextCapability(configured=configured, effective="rag")
-
-    if configured != "rag":
-        reason = "Legacy context retrieval is configured."
-    elif rag.state == "disabled":
-        reason = "The vector store is disabled."
-    elif not embeddings.available:
-        reason = embeddings.reason
-    elif rag.state == "missing":
-        reason = "The ground truth index is missing."
-    elif rag.state == "incompatible":
-        reason = "The ground truth index was built with different embedding settings and needs a rebuild."
-    elif rag.state == "rebuilding":
-        reason = "The ground truth index is being rebuilt."
+def _context_status(
+    configured: str, source: str, rag: models.RagCapability, embeddings: models.Availability
+) -> models.ContextCapability:
+    """What a request that names no mode would do now. Explicit Smart Search that cannot run is "unavailable"."""
+    reason = context_mode.unavailable_reason(rag, embeddings)
+    if configured == "full":
+        effective, reason = "full", None
+    elif reason is None:
+        effective = "rag"
     else:
-        reason = "The ground truth index is unavailable."
-
-    return models.ContextCapability(configured=configured, effective="legacy", reason=reason)
+        effective = "full" if configured == "auto" else "unavailable"
+    return models.ContextCapability(configured=configured, source=source, effective=effective, reason=reason)
 
 
 async def _rag_status(db: AsyncSession) -> models.RagCapability:
@@ -117,6 +108,13 @@ async def _rag_status(db: AsyncSession) -> models.RagCapability:
         return models.RagCapability(state="disabled", chunks=0, auto_update=auto_update)
     freshness = await asyncio.to_thread(rag_index.check_freshness)
     return rag_index.to_capability(freshness, auto_update)
+
+
+async def smart_search_unavailable(db: AsyncSession) -> str | None:
+    """Why Smart Search cannot run now (index or embeddings), or None when it can."""
+    status = await connections.get_connection_status(db)
+    embeddings = _connection_availability("Google", status.providers["google"])
+    return context_mode.unavailable_reason(await _rag_status(db), embeddings)
 
 
 async def get_capabilities(db: AsyncSession) -> models.CapabilitiesResponse:
@@ -141,7 +139,7 @@ async def get_capabilities(db: AsyncSession) -> models.CapabilitiesResponse:
         embeddings=embeddings,
         tts=embeddings,
         rag=rag,
-        context=_context_status(rag, embeddings),
+        context=_context_status(*await context_mode.get_configured(db), rag, embeddings),
         corpus=scan_corpus(),
         date_range=models.DateRangeCapability(min=models.MIN_DEVIATION_DATE, max=models.MAX_DEVIATION_DATE),
         translation=models.TranslationCapability(

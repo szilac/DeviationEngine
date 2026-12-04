@@ -406,7 +406,7 @@ async def test_retrieval_works_during_a_rebuild_and_after_a_failed_one(service, 
     async def retrieve():
         return await history.get_context_for_deviation(
             deviation_date=date(1905, 1, 1), simulation_years=10,
-            deviation_description="The treaty is signed", use_rag=True,
+            deviation_description="The treaty is signed", context_mode="rag",
         )
 
     rag_index.start_rebuild(service)
