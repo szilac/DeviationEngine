@@ -1,0 +1,24 @@
+{
+  "case": "extension",
+  "mode": "rag",
+  "git_sha": "a1863ff",
+  "context_mode": "rag",
+  "premise": {
+    "deviation_date": "1962-10-27",
+    "deviation_description": "Vasili Arkhipov is not aboard submarine B-59; its captain fires the nuclear torpedo at the USS Beale during the Cuban Missile Crisis.",
+    "simulation_years": 8,
+    "scenario_type": "local_deviation",
+    "narrative_mode": "none",
+    "additional_years": 7,
+    "additional_context": "Follow how the superpowers rebuild arms control after the exchange."
+  },
+  "model": "gemini-4-neon-xhigh",
+  "proxy": "http://localhost:8317/v1",
+  "seconds": 1042.4,
+  "error": null,
+  "rag_fallbacks": [],
+  "warnings": [
+    "app.agents.world_state_extractor_agent: World-state extraction failed; continuing without snapshot"
+  ],
+  "valid": true
+}

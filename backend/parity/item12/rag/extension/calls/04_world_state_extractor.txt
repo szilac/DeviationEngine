@@ -1,0 +1,1105 @@
+### request.system-prompt
+Extract explicit world-state updates established by the completed report at its absolute calendar cutoff.
+Omission means unchanged. Reuse prior entity names and relationship phrases. Include new entities
+needed for every relationship endpoint. Entity types: person, nation, organization, conflict,
+technology, force. Record scenario-specific rules as force entities where applicable.
+End superseded relationships with active=false; include the new relationship when leadership or
+alliances change. Retain deceased, dissolved and removed entities. Explicit events can change prior
+status; never infer a transition from omission. Relationships are directional.
+Distinguish current/completed facts from forecasts: hypothetical future implications, including
+those in long_term_implications, are not established events at the cutoff. Set as_of_year exactly
+to the supplied absolute end year. Output an update set, not a replacement of accumulated facts.
+The prior snapshot lists entities as "name [type]: status; note"; entities under "Ended or former"
+have ended=true, and relations marked "formerly" have active=false. Reuse those names and types exactly.
+Keep entries short: status is the current state in about 12 words; note is at most one sentence on
+what matters going forward, or omitted. Set ended=true when an entity's existence or role is over
+(deceased, dissolved, conflict ended, removed from power with no further role). Also set ended=true
+for any prior entity the report shows has ended, even if nothing else about it changed this period.
+An explicit later event may set ended back to false; omit ended to leave it unchanged.
+
+
+### request.user-prompt
+Scenario: local_deviation
+Absolute report period: 1970 to 1977
+Required as_of_year: 1977
+Prior accumulated snapshot:
+None
+Completed report sections:
+## executive_summary
+Between 1970 and 1977, the fractured post-Exchange world moved away from acute nuclear panic into a guarded, institutionalized effort to rebuild superpower arms control, even as multipolar crises and economic shocks tested every new guardrail. Having achieved rough strategic missile parity through its exhausting Shield-70 buildup, Moscow faced severe economic stagnation and Eastern European labor unrest, compelling Leonid Brezhnev to seek relief from an unaffordable arms race. In Washington, President Nelson Rockefeller and his successor Edmund Muskie responded to bipartisan exhaustion with costly civil defense and antiballistic missile programs by pioneering an arms-control framework centered first on operational safety rather than mere warhead arithmetic.
+
+The resulting architecture—anchored by the 1971 Helsinki Naval Nuclear Restraint Accord, the landmark May 1972 Vienna Strategic Stabilization and ABM Dismantlement Accords, and the 1974 Geneva Test Ban Protocol—banned peacetime nuclear torpedoes on patrol submarines, dismantled most suburban antiballistic missile sites, legalized satellite verification, and initiated technical exchanges on cryptographic warhead locks. These mechanisms proved their worth by containing a 1970 Sino-Soviet nuclear scare and managing the twelve-day October 1973 Middle East War through the Geneva Nuclear Risk Reduction Center.
+
+Yet bilateral stabilization collided with a fiercely multipolar world. The 1973 oil embargo triggered deep stagflation across floating currency markets, while India's nuclearized 1971 war with Pakistan, Israeli nuclear signaling, and independent Franco-German deterrence remained entirely outside superpower treaties. Simultaneously, cooperative breakthroughs shone through: the World Health Organization certified global smallpox eradication in 1975, five years ahead of baseline projections, and military packet-switched networks opened to international academia. By 1977, as Gerald Ford entered the White House, Mao Zedong died, and multiple-warhead missiles threatened to outflank existing launcher caps, the rebuilt arms-control order stood both deeply institutionalized and urgently strained.
+## political_changes
+Between 1970 and 1977, superpower diplomacy underwent a pragmatic structural pivot as both Washington and Moscow confronted the unsustainable costs of post-Exchange militarization. In Moscow, the completion of the Shield-70 ICBM buildup in 1969 removed the acute strategic inferiority that had previously prevented Kremlin leaders from negotiating. Simultaneously, severe austerity across the Eastern bloc erupted in December 1970, when Polish shipyard workers along the Baltic coast staged massive strikes that forced Warsaw to request emergency Western European credits and convinced Leonid Brezhnev and Premier Alexei Kosygin that endless strategic spending risked collapsing Warsaw Pact cohesion.
+
+Unlike conventional arms talks focused primarily on warhead ceilings, post-Exchange arms control rebuilt from operational safety upward. Using the permanent Geneva Nuclear Risk Reduction Center as a diplomatic scaffold, American and Soviet admirals negotiated the Helsinki Naval Incidents and Maritime Nuclear Restraint Accord of June 1971. Directly addressing the Savitsky Threshold, the pact prohibited peacetime deployment of nuclear torpedoes and depth charges aboard patrol submarines and surface escorts outside designated home bastions, establishing mandatory acoustic signaling codes.
+
+This operational thaw paved the way for the landmark May 1972 Vienna Accords, negotiated by President Nelson Rockefeller and National Security Advisor Henry Kissinger alongside Brezhnev and Foreign Minister Andrei Gromyko. The centerpiece Strategic Offensive Stabilization and ABM Dismantlement Treaty froze intercontinental ballistic missile launchers at rough parity and—in a major concession to domestic fiscal and civic pressures—dismantled nearly all suburban Nike-X and Moscow Galosh antiballistic missile complexes, permitting only one hardened command-center defense site per nation. An accompanying Protocol on Command Integrity legally codified non-interference with reconnaissance satellites and submarine ELF transmitters while creating a Bilateral Command-Security Technical Commission to compare cryptographic Permissive Action Link and Kavkaz safety principles without exposing warhead designs.
+
+In the United States, the absence of a Vietnam War or Watergate scandal kept domestic politics anchored around arms control, economic stability, and institutional accountability. With Rockefeller completing his second term, Democratic Senator Edmund Muskie defeated hawkish Republican nominee Richard Nixon in November 1972, backed by elder statesman John F. Kennedy's vigorous endorsement of multilateral restraint. Muskie finalized the 1974 Geneva Comprehensive Test Ban Protocol with Moscow and London, instituting low-yield seismic verification stations. However, stagflation following the 1973 oil shock and growing alarm over Soviet deployment of multiple-warhead MIRV missiles stalled SALT II talks in 1975 and 1976, allowing pragmatic Republican Gerald Ford to narrowly defeat Muskie in November 1976.
+
+Elsewhere, multipolarity resisted superpower management. West German Chancellor Willy Brandt paired Ostpolitik normalization treaties with continued adherence to the Franco-German Defense Protocol, while France under Georges Pompidou and Valéry Giscard d'Estaing refused to fold its nuclear deterrent into superpower treaties. In Italy, Enrico Berlinguer's autonomous Eurocommunist PCI entered a parliamentary Historic Compromise by 1976 without American obstruction. Meanwhile, mutual dread of Soviet encirclement produced a slow, frostily pragmatic Beijing-Washington backchannel by 1973; Mao Zedong's death in September 1976 and the subsequent purge of radical Maoists fractured Beijing's Anti-Revisionist Front, leaving Fidel Castro diplomatically stranded.
+## conflicts_and_wars
+Between 1970 and 1977, armed conflicts were shaped by a stark contrast between stabilizing superpower maritime protocols and volatile regional wars fought beneath newly proliferated nuclear shadows.
+
+The decade opened with an acute crisis along the Sino-Soviet frontier. Following the bloody 1969 Ussuri River skirmishes, Soviet Defense Minister Andrei Grechko drafted contingency plans in summer 1970 for preemptive conventional and tactical nuclear strikes against China's Lop Nur nuclear test complex. Adhering to the new crisis-management routines, Moscow informally sounded out Washington through the Geneva Nuclear Risk Reduction Center. President Rockefeller issued a blunt private warning that a second Soviet breach of the nuclear taboo would terminate all trade and arms negotiations immediately. Deterred by both American diplomatic isolation and China's massive subterranean dispersion of its forces, the Politburo shelved the strike, establishing an unspoken precedent against preventive nuclear war.
+
+In South Asia, India's October 1969 subterranean nuclear test transformed the 1971 East Pakistan crisis. When West Pakistan's military crackdown triggered a massive refugee influx into India and open war in December 1971, Prime Minister Indira Gandhi ordered the Indian Army to liberate Bangladesh rapidly while explicitly halting major offensive thrusts into West Pakistan. New Delhi sought to avoid provoking either Chinese military intervention across the Himalayas or desperate escalation from Islamabad. Although the war ended cleanly in thirteen days with Bangladesh's independence, Pakistan's humiliated leadership initiated a crash covert uranium-enrichment program in early 1972.
+
+The severest test of the rebuilt arms-control architecture occurred in October 1973, when Egypt and Syria launched a coordinated assault across the closed Suez Canal and the Golan Heights to break the 1967 diplomatic freeze. Early Israeli battlefield setbacks prompted Prime Minister Golda Meir to authorize visible readiness preparations for Jericho missile units armed with Dimona warheads. Rather than blundering into a 1962-style communications blackout, Washington and Moscow utilized the Geneva Center continuously. By exchanging verified satellite imagery proving Soviet airborne divisions remained grounded and pressuring both Cairo and Tel Aviv, the superpowers enforced a joint ceasefire within twelve days, preventing nuclear employment even as the conflict triggered a devastating Arab oil embargo.
+
+At sea, the 1971 Helsinki Naval Accord sharply reduced Cold War friction. By banning peacetime nuclear torpedoes on patrol submarines and instituting strict sonar-signaling protocols, US and Soviet navies ended the dangerous cat-and-mouse chases in the North Atlantic and Caribbean. Elsewhere, proxy wars shifted unpredictably: without US troops in Indochina, a unified Hanoi clashed early with Beijing-aligned Cambodian factions by 1976. In Angola during 1975 and 1976, Fidel Castro—still estranged from Moscow—refused to commit Cuban combat divisions to support Soviet airlifts for the MPLA, leaving Moscow reliant on Eastern European advisors against South African incursions and accelerating Pretoria's covert nuclear weapons research.
+## economic_impacts
+The global economy of 1970–1977 evolved through the collision of three major structural forces: post-Bretton Woods currency volatility, the fiscal relief of superpower arms control, and the acute energy shock of 1973.
+
+Because President Rockefeller had suspended dollar-gold convertibility in October 1968, international financial markets had already weathered the initial trauma of floating exchange rates before the decade began. Regional monetary clusters anchored by the West German Deutsche Mark and the Japanese yen absorbed trade imbalances with growing sophistication. Nevertheless, this decentralized financial order remained acutely vulnerable to energy chokepoints. When OAPEC states imposed an oil embargo and tripled crude prices during the October 1973 Middle East War—compounded by a Suez Canal that remained sealed until 1975—industrial economies plunged into severe stagflation. Between 1973 and 1975, inflation exceeded eleven percent in the United States and Western Europe while unemployment climbed sharply, ending the post-1945 era of cheap energy.
+
+Arms control provided an unexpected fiscal cushion for both superpowers. In the United States, the May 1972 Vienna Accords' dismantlement of suburban Nike-X antiballistic missile installations saved the federal treasury roughly twenty billion dollars over five years. President Edmund Muskie redirected a portion of these savings toward municipal infrastructure, coal-gasification research, and domestic energy conservation, helping stabilize federal deficits that had already been spared the inflationary drain of a Vietnam ground war. However, deep public radiological anxiety lingering from the 1962 fallout plumes stalled American and West German civilian nuclear power plant construction, forcing both nations into costlier transitions toward North Sea petroleum, natural gas, and industrial efficiency. Only France pursued an aggressive state-directed nuclear electricity program after 1973 to guarantee strategic energy autonomy.
+
+For the Soviet Union, the economic limits of Fortress Socialism proved inescapable. Even after the 1972 Vienna launcher caps halted runaway silo construction, decades of starving agriculture and consumer industry left the USSR defenseless against the catastrophic 1972 drought. Forced to avert domestic food riots and calm restless Polish and Czechoslovak workers, Moscow signed multi-year American and Canadian grain purchase agreements paid through gold sales and surging Siberian petroleum exports. West Germany's Ostpolitik facilitated large industrial credits and pipeline-for-gas contracts, binding Moscow into a paradoxical energy dependency on Western European hard currency.
+
+Outside the superpower spheres, economic power continued to decentralize. Unburdened by heavy military budgets, Japan pivoted rapidly toward fuel-efficient automobiles, consumer electronics, and semiconductor manufacturing, widening its trade surpluses with North America. In Latin America, the independent commercial corridor linking Mexico City and a constitutional, reformist Brasília gained momentum from major Mexican Gulf oil discoveries in the mid-1970s and coordinated import-substitution banking, creating a resilient middle-income trading bloc despite mounting external debt pressures.
+## social_developments
+Across the 1970s, global society gradually transitioned from the raw existential shock of the 1960s into durable civic movements, unexpected public health triumphs, and subtle ideological shifts within authoritarian blocs.
+
+In North America and Western Europe, the May 1972 Vienna decision to dismantle suburban Nike-X antiballistic missile installations marked a historic victory for the Shelter Generation. Having mobilized millions of citizens against compulsory civil defense drills and backyard missile batteries during the late 1960s, these grassroots coalitions did not dissolve after 1972. Instead, they matured into influential environmental, radiation-monitoring, and consumer-protection organizations. In West Germany and Scandinavia, anti-nuclear activists began coalescing into formal ecological political movements years ahead of traditional party realignments, while in the United States, legislative energy flowed toward strict environmental auditing, healthcare equity, and transparent federal emergency management. Because America had avoided mass Vietnam conscription and campus shootings, domestic protest culture remained intense yet markedly less violent than a protracted foreign war would have provoked, though urban tensions persisted over stagflation, school desegregation, and the uneven legacy of municipal fallout infrastructure.
+
+The defining cultural counterpoint to nuclear fatalism arrived in October 1975, when the World Health Organization formally certified the global eradication of smallpox—five years earlier than conventional epidemiological trajectories. Driven by Soviet virologist Viktor Zhdanov and American epidemiologist D. A. Henderson using the cold-chain logistics originally built for the 1963 Havana Triage missions, the eradication campaign became a celebrated symbol of practical transnational solidarity. Public prestige surged for international medical agencies, accelerating philanthropic and state funding for cooperative oncology and tropical disease initiatives.
+
+In Cuba, however, the long shadow of the October Exchange remained inescapable. Large agricultural exclusion belts in Pinar del Río and Matanzas stayed restricted through the mid-1970s, while elevated rates of leukemia, thyroid disorders, and displaced-family poverty strained the island's austère social system. Even as Cuban physicians gained international respect for their radiological and trauma expertise, Mao Zedong's death in 1976 broke Havana's primary ideological alliance, prompting quiet debates among younger Cuban technocrats over expanding economic and cultural ties with Mexico and constitutional Brazil.
+
+Inside the Soviet Union and Eastern Europe, the intersection of arms control and European diplomacy opened unexpected cracks in Brezhnev's ideological conformity. The 1975 Helsinki Security Conference, which exchanged Western recognition of postwar European borders for Soviet pledges on arms transparency and human rights, emboldened domestic monitoring circles. Led prominently by thermonuclear physicist Andrei Sakharov—who won the 1975 Nobel Peace Prize—Soviet dissidents explicitly argued that nuclear safety required open scientific scrutiny and domestic accountability, turning arms control itself into a powerful moral lever against Kremlin censorship.
+## technological_shifts
+Technological trajectories between 1970 and 1977 were powerfully shaped by the dual imperatives of treaty verification and military evasion, alongside remarkable civilian spin-offs from earlier survivability and medical programs.
+
+The 1972 Vienna Accords and 1974 Geneva Test Ban Protocol turned verification engineering into a premier scientific frontier. To enforce launcher ceilings and seismic yield limits without intrusive onsite inspections, both superpowers accelerated National Technical Means. The United States deployed its first digital electro-optical reconnaissance satellites by 1975, transmitting near-real-time imagery directly to intelligence analysts and the Geneva liaison staff, while multinational consortia constructed an automated global network of borehole seismometers and atmospheric radionuclide sniffers. Parallel exchanges under the Bilateral Command-Security Technical Commission spurred major advances in tamper-resistant microelectronics and cryptographic authentication; by 1976, civilian banking and telecommunications firms in the United States, Britain, and Japan were adapting PAL-derived hardware encryption protocols for commercial data security.
+
+Equally transformative was the civilian opening of decentralized packet-switched networking. Having operated Project SURVNET as a hardened military command backbone since 1967, the Pentagon and National Science Foundation launched an unclassified research tier known as CIVNET in 1972. Initially linking American, British, West German, and Japanese universities, seismic monitoring hubs, and WHO epidemiological laboratories, CIVNET accelerated standardized networking protocols, electronic mail, and distributed computing roughly five years ahead of historical baselines.
+
+Crewed lunar exploration remained shelved as economically unjustifiable amid post-1973 stagflation. Instead, NASA and the Soviet space ministry concentrated on durable orbital stations and verification-oriented cooperation, culminating in the symbolic 1975 Apollo-Soyuz Rescue and Observation Mission, which standardized international docking collars and emergency orbital communications.
+
+In medicine, clinical breakthroughs derived from the 1963 Havana Triage collaborations matured rapidly. Pioneers such as E. Donnall Thomas and Angelina Guskova refined human leukocyte antigen tissue typing and immunosuppressive regimens, turning bone-marrow transplantation into a mainstream, life-saving therapy for leukemia and aplastic anemia across North America, Europe, and the USSR by 1976. Conversely, civilian nuclear reactor deployment stalled in the United States and West Germany under radiological safety skepticism, channeling private R&D into high-efficiency combined-cycle turbines, early solar photovoltaics, and compact Japanese semiconductor-driven industrial automation.
+
+Yet military technology also began outpacing diplomacy. By 1975–1977, American and Soviet deployment of Multiple Independently Targetable Reentry Vehicles (MIRVs), mobile Soviet SS-20 intermediate-range missiles, and compact terrain-guided cruise missiles threatened to undermine satellite-counted launcher caps, confronting arms controllers with an urgent qualitative crisis.
+## key_figures
+Nelson Rockefeller (1908–) and Henry Kissinger (1923–): Serving through January 1973, President Rockefeller and his chief foreign policy strategist Henry Kissinger engineered the conceptual pivot that rebuilt superpower arms control around operational safety and ABM dismantlement. After leaving office, Kissinger served as a bipartisan envoy under President Muskie, brokering the 1975 Suez Canal reopening agreement.
+
+Edmund Muskie (1914–): Elected President of the United States in November 1972 over Richard Nixon, the Maine Democrat oversaw the dismantling of domestic Nike-X sites, guided American crisis diplomacy during the October 1973 Middle East War via the Geneva Center, and secured the 1974 Geneva Test Ban Protocol before stagflation and MIRV verification disputes led to his narrow 1976 defeat by Gerald Ford.
+
+John F. Kennedy (1917–): Operating as an austere elder statesman, the former president chaired the bipartisan Commission on Multipolar Nuclear Restraint from 1973 to 1975. Bearing the moral weight of 1962, his quiet lobbying proved decisive in securing Senate ratification of the Vienna and Geneva arms-control treaties.
+
+Leonid Brezhnev (1906–) and Andrei Gromyko (1909–): Recognizing that Shield-70 had achieved strategic parity at the cost of domestic economic exhaustion and Eastern European unrest, Brezhnev and Foreign Minister Gromyko shifted Soviet diplomacy from Fortress Socialism toward pragmatic bilateral arms control and Western grain-and-energy trade, though Brezhnev's declining health after 1975 weakened Kremlin restraint against new military deployments.
+
+Andrei Sakharov (1921–): The Soviet thermonuclear physicist emerged as the foremost moral voice linking nuclear command safety, arms reduction, and domestic human rights under the 1975 Helsinki framework, winning the Nobel Peace Prize in 1975 and inspiring transnational scientific monitoring networks.
+
+Willy Brandt (1913–) and Valéry Giscard d'Estaing (1926–): Chancellor Brandt reconciled West Germany's participation in the Franco-German Defense Protocol with landmark Ostpolitik treaties toward Moscow and Warsaw, while French President Giscard d'Estaing consolidated European monetary coordination and independent nuclear energy policy after 1974.
+
+Viktor Zhdanov (1914–1987) and D. A. Henderson (1928–): The Soviet virologist and American epidemiologist led the WHO Intensified Smallpox Eradication Programme to its historic October 1975 global certification, proving that post-1962 medical diplomacy could endure despite persistent geopolitical rivalry.
+## long_term_implications
+By the end of 1977, fifteen years after the Sargasso Flash, the international system had settled into a guarded, polycentric equilibrium defined by the tension between durable superpower safety institutions and unruly multipolar dynamics. The decade demonstrated that even after the nuclear taboo had been violently broken, adversarial powers could rebuild functional arms control when driven by shared vulnerability and economic exhaustion. Crucially, the post-1962 treaties surpassed abstract deterrence theory by targeting the exact institutional mechanisms that had failed in Cuba: naval patrol ambiguity, vulnerable command-and-control links, destabilizing missile defenses, and opaque military signaling. The survival of the Geneva Nuclear Risk Reduction Center through both the 1970 Sino-Soviet scare and the 1973 Middle East War proved that continuous military-to-military transparency had become a permanent pillar of global security.
+
+Equally lasting were the unintended adaptive fruits of nuclear trauma. The certification of global smallpox eradication in 1975, the rapid clinical maturation of bone-marrow transplantation, and the early transition of fault-tolerant packet-switched networking into civilian academic infrastructure illustrated how crisis-driven investments could yield profound humanitarian and technological dividends. In Western Europe and Latin America, reduced dependence on Washington fostered sturdier regional institutions, from Franco-German defense integration and peaceful Eurocommunism to verified hemispheric nuclear-free zones.
+
+Nevertheless, three formidable fault lines cast long shadows over the late 1970s. First, quantitative arms control was losing its race against qualitative military technology: MIRVed warheads, mobile Soviet SS-20 missiles, and small American cruise missiles threatened to render satellite-verified launcher ceilings obsolete just as President Gerald Ford entered office amid resurgent defense skepticism. Second, bilateral US-Soviet treaties remained structurally mismatched against a seven-power nuclear landscape; France, China, India, Israel, and emerging covert programs in Pakistan and South Africa operated wholly outside the Vienna and Geneva verification frameworks. Third, impending leadership transitions—following Mao Zedong's death in 1976 and Leonid Brezhnev's visible physical decline—injected profound uncertainty into both Communist powers. Whether the rebuilt arms-control architecture could evolve from a bilateral superpower firebreak into a truly multipolar restraint regime remained the defining strategic question of the coming decade.
+
+
+### response.tool-call final_result
+{
+                  "summary": "As of 1977, superpower arms control has been rebuilt around operational safety—anchored by the 1971 Helsinki Naval Accord, 1972 Vienna Accords, 1974 Geneva Test Ban Protocol, and permanent Geneva Nuclear Risk Reduction Center—successfully containing the 1970 Sino-Soviet nuclear scare and the October 1973 Middle East War. Concurrently, global smallpox eradication was certified in 1975, CIVNET opened packet-switched networking internationally, and bone-marrow transplantation became mainstream. Yet this bilateral framework faces acute strain as Gerald Ford assumes the US presidency, Mao Zedong dies and Brezhnev's health declines, post-1973 stagflation persists, MIRVs, SS-20s, and cruise missiles outpace launcher ceilings, and a seven-power nuclear landscape plus covert Pakistani and South African programs operate outside superpower treaties.",
+                  "as_of_year": 1977,
+                  "entities": [
+                    {
+                      "status": "Superpower led by President Gerald Ford amid post-1973 stagflation and arms-control strains.",
+                      "name": "United States",
+                      "type": "nation",
+                      "note": "Avoided Vietnam and Watergate, but faces stalled SALT II talks over MIRVs and stalled civilian nuclear power."
+                    },
+                    {
+                      "name": "Soviet Union",
+                      "type": "nation",
+                      "note": "Relies on Western grain imports and European gas-pipeline credits while deploying MIRVs and mobile SS-20 missiles.",
+                      "status": "Superpower at rough strategic parity facing economic stagnation, drought recovery, and Brezhnev's decline."
+                    },
+                    {
+                      "status": "Nuclear power in post-Mao transition after Mao Zedong's 1976 death and radical purge.",
+                      "name": "China",
+                      "type": "nation",
+                      "note": "Operates outside superpower arms treaties while maintaining a frosty, pragmatic backchannel with Washington since 1973."
+                    },
+                    {
+                      "name": "West Germany",
+                      "type": "nation",
+                      "status": "European economic power balancing Ostpolitik normalization treaties with the Franco-German Defense Protocol.",
+                      "note": "Deutsche Mark anchors a regional monetary cluster while radiological anxiety stalls civilian nuclear power."
+                    },
+                    {
+                      "type": "nation",
+                      "note": "Refuses to fold its independent nuclear deterrent into US-Soviet arms-control frameworks.",
+                      "status": "Independent nuclear power under Valéry Giscard d'Estaing expanding state-directed nuclear electricity.",
+                      "name": "France"
+                    },
+                    {
+                      "status": "Nuclear power and signatory to the 1974 Geneva Comprehensive Test Ban Protocol.",
+                      "note": "British universities and firms participate in CIVNET networking and PAL-derived commercial hardware encryption.",
+                      "name": "United Kingdom",
+                      "type": "nation"
+                    },
+                    {
+                      "note": "Worker unrest continues to pressure Warsaw Pact fiscal stability and Soviet economic concessions.",
+                      "name": "Poland",
+                      "type": "nation",
+                      "status": "Warsaw Pact state whose 1970 Baltic strikes forced emergency Western European credits."
+                    },
+                    {
+                      "note": "Autonomous Eurocommunist participation proceeded without American obstruction.",
+                      "name": "Italy",
+                      "type": "nation",
+                      "status": "European democracy governed under a 1976 parliamentary Historic Compromise including the PCI."
+                    },
+                    {
+                      "status": "Strained island state under Fidel Castro, estranged from Moscow and isolated post-Mao.",
+                      "note": "Persistent 1962 fallout exclusion belts and leukemia rates push young technocrats toward Mexico and Brazil ties.",
+                      "name": "Cuba",
+                      "type": "nation"
+                    },
+                    {
+                      "name": "India",
+                      "type": "nation",
+                      "note": "Operates its nuclear capability entirely outside US-Soviet arms-control treaties.",
+                      "status": "Regional nuclear power that rapidly liberated Bangladesh in the December 1971 war."
+                    },
+                    {
+                      "status": "South Asian state pursuing a covert crash uranium-enrichment program since early 1972.",
+                      "note": "Covert nuclear program operates outside international arms-control verification regimes.",
+                      "name": "Pakistan",
+                      "type": "nation"
+                    },
+                    {
+                      "name": "Bangladesh",
+                      "type": "nation",
+                      "status": "Independent South Asian nation established after the December 1971 Indo-Pakistani War."
+                    },
+                    {
+                      "type": "nation",
+                      "note": "Maintains undeclared Dimona nuclear warheads and Jericho missiles outside superpower arms treaties.",
+                      "status": "Middle Eastern nuclear-capable state that fought Egypt and Syria in October 1973.",
+                      "name": "Israel"
+                    },
+                    {
+                      "status": "Arab state that launched the October 1973 war and regained Suez navigation.",
+                      "note": "Suez Canal reopened in 1975 under a Henry Kissinger-brokered agreement.",
+                      "name": "Egypt",
+                      "type": "nation"
+                    },
+                    {
+                      "name": "Syria",
+                      "type": "nation",
+                      "status": "Arab state that joined Egypt in launching the October 1973 Middle East War."
+                    },
+                    {
+                      "note": "Yen anchors regional trade while industrial automation and electronics widen surpluses with North America.",
+                      "status": "Major industrial exporter pivoting toward fuel-efficient automobiles, consumer electronics, and semiconductors.",
+                      "name": "Japan",
+                      "type": "nation"
+                    },
+                    {
+                      "status": "Middle-income Latin American state boosted by mid-1970s Gulf oil discoveries.",
+                      "name": "Mexico",
+                      "type": "nation",
+                      "note": "Coordinates import-substitution banking with Brazil in an independent Latin American commercial corridor."
+                    },
+                    {
+                      "note": "Partners with Mexico in a resilient Latin American trading bloc despite rising external debt.",
+                      "name": "Brazil",
+                      "type": "nation",
+                      "status": "Constitutional, reformist Latin American power anchoring an independent regional commercial corridor."
+                    },
+                    {
+                      "status": "Regional power intervening in Angola and accelerating covert nuclear weapons research since 1975.",
+                      "name": "South Africa",
+                      "type": "nation",
+                      "note": "Covert nuclear weapons research operates outside international arms-control treaties."
+                    },
+                    {
+                      "status": "Southern African conflict theater contested by Soviet-backed MPLA and South African forces.",
+                      "name": "Angola",
+                      "type": "nation"
+                    },
+                    {
+                      "status": "Unified Indochinese state clashing with Beijing-aligned Cambodian factions by 1976.",
+                      "name": "Vietnam",
+                      "type": "nation"
+                    },
+                    {
+                      "name": "Cambodia",
+                      "type": "nation",
+                      "status": "Indochinese state where Beijing-aligned factions engage in border clashes with unified Vietnam."
+                    },
+                    {
+                      "status": "President of the United States after narrowly defeating Edmund Muskie in November 1976.",
+                      "name": "Gerald Ford",
+                      "type": "person",
+                      "note": "Enters office amid resurgent defense skepticism and stalled SALT II negotiations over MIRVs."
+                    },
+                    {
+                      "status": "Former US President (1973–1977), defeated by Gerald Ford amid stagflation and MIRV disputes.",
+                      "name": "Edmund Muskie",
+                      "type": "person",
+                      "note": "Oversaw Nike-X dismantlement, 1973 Geneva crisis diplomacy, and the 1974 Geneva Test Ban Protocol."
+                    },
+                    {
+                      "note": "Co-engineered the operational-safety arms-control pivot and May 1972 Vienna Accords.",
+                      "status": "Former US President who completed his second term in January 1973.",
+                      "name": "Nelson Rockefeller",
+                      "type": "person"
+                    },
+                    {
+                      "status": "Former US National Security Advisor and bipartisan diplomatic envoy.",
+                      "name": "Henry Kissinger",
+                      "type": "person",
+                      "note": "Brokered the 1975 Suez Canal reopening agreement as a bipartisan envoy under Muskie."
+                    },
+                    {
+                      "note": "Chaired the Commission on Multipolar Nuclear Restraint (1973–1975) and secured Senate treaty ratifications.",
+                      "name": "John F. Kennedy",
+                      "type": "person",
+                      "status": "Former US President operating as an elder statesman for multilateral nuclear restraint."
+                    },
+                    {
+                      "type": "person",
+                      "ended": true,
+                      "status": "Hawkish 1972 Republican presidential nominee defeated by Edmund Muskie.",
+                      "name": "Richard Nixon"
+                    },
+                    {
+                      "status": "Soviet leader in declining health since 1975 after pivoting to pragmatic arms control.",
+                      "note": "Declining physical health weakens Kremlin restraint against MIRV and SS-20 missile deployments.",
+                      "name": "Leonid Brezhnev",
+                      "type": "person"
+                    },
+                    {
+                      "name": "Andrei Gromyko",
+                      "type": "person",
+                      "note": "Key architect of Soviet participation in the Vienna Accords and Western energy-and-grain diplomacy.",
+                      "status": "Soviet Foreign Minister managing pragmatic bilateral arms control and Western trade."
+                    },
+                    {
+                      "status": "Soviet Premier supporting arms-control relief amid Warsaw Pact economic austerity.",
+                      "name": "Alexei Kosygin",
+                      "type": "person"
+                    },
+                    {
+                      "status": "Soviet Defense Minister who drafted shelved 1970 preemptive strike plans against China.",
+                      "name": "Andrei Grechko",
+                      "type": "person"
+                    },
+                    {
+                      "status": "Soviet thermonuclear physicist, leading dissident, and 1975 Nobel Peace Prize laureate.",
+                      "name": "Andrei Sakharov",
+                      "type": "person",
+                      "note": "Uses the 1975 Helsinki framework to link nuclear command safety to open scrutiny and human rights."
+                    },
+                    {
+                      "name": "Mao Zedong",
+                      "ended": true,
+                      "type": "person",
+                      "note": "His death and the purge of radical Maoists fractured Beijing's Anti-Revisionist Front.",
+                      "status": "Deceased Chairman of China, died in September 1976."
+                    },
+                    {
+                      "note": "Refused to send Cuban troops to Angola in 1975–1976 despite Soviet airlifts for the MPLA.",
+                      "name": "Fidel Castro",
+                      "type": "person",
+                      "status": "Cuban leader estranged from Moscow and diplomatically stranded after Mao Zedong's death."
+                    },
+                    {
+                      "type": "person",
+                      "status": "West German Chancellor reconciling Ostpolitik treaties with the Franco-German Defense Protocol.",
+                      "name": "Willy Brandt"
+                    },
+                    {
+                      "name": "Valéry Giscard d'Estaing",
+                      "type": "person",
+                      "status": "President of France since 1974, leading European monetary coordination and nuclear energy expansion."
+                    },
+                    {
+                      "type": "person",
+                      "status": "Former President of France who kept French nuclear forces outside superpower treaties.",
+                      "name": "Georges Pompidou"
+                    },
+                    {
+                      "status": "Leader of Italy's autonomous Eurocommunist PCI, which entered the 1976 Historic Compromise.",
+                      "name": "Enrico Berlinguer",
+                      "type": "person"
+                    },
+                    {
+                      "type": "person",
+                      "status": "Prime Minister of India who directed the limited 1971 war liberating Bangladesh.",
+                      "name": "Indira Gandhi"
+                    },
+                    {
+                      "name": "Golda Meir",
+                      "type": "person",
+                      "status": "Prime Minister of Israel who authorized visible nuclear readiness during the October 1973 war."
+                    },
+                    {
+                      "status": "Soviet virologist who co-led the WHO campaign achieving 1975 global smallpox eradication.",
+                      "name": "Viktor Zhdanov",
+                      "type": "person"
+                    },
+                    {
+                      "status": "American epidemiologist who co-led the WHO campaign achieving 1975 global smallpox eradication.",
+                      "name": "D. A. Henderson",
+                      "type": "person"
+                    },
+                    {
+                      "status": "Medical pioneer who refined bone-marrow transplantation from Havana Triage research collaborations.",
+                      "name": "E. Donnall Thomas",
+                      "type": "person"
+                    },
+                    {
+                      "type": "person",
+                      "status": "Medical pioneer who advanced clinical bone-marrow transplantation and immunosuppressive regimens by 1976.",
+                      "name": "Angelina Guskova"
+                    },
+                    {
+                      "status": "Permanent US-Soviet crisis-management center and diplomatic scaffold for operational arms control.",
+                      "note": "Continuous military-to-military channel that contained the 1970 Sino-Soviet scare and 1973 Middle East War.",
+                      "name": "Geneva Nuclear Risk Reduction Center",
+                      "type": "organization"
+                    },
+                    {
+                      "type": "organization",
+                      "status": "US-Soviet commission established in May 1972 comparing PAL and Kavkaz cryptographic safety principles.",
+                      "note": "Technical exchanges spurred tamper-resistant microelectronics and commercial banking encryption by 1976.",
+                      "name": "Bilateral Command-Security Technical Commission"
+                    },
+                    {
+                      "status": "Global health agency that certified worldwide smallpox eradication in October 1975.",
+                      "note": "Surging international prestige accelerates state and philanthropic funding for oncology and tropical medicine.",
+                      "name": "World Health Organization",
+                      "type": "organization"
+                    },
+                    {
+                      "name": "Warsaw Pact",
+                      "type": "organization",
+                      "status": "Soviet-led Eastern bloc alliance strained by economic austerity and 1970 Polish labor unrest."
+                    },
+                    {
+                      "status": "Arab oil exporters' organization whose 1973 embargo tripled crude prices and triggered stagflation.",
+                      "name": "OAPEC",
+                      "type": "organization"
+                    },
+                    {
+                      "type": "organization",
+                      "status": "Autonomous Eurocommunist party participating in Italy's 1976 parliamentary Historic Compromise.",
+                      "name": "Italian Communist Party (PCI)"
+                    },
+                    {
+                      "ended": true,
+                      "status": "Beijing-led ideological alignment fractured after Mao's 1976 death and radical Maoist purges.",
+                      "name": "Anti-Revisionist Front",
+                      "type": "organization"
+                    },
+                    {
+                      "name": "MPLA",
+                      "type": "organization",
+                      "status": "Angolan faction backed by Soviet airlifts and Eastern European advisors against South Africa."
+                    },
+                    {
+                      "type": "organization",
+                      "status": "Bipartisan US body chaired by John F. Kennedy from 1973 to 1975.",
+                      "ended": true,
+                      "name": "Commission on Multipolar Nuclear Restraint"
+                    },
+                    {
+                      "type": "organization",
+                      "status": "US space agency focused on orbital stations and verification after shelving crewed lunar missions.",
+                      "name": "NASA"
+                    },
+                    {
+                      "ended": true,
+                      "name": "1970 Sino-Soviet Nuclear Scare",
+                      "status": "Summer 1970 frontier crisis ended when Moscow shelved preemptive nuclear strikes on Lop Nur.",
+                      "note": "Established an unspoken precedent against preventive nuclear war after Washington warned Moscow.",
+                      "type": "conflict"
+                    },
+                    {
+                      "status": "December 1970 Baltic labor unrest forcing Western credits and pushing Moscow toward arms control.",
+                      "ended": true,
+                      "name": "1970 Polish Shipyard Strikes",
+                      "type": "conflict"
+                    },
+                    {
+                      "type": "conflict",
+                      "ended": true,
+                      "status": "Thirteen-day December 1971 war ending in Bangladesh's independence without Indian invasion of West Pakistan.",
+                      "name": "1971 Indo-Pakistani War",
+                      "note": "Triggered Pakistan's covert crash uranium-enrichment program in early 1972."
+                    },
+                    {
+                      "name": "October 1973 Middle East War",
+                      "ended": true,
+                      "note": "Triggered the OAPEC oil embargo and tested the Geneva Center against Israeli nuclear signaling.",
+                      "type": "conflict",
+                      "status": "Twelve-day Arab-Israeli war halted by joint US-Soviet ceasefire enforcement via Geneva."
+                    },
+                    {
+                      "status": "Ongoing proxy conflict pitting Soviet-backed MPLA against South African incursions since 1975.",
+                      "ended": false,
+                      "name": "Angolan Civil War",
+                      "note": "Cuba refused combat deployment, leaving Moscow reliant on Eastern European advisors.",
+                      "type": "conflict"
+                    },
+                    {
+                      "name": "Vietnam-Cambodia Border Clashes",
+                      "type": "conflict",
+                      "ended": false,
+                      "status": "Armed clashes beginning by 1976 between unified Vietnam and Beijing-aligned Cambodian factions."
+                    },
+                    {
+                      "note": "US dismantlement saved roughly twenty billion dollars over five years for domestic redirection.",
+                      "name": "Nike-X and Galosh ABM Systems",
+                      "type": "technology",
+                      "status": "Suburban US and Soviet ABM networks largely dismantled under the May 1972 Vienna Accords."
+                    },
+                    {
+                      "name": "MIRV Missiles",
+                      "type": "technology",
+                      "status": "Multiple-warhead ballistic missiles deployed by the US and USSR between 1975 and 1977.",
+                      "note": "Threaten to render satellite-counted launcher ceilings obsolete and stalled SALT II talks in 1975–1976."
+                    },
+                    {
+                      "type": "technology",
+                      "note": "Challenge existing bilateral arms-control ceilings alongside MIRVs and cruise missiles.",
+                      "status": "Mobile Soviet intermediate-range ballistic missiles deployed by Moscow by 1975–1977.",
+                      "name": "Soviet SS-20 Missiles"
+                    },
+                    {
+                      "type": "technology",
+                      "status": "Compact terrain-guided missiles emerging by 1975–1977 that outpace launcher-based treaties.",
+                      "note": "Small terrain-guided American missiles complicate satellite-verified arms-control limits.",
+                      "name": "Cruise Missiles"
+                    },
+                    {
+                      "name": "Digital Electro-Optical Reconnaissance Satellites",
+                      "type": "technology",
+                      "status": "US satellites deployed by 1975 transmitting near-real-time treaty verification imagery to analysts and Geneva."
+                    },
+                    {
+                      "status": "Global automated borehole seismometers and atmospheric sniffers enforcing the 1974 Geneva Test Ban.",
+                      "name": "Seismic and Radionuclide Verification Network",
+                      "type": "technology"
+                    },
+                    {
+                      "type": "technology",
+                      "note": "Civilian banking and telecom firms in the US, UK, and Japan adapted hardware encryption by 1976.",
+                      "status": "Tamper-resistant US and Soviet nuclear warhead safety electronics compared via bilateral commission.",
+                      "name": "PAL and Kavkaz Cryptographic Locks"
+                    },
+                    {
+                      "note": "Accelerates standardized networking protocols, electronic mail, and distributed computing across international research labs.",
+                      "name": "CIVNET",
+                      "type": "technology",
+                      "status": "Unclassified packet-switched civilian research network launched in 1972 from the military SURVNET backbone."
+                    },
+                    {
+                      "name": "Apollo-Soyuz Orbital Docking System",
+                      "type": "technology",
+                      "status": "Standardized international docking collars and emergency orbital communications demonstrated in 1975."
+                    },
+                    {
+                      "type": "technology",
+                      "status": "Mainstream clinical therapy for leukemia and aplastic anemia by 1976, derived from Havana Triage.",
+                      "name": "Bone-Marrow Transplantation"
+                    },
+                    {
+                      "type": "force",
+                      "status": "June 1971 US-Soviet pact banning peacetime submarine nuclear torpedoes and mandating acoustic signaling.",
+                      "note": "Directly addresses the Savitsky Threshold and ended dangerous North Atlantic and Caribbean submarine chases.",
+                      "name": "Helsinki Naval Nuclear Restraint Accord"
+                    },
+                    {
+                      "name": "Vienna Accords",
+                      "type": "force",
+                      "status": "May 1972 US-Soviet accords freezing ICBM launchers, dismantling suburban ABMs, and legalizing satellite verification.",
+                      "note": "Landmark operational-safety treaty framework now strained by MIRVs, SS-20s, and cruise missiles."
+                    },
+                    {
+                      "name": "Geneva Comprehensive Test Ban Protocol",
+                      "type": "force",
+                      "status": "1974 US-Soviet-UK test ban establishing low-yield seismic verification stations."
+                    },
+                    {
+                      "note": "Emboldened Soviet human-rights monitoring circles led by Andrei Sakharov against Kremlin censorship.",
+                      "name": "Helsinki Security Conference Framework",
+                      "type": "force",
+                      "status": "1975 European accord trading border recognition for Soviet arms transparency and human rights pledges."
+                    },
+                    {
+                      "status": "Independent Western European defense framework linking France and West Germany outside superpower treaties.",
+                      "name": "Franco-German Defense Protocol",
+                      "type": "force"
+                    },
+                    {
+                      "type": "force",
+                      "status": "Post-1962 risk of peacetime naval nuclear escalation mitigated by the 1971 Helsinki Naval Accord.",
+                      "name": "Savitsky Threshold"
+                    },
+                    {
+                      "name": "Shelter Generation",
+                      "type": "force",
+                      "note": "Anti-nuclear activists in West Germany and Scandinavia are coalescing into formal ecological political movements.",
+                      "status": "Post-1962 grassroots anti-ABM movement maturing into Western environmental and radiation-monitoring coalitions."
+                    },
+                    {
+                      "status": "Severe global inflation exceeding 11 percent and rising unemployment triggered by the 1973 oil shock.",
+                      "note": "Ended the post-1945 era of cheap energy and contributed to Edmund Muskie's 1976 election defeat.",
+                      "name": "Post-1973 Stagflation",
+                      "type": "force"
+                    },
+                    {
+                      "name": "Radiological Safety Skepticism",
+                      "type": "force",
+                      "status": "Lingering post-1962 fallout anxiety stalling civilian nuclear reactor construction in the US and West Germany."
+                    },
+                    {
+                      "name": "Multipolar Nuclear Proliferation",
+                      "type": "force",
+                      "status": "Seven-power nuclear landscape resisting bilateral US-Soviet arms-control management.",
+                      "note": "France, China, India, Israel, and covert Pakistani and South African programs operate outside bilateral treaties."
+                    }
+                  ],
+                  "relations": [
+                    {
+                      "active": false,
+                      "relation": "leads",
+                      "source": "Nelson Rockefeller",
+                      "target": "United States"
+                    },
+                    {
+                      "source": "Edmund Muskie",
+                      "relation": "leads",
+                      "active": false,
+                      "target": "United States"
+                    },
+                    {
+                      "source": "Gerald Ford",
+                      "active": true,
+                      "target": "United States",
+                      "relation": "leads"
+                    },
+                    {
+                      "relation": "advised",
+                      "active": false,
+                      "target": "Nelson Rockefeller",
+                      "source": "Henry Kissinger"
+                    },
+                    {
+                      "relation": "chaired",
+                      "target": "Commission on Multipolar Nuclear Restraint",
+                      "active": false,
+                      "source": "John F. Kennedy"
+                    },
+                    {
+                      "relation": "leads",
+                      "source": "Leonid Brezhnev",
+                      "active": true,
+                      "target": "Soviet Union"
+                    },
+                    {
+                      "relation": "serves_as_foreign_minister_of",
+                      "target": "Soviet Union",
+                      "source": "Andrei Gromyko",
+                      "active": true
+                    },
+                    {
+                      "relation": "serves_as_premier_of",
+                      "source": "Alexei Kosygin",
+                      "active": true,
+                      "target": "Soviet Union"
+                    },
+                    {
+                      "active": true,
+                      "source": "Andrei Grechko",
+                      "relation": "serves_as_defense_minister_of",
+                      "target": "Soviet Union"
+                    },
+                    {
+                      "relation": "leads",
+                      "active": false,
+                      "source": "Mao Zedong",
+                      "target": "China"
+                    },
+                    {
+                      "active": true,
+                      "target": "Cuba",
+                      "source": "Fidel Castro",
+                      "relation": "leads"
+                    },
+                    {
+                      "active": true,
+                      "source": "Willy Brandt",
+                      "target": "West Germany",
+                      "relation": "leads"
+                    },
+                    {
+                      "target": "France",
+                      "relation": "leads",
+                      "source": "Georges Pompidou",
+                      "active": false
+                    },
+                    {
+                      "source": "Valéry Giscard d'Estaing",
+                      "active": true,
+                      "relation": "leads",
+                      "target": "France"
+                    },
+                    {
+                      "source": "Enrico Berlinguer",
+                      "target": "Italian Communist Party (PCI)",
+                      "active": true,
+                      "relation": "leads"
+                    },
+                    {
+                      "target": "Italy",
+                      "relation": "participates_in_government_of",
+                      "source": "Italian Communist Party (PCI)",
+                      "active": true
+                    },
+                    {
+                      "active": true,
+                      "relation": "leads",
+                      "target": "India",
+                      "source": "Indira Gandhi"
+                    },
+                    {
+                      "target": "Israel",
+                      "relation": "leads",
+                      "active": true,
+                      "source": "Golda Meir"
+                    },
+                    {
+                      "active": true,
+                      "source": "United States",
+                      "relation": "operates",
+                      "target": "Geneva Nuclear Risk Reduction Center"
+                    },
+                    {
+                      "relation": "operates",
+                      "source": "Soviet Union",
+                      "target": "Geneva Nuclear Risk Reduction Center",
+                      "active": true
+                    },
+                    {
+                      "target": "Bilateral Command-Security Technical Commission",
+                      "source": "United States",
+                      "relation": "operates",
+                      "active": true
+                    },
+                    {
+                      "relation": "operates",
+                      "source": "Soviet Union",
+                      "target": "Bilateral Command-Security Technical Commission",
+                      "active": true
+                    },
+                    {
+                      "active": true,
+                      "source": "United States",
+                      "relation": "bound_by",
+                      "target": "Helsinki Naval Nuclear Restraint Accord"
+                    },
+                    {
+                      "source": "Soviet Union",
+                      "relation": "bound_by",
+                      "active": true,
+                      "target": "Helsinki Naval Nuclear Restraint Accord"
+                    },
+                    {
+                      "active": true,
+                      "source": "Helsinki Naval Nuclear Restraint Accord",
+                      "relation": "mitigates",
+                      "target": "Savitsky Threshold"
+                    },
+                    {
+                      "relation": "bound_by",
+                      "target": "Vienna Accords",
+                      "active": true,
+                      "source": "United States"
+                    },
+                    {
+                      "relation": "bound_by",
+                      "active": true,
+                      "source": "Soviet Union",
+                      "target": "Vienna Accords"
+                    },
+                    {
+                      "active": true,
+                      "target": "Nike-X and Galosh ABM Systems",
+                      "relation": "dismantled_most_of",
+                      "source": "Vienna Accords"
+                    },
+                    {
+                      "target": "Geneva Comprehensive Test Ban Protocol",
+                      "relation": "bound_by",
+                      "active": true,
+                      "source": "United States"
+                    },
+                    {
+                      "target": "Geneva Comprehensive Test Ban Protocol",
+                      "relation": "bound_by",
+                      "active": true,
+                      "source": "Soviet Union"
+                    },
+                    {
+                      "relation": "bound_by",
+                      "source": "United Kingdom",
+                      "active": true,
+                      "target": "Geneva Comprehensive Test Ban Protocol"
+                    },
+                    {
+                      "source": "Seismic and Radionuclide Verification Network",
+                      "relation": "verifies",
+                      "target": "Geneva Comprehensive Test Ban Protocol",
+                      "active": true
+                    },
+                    {
+                      "relation": "bound_by",
+                      "target": "Helsinki Security Conference Framework",
+                      "source": "United States",
+                      "active": true
+                    },
+                    {
+                      "target": "Helsinki Security Conference Framework",
+                      "source": "Soviet Union",
+                      "relation": "bound_by",
+                      "active": true
+                    },
+                    {
+                      "relation": "challenges_censorship_using",
+                      "active": true,
+                      "source": "Andrei Sakharov",
+                      "target": "Helsinki Security Conference Framework"
+                    },
+                    {
+                      "target": "Soviet Union",
+                      "relation": "opposes_censorship_in",
+                      "source": "Andrei Sakharov",
+                      "active": true
+                    },
+                    {
+                      "target": "Franco-German Defense Protocol",
+                      "source": "France",
+                      "active": true,
+                      "relation": "participates_in"
+                    },
+                    {
+                      "target": "Franco-German Defense Protocol",
+                      "source": "West Germany",
+                      "active": true,
+                      "relation": "participates_in"
+                    },
+                    {
+                      "source": "West Germany",
+                      "relation": "maintains_ostpolitik_and_energy_ties_with",
+                      "target": "Soviet Union",
+                      "active": true
+                    },
+                    {
+                      "active": true,
+                      "target": "Poland",
+                      "relation": "normalized_relations_with",
+                      "source": "West Germany"
+                    },
+                    {
+                      "target": "Warsaw Pact",
+                      "relation": "member_of",
+                      "source": "Poland",
+                      "active": true
+                    },
+                    {
+                      "source": "Soviet Union",
+                      "relation": "leads",
+                      "target": "Warsaw Pact",
+                      "active": true
+                    },
+                    {
+                      "target": "China",
+                      "active": true,
+                      "source": "United States",
+                      "relation": "maintains_pragmatic_backchannel_with"
+                    },
+                    {
+                      "active": false,
+                      "source": "Cuba",
+                      "target": "Anti-Revisionist Front",
+                      "relation": "allied_with"
+                    },
+                    {
+                      "source": "Cuba",
+                      "relation": "estranged_from",
+                      "active": true,
+                      "target": "Soviet Union"
+                    },
+                    {
+                      "source": "Geneva Nuclear Risk Reduction Center",
+                      "target": "1970 Sino-Soviet Nuclear Scare",
+                      "active": true,
+                      "relation": "contained"
+                    },
+                    {
+                      "active": true,
+                      "source": "Geneva Nuclear Risk Reduction Center",
+                      "relation": "contained",
+                      "target": "October 1973 Middle East War"
+                    },
+                    {
+                      "target": "1971 Indo-Pakistani War",
+                      "source": "India",
+                      "active": false,
+                      "relation": "fought_in"
+                    },
+                    {
+                      "target": "1971 Indo-Pakistani War",
+                      "relation": "fought_in",
+                      "active": false,
+                      "source": "Pakistan"
+                    },
+                    {
+                      "target": "Bangladesh",
+                      "relation": "liberated",
+                      "active": true,
+                      "source": "India"
+                    },
+                    {
+                      "relation": "fought_in",
+                      "active": false,
+                      "target": "October 1973 Middle East War",
+                      "source": "Egypt"
+                    },
+                    {
+                      "relation": "fought_in",
+                      "source": "Syria",
+                      "active": false,
+                      "target": "October 1973 Middle East War"
+                    },
+                    {
+                      "active": false,
+                      "source": "Israel",
+                      "target": "October 1973 Middle East War",
+                      "relation": "fought_in"
+                    },
+                    {
+                      "source": "OAPEC",
+                      "target": "Post-1973 Stagflation",
+                      "active": true,
+                      "relation": "triggered"
+                    },
+                    {
+                      "target": "MPLA",
+                      "relation": "supports",
+                      "source": "Soviet Union",
+                      "active": true
+                    },
+                    {
+                      "target": "Angolan Civil War",
+                      "relation": "operates_in",
+                      "source": "MPLA",
+                      "active": true
+                    },
+                    {
+                      "target": "Angolan Civil War",
+                      "relation": "intervenes_in",
+                      "source": "South Africa",
+                      "active": true
+                    },
+                    {
+                      "source": "Vietnam",
+                      "relation": "fought_in",
+                      "target": "Vietnam-Cambodia Border Clashes",
+                      "active": true
+                    },
+                    {
+                      "target": "Vietnam-Cambodia Border Clashes",
+                      "source": "Cambodia",
+                      "relation": "fought_in",
+                      "active": true
+                    },
+                    {
+                      "target": "Brazil",
+                      "relation": "formed_commercial_corridor_with",
+                      "source": "Mexico",
+                      "active": true
+                    },
+                    {
+                      "source": "Viktor Zhdanov",
+                      "relation": "co_led_smallpox_eradication_for",
+                      "target": "World Health Organization",
+                      "active": true
+                    },
+                    {
+                      "active": true,
+                      "target": "World Health Organization",
+                      "relation": "co_led_smallpox_eradication_for",
+                      "source": "D. A. Henderson"
+                    },
+                    {
+                      "active": true,
+                      "target": "Bone-Marrow Transplantation",
+                      "relation": "developed",
+                      "source": "E. Donnall Thomas"
+                    },
+                    {
+                      "relation": "developed",
+                      "target": "Bone-Marrow Transplantation",
+                      "active": true,
+                      "source": "Angelina Guskova"
+                    },
+                    {
+                      "target": "CIVNET",
+                      "active": true,
+                      "source": "United States",
+                      "relation": "connected_to"
+                    },
+                    {
+                      "relation": "connected_to",
+                      "active": true,
+                      "source": "United Kingdom",
+                      "target": "CIVNET"
+                    },
+                    {
+                      "active": true,
+                      "target": "CIVNET",
+                      "relation": "connected_to",
+                      "source": "West Germany"
+                    },
+                    {
+                      "active": true,
+                      "source": "Japan",
+                      "relation": "connected_to",
+                      "target": "CIVNET"
+                    },
+                    {
+                      "active": true,
+                      "relation": "connected_to",
+                      "source": "World Health Organization",
+                      "target": "CIVNET"
+                    },
+                    {
+                      "relation": "deploys",
+                      "active": true,
+                      "target": "Digital Electro-Optical Reconnaissance Satellites",
+                      "source": "United States"
+                    },
+                    {
+                      "target": "MIRV Missiles",
+                      "source": "United States",
+                      "relation": "deploys",
+                      "active": true
+                    },
+                    {
+                      "source": "Soviet Union",
+                      "target": "MIRV Missiles",
+                      "relation": "deploys",
+                      "active": true
+                    },
+                    {
+                      "target": "Soviet SS-20 Missiles",
+                      "active": true,
+                      "source": "Soviet Union",
+                      "relation": "deploys"
+                    },
+                    {
+                      "source": "United States",
+                      "relation": "deploys",
+                      "active": true,
+                      "target": "Cruise Missiles"
+                    },
+                    {
+                      "target": "Vienna Accords",
+                      "relation": "strains",
+                      "source": "MIRV Missiles",
+                      "active": true
+                    },
+                    {
+                      "source": "Soviet SS-20 Missiles",
+                      "relation": "strains",
+                      "active": true,
+                      "target": "Vienna Accords"
+                    },
+                    {
+                      "active": true,
+                      "relation": "strains",
+                      "source": "Cruise Missiles",
+                      "target": "Vienna Accords"
+                    },
+                    {
+                      "source": "Bilateral Command-Security Technical Commission",
+                      "active": true,
+                      "target": "PAL and Kavkaz Cryptographic Locks",
+                      "relation": "compares"
+                    },
+                    {
+                      "target": "Apollo-Soyuz Orbital Docking System",
+                      "relation": "co_developed",
+                      "source": "NASA",
+                      "active": true
+                    },
+                    {
+                      "source": "Soviet Union",
+                      "relation": "co_developed",
+                      "target": "Apollo-Soyuz Orbital Docking System",
+                      "active": true
+                    },
+                    {
+                      "target": "United States",
+                      "relation": "stalls_civilian_nuclear_power_in",
+                      "source": "Radiological Safety Skepticism",
+                      "active": true
+                    },
+                    {
+                      "active": true,
+                      "source": "Radiological Safety Skepticism",
+                      "relation": "stalls_civilian_nuclear_power_in",
+                      "target": "West Germany"
+                    },
+                    {
+                      "active": true,
+                      "relation": "drives",
+                      "source": "Pakistan",
+                      "target": "Multipolar Nuclear Proliferation"
+                    },
+                    {
+                      "active": true,
+                      "relation": "drives",
+                      "target": "Multipolar Nuclear Proliferation",
+                      "source": "South Africa"
+                    },
+                    {
+                      "active": true,
+                      "source": "India",
+                      "relation": "drives",
+                      "target": "Multipolar Nuclear Proliferation"
+                    },
+                    {
+                      "target": "Multipolar Nuclear Proliferation",
+                      "relation": "drives",
+                      "source": "Israel",
+                      "active": true
+                    },
+                    {
+                      "relation": "drives",
+                      "target": "Multipolar Nuclear Proliferation",
+                      "active": true,
+                      "source": "China"
+                    },
+                    {
+                      "relation": "drives",
+                      "source": "France",
+                      "active": true,
+                      "target": "Multipolar Nuclear Proliferation"
+                    }
+                  ]
+                }

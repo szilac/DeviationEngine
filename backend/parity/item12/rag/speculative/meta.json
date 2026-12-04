@@ -1,0 +1,20 @@
+{
+  "case": "speculative",
+  "mode": "rag",
+  "git_sha": "a1863ff",
+  "context_mode": "rag",
+  "premise": {
+    "deviation_date": "1900-01-01",
+    "deviation_description": "At midnight on 1 January 1900 every electrical phenomenon on Earth stops working: batteries, dynamos, telegraph lines and lightning all fall silent, while chemistry and steam power are unaffected.",
+    "simulation_years": 15,
+    "scenario_type": "reality_fracture",
+    "narrative_mode": "none"
+  },
+  "model": "gemini-4-neon-xhigh",
+  "proxy": "http://localhost:8317/v1",
+  "seconds": 297.2,
+  "error": null,
+  "rag_fallbacks": [],
+  "warnings": [],
+  "valid": true
+}
