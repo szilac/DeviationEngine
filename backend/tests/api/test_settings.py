@@ -32,19 +32,12 @@ def test_get_llm_config_returns_200_or_500(test_client: TestClient):
     assert response.status_code in [200, 500]
 
 
-def test_get_llm_config_response_structure(test_client: TestClient):
+def test_get_llm_config_response_structure(test_client: TestClient, llm_config):
     """Test that LLM config response has correct structure when available."""
     response = test_client.get("/api/llm-config")
 
-    # Only check structure if request succeeded
-    if response.status_code == 200:
-        data = response.json()
-        assert "provider" in data
-        assert "model_name" in data
-        assert "api_key_google_set" in data
-        assert "api_key_openrouter_set" in data
-        assert "api_key_anthropic_set" in data
-        assert "api_key_openai_set" in data
+    assert response.status_code == 200
+    assert set(response.json()) == {"provider", "model_name", "updated_at"}
 
 
 def test_get_llm_config_valid_provider(test_client: TestClient):
@@ -67,7 +60,6 @@ def test_update_llm_config_returns_200_or_400(test_client: TestClient):
     request_data = {
         "provider": "google",
         "model_name": GOOGLE_MODEL,
-        "gemini_api_key": "test-key-123",
     }
 
     response = test_client.put("/api/llm-config", json=request_data)
@@ -75,24 +67,17 @@ def test_update_llm_config_returns_200_or_400(test_client: TestClient):
     assert response.status_code in [200, 400]
 
 
-def test_update_llm_config_response_structure(test_client: TestClient):
+def test_update_llm_config_response_structure(test_client: TestClient, llm_config):
     """Test that update LLM config response has correct structure when successful."""
     request_data = {
         "provider": "google",
         "model_name": GOOGLE_MODEL,
-        "api_key_google": "test-key",
     }
 
     response = test_client.put("/api/llm-config", json=request_data)
 
-    # Only check structure if update succeeded
-    if response.status_code == 200:
-        data = response.json()
-        assert "provider" in data
-        assert "model_name" in data
-        assert "api_key_google_set" in data
-        assert "api_key_anthropic_set" in data
-        assert "api_key_openai_set" in data
+    assert response.status_code == 200
+    assert set(response.json()) == {"provider", "model_name", "updated_at"}
 
 
 def test_update_llm_config_invalid_provider_400(test_client: TestClient):
@@ -389,7 +374,6 @@ def test_update_global_config_affects_all_agents(test_client: TestClient):
     new_config = {
         "provider": "google",
         "model_name": GOOGLE_MODEL,
-        "gemini_api_key": "test-key",
     }
     update_response = test_client.put("/api/llm-config", json=new_config)
     # Accept 200 (success) or 400 (config not initialized in test environment)

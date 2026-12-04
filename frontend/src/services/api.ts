@@ -18,6 +18,11 @@ import type {
   ApiResponse,
   LLMConfig,
   LLMConfigRequest,
+  ConnectionProvider,
+  ConnectionUpdate,
+  ConnectionsCleared,
+  ProviderConnection,
+  ProviderConnections,
   AvailableModels,
   Skeleton,
   SkeletonGenerationRequest,
@@ -348,7 +353,7 @@ export async function getLLMConfig(): Promise<ApiResponse<LLMConfig>> {
 /**
  * Update LLM configuration.
  *
- * @param config - New LLM configuration (provider, model, API keys)
+ * @param config - New LLM configuration (provider and model)
  * @returns Promise resolving to updated configuration or error
  */
 export async function updateLLMConfig(
@@ -365,6 +370,45 @@ export async function updateLLMConfig(
     const errorResponse = handleApiError(error);
     return {
       error: errorResponse,
+      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
+    };
+  }
+}
+
+export async function getConnections(): Promise<ApiResponse<ProviderConnections>> {
+  try {
+    const response = await apiClient.get<ProviderConnections>('/api/connections');
+    return { data: response.data, status: response.status };
+  } catch (error) {
+    return {
+      error: handleApiError(error),
+      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
+    };
+  }
+}
+
+export async function updateConnection(
+  provider: ConnectionProvider,
+  connection: ConnectionUpdate,
+): Promise<ApiResponse<ProviderConnection>> {
+  try {
+    const response = await apiClient.put<ProviderConnection>(`/api/connections/${provider}`, connection);
+    return { data: response.data, status: response.status };
+  } catch (error) {
+    return {
+      error: handleApiError(error),
+      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
+    };
+  }
+}
+
+export async function clearSavedConnections(): Promise<ApiResponse<ConnectionsCleared>> {
+  try {
+    const response = await apiClient.delete<ConnectionsCleared>('/api/connections');
+    return { data: response.data, status: response.status };
+  } catch (error) {
+    return {
+      error: handleApiError(error),
       status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
     };
   }

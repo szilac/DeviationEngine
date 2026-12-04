@@ -54,6 +54,7 @@ from app.db_models import TimelineDB
 from app.models import (AgentLLMConfigRequest, AgentType, LLMProvider, NarrativeMode, Timeline,
                         TimelineExtensionRequest, TimelineOutput)
 from app.prompt_templates import render_prompt
+from app.services.connections import load_connections, resolve_connection
 from app.services import llm_service, timeline_service
 from app.services.history_service import get_history_service
 from app.paths import DATA_DIR, DATABASE_FILE
@@ -378,12 +379,11 @@ async def run_chain(args, out_dir: Path, source_db: Path, timeline, run: int, ju
 async def make_judge_model(session, model_name: str):
     from pydantic_ai.models.openai import OpenAIChatModel
     from pydantic_ai.providers.openai import OpenAIProvider
-    global_config = await llm_service.get_current_llm_config(session)
-    base_url = (global_config.ollama_base_url or os.getenv("CLIPROXY_BASE_URL")
-                or "http://localhost:8317/v1")
+    await load_connections(session)
+    connection = resolve_connection("cliproxy")
     return OpenAIChatModel(
         model_name=model_name,
-        provider=OpenAIProvider(base_url=base_url, api_key=os.getenv("CLIPROXY_API_KEY", "not-needed")),
+        provider=OpenAIProvider(base_url=connection.base_url, api_key=connection.api_key or "not-needed"),
     )
 
 

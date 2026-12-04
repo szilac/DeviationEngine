@@ -13,7 +13,7 @@ from datetime import datetime, date, timezone
 from enum import Enum
 from pydantic import BaseModel, Field, field_validator, model_validator, ConfigDict
 from uuid import UUID, uuid4
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict, Any, Literal
 
 
 # ============================================================================
@@ -766,28 +766,45 @@ class SkeletonResponse(BaseModel):
 
 
 # ============================================================================
-# LLM Configuration Models (unchanged)
+# LLM Configuration and Provider Connection Models
 # ============================================================================
+
+
+ConnectionSource = Literal["saved", "env", "none"]
+
+
+class ConnectionUpdate(BaseModel):
+    """Fields to replace on a saved provider connection."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    api_key: Optional[str] = Field(None, repr=False)
+    base_url: Optional[str] = None
+
+
+class ConnectionResponse(BaseModel):
+    """Effective connection metadata. Keys are write-only."""
+
+    source: ConnectionSource
+    base_url: Optional[str]
+    updated_at: Optional[datetime]
+
+
+class ConnectionsClearedResponse(BaseModel):
+    environment_fallbacks: List[str]
+
+
+class ConnectionUpdateResponse(ConnectionResponse):
+    environment_fallbacks: Optional[List[str]] = None
 
 
 class LLMConfigRequest(BaseModel):
     """Request model for updating LLM configuration."""
 
+    model_config = ConfigDict(extra="forbid")
+
     provider: LLMProvider = Field(..., description="LLM provider to use")
     model_name: str = Field(..., min_length=1, max_length=100, description="Model identifier")
-    api_key_google: Optional[str] = Field(None, description="Google Gemini API key (optional)")
-    api_key_openrouter: Optional[str] = Field(None, description="OpenRouter API key (optional)")
-    ollama_base_url: Optional[str] = Field(None, description="Ollama server base URL (optional)")
-    api_key_anthropic: Optional[str] = Field(None, description="Anthropic API key (optional)")
-    api_key_openai: Optional[str] = Field(None, description="OpenAI API key (optional)")
-
-    @field_validator("api_key_google", "api_key_openrouter", "ollama_base_url", "api_key_anthropic", "api_key_openai")
-    @classmethod
-    def validate_api_keys(cls, v: Optional[str]) -> Optional[str]:
-        """Trim whitespace and convert empty strings to None."""
-        if v is not None and v.strip() == "":
-            return None
-        return v.strip() if v else None
 
 
 class LLMConfigResponse(BaseModel):
@@ -797,11 +814,6 @@ class LLMConfigResponse(BaseModel):
 
     provider: LLMProvider = Field(..., description="Current LLM provider")
     model_name: str = Field(..., description="Current model identifier")
-    api_key_google_set: bool = Field(..., description="Whether Google API key is configured")
-    api_key_openrouter_set: bool = Field(..., description="Whether OpenRouter API key is configured")
-    ollama_base_url: Optional[str] = Field(None, description="Ollama server base URL")
-    api_key_anthropic_set: bool = Field(..., description="Whether Anthropic API key is configured")
-    api_key_openai_set: bool = Field(..., description="Whether OpenAI API key is configured")
     updated_at: datetime = Field(..., description="Last update timestamp (UTC)")
 
 
@@ -819,30 +831,17 @@ class AvailableModelsResponse(BaseModel):
 class AgentLLMConfigRequest(BaseModel):
     """Request model for creating/updating per-agent LLM config."""
 
+    model_config = ConfigDict(extra="forbid")
+
     agent_type: AgentType = Field(..., description="Type of agent to configure")
     provider: LLMProvider = Field(..., description="LLM provider to use")
     model_name: str = Field(..., min_length=1, max_length=100, description="Model identifier")
-
-    # Optional API key/URL overrides
-    api_key_google: Optional[str] = Field(None, description="Google API key override (optional)")
-    api_key_openrouter: Optional[str] = Field(None, description="OpenRouter API key override (optional)")
-    ollama_base_url: Optional[str] = Field(None, description="Ollama server URL override (optional)")
-    api_key_anthropic: Optional[str] = Field(None, description="Anthropic API key override (optional)")
-    api_key_openai: Optional[str] = Field(None, description="OpenAI API key override (optional)")
 
     # Optional model settings overrides
     max_tokens: Optional[int] = Field(None, ge=1024, le=32768, description="Max tokens override")
     temperature: Optional[float] = Field(None, ge=0.0, le=2.0, description="Temperature override")
 
     enabled: bool = Field(True, description="Whether this override is active")
-
-    @field_validator("api_key_google", "api_key_openrouter", "ollama_base_url", "api_key_anthropic", "api_key_openai")
-    @classmethod
-    def validate_api_keys(cls, v: Optional[str]) -> Optional[str]:
-        """Trim whitespace and convert empty strings to None."""
-        if v is not None and v.strip() == "":
-            return None
-        return v.strip() if v else None
 
 
 class AgentLLMConfigResponse(BaseModel):
@@ -854,13 +853,6 @@ class AgentLLMConfigResponse(BaseModel):
     agent_type: AgentType = Field(..., description="Type of agent")
     provider: LLMProvider = Field(..., description="LLM provider")
     model_name: str = Field(..., description="Model identifier")
-
-    # Security: Don't expose full keys, just whether they're set
-    api_key_google_set: bool = Field(..., description="Whether Google API key is set")
-    api_key_openrouter_set: bool = Field(..., description="Whether OpenRouter API key is set")
-    ollama_base_url: Optional[str] = Field(None, description="Ollama server URL")
-    api_key_anthropic_set: bool = Field(..., description="Whether Anthropic API key is configured for this agent")
-    api_key_openai_set: bool = Field(..., description="Whether OpenAI API key is configured for this agent")
 
     max_tokens: Optional[int] = Field(None, description="Max tokens override")
     temperature: Optional[float] = Field(None, description="Temperature override")
@@ -1059,7 +1051,8 @@ class TranslationUsageResponse(BaseModel):
 class TranslationConfigRequest(BaseModel):
     """Request model for updating translation configuration."""
 
-    api_key: str = Field(..., min_length=1, description="DeepL API authentication key")
+    model_config = ConfigDict(extra="forbid")
+
     api_tier: str = Field(default="free", description="API tier (free or pro)")
     enabled: bool = Field(default=True, description="Enable/disable translation service")
 
@@ -1071,12 +1064,6 @@ class TranslationConfigRequest(BaseModel):
             raise ValueError("API tier must be 'free' or 'pro'")
         return v.lower()
 
-    @field_validator("api_key")
-    @classmethod
-    def validate_api_key(cls, v: str) -> str:
-        """Validate and trim API key."""
-        return v.strip()
-
 
 class TranslationConfigResponse(BaseModel):
     """Response model for translation configuration."""
@@ -1085,7 +1072,6 @@ class TranslationConfigResponse(BaseModel):
 
     enabled: bool = Field(..., description="Whether translation is enabled")
     api_tier: str = Field(..., description="API tier (free or pro)")
-    api_key_set: bool = Field(..., description="Whether API key is configured")
     updated_at: datetime = Field(..., description="Last update timestamp (UTC)")
 
 

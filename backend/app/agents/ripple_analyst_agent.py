@@ -6,10 +6,9 @@ a directed causal graph (nodes + edges) suitable for the Ripple Map
 force-directed visualization.
 """
 
-import os
 import json
 import logging
-from typing import Any, List, Optional
+from typing import Any, List
 
 from pydantic_ai import Agent
 from pydantic_ai.models import Model
@@ -22,32 +21,17 @@ logger = logging.getLogger(__name__)
 
 
 def create_ripple_analyst_agent(
-    model: Optional[Model] = None,
+    model: Model,
 ) -> Agent[Any, RippleMapOutput]:
     """
     Create the ripple analyst agent.
 
     Args:
-        model: Optional Pydantic-AI model instance. If None, uses default Gemini.
+        model: Pydantic-AI model instance.
 
     Returns:
         Configured Agent for causal graph extraction.
-
-    Raises:
-        ConfigurationError: If model is None and default config unavailable.
     """
-    if model is None:
-        from pydantic_ai.models.google import GoogleModel
-
-        api_key = os.getenv("GEMINI_API_KEY")
-        if not api_key:
-            raise ConfigurationError(
-                "GEMINI_API_KEY environment variable is required",
-                details={"missing_config": "GEMINI_API_KEY"},
-            )
-        model = GoogleModel(model_name="gemini-2.5-flash")
-        logger.warning("Using legacy default model for ripple analyst.")
-
     system_prompt = render_prompt("ripple_analyst/system.jinja2")
 
     agent = Agent(
@@ -70,7 +54,7 @@ async def generate_ripple_map(
     deviation_description: str,
     scenario_type: str,
     generation_id: str,
-    model: Optional[Model] = None,
+    model: Model,
 ) -> RippleMapOutput:
     """
     Generate a causal graph from a single generation's report.
@@ -81,7 +65,7 @@ async def generate_ripple_map(
         deviation_description: What changed at the deviation point.
         scenario_type: Type of deviation scenario.
         generation_id: UUID of the generation being analysed.
-        model: Optional Pydantic-AI model instance.
+        model: Pydantic-AI model instance.
 
     Returns:
         RippleMapOutput with nodes and edges extracted from the report.
@@ -133,7 +117,7 @@ async def add_generations_to_ripple_map(
     deviation_description: str,
     scenario_type: str,
     new_generation_id: str,
-    model: Optional[Model] = None,
+    model: Model,
 ) -> RippleMapOutput:
     """
     Extract new nodes and edges for an additional generation.
@@ -149,7 +133,7 @@ async def add_generations_to_ripple_map(
         deviation_description: What changed at the deviation point.
         scenario_type: Type of deviation scenario.
         new_generation_id: UUID of the new generation.
-        model: Optional Pydantic-AI model instance.
+        model: Pydantic-AI model instance.
 
     Returns:
         RippleMapOutput with only the NEW nodes and edges.

@@ -659,19 +659,34 @@ class ImagePromptSkeletonDB(Base):
         return f"<ImagePromptSkeleton {self.id}: {self.num_images} images [{self.status}]>"
 
 
+class ProviderConnectionDB(Base):
+    """Saved connection for a single provider."""
+
+    __tablename__ = "provider_connections"
+
+    provider = Column(String(50), primary_key=True)
+    api_key = Column(Text, nullable=True)
+    base_url = Column(Text, nullable=True)
+    updated_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+
+    __table_args__ = (
+        CheckConstraint(
+            "provider IN ('google', 'openrouter', 'anthropic', 'openai', 'cliproxy', 'deepl', 'ollama')",
+            name="valid_connection_provider",
+        ),
+    )
+
+
 class LLMConfigDB(Base):
     """
     Singleton table for global LLM configuration.
 
-    No changes from old schema.
+    Connections are shared by provider.
 
     Attributes:
         id: Primary key (always 1)
-        provider: LLM provider (google, openrouter, ollama)
+        provider: LLM provider
         model_name: Specific model identifier
-        api_key_google: Google API key (optional)
-        api_key_openrouter: OpenRouter API key (optional)
-        ollama_base_url: Ollama server URL (optional)
         created_at: UTC timestamp of creation
         updated_at: UTC timestamp of last update
     """
@@ -684,13 +699,6 @@ class LLMConfigDB(Base):
     # Provider configuration
     provider = Column(String(50), nullable=False)
     model_name = Column(String(100), nullable=False)
-
-    # API keys and URLs
-    api_key_google = Column(Text, nullable=True)
-    api_key_openrouter = Column(Text, nullable=True)
-    api_key_anthropic = Column(Text, nullable=True)
-    api_key_openai = Column(Text, nullable=True)
-    ollama_base_url = Column(Text, nullable=True)
 
     # Metadata
     created_at = Column(
@@ -720,16 +728,13 @@ class AgentLLMConfigDB(Base):
     """
     Per-agent LLM configuration overrides.
 
-    No changes from old schema.
+    Connections are shared by provider.
 
     Attributes:
         id: Primary key
         agent_type: Agent identifier
         provider: LLM provider
         model_name: Model identifier
-        api_key_google: Google API key override (optional)
-        api_key_openrouter: OpenRouter API key override (optional)
-        ollama_base_url: Ollama URL override (optional)
         max_tokens: Max tokens override (optional)
         temperature: Temperature override (optional)
         enabled: Enable/disable flag
@@ -748,13 +753,6 @@ class AgentLLMConfigDB(Base):
     # Provider configuration
     provider = Column(String(50), nullable=False)
     model_name = Column(String(100), nullable=False)
-
-    # Optional overrides
-    api_key_google = Column(Text, nullable=True)
-    api_key_openrouter = Column(Text, nullable=True)
-    api_key_anthropic = Column(Text, nullable=True)
-    api_key_openai = Column(Text, nullable=True)
-    ollama_base_url = Column(Text, nullable=True)
 
     # Model settings overrides
     max_tokens = Column(Integer, nullable=True)
@@ -800,7 +798,6 @@ class TranslationConfigDB(Base):
 
     Attributes:
         id: Primary key (always 1)
-        api_key: DeepL API authentication key
         api_tier: API tier ('free' or 'pro')
         enabled: Whether translation service is active
         created_at: UTC timestamp of creation
@@ -813,7 +810,6 @@ class TranslationConfigDB(Base):
     id = Column(Integer, primary_key=True)
 
     # API configuration
-    api_key = Column(Text, nullable=False)
     api_tier = Column(String(20), nullable=False, default="free")
 
     # Enable/disable

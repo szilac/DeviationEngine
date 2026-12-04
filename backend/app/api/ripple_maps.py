@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
-from app.exceptions import AIGenerationError, NotFoundError, ValidationError
+from app.exceptions import AIGenerationError, ConfigurationError, NotFoundError, ValidationError
 from app.models import (
     AddGenerationsRequest,
     CausalEdge,
@@ -78,6 +78,8 @@ async def generate_ripple_map(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)
         )
+    except ConfigurationError:
+        raise
     except Exception as e:
         logger.error(f"Unexpected error generating ripple map: {e}", exc_info=True)
         raise HTTPException(
@@ -138,6 +140,8 @@ async def add_generations(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)
         )
+    except ConfigurationError:
+        raise
     except Exception as e:
         logger.error(f"Unexpected error adding generations to ripple map: {e}", exc_info=True)
         raise HTTPException(

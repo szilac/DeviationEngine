@@ -29,6 +29,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -134,7 +135,8 @@ def _fmt_response(parts, prefix="") -> str:
     return "\n\n".join(out)
 
 
-def install_recorder(calls: list, calls_dir: Path):
+@contextmanager
+def record_model_calls(calls: list, calls_dir: Path):
     from pydantic_ai.models.wrapper import WrapperModel
     from app.services import llm_service
 
@@ -169,14 +171,18 @@ def install_recorder(calls: list, calls_dir: Path):
             )
             return resp
 
-    original = llm_service.create_pydantic_ai_model_for_agent
+    original = llm_service.resolve_model
 
-    async def recording_factory(db, agent_type, *args, **kwargs):
-        model = await original(db, agent_type, *args, **kwargs)
+    async def recording_factory(db, agent_type=None):
+        model = await original(db, agent_type)
         name = getattr(agent_type, "value", str(agent_type))
         return Recording(model, name)
 
-    llm_service.create_pydantic_ai_model_for_agent = recording_factory
+    try:
+        llm_service.resolve_model = recording_factory
+        yield
+    finally:
+        llm_service.resolve_model = original
 
 
 class _WarningSink(logging.Handler):
@@ -235,8 +241,10 @@ async def run_mode(mode: str, case_names: list, out_root: Path, store: Path, mod
     logging.getLogger().addHandler(sink)
 
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://parity", timeout=None) as client:
-        r = await client.put("/api/llm-config", json={"provider": "cliproxy", "model_name": model,
-                                                      "ollama_base_url": proxy})
+        r = await client.put("/api/connections/cliproxy", json={"base_url": proxy})
+        if r.status_code >= 400:
+            raise RuntimeError(f"cliproxy connection -> {r.status_code}: {r.text[:500]}")
+        r = await client.put("/api/llm-config", json={"provider": "cliproxy", "model_name": model})
         if r.status_code >= 400:
             raise RuntimeError(f"llm-config -> {r.status_code}: {r.text[:500]}")
 
@@ -246,13 +254,13 @@ async def run_mode(mode: str, case_names: list, out_root: Path, store: Path, mod
                 shutil.rmtree(case_dir)
             (case_dir / "calls").mkdir(parents=True)
             calls: list = []
-            install_recorder(calls, case_dir / "calls")
             sink.records.clear()
             api: dict = {}
             started = time.monotonic()
             error = None
             try:
-                await FLOWS[name](client, CASES[name], mode == "rag", api)
+                with record_model_calls(calls, case_dir / "calls"):
+                    await FLOWS[name](client, CASES[name], mode == "rag", api)
             except Exception as e:  # recorded, the other cases still run
                 error = f"{type(e).__name__}: {e}"
             fallbacks = [w for w in sink.records if any(m in w for m in RAG_FALLBACK_MARKERS)]

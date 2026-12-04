@@ -49,7 +49,7 @@ def mocked_agents(monkeypatch):
     async def model_for(db, agent_type, *args, **kwargs):
         return TestModel(custom_output_args=OUTPUTS[getattr(agent_type, "value", agent_type)])
 
-    monkeypatch.setattr(llm_service, "create_pydantic_ai_model_for_agent", model_for)
+    monkeypatch.setattr(llm_service, "resolve_model", model_for)
     from app.services.vector_store_service import get_vector_store_service
     monkeypatch.setattr(get_vector_store_service(), "enabled", False)  # no embeddings offline
 

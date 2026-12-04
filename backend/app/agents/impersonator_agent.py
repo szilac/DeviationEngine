@@ -5,7 +5,6 @@ This module handles conversational responses as a historical figure,
 using the character's profile chunks and RAG-retrieved timeline context.
 """
 
-import os
 from typing import Any, List, Optional
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent
@@ -35,7 +34,7 @@ def create_impersonator_agent(
     role_summary: Optional[str],
     profile_chunks_text: str,
     character_year_context: int,
-    model: Optional[Model] = None,
+    model: Model,
 ) -> Agent[Any, ImpersonatorOutput]:
     """
     Create an impersonator agent for a specific character.
@@ -47,26 +46,11 @@ def create_impersonator_agent(
         role_summary: Brief role description.
         profile_chunks_text: Formatted profile chunks text for the system prompt.
         character_year_context: The year the character is "speaking from".
-        model: Optional Pydantic-AI model instance.
+        model: Pydantic-AI model instance.
 
     Returns:
         Configured Agent for in-character conversation.
-
-    Raises:
-        ConfigurationError: If model is None and default config unavailable.
     """
-    if model is None:
-        from pydantic_ai.models.google import GoogleModel
-
-        api_key = os.getenv("GEMINI_API_KEY")
-        if not api_key:
-            raise ConfigurationError(
-                "GEMINI_API_KEY environment variable is required",
-                details={"missing_config": "GEMINI_API_KEY"},
-            )
-        model = GoogleModel(model_name="gemini-2.5-flash")
-        logger.warning("Using legacy default model for impersonator.")
-
     system_prompt = render_prompt(
         "impersonator/system.jinja2",
         character_name=character_name,
@@ -119,7 +103,8 @@ async def generate_response(
     user_message: str,
     message_history: Optional[List[ModelMessage]] = None,
     context_chunks: Optional[str] = None,
-    model: Optional[Model] = None,
+    *,
+    model: Model,
 ) -> str:
     """
     Generate an in-character response to a user message.
@@ -134,7 +119,7 @@ async def generate_response(
         user_message: The user's message.
         message_history: Prior conversation as typed ModelMessage list.
         context_chunks: RAG-retrieved timeline context.
-        model: Optional Pydantic-AI model instance.
+        model: Pydantic-AI model instance.
 
     Returns:
         In-character response string.

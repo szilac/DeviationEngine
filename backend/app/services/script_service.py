@@ -84,7 +84,7 @@ async def generate_audio_script(
 
     # 3. Get appropriate LLM model
     from app.models import AgentType
-    model = await llm_service.create_pydantic_ai_model_for_agent(
+    model = await llm_service.resolve_model(
         db,
         agent_type=AgentType.SCRIPT_WRITER
     )
@@ -558,7 +558,7 @@ async def translate_script(
 
         try:
             # Create translator model
-            translator_model = await llm_service.create_pydantic_ai_model_for_agent(
+            translator_model = await llm_service.resolve_model(
                 db,
                 agent_type=AgentType.TRANSLATOR
             )

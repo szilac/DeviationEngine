@@ -23,6 +23,7 @@ from sqlalchemy import select
 from google import genai
 from google.genai import types
 
+from app.services.connections import resolve_connection
 from app.db_models import AudioScriptDB, AudioFileDB, ScriptTranslationDB
 from app.models import AudioFile, AudioGenerationRequest
 from app.services import script_service
@@ -274,11 +275,11 @@ async def _generate_tts_audio(
     Raises:
         Exception: If TTS API call fails
     """
-    api_key = os.getenv("GEMINI_API_KEY")
+    api_key = resolve_connection("google").api_key
     if not api_key:
         raise ValidationError(
-            "GEMINI_API_KEY not configured",
-            details={"env_var": "GEMINI_API_KEY"}
+            "Google connection is not configured",
+            details={"provider": "google"}
         )
 
     client = genai.Client(api_key=api_key)

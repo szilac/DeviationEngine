@@ -27,11 +27,6 @@ interface AgentLLMConfigManagerProps {
 interface AgentConfigFormState {
   provider: LLMProvider;
   modelName: string;
-  apiKeyGoogle: string;
-  apiKeyOpenRouter: string;
-  apiKeyAnthropic: string;
-  apiKeyOpenAI: string;
-  ollamaBaseUrl: string;
   maxTokens: string;
   temperature: string;
   enabled: boolean;
@@ -63,19 +58,10 @@ export default function AgentLLMConfigManager({
   const [formState, setFormState] = useState<AgentConfigFormState>({
     provider: 'google',
     modelName: '',
-    apiKeyGoogle: '',
-    apiKeyOpenRouter: '',
-    apiKeyAnthropic: '',
-    apiKeyOpenAI: '',
-    ollamaBaseUrl: '',
     maxTokens: '',
     temperature: '',
     enabled: true,
   });
-  const [showGoogleKey, setShowGoogleKey] = useState(false);
-  const [showOpenRouterKey, setShowOpenRouterKey] = useState(false);
-  const [showAnthropicKey, setShowAnthropicKey] = useState(false);
-  const [showOpenAIKey, setShowOpenAIKey] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState<AgentType | null>(null);
   const [clipProxyEnabled] = useCLIProxyEnabled();
 
@@ -100,11 +86,6 @@ export default function AgentLLMConfigManager({
         setFormState({
           provider: config.provider,
           modelName: config.model_name,
-          apiKeyGoogle: '',
-          apiKeyOpenRouter: '',
-          apiKeyAnthropic: '',
-          apiKeyOpenAI: '',
-          ollamaBaseUrl: config.ollama_base_url || '',
           maxTokens: config.max_tokens?.toString() || '',
           temperature: config.temperature?.toString() || '',
           enabled: config.enabled,
@@ -113,11 +94,6 @@ export default function AgentLLMConfigManager({
         setFormState({
           provider: allConfigs.global_config.provider,
           modelName: allConfigs.global_config.model_name,
-          apiKeyGoogle: '',
-          apiKeyOpenRouter: '',
-          apiKeyAnthropic: '',
-          apiKeyOpenAI: '',
-          ollamaBaseUrl: allConfigs.global_config.ollama_base_url || '',
           maxTokens: '',
           temperature: '',
           enabled: true,
@@ -142,11 +118,6 @@ export default function AgentLLMConfigManager({
       agent_type: agentType,
       provider: formState.provider,
       model_name: formState.modelName,
-      api_key_google: formState.apiKeyGoogle || undefined,
-      api_key_openrouter: formState.apiKeyOpenRouter || undefined,
-      api_key_anthropic: formState.apiKeyAnthropic || undefined,
-      api_key_openai: formState.apiKeyOpenAI || undefined,
-      ollama_base_url: formState.ollamaBaseUrl || undefined,
       max_tokens: formState.maxTokens ? parseInt(formState.maxTokens) : undefined,
       temperature: formState.temperature ? parseFloat(formState.temperature) : undefined,
       enabled: formState.enabled,
@@ -156,12 +127,7 @@ export default function AgentLLMConfigManager({
     if (!(await onSaveAgentConfig(agentType, config))) return;
 
     setSaveSuccess(agentType);
-    setFormState((prev) => ({ ...prev, apiKeyGoogle: '', apiKeyOpenRouter: '', apiKeyAnthropic: '', apiKeyOpenAI: '' }));
     setEditingAgent(null);
-    setShowGoogleKey(false);
-    setShowOpenRouterKey(false);
-    setShowAnthropicKey(false);
-    setShowOpenAIKey(false);
     setTimeout(() => setSaveSuccess(null), 3000);
   };
 
@@ -174,10 +140,6 @@ export default function AgentLLMConfigManager({
 
   const handleCancel = () => {
     setEditingAgent(null);
-    setShowGoogleKey(false);
-    setShowOpenRouterKey(false);
-    setShowAnthropicKey(false);
-    setShowOpenAIKey(false);
   };
 
   const currentModels = availableModels?.[formState.provider] || [];
@@ -387,105 +349,6 @@ export default function AgentLLMConfigManager({
                             disabled={isLoading}
                           />
                         </div>
-                        <div>
-                          <label className={fieldLabel}>Google API Key Override</label>
-                          <div className="flex items-end gap-4">
-                            <input
-                              type={showGoogleKey ? 'text' : 'password'}
-                              value={formState.apiKeyGoogle}
-                              onChange={(e) => setFormState((prev) => ({ ...prev, apiKeyGoogle: e.target.value }))}
-                              placeholder="leave empty to use global"
-                              className={`flex-1 ${bottomInput}`}
-                              disabled={isLoading}
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowGoogleKey(!showGoogleKey)}
-                              className="font-mono text-xs text-dim hover:text-gold transition-colors pb-2 whitespace-nowrap"
-                            >
-                              {showGoogleKey ? 'HIDE' : 'SHOW'}
-                            </button>
-                          </div>
-                        </div>
-                        <div>
-                          <label className={fieldLabel}>OpenRouter API Key Override</label>
-                          <div className="flex items-end gap-4">
-                            <input
-                              type={showOpenRouterKey ? 'text' : 'password'}
-                              value={formState.apiKeyOpenRouter}
-                              onChange={(e) => setFormState((prev) => ({ ...prev, apiKeyOpenRouter: e.target.value }))}
-                              placeholder="leave empty to use global"
-                              className={`flex-1 ${bottomInput}`}
-                              disabled={isLoading}
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowOpenRouterKey(!showOpenRouterKey)}
-                              className="font-mono text-xs text-dim hover:text-gold transition-colors pb-2 whitespace-nowrap"
-                            >
-                              {showOpenRouterKey ? 'HIDE' : 'SHOW'}
-                            </button>
-                          </div>
-                        </div>
-                        {/* Anthropic API Key Override */}
-                        <div>
-                          <label className={fieldLabel}>Anthropic API Key Override</label>
-                          <div className="flex items-end gap-4">
-                            <input
-                              type={showAnthropicKey ? 'text' : 'password'}
-                              value={formState.apiKeyAnthropic}
-                              onChange={(e) => setFormState((prev) => ({ ...prev, apiKeyAnthropic: e.target.value }))}
-                              placeholder="leave empty to use global"
-                              className={`flex-1 ${bottomInput}`}
-                              disabled={isLoading}
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowAnthropicKey(!showAnthropicKey)}
-                              className="font-mono text-xs text-dim hover:text-gold transition-colors pb-2 whitespace-nowrap"
-                            >
-                              {showAnthropicKey ? 'HIDE' : 'SHOW'}
-                            </button>
-                          </div>
-                        </div>
-                        {/* OpenAI API Key Override */}
-                        <div>
-                          <label className={fieldLabel}>OpenAI API Key Override</label>
-                          <div className="flex items-end gap-4">
-                            <input
-                              type={showOpenAIKey ? 'text' : 'password'}
-                              value={formState.apiKeyOpenAI}
-                              onChange={(e) => setFormState((prev) => ({ ...prev, apiKeyOpenAI: e.target.value }))}
-                              placeholder="leave empty to use global"
-                              className={`flex-1 ${bottomInput}`}
-                              disabled={isLoading}
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowOpenAIKey(!showOpenAIKey)}
-                              className="font-mono text-xs text-dim hover:text-gold transition-colors pb-2 whitespace-nowrap"
-                            >
-                              {showOpenAIKey ? 'HIDE' : 'SHOW'}
-                            </button>
-                          </div>
-                        </div>
-                        {/* Ollama / CLIProxy Base URL Override */}
-                        {(formState.provider === 'ollama' || formState.provider === 'cliproxy') && (
-                          <div>
-                            <label className={fieldLabel}>
-                              {formState.provider === 'cliproxy' ? 'CLIProxy Base URL Override' : 'Ollama Base URL Override'}
-                            </label>
-                            <input
-                              type="text"
-                              value={formState.ollamaBaseUrl}
-                              onChange={(e) => setFormState((prev) => ({ ...prev, ollamaBaseUrl: e.target.value }))}
-                              placeholder={formState.provider === 'cliproxy' ? 'http://localhost:8317/v1' : 'http://localhost:11434/v1'}
-                              className={bottomInput}
-                              disabled={isLoading}
-                            />
-                            <p className="mt-1.5 font-caption text-xs text-faint">Leave empty to use global config</p>
-                          </div>
-                        )}
                       </div>
                     </details>
 

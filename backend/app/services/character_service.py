@@ -23,7 +23,7 @@ from app.db_models import (
     GenerationDB,
 )
 from app.models import CharacterProfileOutput, CharacterChunkOutput
-from app.exceptions import NotFoundError, AIGenerationError
+from app.exceptions import NotFoundError, AIGenerationError, ConfigurationError
 
 logger = logging.getLogger(__name__)
 
@@ -692,14 +692,10 @@ async def generate_character_profile(
         # Call the profiler agent
         from app.agents.character_profiler_agent import generate_character_profile as agent_generate
 
-        # Try to get per-agent model from LLM service
-        model = None
-        try:
-            from app.services.llm_service import create_pydantic_ai_model_for_agent
-            from app.models import AgentType
-            model = await create_pydantic_ai_model_for_agent(db, AgentType.CHARACTER_PROFILER)
-        except Exception:
-            logger.debug("No LLM config available, using agent default")
+        # Resolve the profiler model
+        from app.services import llm_service
+        from app.models import AgentType
+        model = await llm_service.resolve_model(db, AgentType.CHARACTER_PROFILER)
 
         profile_output: CharacterProfileOutput = await agent_generate(
             character_name=character.name,
@@ -722,11 +718,8 @@ async def generate_character_profile(
         character.profile_generated_at = datetime.now(timezone.utc)
 
         # Extract model info
-        model_provider = "google"
-        model_name = "gemini-2.5-flash"
-        if model:
-            model_provider = getattr(model, "name", None) or "google"
-            model_name = str(model)
+        model_provider = getattr(model, "name", None) or "google"
+        model_name = str(model)
 
         character.profile_model_provider = model_provider
         character.profile_model_name = model_name
@@ -794,7 +787,7 @@ async def generate_character_profile(
             "status": "ready",
         }
 
-    except AIGenerationError:
+    except (AIGenerationError, ConfigurationError):
         character.profile_status = "error"
         profile.profile_status = "error"
         await db.flush()

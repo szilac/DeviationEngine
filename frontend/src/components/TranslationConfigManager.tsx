@@ -6,8 +6,9 @@
  */
 
 import { useState, useEffect } from 'react';
-import { getTranslationConfig, updateTranslationConfig, getTranslationUsage } from '../services/api';
-import type { TranslationConfig, TranslationConfigRequest, TranslationUsage } from '../types';
+import { getTranslationConfig, updateTranslationConfig, getTranslationUsage, getConnections, updateConnection } from '../services/api';
+import type { TranslationConfig, TranslationConfigRequest, TranslationUsage, ProviderConnection } from '../types';
+import ConnectionSourceBadge from './ConnectionSourceBadge';
 
 interface TranslationConfigManagerProps {
   isLoading?: boolean;
@@ -31,6 +32,7 @@ export const TranslationConfigManager: React.FC<TranslationConfigManagerProps> =
   isLoading: externalLoading = false,
 }) => {
   const [config, setConfig] = useState<TranslationConfig | null>(null);
+  const [connection, setConnection] = useState<ProviderConnection | null>(null);
   const [usage, setUsage] = useState<TranslationUsage | null>(null);
   const [isLoadingData, setIsLoadingData] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -41,7 +43,7 @@ export const TranslationConfigManager: React.FC<TranslationConfigManagerProps> =
   const [apiKey, setApiKey] = useState('');
   const [apiTier, setApiTier] = useState<'free' | 'pro'>('free');
   const [enabled, setEnabled] = useState(false);
-  const [showApiKey, setShowApiKey] = useState(false);
+  const hasApiKey = connection?.source === 'saved' || connection?.source === 'env';
 
   useEffect(() => { fetchData(); }, []);
 
@@ -49,9 +51,10 @@ export const TranslationConfigManager: React.FC<TranslationConfigManagerProps> =
     setIsLoadingData(true);
     setError(null);
     try {
-      const [configResponse, usageResponse] = await Promise.all([
+      const [configResponse, usageResponse, connectionsResponse] = await Promise.all([
         getTranslationConfig(),
         getTranslationUsage(),
+        getConnections(),
       ]);
       if (configResponse.error) {
         setError(configResponse.error.message);
@@ -60,6 +63,8 @@ export const TranslationConfigManager: React.FC<TranslationConfigManagerProps> =
         setApiTier(configResponse.data.api_tier);
         setEnabled(configResponse.data.enabled);
       }
+      if (connectionsResponse.data) setConnection(connectionsResponse.data.deepl);
+      if (connectionsResponse.error) setError(connectionsResponse.error.message);
       if (usageResponse.data) {
         setUsage(usageResponse.data);
       }
@@ -72,17 +77,24 @@ export const TranslationConfigManager: React.FC<TranslationConfigManagerProps> =
   };
 
   const handleSave = async () => {
-    if (!apiKey.trim()) { setError('Please enter a DeepL API key'); return; }
     setIsSaving(true); setError(null); setSuccessMessage(null);
     try {
-      const request: TranslationConfigRequest = { api_key: apiKey.trim(), api_tier: apiTier, enabled };
+      if (apiKey.trim()) {
+        const response = await updateConnection('deepl', { api_key: apiKey.trim() });
+        if (!response.data) {
+          setError(response.error?.message ?? 'Failed to save DeepL connection.');
+          return;
+        }
+        setConnection(response.data);
+        setApiKey('');
+      }
+      const request: TranslationConfigRequest = { api_tier: apiTier, enabled };
       const response = await updateTranslationConfig(request);
       if (response.error) {
         setError(response.error.message);
       } else if (response.data) {
         setConfig(response.data);
         setSuccessMessage('Translation configuration saved successfully');
-        setApiKey('');
         setTimeout(() => setSuccessMessage(null), 3000);
       }
     } catch (err) {
@@ -94,7 +106,7 @@ export const TranslationConfigManager: React.FC<TranslationConfigManagerProps> =
   };
 
   const handleTestConnection = async () => {
-    if (!config?.api_key_set) { setError('Please save your API key first before testing'); return; }
+    if (!hasApiKey) { setError('Please save your API key first before testing'); return; }
     setIsTesting(true); setError(null); setSuccessMessage(null);
     try {
       const response = await getTranslationUsage();
@@ -151,27 +163,17 @@ export const TranslationConfigManager: React.FC<TranslationConfigManagerProps> =
         <div>
           <label htmlFor="deepl-api-key" className={fieldLabel}>
             API Key
-            {config?.api_key_set && (
-              <span className="ml-2 text-success normal-case font-mono">✓ configured</span>
-            )}
           </label>
-          <div className="flex items-end gap-4">
-            <input
-              id="deepl-api-key"
-              type={showApiKey ? 'text' : 'password'}
-              value={apiKey}
-              onChange={(e) => setApiKey(e.target.value)}
-              placeholder={config?.api_key_set ? '••••••••••••••••••••••:fx' : 'enter your DeepL API key'}
-              className={`flex-1 ${bottomInput}`}
-            />
-            <button
-              type="button"
-              onClick={() => setShowApiKey(!showApiKey)}
-              className="font-mono text-xs text-dim hover:text-gold transition-colors pb-2 whitespace-nowrap"
-            >
-              {showApiKey ? 'HIDE' : 'SHOW'}
-            </button>
-          </div>
+          <input
+            id="deepl-api-key"
+            type="password"
+            value={apiKey}
+            onChange={(e) => setApiKey(e.target.value)}
+            placeholder="Enter a new DeepL API key"
+            autoComplete="new-password"
+            spellCheck={false}
+            className={bottomInput}
+          />
           <p className="mt-1.5 font-caption text-xs text-faint">
             Free API key at{' '}
             <a
@@ -255,7 +257,7 @@ export const TranslationConfigManager: React.FC<TranslationConfigManagerProps> =
           </button>
           <button
             onClick={handleTestConnection}
-            disabled={isTesting || !config?.api_key_set}
+            disabled={isTesting || !hasApiKey}
             className="px-5 py-2.5 border border-border text-dim hover:border-gold-dim hover:text-ink
                        font-mono text-xs tracking-widest uppercase transition-colors
                        disabled:opacity-40 disabled:cursor-not-allowed
@@ -359,12 +361,12 @@ export const TranslationConfigManager: React.FC<TranslationConfigManagerProps> =
                   {config.enabled ? '◉ ACTIVE' : '○ DISABLED'}
                 </dd>
               </div>
-              <div className="flex justify-between items-baseline">
-                <dt className="font-caption text-xs text-dim tracking-wide uppercase">API Key</dt>
-                <dd className={`font-mono text-xs ${config.api_key_set ? 'text-success' : 'text-faint'}`}>
-                  {config.api_key_set ? '✓ CONFIGURED' : 'NOT SET'}
-                </dd>
-              </div>
+              {connection && (
+                <div className="flex justify-between items-baseline">
+                  <dt className="font-caption text-xs text-dim tracking-wide uppercase">Connection</dt>
+                  <dd><ConnectionSourceBadge source={connection.source} /></dd>
+                </div>
+              )}
               <div className="flex justify-between items-baseline">
                 <dt className="font-caption text-xs text-dim tracking-wide uppercase">API Tier</dt>
                 <dd className="font-mono text-xs text-ink capitalize">{config.api_tier}</dd>

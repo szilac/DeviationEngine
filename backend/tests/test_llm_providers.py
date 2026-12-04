@@ -1,8 +1,6 @@
 """Tests for new Anthropic and OpenAI LLM provider integration."""
 
 import pytest
-import os
-import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession
 
 
@@ -14,36 +12,6 @@ def test_llm_provider_has_anthropic():
 def test_llm_provider_has_openai():
     from app.models import LLMProvider
     assert LLMProvider.OPENAI == "openai"
-
-
-def test_llm_config_request_accepts_anthropic_key():
-    from app.models import LLMConfigRequest, LLMProvider
-    req = LLMConfigRequest(
-        provider=LLMProvider.ANTHROPIC,
-        model_name="claude-sonnet-4-5",
-        api_key_anthropic="sk-ant-test",
-    )
-    assert req.api_key_anthropic == "sk-ant-test"
-
-
-def test_llm_config_request_sanitizes_empty_anthropic_key():
-    from app.models import LLMConfigRequest, LLMProvider
-    req = LLMConfigRequest(
-        provider=LLMProvider.GOOGLE,
-        model_name="gemini-2.5-flash",
-        api_key_anthropic="",
-    )
-    assert req.api_key_anthropic is None
-
-
-def test_llm_config_request_sanitizes_empty_openai_key():
-    from app.models import LLMConfigRequest, LLMProvider
-    req = LLMConfigRequest(
-        provider=LLMProvider.GOOGLE,
-        model_name="gemini-2.5-flash",
-        api_key_openai="",
-    )
-    assert req.api_key_openai is None
 
 
 def test_available_models_response_has_anthropic_and_openai():
@@ -58,48 +26,6 @@ def test_available_models_response_has_anthropic_and_openai():
     )
     assert "claude-sonnet-4-5" in resp.anthropic
     assert "gpt-4o" in resp.openai
-
-
-@pytest.mark.asyncio
-async def test_llm_config_db_has_anthropic_and_openai_columns(db_session: AsyncSession):
-    from app.db_models import LLMConfigDB
-    from datetime import datetime, timezone
-
-    config = LLMConfigDB(
-        id=1,
-        provider="anthropic",
-        model_name="claude-sonnet-4-5",
-        api_key_anthropic="sk-ant-test",
-        api_key_openai=None,
-        created_at=datetime.now(timezone.utc),
-        updated_at=datetime.now(timezone.utc),
-    )
-    db_session.add(config)
-    await db_session.commit()
-    await db_session.refresh(config)
-
-    assert config.api_key_anthropic == "sk-ant-test"
-    assert config.api_key_openai is None
-
-
-@pytest.mark.asyncio
-async def test_agent_llm_config_db_has_anthropic_and_openai_columns(db_session: AsyncSession):
-    from app.db_models import AgentLLMConfigDB
-
-    config = AgentLLMConfigDB(
-        agent_type="historian",
-        provider="openai",
-        model_name="gpt-4o",
-        api_key_anthropic=None,
-        api_key_openai="sk-test",
-        enabled=1,
-    )
-    db_session.add(config)
-    await db_session.commit()
-    await db_session.refresh(config)
-
-    assert config.api_key_openai == "sk-test"
-    assert config.api_key_anthropic is None
 
 
 def test_available_models_has_anthropic_models():
@@ -126,7 +52,7 @@ async def test_create_model_raises_on_missing_anthropic_key(
     db_session: AsyncSession, monkeypatch
 ):
     from app.db_models import LLMConfigDB
-    from app.services.llm_service import create_pydantic_ai_model
+    from app.services.llm_service import resolve_model
     from app.exceptions import ConfigurationError
 
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
@@ -135,13 +61,12 @@ async def test_create_model_raises_on_missing_anthropic_key(
         id=1,
         provider="anthropic",
         model_name="claude-sonnet-4-5",
-        api_key_anthropic=None,
     )
     db_session.add(config)
     await db_session.commit()
 
-    with pytest.raises(ConfigurationError):
-        await create_pydantic_ai_model(db_session)
+    with pytest.raises(ConfigurationError, match="anthropic"):
+        await resolve_model(db_session)
 
 
 @pytest.mark.asyncio
@@ -149,7 +74,7 @@ async def test_create_model_raises_on_missing_openai_key(
     db_session: AsyncSession, monkeypatch
 ):
     from app.db_models import LLMConfigDB
-    from app.services.llm_service import create_pydantic_ai_model
+    from app.services.llm_service import resolve_model
     from app.exceptions import ConfigurationError
 
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
@@ -158,10 +83,9 @@ async def test_create_model_raises_on_missing_openai_key(
         id=1,
         provider="openai",
         model_name="gpt-4o",
-        api_key_openai=None,
     )
     db_session.add(config)
     await db_session.commit()
 
-    with pytest.raises(ConfigurationError):
-        await create_pydantic_ai_model(db_session)
+    with pytest.raises(ConfigurationError, match="openai"):
+        await resolve_model(db_session)

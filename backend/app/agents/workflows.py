@@ -9,6 +9,8 @@ import logging
 from datetime import date
 from typing import Optional
 
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.agents.orchestrator import orchestrator, WorkflowContext
 from app.agents.world_state_extractor_agent import previous_snapshot, render_world_state_constraints, try_extract_world_state
 from app.services import generation_progress
@@ -320,7 +322,7 @@ def create_timeline_extension_workflow(
 async def execute_timeline_generation(
     deviation_request: TimelineCreationRequest,
     historical_context: str,
-    db_session=None,
+    db_session: AsyncSession,
     progress_token: Optional[str] = None,
 ) -> dict:
     """
@@ -329,55 +331,46 @@ async def execute_timeline_generation(
     Args:
         deviation_request: The deviation request
         historical_context: Historical context for grounding
-        db_session: Optional database session for LLM config (if None, uses env vars)
+        db_session: Database session for LLM configuration
 
     Returns:
         Dictionary with structured_report, narrative_prose, and model info keys
     """
-    # Get per-agent LLM models from service if db_session provided
-    historian_model = None
-    storyteller_model = None
-    historian_provider = None
-    historian_model_name = None
-    storyteller_provider = None
-    storyteller_model_name = None
+    from app.services import llm_service
+    from app.models import AgentType
 
-    if db_session:
-        from app.services import llm_service
-        from app.models import AgentType
+    # Get agent-specific configs to track what models will be used
+    historian_agent_config = await llm_service.get_agent_llm_config(
+        db_session, AgentType.HISTORIAN
+    )
+    storyteller_agent_config = await llm_service.get_agent_llm_config(
+        db_session, AgentType.STORYTELLER
+    )
 
-        # Get agent-specific configs to track what models will be used
-        historian_agent_config = await llm_service.get_agent_llm_config(
-            db_session, AgentType.HISTORIAN
-        )
-        storyteller_agent_config = await llm_service.get_agent_llm_config(
-            db_session, AgentType.STORYTELLER
-        )
+    # Get global config for fallback
+    global_config = await llm_service.get_current_llm_config(db_session)
 
-        # Get global config for fallback
-        global_config = await llm_service.get_current_llm_config(db_session)
+    # Determine which config will be used for historian
+    historian_config = historian_agent_config if historian_agent_config else global_config
+    historian_provider = historian_config.provider
+    historian_model_name = historian_config.model_name
 
-        # Determine which config will be used for historian
-        historian_config = historian_agent_config if historian_agent_config else global_config
-        historian_provider = historian_config.provider
-        historian_model_name = historian_config.model_name
+    # Determine which config will be used for storyteller
+    storyteller_config = storyteller_agent_config if storyteller_agent_config else global_config
+    storyteller_provider = storyteller_config.provider
+    storyteller_model_name = storyteller_config.model_name
 
-        # Determine which config will be used for storyteller
-        storyteller_config = storyteller_agent_config if storyteller_agent_config else global_config
-        storyteller_provider = storyteller_config.provider
-        storyteller_model_name = storyteller_config.model_name
-
-        # Create agent-specific models
-        historian_model = await llm_service.create_pydantic_ai_model_for_agent(
-            db_session, AgentType.HISTORIAN
-        )
-        storyteller_model = await llm_service.create_pydantic_ai_model_for_agent(
-            db_session, AgentType.STORYTELLER
-        )
-        logger.info(
-            f"Using per-agent LLM models: historian={historian_provider}/{historian_model_name}, "
-            f"storyteller={storyteller_provider}/{storyteller_model_name}"
-        )
+    # Create agent-specific models
+    historian_model = await llm_service.resolve_model(
+        db_session, AgentType.HISTORIAN
+    )
+    storyteller_model = await llm_service.resolve_model(
+        db_session, AgentType.STORYTELLER
+    )
+    logger.info(
+        f"Using per-agent LLM models: historian={historian_provider}/{historian_model_name}, "
+        f"storyteller={storyteller_provider}/{storyteller_model_name}"
+    )
 
     workflow = create_timeline_generation_workflow(deviation_request, historical_context)
 
@@ -461,7 +454,7 @@ async def execute_timeline_extension(
     extension_request: TimelineExtensionRequest,
     timeline,  # Timeline model
     historical_context: str,
-    db_session=None,
+    db_session: AsyncSession,
     progress_token: Optional[str] = None,
 ) -> dict:
     """
@@ -471,55 +464,46 @@ async def execute_timeline_extension(
         extension_request: The extension request
         timeline: The existing timeline
         historical_context: Historical context for grounding
-        db_session: Optional database session for LLM config (if None, uses env vars)
+        db_session: Database session for LLM configuration
 
     Returns:
         Dictionary with structured_report, narrative_prose, and model info keys
     """
-    # Get per-agent LLM models from service if db_session provided
-    historian_model = None
-    storyteller_model = None
-    historian_provider = None
-    historian_model_name = None
-    storyteller_provider = None
-    storyteller_model_name = None
+    from app.services import llm_service
+    from app.models import AgentType
 
-    if db_session:
-        from app.services import llm_service
-        from app.models import AgentType
+    # Get agent-specific configs to track what models will be used
+    historian_agent_config = await llm_service.get_agent_llm_config(
+        db_session, AgentType.HISTORIAN
+    )
+    storyteller_agent_config = await llm_service.get_agent_llm_config(
+        db_session, AgentType.STORYTELLER
+    )
 
-        # Get agent-specific configs to track what models will be used
-        historian_agent_config = await llm_service.get_agent_llm_config(
-            db_session, AgentType.HISTORIAN
-        )
-        storyteller_agent_config = await llm_service.get_agent_llm_config(
-            db_session, AgentType.STORYTELLER
-        )
+    # Get global config for fallback
+    global_config = await llm_service.get_current_llm_config(db_session)
 
-        # Get global config for fallback
-        global_config = await llm_service.get_current_llm_config(db_session)
+    # Determine which config will be used for historian
+    historian_config = historian_agent_config if historian_agent_config else global_config
+    historian_provider = historian_config.provider
+    historian_model_name = historian_config.model_name
 
-        # Determine which config will be used for historian
-        historian_config = historian_agent_config if historian_agent_config else global_config
-        historian_provider = historian_config.provider
-        historian_model_name = historian_config.model_name
+    # Determine which config will be used for storyteller
+    storyteller_config = storyteller_agent_config if storyteller_agent_config else global_config
+    storyteller_provider = storyteller_config.provider
+    storyteller_model_name = storyteller_config.model_name
 
-        # Determine which config will be used for storyteller
-        storyteller_config = storyteller_agent_config if storyteller_agent_config else global_config
-        storyteller_provider = storyteller_config.provider
-        storyteller_model_name = storyteller_config.model_name
-
-        # Create agent-specific models
-        historian_model = await llm_service.create_pydantic_ai_model_for_agent(
-            db_session, AgentType.HISTORIAN
-        )
-        storyteller_model = await llm_service.create_pydantic_ai_model_for_agent(
-            db_session, AgentType.STORYTELLER
-        )
-        logger.info(
-            f"Using per-agent LLM models for extension: historian={historian_provider}/{historian_model_name}, "
-            f"storyteller={storyteller_provider}/{storyteller_model_name}"
-        )
+    # Create agent-specific models
+    historian_model = await llm_service.resolve_model(
+        db_session, AgentType.HISTORIAN
+    )
+    storyteller_model = await llm_service.resolve_model(
+        db_session, AgentType.STORYTELLER
+    )
+    logger.info(
+        f"Using per-agent LLM models for extension: historian={historian_provider}/{historian_model_name}, "
+        f"storyteller={storyteller_provider}/{storyteller_model_name}"
+    )
 
     workflow = create_timeline_extension_workflow(
         extension_request,
@@ -851,7 +835,7 @@ def create_report_from_skeleton_workflow(
 async def execute_skeleton_generation(
     skeleton_request: TimelineCreationRequest,
     historical_context: str,
-    db_session=None,
+    db_session: AsyncSession,
 ) -> dict:
     """
     Execute the complete skeleton generation workflow.
@@ -859,21 +843,18 @@ async def execute_skeleton_generation(
     Args:
         skeleton_request: The skeleton generation request
         historical_context: Historical context for grounding
-        db_session: Optional database session for LLM config (if None, uses env vars)
+        db_session: Database session for LLM configuration
 
     Returns:
         Dictionary with skeleton_output key
     """
-    # Get per-agent LLM model from service if db_session provided
-    skeleton_model = None
-    if db_session:
-        from app.services import llm_service
-        from app.models import AgentType
+    from app.services import llm_service
+    from app.models import AgentType
 
-        skeleton_model = await llm_service.create_pydantic_ai_model_for_agent(
-            db_session, AgentType.SKELETON
-        )
-        logger.info(f"Using skeleton agent LLM model: {type(skeleton_model).__name__}")
+    skeleton_model = await llm_service.resolve_model(
+        db_session, AgentType.SKELETON
+    )
+    logger.info(f"Using skeleton agent LLM model: {type(skeleton_model).__name__}")
 
     workflow = create_skeleton_generation_workflow(skeleton_request, historical_context)
 
@@ -908,7 +889,7 @@ async def execute_skeleton_generation(
 async def execute_report_from_skeleton(
     skeleton,  # SkeletonResponse
     deviation_request: TimelineCreationRequest,
-    db_session=None,
+    db_session: AsyncSession,
     progress_token: Optional[str] = None,
 ) -> dict:
     """
@@ -917,56 +898,47 @@ async def execute_report_from_skeleton(
     Args:
         skeleton: The approved skeleton with events
         deviation_request: The deviation request (contains narrative mode)
-        db_session: Optional database session for LLM config (if None, uses env vars)
+        db_session: Database session for LLM configuration
 
     Returns:
         Dictionary with structured_report, narrative_prose, and model info keys
     """
-    # Get per-agent LLM models from service if db_session provided
-    skeleton_historian_model = None
-    storyteller_model = None
-    skeleton_historian_provider = None
-    skeleton_historian_model_name = None
-    storyteller_provider = None
-    storyteller_model_name = None
+    from app.services import llm_service
+    from app.models import AgentType
 
-    if db_session:
-        from app.services import llm_service
-        from app.models import AgentType
+    # Get agent-specific configs to track what models will be used
+    skeleton_historian_agent_config = await llm_service.get_agent_llm_config(
+        db_session, AgentType.SKELETON_HISTORIAN
+    )
+    storyteller_agent_config = await llm_service.get_agent_llm_config(
+        db_session, AgentType.STORYTELLER
+    )
 
-        # Get agent-specific configs to track what models will be used
-        skeleton_historian_agent_config = await llm_service.get_agent_llm_config(
-            db_session, AgentType.SKELETON_HISTORIAN
-        )
-        storyteller_agent_config = await llm_service.get_agent_llm_config(
-            db_session, AgentType.STORYTELLER
-        )
+    # Get global config for fallback
+    global_config = await llm_service.get_current_llm_config(db_session)
 
-        # Get global config for fallback
-        global_config = await llm_service.get_current_llm_config(db_session)
+    # Determine which config will be used for skeleton_historian
+    skeleton_historian_config = skeleton_historian_agent_config if skeleton_historian_agent_config else global_config
+    skeleton_historian_provider = skeleton_historian_config.provider
+    skeleton_historian_model_name = skeleton_historian_config.model_name
 
-        # Determine which config will be used for skeleton_historian
-        skeleton_historian_config = skeleton_historian_agent_config if skeleton_historian_agent_config else global_config
-        skeleton_historian_provider = skeleton_historian_config.provider
-        skeleton_historian_model_name = skeleton_historian_config.model_name
+    # Determine which config will be used for storyteller
+    storyteller_config = storyteller_agent_config if storyteller_agent_config else global_config
+    storyteller_provider = storyteller_config.provider
+    storyteller_model_name = storyteller_config.model_name
 
-        # Determine which config will be used for storyteller
-        storyteller_config = storyteller_agent_config if storyteller_agent_config else global_config
-        storyteller_provider = storyteller_config.provider
-        storyteller_model_name = storyteller_config.model_name
-
-        # Create agent-specific models
-        skeleton_historian_model = await llm_service.create_pydantic_ai_model_for_agent(
-            db_session, AgentType.SKELETON_HISTORIAN
-        )
-        storyteller_model = await llm_service.create_pydantic_ai_model_for_agent(
-            db_session, AgentType.STORYTELLER
-        )
-        logger.info(
-            f"Using per-agent LLM models for skeleton report: "
-            f"skeleton_historian={skeleton_historian_provider}/{skeleton_historian_model_name}, "
-            f"storyteller={storyteller_provider}/{storyteller_model_name}"
-        )
+    # Create agent-specific models
+    skeleton_historian_model = await llm_service.resolve_model(
+        db_session, AgentType.SKELETON_HISTORIAN
+    )
+    storyteller_model = await llm_service.resolve_model(
+        db_session, AgentType.STORYTELLER
+    )
+    logger.info(
+        f"Using per-agent LLM models for skeleton report: "
+        f"skeleton_historian={skeleton_historian_provider}/{skeleton_historian_model_name}, "
+        f"storyteller={storyteller_provider}/{storyteller_model_name}"
+    )
 
     # Determine if historian should generate narrative
     # BASIC: historian generates narrative
@@ -1276,7 +1248,7 @@ async def execute_extension_skeleton_generation(
     timeline,  # Timeline model
     extension_request,  # ExtensionSkeletonRequest
     historical_context: str,
-    db_session=None,
+    db_session: AsyncSession,
 ) -> dict:
     """
     Execute workflow to generate an extension skeleton.
@@ -1288,21 +1260,18 @@ async def execute_extension_skeleton_generation(
         timeline: The existing timeline to extend
         extension_request: The extension skeleton request (ExtensionSkeletonRequest)
         historical_context: Ground truth historical context
-        db_session: Optional database session for LLM config
+        db_session: Database session for LLM configuration
 
     Returns:
         Dictionary with skeleton_output and extension_start_year keys
     """
-    # Get per-agent LLM model from service if db_session provided
-    skeleton_model = None
-    if db_session:
-        from app.services import llm_service
-        from app.models import AgentType
+    from app.services import llm_service
+    from app.models import AgentType
 
-        skeleton_model = await llm_service.create_pydantic_ai_model_for_agent(
-            db_session, AgentType.SKELETON
-        )
-        logger.info(f"Using skeleton agent LLM model for extension skeleton: {type(skeleton_model).__name__}")
+    skeleton_model = await llm_service.resolve_model(
+        db_session, AgentType.SKELETON
+    )
+    logger.info(f"Using skeleton agent LLM model for extension skeleton: {type(skeleton_model).__name__}")
 
     # Create workflow
     workflow = orchestrator.create_workflow(
@@ -1353,7 +1322,7 @@ async def execute_extension_from_skeleton(
     timeline,  # Timeline model
     skeleton,  # SkeletonResponse (approved extension skeleton)
     extension_request,  # ExtendFromSkeletonRequest
-    db_session=None,
+    db_session: AsyncSession,
 ) -> dict:
     """
     Execute workflow to extend timeline from approved extension skeleton.
@@ -1364,56 +1333,47 @@ async def execute_extension_from_skeleton(
         timeline: The existing timeline to extend
         skeleton: The approved extension skeleton
         extension_request: The extension request (ExtendFromSkeletonRequest)
-        db_session: Optional database session for LLM config
+        db_session: Database session for LLM configuration
 
     Returns:
         Dictionary with structured_report, narrative_prose, and model info keys
     """
-    # Get per-agent LLM models from service if db_session provided
-    skeleton_historian_model = None
-    storyteller_model = None
-    skeleton_historian_provider = None
-    skeleton_historian_model_name = None
-    storyteller_provider = None
-    storyteller_model_name = None
+    from app.services import llm_service
+    from app.models import AgentType
 
-    if db_session:
-        from app.services import llm_service
-        from app.models import AgentType
+    # Get agent-specific configs to track what models will be used
+    skeleton_historian_agent_config = await llm_service.get_agent_llm_config(
+        db_session, AgentType.SKELETON_HISTORIAN
+    )
+    storyteller_agent_config = await llm_service.get_agent_llm_config(
+        db_session, AgentType.STORYTELLER
+    )
 
-        # Get agent-specific configs to track what models will be used
-        skeleton_historian_agent_config = await llm_service.get_agent_llm_config(
-            db_session, AgentType.SKELETON_HISTORIAN
-        )
-        storyteller_agent_config = await llm_service.get_agent_llm_config(
-            db_session, AgentType.STORYTELLER
-        )
+    # Get global config for fallback
+    global_config = await llm_service.get_current_llm_config(db_session)
 
-        # Get global config for fallback
-        global_config = await llm_service.get_current_llm_config(db_session)
+    # Determine which config will be used for skeleton_historian
+    skeleton_historian_config = skeleton_historian_agent_config if skeleton_historian_agent_config else global_config
+    skeleton_historian_provider = skeleton_historian_config.provider
+    skeleton_historian_model_name = skeleton_historian_config.model_name
 
-        # Determine which config will be used for skeleton_historian
-        skeleton_historian_config = skeleton_historian_agent_config if skeleton_historian_agent_config else global_config
-        skeleton_historian_provider = skeleton_historian_config.provider
-        skeleton_historian_model_name = skeleton_historian_config.model_name
+    # Determine which config will be used for storyteller
+    storyteller_config = storyteller_agent_config if storyteller_agent_config else global_config
+    storyteller_provider = storyteller_config.provider
+    storyteller_model_name = storyteller_config.model_name
 
-        # Determine which config will be used for storyteller
-        storyteller_config = storyteller_agent_config if storyteller_agent_config else global_config
-        storyteller_provider = storyteller_config.provider
-        storyteller_model_name = storyteller_config.model_name
-
-        # Create agent-specific models
-        skeleton_historian_model = await llm_service.create_pydantic_ai_model_for_agent(
-            db_session, AgentType.SKELETON_HISTORIAN
-        )
-        storyteller_model = await llm_service.create_pydantic_ai_model_for_agent(
-            db_session, AgentType.STORYTELLER
-        )
-        logger.info(
-            f"Using per-agent LLM models for extension from skeleton: "
-            f"skeleton_historian={skeleton_historian_provider}/{skeleton_historian_model_name}, "
-            f"storyteller={storyteller_provider}/{storyteller_model_name}"
-        )
+    # Create agent-specific models
+    skeleton_historian_model = await llm_service.resolve_model(
+        db_session, AgentType.SKELETON_HISTORIAN
+    )
+    storyteller_model = await llm_service.resolve_model(
+        db_session, AgentType.STORYTELLER
+    )
+    logger.info(
+        f"Using per-agent LLM models for extension from skeleton: "
+        f"skeleton_historian={skeleton_historian_provider}/{skeleton_historian_model_name}, "
+        f"storyteller={storyteller_provider}/{storyteller_model_name}"
+    )
 
     # Determine if historian should generate narrative for extension
     # BASIC: historian generates narrative
@@ -1581,7 +1541,7 @@ async def _generate_image_prompts(context: WorkflowContext):
 async def execute_image_prompt_generation(
     image_request,  # ImagePromptSkeletonCreate
     timeline_data: dict,  # Contains report, narrative, deviation info
-    db_session=None,
+    db_session: AsyncSession,
 ) -> dict:
     """
     Execute workflow to generate image prompts for a timeline.
@@ -1589,40 +1549,34 @@ async def execute_image_prompt_generation(
     Args:
         image_request: The image prompt generation request
         timeline_data: Dictionary with timeline/report data (structured_report, narrative_prose, etc.)
-        db_session: Optional database session for LLM config
+        db_session: Database session for LLM configuration
 
     Returns:
         Dictionary with illustrator_output key
     """
-    # Get per-agent LLM model from service if db_session provided
-    illustrator_model = None
-    illustrator_provider = None
-    illustrator_model_name = None
+    from app.services import llm_service
+    from app.models import AgentType
 
-    if db_session:
-        from app.services import llm_service
-        from app.models import AgentType
+    # Get agent-specific config to track what model will be used
+    illustrator_agent_config = await llm_service.get_agent_llm_config(
+        db_session, AgentType.ILLUSTRATOR
+    )
 
-        # Get agent-specific config to track what model will be used
-        illustrator_agent_config = await llm_service.get_agent_llm_config(
-            db_session, AgentType.ILLUSTRATOR
-        )
+    # Get global config for fallback
+    global_config = await llm_service.get_current_llm_config(db_session)
 
-        # Get global config for fallback
-        global_config = await llm_service.get_current_llm_config(db_session)
+    # Determine which config will be used
+    illustrator_config = illustrator_agent_config if illustrator_agent_config else global_config
+    illustrator_provider = illustrator_config.provider
+    illustrator_model_name = illustrator_config.model_name
 
-        # Determine which config will be used
-        illustrator_config = illustrator_agent_config if illustrator_agent_config else global_config
-        illustrator_provider = illustrator_config.provider
-        illustrator_model_name = illustrator_config.model_name
-
-        # Create agent-specific model
-        illustrator_model = await llm_service.create_pydantic_ai_model_for_agent(
-            db_session, AgentType.ILLUSTRATOR
-        )
-        logger.info(
-            f"Using illustrator agent LLM model: {illustrator_provider}/{illustrator_model_name}"
-        )
+    # Create agent-specific model
+    illustrator_model = await llm_service.resolve_model(
+        db_session, AgentType.ILLUSTRATOR
+    )
+    logger.info(
+        f"Using illustrator agent LLM model: {illustrator_provider}/{illustrator_model_name}"
+    )
 
     # Create workflow
     workflow = orchestrator.create_workflow(

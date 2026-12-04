@@ -81,7 +81,7 @@ async def get_db() -> AsyncSession:
 
 # Bump with every schema change. A database recording any other version is refused at
 # startup: there are no migrations (pre-rework databases are version 0).
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 class SchemaVersionError(RuntimeError):
@@ -132,20 +132,14 @@ async def init_db():
     # Seed system audio presets if not exists
     await _seed_audio_presets()
 
+    from app.services.connections import load_connections
+
+    async with AsyncSessionLocal() as session:
+        await load_connections(session)
+
 
 async def _seed_llm_config():
-    """
-    Seed default LLM configuration from environment variables.
-
-    Creates the singleton LLM config row if it doesn't exist.
-    Uses environment variables for default values:
-    - DEFAULT_LLM_PROVIDER (default: "google")
-    - DEFAULT_LLM_MODEL (default: "gemini-2.5-flash")
-    - GEMINI_API_KEY (optional, can be None)
-    - OPENROUTER_API_KEY (optional, can be None)
-    - ANTHROPIC_API_KEY (optional, can be None)
-    - OPENAI_API_KEY (optional, can be None)
-    """
+    """Create the singleton LLM config with the application defaults."""
     # Import here to avoid circular imports
     from app.db_models import LLMConfigDB
     from datetime import datetime, timezone
@@ -157,20 +151,10 @@ async def _seed_llm_config():
             existing_config = result.scalar_one_or_none()
 
             if existing_config is None:
-                # Create default configuration
-                default_provider = os.getenv("DEFAULT_LLM_PROVIDER", "google")
-                default_model = os.getenv("DEFAULT_LLM_MODEL", "gemini-2.5-flash")
-                api_key_google = os.getenv("GEMINI_API_KEY")
-                api_key_openrouter = os.getenv("OPENROUTER_API_KEY")
-
                 default_config = LLMConfigDB(
                     id=1,
-                    provider=default_provider,
-                    model_name=default_model,
-                    api_key_google=api_key_google,
-                    api_key_openrouter=api_key_openrouter,
-                    api_key_anthropic=os.getenv("ANTHROPIC_API_KEY"),
-                    api_key_openai=os.getenv("OPENAI_API_KEY"),
+                    provider="google",
+                    model_name="gemini-2.5-flash",
                     created_at=datetime.now(timezone.utc),
                     updated_at=datetime.now(timezone.utc)
                 )
@@ -179,8 +163,7 @@ async def _seed_llm_config():
                 await session.commit()
 
                 logger.info(
-                    f"Seeded default LLM config: provider={default_provider}, "
-                    f"model={default_model}"
+                    "Seeded default LLM config: provider=google, model=gemini-2.5-flash"
                 )
             else:
                 logger.debug("LLM config already exists, skipping seed")
@@ -197,7 +180,6 @@ async def _seed_translation_config():
 
     Creates the singleton translation config row if it doesn't exist.
     Uses environment variables for default values:
-    - DEEPL_API_KEY (optional, can be empty string if not configured)
     - DEEPL_API_TIER (default: "free")
     - DEEPL_ENABLED (default: "false")
     """
@@ -215,14 +197,12 @@ async def _seed_translation_config():
 
             if existing_config is None:
                 # Get configuration from environment
-                api_key = os.getenv("DEEPL_API_KEY", "")
                 api_tier = os.getenv("DEEPL_API_TIER", "free")
                 enabled_str = os.getenv("DEEPL_ENABLED", "false").lower()
-                enabled = 1 if enabled_str in ("true", "1", "yes") and api_key else 0
+                enabled = 1 if enabled_str in ("true", "1", "yes") else 0
 
                 default_config = TranslationConfigDB(
                     id=1,
-                    api_key=api_key if api_key else "not_configured",
                     api_tier=api_tier,
                     enabled=enabled,
                     created_at=datetime.now(timezone.utc),
@@ -234,8 +214,7 @@ async def _seed_translation_config():
 
                 logger.info(
                     f"Seeded default translation config: tier={api_tier}, "
-                    f"enabled={bool(enabled)}, "
-                    f"api_key_set={bool(api_key)}"
+                    f"enabled={bool(enabled)}"
                 )
             else:
                 logger.debug("Translation config already exists, skipping seed")

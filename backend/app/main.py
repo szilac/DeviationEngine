@@ -221,20 +221,6 @@ async def startup_event():
         await init_db()
         logger.debug("Database initialized")
 
-        # Load API keys from database into environment so services like
-        # vector_store_service can access them before the first LLM request
-        try:
-            async with AsyncSessionLocal() as db:
-                config = await get_current_llm_config(db)
-                if config.api_key_google and not os.getenv("GEMINI_API_KEY"):
-                    os.environ["GEMINI_API_KEY"] = config.api_key_google
-                    logger.debug("Loaded GEMINI_API_KEY from database config")
-                if config.api_key_openrouter and not os.getenv("OPENROUTER_API_KEY"):
-                    os.environ["OPENROUTER_API_KEY"] = config.api_key_openrouter
-                    logger.debug("Loaded OPENROUTER_API_KEY from database config")
-        except Exception as key_err:
-            logger.warning(f"Could not pre-load API keys from database: {key_err}")
-
         # Initialize history service
         history_service = get_history_service()
         available_reports = history_service.get_available_reports()

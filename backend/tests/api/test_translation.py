@@ -259,7 +259,6 @@ def test_get_translation_config_response_structure(test_client: TestClient):
     # Check required keys
     assert "enabled" in data
     assert "api_tier" in data
-    assert "api_key_set" in data
     assert "updated_at" in data
 
 
@@ -270,7 +269,6 @@ def test_get_translation_config_default_values(test_client: TestClient):
 
     # Check data types
     assert isinstance(data["enabled"], bool)
-    assert isinstance(data["api_key_set"], bool)
     assert data["api_tier"] in ["free", "pro"]
 
 
@@ -282,7 +280,7 @@ def test_get_translation_config_default_values(test_client: TestClient):
 @pytest.mark.asyncio
 async def test_update_translation_config_returns_200(test_client: TestClient):
     """Test that update translation config endpoint returns 200 OK."""
-    request_data = {"api_key": "test-api-key:fx", "api_tier": "free", "enabled": True}
+    request_data = {"api_tier": "free", "enabled": True}
 
     response = test_client.put("/api/translation/config", json=request_data)
     assert response.status_code == 200
@@ -291,7 +289,7 @@ async def test_update_translation_config_returns_200(test_client: TestClient):
 @pytest.mark.asyncio
 async def test_update_translation_config_response_structure(test_client: TestClient):
     """Test that update translation config response has correct structure."""
-    request_data = {"api_key": "test-key:fx", "api_tier": "free", "enabled": True}
+    request_data = {"api_tier": "free", "enabled": True}
 
     response = test_client.put("/api/translation/config", json=request_data)
     data = response.json()
@@ -299,26 +297,24 @@ async def test_update_translation_config_response_structure(test_client: TestCli
     # Check required keys
     assert "enabled" in data
     assert "api_tier" in data
-    assert "api_key_set" in data
     assert "updated_at" in data
 
 
 @pytest.mark.asyncio
 async def test_update_translation_config_enables_service(test_client: TestClient):
     """Test that updating config can enable translation service."""
-    request_data = {"api_key": "valid-key:fx", "api_tier": "free", "enabled": True}
+    request_data = {"api_tier": "free", "enabled": True}
 
     response = test_client.put("/api/translation/config", json=request_data)
     data = response.json()
 
     assert data["enabled"] == True
-    assert data["api_key_set"] == True
 
 
 @pytest.mark.asyncio
 async def test_update_translation_config_validates_tier(test_client: TestClient):
     """Test that invalid API tier is rejected."""
-    request_data = {"api_key": "test-key:fx", "api_tier": "invalid", "enabled": True}
+    request_data = {"api_tier": "invalid", "enabled": True}
 
     response = test_client.put("/api/translation/config", json=request_data)
     # Should return validation error (422)
@@ -380,7 +376,7 @@ async def test_translation_config_crud_workflow(test_client: TestClient):
     assert get_response.status_code == 200
 
     # Update config
-    update_data = {"api_key": "new-key:fx", "api_tier": "free", "enabled": True}
+    update_data = {"api_tier": "free", "enabled": True}
     put_response = test_client.put("/api/translation/config", json=update_data)
     assert put_response.status_code == 200
 
@@ -388,4 +384,3 @@ async def test_translation_config_crud_workflow(test_client: TestClient):
     verify_response = test_client.get("/api/translation/config")
     verify_data = verify_response.json()
     assert verify_data["enabled"] == True
-    assert verify_data["api_key_set"] == True

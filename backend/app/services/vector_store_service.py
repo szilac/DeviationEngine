@@ -26,6 +26,7 @@ import numpy as np
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, delete
 
+from app.services.connections import resolve_connection
 from app.db_models import VectorStoreIndexDB
 from app.paths import vector_store_dir
 
@@ -67,9 +68,6 @@ class VectorStoreService:
         self.embedding_task_type = os.getenv("EMBEDDING_TASK_TYPE", "RETRIEVAL_DOCUMENT")
         self.embedding_query_task_type = os.getenv("EMBEDDING_QUERY_TASK_TYPE", "RETRIEVAL_QUERY")
 
-        # Get Gemini API key
-        self.gemini_api_key = os.getenv("GEMINI_API_KEY")
-
         # Retrieval parameters
         self.ground_truth_top_k = int(os.getenv("RAG_GROUND_TRUTH_TOP_K", "10"))
         self.previous_gen_top_k = int(os.getenv("RAG_PREVIOUS_GEN_TOP_K", "8"))
@@ -80,6 +78,7 @@ class VectorStoreService:
         # Initialize components
         self.client: Optional[chromadb.ClientAPI] = None
         self.collections: Dict[str, Any] = {}
+        self._embedding_client: tuple[str, genai.Client] | None = None
 
         # Collection names
         self.collection_names = {
@@ -111,7 +110,6 @@ class VectorStoreService:
                 )
             )
 
-            self.genai_client: Optional[genai.Client] = None  # created lazily on first embed
             logger.info(f"Gemini embedding model: {self.embedding_model_name} ({self.embedding_dimensions} dimensions)")
 
             # Initialize collections
@@ -181,16 +179,21 @@ class VectorStoreService:
 
         for attempt in range(max_retries):
             try:
-                # Lazily create genai client — key may arrive after service init
-                if self.genai_client is None:
-                    api_key = os.getenv("GEMINI_API_KEY")
-                    if not api_key:
-                        raise ValueError("GEMINI_API_KEY not found in environment variables")
-                    self.genai_client = genai.Client(api_key=api_key)
+                api_key = resolve_connection("google").api_key
+                if not api_key:
+                    self._embedding_client = None
+                    raise ValueError("Google connection is not configured")
+
+                cached = self._embedding_client
+                if cached is not None and cached[0] == api_key:
+                    client = cached[1]
+                else:
+                    client = genai.Client(api_key=api_key)
+                    self._embedding_client = (api_key, client)
 
                 # Generate embeddings using Gemini API
                 contents = [texts] if isinstance(texts, str) else texts
-                result = self.genai_client.models.embed_content(
+                result = client.models.embed_content(
                     model=f"models/{self.embedding_model_name}",
                     contents=contents,
                     config=genai_types.EmbedContentConfig(

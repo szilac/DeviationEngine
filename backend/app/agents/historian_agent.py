@@ -5,8 +5,7 @@ This module implements the AI agent that generates plausible alternate
 historical timelines using LLM
 """
 
-import os
-from typing import Any, Optional
+from typing import Any
 from pydantic_ai import Agent, ToolOutput
 from pydantic_ai.models import Model
 import logging
@@ -22,41 +21,20 @@ logger = logging.getLogger(__name__)
 
 
 def create_historian_agent(
-    model: Optional[Model] = None,
+    model: Model,
     scenario_type: str = "local_deviation"
 ) -> Agent[Any, TimelineOutput]:
     """
     Create and configure the Pydantic-AI historian agent.
 
     Args:
-        model: Optional Pydantic-AI model instance. If None, will use default configuration.
-               Typically provided by llm_service.create_pydantic_ai_model().
+        model: Pydantic-AI model instance.
+               Typically provided by llm_service.resolve_model().
         scenario_type: Type of scenario (local_deviation, global_deviation, reality_fracture, geological_shift, external_intervention)
 
     Returns:
         Configured Agent instance for timeline generation
-
-    Raises:
-        ConfigurationError: If model is None and default configuration is unavailable
     """
-    if model is None:
-        # Fallback to legacy behavior for backward compatibility
-        from pydantic_ai.models.google import GoogleModel
-
-        api_key = os.getenv("GEMINI_API_KEY")
-        if not api_key:
-            logger.error("GEMINI_API_KEY environment variable not set")
-            raise ConfigurationError(
-                "GEMINI_API_KEY environment variable is required. "
-                "Please set it in your .env file.",
-                details={"missing_config": "GEMINI_API_KEY"}
-            )
-
-        # Create default Gemini model instance
-        # Note: GoogleModel reads API key from GEMINI_API_KEY environment variable
-        model = GoogleModel(model_name="gemini-2.5-flash")
-        logger.warning("Using legacy default model configuration. Consider using llm_service.")
-
     # Render system prompt from Jinja2 template
     system_prompt = render_prompt(
         "historian/system_main.jinja2",
@@ -123,7 +101,7 @@ def construct_generation_prompt(
 async def generate_timeline(
     deviation_request: TimelineCreationRequest,
     historical_context: str,
-    model: Optional[Model] = None,
+    model: Model,
 ) -> TimelineOutput:
     """
     Generate an alternate history timeline using the AI agent.
@@ -131,7 +109,7 @@ async def generate_timeline(
     Args:
         deviation_request: User's deviation parameters
         historical_context: Historical ground truth context
-        model: Optional Pydantic-AI model instance. If None, will use default configuration.
+        model: Pydantic-AI model instance.
 
     Returns:
         Generated timeline output with all sections
@@ -328,7 +306,8 @@ async def extend_timeline(
     original_timeline: Timeline,
     extension_request: TimelineExtensionRequest,
     historical_context: str = "",
-    model: Optional[Model] = None,
+    *,
+    model: Model,
     previous_world_state: str = "",
 ) -> TimelineOutput:
     """
@@ -338,7 +317,7 @@ async def extend_timeline(
         original_timeline: The existing timeline to extend
         extension_request: Extension parameters
         historical_context: Optional historical context for extension period
-        model: Optional Pydantic-AI model instance. If None, will use default configuration.
+        model: Pydantic-AI model instance.
 
     Returns:
         Generated extension output with all sections
@@ -367,20 +346,6 @@ async def extend_timeline(
 
     try:
         # Create extension agent with specialized prompt
-        if model is None:
-            # Fallback to legacy behavior for backward compatibility
-            from pydantic_ai.models.google import GoogleModel
-
-            api_key = os.getenv("GEMINI_API_KEY")
-            if not api_key:
-                raise ConfigurationError(
-                    "GEMINI_API_KEY environment variable is required",
-                    details={"missing_config": "GEMINI_API_KEY"}
-                )
-
-            model = GoogleModel(model_name="gemini-2.5-flash")
-            logger.warning("Using legacy default model for timeline extension. Consider using llm_service.")
-
         # Render extension system prompt from Jinja2 template
         system_prompt = render_prompt(
             "historian/system_extension.jinja2",
@@ -475,20 +440,3 @@ async def extend_timeline(
                 "timeline_id": str(extension_request.timeline_id)
             }
         ) from e
-
-
-# Global agent instance (optional, for reuse)
-_agent_instance: Agent[Any, TimelineOutput] | None = None
-
-
-def get_agent() -> Agent[Any, TimelineOutput]:
-    """
-    Get or create the global agent instance (singleton pattern).
-
-    Returns:
-        Configured historian agent
-    """
-    global _agent_instance
-    if _agent_instance is None:
-        _agent_instance = create_historian_agent()
-    return _agent_instance

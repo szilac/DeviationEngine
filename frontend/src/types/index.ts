@@ -678,6 +678,26 @@ export const TimelineUtils = {
  */
 export type LLMProvider = 'google' | 'openrouter' | 'ollama' | 'anthropic' | 'openai' | 'cliproxy';
 
+export type ConnectionProvider = LLMProvider | 'deepl';
+export type ConnectionSource = 'saved' | 'env' | 'none';
+
+export interface ProviderConnection {
+  source: ConnectionSource;
+  base_url: string | null;
+  updated_at: string | null;
+}
+
+export type ProviderConnections = Record<ConnectionProvider, ProviderConnection>;
+
+export interface ConnectionUpdate {
+  api_key?: string;
+  base_url?: string;
+}
+
+export interface ConnectionsCleared {
+  environment_fallbacks: ConnectionProvider[];
+}
+
 /**
  * LLM configuration interface.
  *
@@ -689,21 +709,6 @@ export interface LLMConfig {
 
   /** Current model identifier */
   model_name: string;
-
-  /** Whether Google API key is configured (env or DB) */
-  api_key_google_set: boolean;
-
-  /** Whether OpenRouter API key is configured (env or DB) */
-  api_key_openrouter_set: boolean;
-
-  /** Whether Anthropic API key is configured (env or DB) */
-  api_key_anthropic_set: boolean;
-
-  /** Whether OpenAI API key is configured (env or DB) */
-  api_key_openai_set: boolean;
-
-  /** Ollama server base URL (if configured) */
-  ollama_base_url?: string;
 
   /** Last update timestamp (UTC) */
   updated_at: string;
@@ -720,21 +725,6 @@ export interface LLMConfigRequest {
 
   /** Model identifier */
   model_name: string;
-
-  /** Optional Google Gemini API key */
-  api_key_google?: string;
-
-  /** Optional OpenRouter API key */
-  api_key_openrouter?: string;
-
-  /** Optional Anthropic API key */
-  api_key_anthropic?: string;
-
-  /** Optional OpenAI API key */
-  api_key_openai?: string;
-
-  /** Optional Ollama server base URL */
-  ollama_base_url?: string;
 }
 
 /**
@@ -806,21 +796,6 @@ export interface AgentLLMConfig {
   /** Model identifier for this agent */
   model_name: string;
 
-  /** Whether Google API key is configured for this agent */
-  api_key_google_set: boolean;
-
-  /** Whether OpenRouter API key is configured for this agent */
-  api_key_openrouter_set: boolean;
-
-  /** Whether Anthropic API key is configured for this agent */
-  api_key_anthropic_set: boolean;
-
-  /** Whether OpenAI API key is configured for this agent */
-  api_key_openai_set: boolean;
-
-  /** Ollama server base URL for this agent (if configured) */
-  ollama_base_url?: string | null;
-
   /** Max tokens override for this agent (optional) */
   max_tokens?: number | null;
 
@@ -849,21 +824,6 @@ export interface AgentLLMConfigRequest {
 
   /** Model identifier */
   model_name: string;
-
-  /** Optional Google Gemini API key override */
-  api_key_google?: string;
-
-  /** Optional OpenRouter API key override */
-  api_key_openrouter?: string;
-
-  /** Optional Anthropic API key override */
-  api_key_anthropic?: string;
-
-  /** Optional OpenAI API key override */
-  api_key_openai?: string;
-
-  /** Optional Ollama server base URL override */
-  ollama_base_url?: string;
 
   /** Optional max tokens override (1024-32768) */
   max_tokens?: number;
@@ -1632,8 +1592,6 @@ export interface TranslationConfig {
   enabled: boolean;
   /** API tier (free or pro) */
   api_tier: 'free' | 'pro';
-  /** Whether API key is configured */
-  api_key_set: boolean;
   /** Last update timestamp (UTC) */
   updated_at: string;
 }
@@ -1642,8 +1600,6 @@ export interface TranslationConfig {
  * Request to update translation configuration.
  */
 export interface TranslationConfigRequest {
-  /** DeepL API authentication key */
-  api_key: string;
   /** API tier (free or pro) */
   api_tier: 'free' | 'pro';
   /** Enable/disable translation service */

@@ -5,7 +5,6 @@ This module implements a specialized storyteller agent that takes structured
 historical analysis and transforms it into engaging narrative prose.
 """
 
-import os
 from typing import Optional
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent
@@ -51,39 +50,20 @@ class NovellaOutput(BaseModel):
 
 def create_storyteller_agent(
     use_custom_pov: bool = False,
-    model: Optional[Model] = None
+    *,
+    model: Model
 ) -> Agent[None, NarrativeOutput]:
     """
     Create and configure the storyteller agent.
 
     Args:
         use_custom_pov: If True, use custom POV system prompt; otherwise omniscient
-        model: Optional Pydantic-AI model instance. If None, will use default configuration.
-               Typically provided by llm_service.create_pydantic_ai_model().
+        model: Pydantic-AI model instance.
+               Typically provided by llm_service.resolve_model().
 
     Returns:
         Configured Agent instance for narrative generation
-
-    Raises:
-        ConfigurationError: If model is None and default configuration is unavailable
     """
-    if model is None:
-        # Fallback to legacy behavior for backward compatibility
-        from pydantic_ai.models.google import GoogleModel
-
-        api_key = os.getenv("GEMINI_API_KEY")
-        if not api_key:
-            logger.error("GEMINI_API_KEY environment variable not set")
-            raise ConfigurationError(
-                "GEMINI_API_KEY environment variable is required",
-                details={"missing_config": "GEMINI_API_KEY"}
-            )
-
-        # Create default Gemini model instance
-        # Note: GoogleModel reads API key from GEMINI_API_KEY environment variable
-        model = GoogleModel(model_name="gemini-2.5-flash-lite")
-        logger.warning("Using legacy default model configuration. Consider using llm_service.")
-
     # Render appropriate system prompt from Jinja2 template
     template_name = "storyteller/system_custom_pov.jinja2" if use_custom_pov else "storyteller/system_omniscient.jinja2"
     system_prompt = render_prompt(template_name)
@@ -104,27 +84,16 @@ def create_storyteller_agent(
     return agent
 
 
-def create_novella_agent(model: Optional[Model] = None) -> Agent[None, NovellaOutput]:
+def create_novella_agent(model: Model) -> Agent[None, NovellaOutput]:
     """
     Create and configure the novella storyteller agent.
 
     Args:
-        model: Optional Pydantic-AI model instance.
+        model: Pydantic-AI model instance.
 
     Returns:
         Configured Agent instance for novella generation
     """
-    if model is None:
-        from pydantic_ai.models.google import GoogleModel
-        api_key = os.getenv("GEMINI_API_KEY")
-        if not api_key:
-            raise ConfigurationError(
-                "GEMINI_API_KEY environment variable is required",
-                details={"missing_config": "GEMINI_API_KEY"},
-            )
-        model = GoogleModel(model_name="gemini-2.5-flash-lite")
-        logger.warning("Using legacy default model for novella agent.")
-
     system_prompt = render_prompt("storyteller/system_novella.jinja2")
 
     agent = Agent(
@@ -188,7 +157,8 @@ async def generate_novella_prose(
     previous_novella_title: Optional[str] = None,
     previous_novella_content: Optional[str] = None,
     series_order: int = 1,
-    model: Optional[Model] = None,
+    *,
+    model: Model,
 ) -> NovellaOutput:
     """
     Generate novella prose from structured generation data.
@@ -267,7 +237,8 @@ async def generate_narrative(
     structured_report: StructuredReport,
     deviation_request: TimelineCreationRequest,
     custom_pov: Optional[str] = None,
-    model: Optional[Model] = None
+    *,
+    model: Model
 ) -> str:
     """
     Generate narrative prose from structured analysis.
@@ -276,7 +247,7 @@ async def generate_narrative(
         structured_report: The structured report to narrativize
         deviation_request: Original deviation parameters
         custom_pov: Optional custom perspective instructions
-        model: Optional Pydantic-AI model instance. If None, will use default configuration.
+        model: Pydantic-AI model instance.
 
     Returns:
         Generated narrative prose string

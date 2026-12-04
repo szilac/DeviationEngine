@@ -15,6 +15,7 @@ from typing import Optional
 from uuid import UUID
 import logging
 
+from app.api.secret_settings import SecretSettingsRoute
 from app.database import get_db
 from app.models import (
     TranslationRequest,
@@ -35,6 +36,7 @@ logger = logging.getLogger(__name__)
 
 # Create router with /api prefix
 router = APIRouter(prefix="/api", tags=["translation"])
+config_router = APIRouter(route_class=SecretSettingsRoute)
 
 
 @router.post(
@@ -287,14 +289,12 @@ async def get_translation_config(db: AsyncSession = Depends(get_db)):
             return TranslationConfigResponse(
                 enabled=False,
                 api_tier="free",
-                api_key_set=False,
                 updated_at=datetime.now(timezone.utc),
             )
 
         return TranslationConfigResponse(
             enabled=bool(config.enabled),
             api_tier=config.api_tier,
-            api_key_set=bool(config.api_key and config.api_key != "not_configured"),
             updated_at=config.updated_at,
         )
 
@@ -306,7 +306,7 @@ async def get_translation_config(db: AsyncSession = Depends(get_db)):
         )
 
 
-@router.put(
+@config_router.put(
     "/translation/config",
     response_model=TranslationConfigResponse,
     summary="Update translation configuration",
@@ -343,7 +343,6 @@ async def update_translation_config(
                 sql_update(TranslationConfigDB)
                 .where(TranslationConfigDB.id == 1)
                 .values(
-                    api_key=request.api_key,
                     api_tier=request.api_tier,
                     enabled=request.enabled,
                     updated_at=now,
@@ -353,7 +352,6 @@ async def update_translation_config(
             # Create new config
             new_config = TranslationConfigDB(
                 id=1,
-                api_key=request.api_key,
                 api_tier=request.api_tier,
                 enabled=request.enabled,
                 updated_at=now,
@@ -371,7 +369,6 @@ async def update_translation_config(
         return TranslationConfigResponse(
             enabled=bool(config.enabled),
             api_tier=config.api_tier,
-            api_key_set=bool(config.api_key and config.api_key != "not_configured"),
             updated_at=config.updated_at,
         )
 
@@ -381,3 +378,6 @@ async def update_translation_config(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to update configuration: {str(e)}",
         )
+
+
+router.include_router(config_router)

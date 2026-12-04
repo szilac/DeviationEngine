@@ -131,16 +131,23 @@ from the container yet.
 
 ## Connecting a model provider
 
-Keys can be set in two places:
+Each provider has one shared connection. In **Settings → Language Model → Provider connections**,
+choose a provider and save its API key or local endpoint. Set the DeepL key in **Advanced
+Configuration → Translation**. Settings shows the source as **Saved**, **From environment**, or
+**Not set**. Saved keys are write-only.
 
-- **In the app:** Settings → **§ I. Language Model**: choose the provider and model, enter the key.
-  Saved keys take precedence.
-- **In `backend/.env`:** `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`,
-  `OPENAI_API_KEY`. Used when nothing is saved in the app.
+A saved value takes precedence over its environment fallback. Set API keys in `backend/.env`
+with `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`,
+`CLIPROXY_API_KEY`, or `DEEPL_API_KEY`. Local endpoints fall back to `CLIPROXY_BASE_URL` or
+`OLLAMA_BASE_URL`. CLIProxy uses `http://localhost:8317/v1` when no URL is configured.
 
-Each agent (Historian, Storyteller, Skeleton, …) can use its own provider and model: Settings →
-Advanced Configuration → **§ II. Per-Agent Models**. Model advice is in the
-[User Guide](USER_GUIDE.md#14-choosing-models).
+Agents can still choose their own provider and model in **Advanced Configuration → Per-Agent
+Models**. Each agent uses its selected provider's shared connection. Per-agent keys and endpoints
+have been removed. See the [User Guide](USER_GUIDE.md#14-choosing-models) for model advice.
+
+In the Advanced Configuration data section, **Clear saved connections** removes saved keys and URLs
+and lists active environment fallbacks. **Reset creative work** deletes generated work and keeps
+your provider connections.
 
 ---
 
@@ -170,7 +177,7 @@ More: [help.router-for.me](https://help.router-for.me/).
    model and save.
 
 To check which models your proxy serves: `curl http://localhost:8317/v1/models`. A different
-proxy URL goes in `CLIPROXY_BASE_URL` in `backend/.env`.
+proxy URL can be saved on the CLIProxy connection or set with `CLIPROXY_BASE_URL` in `backend/.env`.
 
 ---
 
@@ -242,11 +249,11 @@ export them as `.devtl` files (see the [User Guide](USER_GUIDE.md#12-exporting-a
 **Reset:**
 ```bash
 cd backend
-python scripts/purge_data.py --yes                         # timelines, media and saved keys
+python scripts/purge_data.py --yes                         # timelines and media
 python scripts/purge_data.py --include-ground-truth --yes  # also the index (re-index afterwards)
 ```
-or Settings → Advanced Configuration → § IV → **Purge All Data**. Provider and model settings
-are kept; keys fall back to `backend/.env`.
+or Settings → Advanced Configuration → § IV → **Reset creative work**. This keeps provider
+connections and model settings.
 
 ---
 

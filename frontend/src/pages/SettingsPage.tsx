@@ -62,12 +62,14 @@ export default function SettingsPage() {
         setError(response.error.message);
       } else if (response.data) {
         setCurrentConfig(response.data);
+        return true;
       }
     } catch {
       setError('Failed to save configuration. Please try again.');
     } finally {
       setIsSaving(false);
     }
+    return false;
   };
 
   return (

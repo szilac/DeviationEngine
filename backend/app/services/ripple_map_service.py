@@ -135,9 +135,6 @@ def _extract_model_info(model) -> tuple[Optional[str], Optional[str]]:
     Returns:
         Tuple of (provider_str, model_name_str).
     """
-    if model is None:
-        return "google", "gemini-2.5-flash"
-
     model_repr = repr(model)
 
     if "Google" in type(model).__name__ or "Gemini" in type(model).__name__:
@@ -249,12 +246,8 @@ async def generate_ripple_map(
     generations = await _load_and_validate_generations(db, timeline_id, generation_ids)
 
     # Get per-agent model
-    model = None
-    try:
-        from app.services.llm_service import create_pydantic_ai_model_for_agent
-        model = await create_pydantic_ai_model_for_agent(db, AgentType.RIPPLE_ANALYST)
-    except Exception:
-        logger.debug("No agent LLM config available for ripple_analyst, using default")
+    from app.services import llm_service
+    model = await llm_service.resolve_model(db, AgentType.RIPPLE_ANALYST)
 
     deviation_date = str(timeline.root_deviation_date)
     deviation_description = timeline.root_deviation_description
@@ -391,12 +384,8 @@ async def add_generations(
     existing_edges = [CausalEdge(**e) for e in (ripple_map.edges or [])]
 
     # Get per-agent model
-    model = None
-    try:
-        from app.services.llm_service import create_pydantic_ai_model_for_agent
-        model = await create_pydantic_ai_model_for_agent(db, AgentType.RIPPLE_ANALYST)
-    except Exception:
-        logger.debug("No agent LLM config for ripple_analyst, using default")
+    from app.services import llm_service
+    model = await llm_service.resolve_model(db, AgentType.RIPPLE_ANALYST)
 
     from app.agents.ripple_analyst_agent import add_generations_to_ripple_map as agent_add
 

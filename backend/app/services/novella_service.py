@@ -3,6 +3,7 @@ Service for multi-generation novella generation and series management.
 """
 
 from uuid import uuid4
+from pydantic_ai.models import Model
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, update
 import logging
@@ -30,9 +31,7 @@ def _generation_to_dict(gen: GenerationDB) -> dict:
     }
 
 
-def _get_model_info(model) -> tuple[str, str]:
-    if model is None:
-        return "google", "gemini-2.5-flash-lite"
+def _get_model_info(model: Model) -> tuple[str, str]:
     return type(model).__name__.lower(), getattr(model, "model_name", "unknown")
 
 
@@ -40,7 +39,7 @@ async def generate_novella(
     db: AsyncSession,
     timeline_id: str,
     request: NovellaGenerateRequest,
-    model=None,
+    model: Model,
 ) -> NovellaResponse:
     """Generate a new standalone novella from selected generations.
 
@@ -48,7 +47,7 @@ async def generate_novella(
         db: Database session
         timeline_id: ID of the parent timeline
         request: Novella generation request with generation IDs and focus instructions
-        model: Optional Pydantic-AI model instance to use for generation
+        model: Pydantic-AI model instance to use for generation
 
     Returns:
         NovellaResponse: The created novella record
@@ -99,7 +98,7 @@ async def generate_continuation(
     db: AsyncSession,
     source_novella_id: str,
     request: NovellaContinueRequest,
-    model=None,
+    model: Model,
 ) -> NovellaResponse:
     """Generate a plot-continuous continuation of an existing novella.
 
@@ -109,7 +108,7 @@ async def generate_continuation(
         db: Database session
         source_novella_id: ID of the novella to continue from
         request: Continuation request with new generation IDs and focus instructions
-        model: Optional Pydantic-AI model instance to use for generation
+        model: Pydantic-AI model instance to use for generation
 
     Returns:
         NovellaResponse: The created continuation novella record

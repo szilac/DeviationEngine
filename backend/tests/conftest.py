@@ -293,7 +293,6 @@ async def llm_config(db_session: AsyncSession):
         id=1,
         provider="google",
         model_name="gemini-pro",
-        api_key_google="test-api-key",
     )
     db_session.add(config)
     await db_session.commit()

@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 import logging
 import os
 
+from app.api.secret_settings import SecretSettingsRoute
 from app.database import get_db
 from app.models import (
     LLMConfigResponse,
@@ -24,14 +25,57 @@ from app.models import (
     LLMProvider,
     DebugSettings,
     DebugSettingsUpdate,
+    ConnectionResponse,
+    ConnectionUpdate,
+    ConnectionUpdateResponse,
+    ConnectionsClearedResponse,
 )
-from app.services import llm_service
+from app.services import connections, llm_service
 from app.exceptions import ConfigurationError
 
 logger = logging.getLogger(__name__)
 
 # Create router with /api prefix
-router = APIRouter(prefix="/api", tags=["settings"])
+router = APIRouter(prefix="/api", tags=["settings"], route_class=SecretSettingsRoute)
+
+
+@router.get("/connections", response_model=dict[str, ConnectionResponse])
+async def get_connections():
+    return {provider: connections.connection_response(provider) for provider in connections.PROVIDER_ENV}
+
+
+@router.put(
+    "/connections/{provider}",
+    response_model=ConnectionUpdateResponse,
+    response_model_exclude_unset=True,
+)
+async def update_connection(
+    provider: str, request: ConnectionUpdate, db: AsyncSession = Depends(get_db)
+):
+    _check_connection_provider(provider)
+    try:
+        return await connections.save_connection(db, provider, request)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Unsupported connection field for this provider",
+        ) from exc
+
+
+@router.delete("/connections/{provider}", response_model=ConnectionsClearedResponse)
+async def delete_connection(provider: str, db: AsyncSession = Depends(get_db)):
+    _check_connection_provider(provider)
+    return ConnectionsClearedResponse(environment_fallbacks=await connections.clear_connections(db, provider))
+
+
+@router.delete("/connections", response_model=ConnectionsClearedResponse)
+async def delete_connections(db: AsyncSession = Depends(get_db)):
+    return ConnectionsClearedResponse(environment_fallbacks=await connections.clear_connections(db))
+
+
+def _check_connection_provider(provider: str) -> None:
+    if provider not in connections.PROVIDER_ENV:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unknown connection provider")
 
 
 @router.get(
@@ -45,7 +89,7 @@ async def get_llm_configuration(db: AsyncSession = Depends(get_db)) -> LLMConfig
     Get the current LLM provider configuration.
 
     Returns:
-        LLMConfigResponse: Current provider, model, and API key status
+        LLMConfigResponse: Current provider and model
 
     Raises:
         HTTPException: If configuration cannot be retrieved
@@ -71,7 +115,7 @@ async def get_llm_configuration(db: AsyncSession = Depends(get_db)) -> LLMConfig
     "/llm-config",
     response_model=LLMConfigResponse,
     summary="Update LLM configuration",
-    description="Update the LLM provider, model, and API keys",
+    description="Update the LLM provider and model",
 )
 async def update_llm_configuration(
     config_request: LLMConfigRequest, db: AsyncSession = Depends(get_db)
@@ -80,7 +124,7 @@ async def update_llm_configuration(
     Update the LLM provider configuration.
 
     Args:
-        config_request: New configuration (provider, model, API keys)
+        config_request: New configuration (provider and model)
         db: Database session
 
     Returns:
@@ -331,11 +375,6 @@ async def get_agent_llm_configuration(agent_type: str, db: AsyncSession = Depend
             agent_type=agent_type_enum,
             provider=LLMProvider(agent_config.provider),
             model_name=agent_config.model_name,
-            api_key_google_set=agent_config.api_key_google is not None,
-            api_key_openrouter_set=agent_config.api_key_openrouter is not None,
-            ollama_base_url=agent_config.ollama_base_url,
-            api_key_anthropic_set=agent_config.api_key_anthropic is not None,
-            api_key_openai_set=agent_config.api_key_openai is not None,
             max_tokens=agent_config.max_tokens,
             temperature=temperature_float,
             enabled=bool(agent_config.enabled),

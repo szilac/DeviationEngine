@@ -35,7 +35,7 @@ async def generate_timeline_novella(
     db: AsyncSession = Depends(get_db),
 ):
     """Generate a new standalone novella from selected generations."""
-    model = await llm_service.create_pydantic_ai_model_for_agent(db, AgentType.STORYTELLER)
+    model = await llm_service.resolve_model(db, AgentType.STORYTELLER)
     return await generate_novella(db, timeline_id, request, model=model)
 
 
@@ -46,7 +46,7 @@ async def continue_novella(
     db: AsyncSession = Depends(get_db),
 ):
     """Generate a plot-continuous continuation of an existing novella."""
-    model = await llm_service.create_pydantic_ai_model_for_agent(db, AgentType.STORYTELLER)
+    model = await llm_service.resolve_model(db, AgentType.STORYTELLER)
     return await generate_continuation(db, novella_id, request, model=model)
 
 

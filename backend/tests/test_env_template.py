@@ -7,14 +7,13 @@ reads, so a new variable that is not documented (or a documented one nobody read
 import re
 from pathlib import Path
 
+from app.services.connections import PROVIDER_ENV
+
 BACKEND = Path(__file__).resolve().parents[1]
 TEMPLATE = BACKEND / ".env.example"
 
 # Read by the code today but deliberately left out of the template.
 NOT_IN_TEMPLATE = {
-    # Read today, removed by item 6 (seed of the default provider/model in app/database.py).
-    "DEFAULT_LLM_PROVIDER",
-    "DEFAULT_LLM_MODEL",
     # Read today, removed by item 7 (Ollama support goes).
     "OLLAMA_BASE_URL",
     # Read only by the unused app/core/ package, deleted by item 20.
@@ -33,7 +32,8 @@ _TEMPLATE_LINE = re.compile(r"^#\s?([A-Z][A-Z0-9_]*)=")
 
 
 def _read_in_code() -> set[str]:
-    names = set()
+    # The connection resolver reads these names through its provider-to-env mapping.
+    names = {name for fields in PROVIDER_ENV.values() for name in fields.values()}
     for folder in ("app", "scripts"):
         for path in (BACKEND / folder).rglob("*.py"):
             for match in _READ.finditer(path.read_text(encoding="utf-8")):

@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 import logging
 
 from app.services.deepl_service import DeepLClient
+from app.services.connections import resolve_connection
 from app.db_models import GenerationDB, TranslationUsageDB, TranslationConfigDB
 from app.exceptions import (
     TranslationError,
@@ -87,7 +88,7 @@ class TranslationService:
         else:
             # Use LLM translator
             from app.agents.translator_agent import translate_with_llm, ContentType
-            from app.services.llm_service import create_pydantic_ai_model_for_agent
+            from app.services import llm_service
             from app.models import AgentType
 
             try:
@@ -99,7 +100,7 @@ class TranslationService:
                     logger.warning(f"Unknown content type '{content_type}', using GENERIC")
 
                 # Get model for translator agent
-                model = await create_pydantic_ai_model_for_agent(db, AgentType.TRANSLATOR)
+                model = await llm_service.resolve_model(db, AgentType.TRANSLATOR)
 
                 return await translate_with_llm(
                     text=text,
@@ -515,14 +516,15 @@ async def get_translation_service(
             "Translation service is disabled. Please enable it in settings."
         )
 
-    if not config.api_key or config.api_key == "not_configured":
+    api_key = resolve_connection("deepl").api_key
+    if not api_key:
         raise TranslationNotConfiguredError(
             "DeepL API key is not configured. Please add it in settings."
         )
 
     # Create DeepL client
     deepl_client = DeepLClient(
-        api_key=config.api_key,
+        api_key=api_key,
         tier=config.api_tier
     )
 

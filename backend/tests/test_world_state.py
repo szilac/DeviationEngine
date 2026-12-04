@@ -125,7 +125,7 @@ async def test_optional_extraction_boundary(monkeypatch, caplog, failure):
         raise RuntimeError('provider unavailable')
     async def model(*args):
         return object()
-    monkeypatch.setattr(llm_service, 'create_pydantic_ai_model_for_agent', fail if failure == 'model_timeout' else model)
+    monkeypatch.setattr(llm_service, 'resolve_model', fail if failure == 'model_timeout' else model)
     monkeypatch.setattr(extractor, 'extract_world_state', fail)
     monkeypatch.setattr(extractor, 'EXTRACTION_TIMEOUT_SECONDS', .01)
     report = SimpleNamespace(start_year=20, end_year=30, **{k: 'section' for k in extractor.REPORT_SECTIONS})

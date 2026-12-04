@@ -4,7 +4,7 @@ Data Purge Service for DeviationEngine.
 This service provides functionality to completely reset the application data
 while preserving:
 - Ground truth historical data (vector store + markdown files)
-- Configuration settings (LLM, translation, audio presets)
+- Configuration settings (LLM, translation, audio presets, provider connections)
 """
 
 import logging
@@ -12,8 +12,6 @@ from pathlib import Path
 from typing import Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, delete
-
-from sqlalchemy import update
 
 from app.db_models import (
     TimelineDB,
@@ -23,9 +21,6 @@ from app.db_models import (
     VectorStoreIndexDB,
     ImagePromptSkeletonDB,
     ScriptTranslationDB,
-    LLMConfigDB,
-    AgentLLMConfigDB,
-    TranslationConfigDB,
 )
 
 logger = logging.getLogger(__name__)
@@ -89,7 +84,6 @@ class PurgeService:
             "filesystem_images_deleted": 0,
             "filesystem_prompts_deleted": 0,
             "vector_store_purged": False,
-            "api_keys_cleared": False,
             "errors": []
         }
 
@@ -172,21 +166,6 @@ class PurgeService:
                 await db.execute(delete(VectorStoreIndexDB))
                 stats["vector_indices_deleted"] = index_count
                 logger.info(f"Deleted {index_count} vector store index records")
-
-            # 7. Clear stored API keys from config tables
-            # (rows are preserved — the app needs them — only the key values are wiped)
-            await db.execute(
-                update(LLMConfigDB).values(api_key_google=None, api_key_openrouter=None)
-            )
-            await db.execute(
-                update(AgentLLMConfigDB).values(api_key_google=None, api_key_openrouter=None)
-            )
-            # TranslationConfigDB.api_key is NOT NULL, so reset to sentinel + disable
-            await db.execute(
-                update(TranslationConfigDB).values(api_key="not_configured", enabled=0)
-            )
-            stats["api_keys_cleared"] = True
-            logger.info("Cleared API keys from llm_config, agent_llm_configs, and translation_config")
 
             # Commit database changes
             await db.commit()
@@ -343,7 +322,6 @@ class PurgeService:
         logger.warning(f"Filesystem images deleted: {stats['filesystem_images_deleted']}")
         logger.warning(f"Agent prompt logs deleted: {stats['filesystem_prompts_deleted']}")
         logger.warning(f"Vector store purged: {stats['vector_store_purged']}")
-        logger.warning(f"API keys cleared: {stats['api_keys_cleared']}")
         logger.warning(f"Ground truth preserved: {preserve_ground_truth}")
 
         if stats["errors"]:

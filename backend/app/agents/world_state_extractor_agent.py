@@ -166,7 +166,7 @@ async def try_extract_world_state(structured_report, scenario_type: str, root_ye
         return None
 
     async def run_extraction():
-        model = await llm_service.create_pydantic_ai_model_for_agent(db_session, AgentType.WORLD_STATE_EXTRACTOR)
+        model = await llm_service.resolve_model(db_session, AgentType.WORLD_STATE_EXTRACTOR)
         snapshot = await extract_world_state(
             {key: getattr(structured_report, key) for key in REPORT_SECTIONS},
             scenario_type, root_year + structured_report.start_year,
