@@ -19,7 +19,8 @@ import type {
   LLMConfig,
   LLMConfigRequest,
   ConnectionProvider,
-  ConnectionStatus,
+  Capabilities,
+  NotebookLMCapability,
   ConnectionTest,
   ConnectionUpdate,
   ConnectionsCleared,
@@ -81,7 +82,7 @@ const apiClient: AxiosInstance = axios.create({
   },
 });
 
-export const CONNECTIONS_CHANGED = 'connections-changed';
+export const CAPABILITIES_CHANGED = 'capabilities-changed';
 export const CONNECTION_REQUIRED = 'connection-required';
 
 export function observeConnectionErrors(client: AxiosInstance) {
@@ -381,7 +382,7 @@ export async function updateLLMConfig(
 ): Promise<ApiResponse<LLMConfig>> {
   try {
     const response = await apiClient.put<LLMConfig>('/api/llm-config', config);
-    window.dispatchEvent(new Event(CONNECTIONS_CHANGED));
+    window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
 
     return {
       data: response.data,
@@ -396,9 +397,21 @@ export async function updateLLMConfig(
   }
 }
 
-export async function getConnectionStatus(): Promise<ApiResponse<ConnectionStatus>> {
+export async function getCapabilities(): Promise<ApiResponse<Capabilities>> {
   try {
-    const response = await apiClient.get<ConnectionStatus>('/api/connections/status', { timeout: 10000 });
+    const response = await apiClient.get<Capabilities>('/api/capabilities', { timeout: 10000 });
+    return { data: response.data, status: response.status };
+  } catch (error) {
+    return {
+      error: handleApiError(error),
+      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
+    };
+  }
+}
+
+export async function recheckNotebookLM(): Promise<ApiResponse<NotebookLMCapability>> {
+  try {
+    const response = await apiClient.post<NotebookLMCapability>('/api/capabilities/notebooklm/recheck', null, { timeout: 35000 });
     return { data: response.data, status: response.status };
   } catch (error) {
     return {
@@ -411,6 +424,7 @@ export async function getConnectionStatus(): Promise<ApiResponse<ConnectionStatu
 export async function testConnection(provider: ConnectionProvider): Promise<ApiResponse<ConnectionTest>> {
   try {
     const response = await apiClient.post<ConnectionTest>(`/api/connections/${provider}/test`);
+    window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
     return { data: response.data, status: response.status };
   } catch (error) {
     return {
@@ -438,7 +452,7 @@ export async function updateConnection(
 ): Promise<ApiResponse<ProviderConnection>> {
   try {
     const response = await apiClient.put<ProviderConnection>(`/api/connections/${provider}`, connection);
-    window.dispatchEvent(new Event(CONNECTIONS_CHANGED));
+    window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
     return { data: response.data, status: response.status };
   } catch (error) {
     return {
@@ -451,7 +465,7 @@ export async function updateConnection(
 export async function clearSavedConnections(): Promise<ApiResponse<ConnectionsCleared>> {
   try {
     const response = await apiClient.delete<ConnectionsCleared>('/api/connections');
-    window.dispatchEvent(new Event(CONNECTIONS_CHANGED));
+    window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
     return { data: response.data, status: response.status };
   } catch (error) {
     return {
@@ -486,6 +500,7 @@ export async function getEnabledModels(): Promise<ApiResponse<EnabledModels>> {
 export async function refreshModels(provider?: LLMProvider): Promise<ApiResponse<ModelRefresh>> {
   try {
     const response = await apiClient.post<ModelRefresh>('/api/models/refresh', null, { params: { provider } });
+    window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
     return { data: response.data, status: response.status };
   } catch (error) {
     return {
@@ -501,7 +516,7 @@ export async function replaceEnabledModels(
 ): Promise<ApiResponse<EnabledModel[]>> {
   try {
     const response = await apiClient.put<EnabledModel[]>(`/api/models/enabled/${provider}`, selection);
-    window.dispatchEvent(new Event(CONNECTIONS_CHANGED));
+    window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
     return { data: response.data, status: response.status };
   } catch (error) {
     return {
@@ -550,6 +565,7 @@ export async function updateDebugSettings(
 ): Promise<ApiResponse<DebugSettings>> {
   try {
     const response = await apiClient.put<DebugSettings>('/api/debug-settings', settings);
+    window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
 
     return {
       data: response.data,
@@ -834,13 +850,15 @@ export async function getTimelineSkeletonSnapshot(
 export async function generateExtensionSkeleton(
   timelineId: string,
   additionalYears: number,
-  additionalContext?: string
+  additionalContext?: string,
+  useRag?: boolean,
 ): Promise<ApiResponse<Skeleton>> {
   try {
     const response = await apiClient.post<Skeleton>('/api/generate-extension-skeleton', {
       timeline_id: timelineId,
       additional_years: additionalYears,
       additional_context: additionalContext || undefined,
+      use_rag: useRag,
     });
 
     return {
@@ -873,7 +891,8 @@ export async function extendFromSkeleton(
   skeletonId: string,
   narrativeMode: string,
   narrativeCustomPov?: string,
-  progressToken?: string
+  progressToken?: string,
+  useRag?: boolean,
 ): Promise<ApiResponse<Timeline>> {
   try {
     const response = await apiClient.post<Timeline>('/api/extend-from-skeleton', {
@@ -882,6 +901,7 @@ export async function extendFromSkeleton(
       narrative_mode: narrativeMode,
       narrative_custom_pov: narrativeCustomPov || undefined,
       progress_token: progressToken,
+      use_rag: useRag,
     });
 
     return {
@@ -976,6 +996,7 @@ export async function setAgentLLMConfig(
       `/api/llm/agents/${agentType}`,
       config
     );
+    window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
 
     return {
       data: response.data,
@@ -1004,6 +1025,7 @@ export async function deleteAgentLLMConfig(
 ): Promise<ApiResponse<void>> {
   try {
     const response = await apiClient.delete(`/api/llm/agents/${agentType}`);
+    window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
 
     return {
       status: response.status,
@@ -1545,6 +1567,7 @@ export async function updateTranslationConfig(
       '/api/translation/config',
       config
     );
+    window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
 
     return {
       data: response.data,

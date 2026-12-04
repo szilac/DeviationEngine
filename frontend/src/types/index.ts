@@ -704,6 +704,46 @@ export interface ConnectionStatus {
   global: { provider: LLMProvider | null; model: string | null };
 }
 
+export interface Availability {
+  available: boolean;
+  reason: string | null;
+}
+
+export interface DeviationDateRange {
+  min: string;
+  max: string;
+}
+
+export interface NotebookLMCapability {
+  installed: boolean;
+  authenticated: boolean;
+  checked_at: string | null;
+}
+
+export interface Capabilities {
+  generation: ConnectionStatus & { retired_models: EnabledModels };
+  embeddings: Availability;
+  tts: Availability;
+  /** State is extensible. Current values are missing, present, and disabled. */
+  rag: { state: string; chunks: number };
+  context: { configured: string; effective: 'rag' | 'legacy'; reason: string | null };
+  corpus: {
+    ok: boolean;
+    reports: number;
+    first_year: number | null;
+    last_year: number | null;
+    reason: string | null;
+  };
+  date_range: DeviationDateRange;
+  translation: {
+    deepl: Availability & ProviderConnectionStatus & { enabled: boolean };
+    ai: Availability;
+  };
+  images: { available: true; key: ConnectionSource };
+  notebooklm: NotebookLMCapability;
+  spacy: { installed: boolean; reason: string | null };
+}
+
 export interface ConnectionTest {
   ok: boolean;
   checked_at: string;
@@ -2477,11 +2517,6 @@ export interface NotebookLMJob {
   updated_at: string;
 }
 
-export interface NLMAvailabilityResponse {
-  available: boolean;
-  authenticated: boolean;
-  error?: string;
-}
 
 // ── Novella ──────────────────────────────────────────────────────────────────
 

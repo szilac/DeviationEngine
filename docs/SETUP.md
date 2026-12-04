@@ -193,6 +193,7 @@ More: [help.router-for.me](https://help.router-for.me/).
 
 To check which models your proxy serves: `curl http://localhost:8317/v1/models`. A different
 proxy URL can be saved on the CLIProxy connection or set with `CLIPROXY_BASE_URL` in `backend/.env`.
+CLIProxy appears in the model provider lists once the connection is saved or configured in the environment.
 
 ---
 
@@ -207,8 +208,8 @@ nlm login            # browser sign-in, once
 nlm login --check    # "Authentication valid!"
 ```
 
-Then Settings → Advanced Configuration → **§ V. Integrations** → enable **NotebookLM Podcast
-Generation**. The **NotebookLM** tab appears in the Audio Studio.
+Open **Audio Studio**. The **NotebookLM** tab appears when the `nlm` CLI is installed.
+Click **Re-check NotebookLM** after installing the CLI or signing in.
 
 For each request the app creates a temporary notebook, uploads the selected reports or prose,
 starts the audio, checks every 30 seconds (Google takes 5–20 minutes), downloads the `.m4a` file
@@ -220,7 +221,9 @@ and deletes the notebook.
 
 Smart Search (RAG) retrieves only the relevant parts of the historical sources (about 90% fewer
 tokens than full context). It needs the sources in `backend/resources/ground_truth/` indexed into the
-vector store, and a Gemini key for the embeddings.
+vector store, and a Google connection that has passed **Test connection**. New timelines use
+full historical reports when Smart Search is unavailable. If the create form reports a missing or
+unreadable corpus, restore the bundled files in `backend/resources/ground_truth/` and restart the app.
 
 ```bash
 cd backend
@@ -304,7 +307,7 @@ or set `LOG_LEVEL=DEBUG`. Full prompts go to files, not the terminal (Agent Prom
 | Generation fails with an API error | Check the key (no quotes or spaces), the provider's rate limits, or switch provider in Settings. |
 | Smart Search not used | Index the sources, set a Gemini key, check `VECTOR_STORE_ENABLED=true`. A failed retrieval falls back to full context with a warning in the terminal. |
 | CLIProxy errors | Is `./cli-proxy-api` running? Log in again if the session expired; check the model is in `curl http://localhost:8317/v1/models`. |
-| NotebookLM audio never appears | `nlm login --check`; the integration enabled; wait up to 20 minutes. |
+| NotebookLM audio never appears | Install the `nlm` CLI, run `nlm login`, and click **Re-check NotebookLM** in Audio Studio. |
 | Port 8000 busy | The launcher names the program holding it. Stop it, or start on another port: `./start.sh --port 8001`. |
 
 ---

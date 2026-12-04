@@ -5,11 +5,12 @@
  * Supports both direct generation and skeleton workflows.
  */
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import type { TimelineCreationRequest, SkeletonGenerationRequest } from '../types';
 import { ScenarioType, NarrativeMode } from '../types';
 import type { ScenarioExample } from '../data/scenarioExamples';
-import { getDebugSettings } from '../services/api';
+import { useCapabilities } from '../hooks/useCapabilities';
+import CapabilityNotice from './CapabilityNotice';
 
 import Stepper from './Stepper';
 import type { StepDefinition } from './Stepper';
@@ -35,7 +36,6 @@ interface FormData {
   scenario_type: ScenarioType;
   narrative_mode: NarrativeMode;
   narrative_custom_pov: string;
-  use_rag: boolean;
 }
 
 interface FormErrors {
@@ -60,23 +60,17 @@ const DeviationConsole: React.FC<DeviationConsoleProps> = ({
     scenario_type: ScenarioType.LOCAL_DEVIATION,
     narrative_mode: NarrativeMode.BASIC,
     narrative_custom_pov: '',
-    use_rag: true,
   });
 
-  useEffect(() => {
-    const fetchDefaultMode = async () => {
-      try {
-        const response = await getDebugSettings();
-        if (response.data) {
-          const defaultMode = response.data.context_retrieval_mode === 'rag';
-          setFormData(prev => ({ ...prev, use_rag: defaultMode }));
-        }
-      } catch (error) {
-        console.error('Failed to fetch default context mode:', error);
-      }
-    };
-    fetchDefaultMode();
-  }, []);
+  const { capabilities, capabilitiesError } = useCapabilities();
+  const dateRange = capabilities?.date_range;
+  const corpus = capabilities?.corpus;
+  const useRag = capabilities?.context.effective === 'rag';
+  const dateError = !formData.deviation_date
+    ? 'Deviation date is required'
+    : dateRange && (formData.deviation_date < dateRange.min || formData.deviation_date > dateRange.max)
+      ? `Date must be between ${dateRange.min} and ${dateRange.max}`
+      : undefined;
 
   const [errors, setErrors] = useState<FormErrors>({});
 
@@ -114,14 +108,7 @@ const DeviationConsole: React.FC<DeviationConsoleProps> = ({
     switch (currentStep) {
       case 0: return {};
       case 1:
-        if (!formData.deviation_date) {
-          newErrors.date = 'Deviation date is required';
-        } else {
-          const date = new Date(formData.deviation_date);
-          if (date < new Date('0001-01-01') || date > new Date('2025-12-31')) {
-            newErrors.date = 'Date must be between AD 1 and 2025';
-          }
-        }
+        if (dateError) newErrors.date = dateError;
         if (!formData.deviation_description) {
           newErrors.description = 'Deviation description is required';
         } else if (formData.deviation_description.length < 10) {
@@ -163,7 +150,11 @@ const DeviationConsole: React.FC<DeviationConsoleProps> = ({
     setErrors({});
   };
 
+  const isReview = currentStep === totalSteps - 1;
+  const canSubmit = corpus?.ok === true && !!dateRange && !dateError;
+
   const handleSubmit = () => {
+    if (!canSubmit) return;
     const validationErrors = getValidationErrors();
     if (Object.keys(validationErrors).length > 0) { setErrors(validationErrors); return; }
 
@@ -173,7 +164,7 @@ const DeviationConsole: React.FC<DeviationConsoleProps> = ({
         deviation_description: formData.deviation_description,
         simulation_years: formData.simulation_years,
         scenario_type: formData.scenario_type,
-        use_rag: formData.use_rag,
+        use_rag: useRag,
       };
       onSkeletonSubmit(skeletonRequest);
     } else {
@@ -184,7 +175,7 @@ const DeviationConsole: React.FC<DeviationConsoleProps> = ({
         scenario_type: formData.scenario_type,
         narrative_mode: formData.narrative_mode,
         narrative_custom_pov: formData.narrative_mode === NarrativeMode.ADVANCED_CUSTOM_POV ? formData.narrative_custom_pov : undefined,
-        use_rag: formData.use_rag,
+        use_rag: useRag,
       };
       onSubmit(directRequest);
     }
@@ -221,13 +212,14 @@ const DeviationConsole: React.FC<DeviationConsoleProps> = ({
               onSelect={handleScenarioSelect}
             />
             <DeviationInputs
+              dateRange={dateRange}
               deviationDate={formData.deviation_date}
               deviationDescription={formData.deviation_description}
               simulationYears={formData.simulation_years}
               onDateChange={(date) => setFormData({ ...formData, deviation_date: date })}
               onDescriptionChange={(desc) => setFormData({ ...formData, deviation_description: desc })}
               onYearsChange={(years) => setFormData({ ...formData, simulation_years: years })}
-              errors={errors}
+              errors={{ ...errors, date: errors.date ?? (formData.deviation_date ? dateError : undefined) }}
             />
           </div>
         );
@@ -276,6 +268,26 @@ const DeviationConsole: React.FC<DeviationConsoleProps> = ({
       {/* Stepper */}
       <Stepper steps={steps} currentStep={currentStep} completedSteps={completedSteps} />
 
+      <div className="space-y-2 mb-4">
+        {capabilitiesError && <p role="alert" className="font-caption text-xs text-rubric">{capabilitiesError}</p>}
+        {corpus?.reason && (
+          <CapabilityNotice reason={corpus.reason} setup={{ to: '/settings/advanced#debug' }} />
+        )}
+        {capabilities?.embeddings.reason && (
+          <CapabilityNotice reason={`Embeddings: ${capabilities.embeddings.reason}`} setup={{ provider: 'google' }} />
+        )}
+        {capabilities?.rag.state === 'missing' && (
+          <CapabilityNotice reason="Smart Search (RAG) index is missing." setup={{ to: '/settings/advanced#debug' }} />
+        )}
+        {capabilities?.rag.state === 'disabled' && (
+          <CapabilityNotice reason="Smart Search (RAG) vector store is disabled." setup={{ to: '/settings/advanced#debug' }} />
+        )}
+        {capabilities?.context.configured === 'rag' && !useRag && (
+          <p className="font-caption text-xs text-dim">This timeline will use full historical reports.</p>
+        )}
+        {isReview && dateRange && dateError && <p role="alert" className="font-caption text-xs text-rubric">{dateError}</p>}
+      </div>
+
       {/* Step Content */}
       <div className="bg-parchment border border-border p-8 corner-brackets">
         {renderStepContent()}
@@ -285,9 +297,9 @@ const DeviationConsole: React.FC<DeviationConsoleProps> = ({
       <StepperNavigation
         currentStep={currentStep}
         totalSteps={totalSteps}
-        canGoNext={isCurrentStepValid()}
+        canGoNext={isCurrentStepValid() && (!isReview || canSubmit)}
         canGoBack={currentStep > 0}
-        onNext={currentStep === totalSteps - 1 ? handleSubmit : handleNext}
+        onNext={isReview ? handleSubmit : handleNext}
         onBack={handleBack}
         nextLabel={getNextLabel()}
         isGenerating={isLoading}

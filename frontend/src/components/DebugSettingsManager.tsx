@@ -6,6 +6,8 @@
  */
 
 import { useState, useEffect } from 'react';
+import { useCapabilities } from '../hooks/useCapabilities';
+import CapabilityNotice from './CapabilityNotice';
 import { getDebugSettings, updateDebugSettings, purgeAllData, clearSavedConnections } from '../services/api';
 import type { DebugSettings, DebugSettingsUpdate, PurgeDataResponse, ConnectionProvider } from '../types';
 
@@ -41,6 +43,7 @@ const ManuscriptToggle = ({
 );
 
 export default function DebugSettingsManager({ isLoading: parentLoading }: DebugSettingsManagerProps) {
+  const { capabilities } = useCapabilities();
   const [settings, setSettings] = useState<DebugSettings | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -184,11 +187,11 @@ export default function DebugSettingsManager({ isLoading: parentLoading }: Debug
       <div className="space-y-3">
         <p className="rubric-label">Default Context Mode for New Timelines</p>
         <p className="font-caption text-sm text-dim">
-          Set your preferred default for timeline generation. Can be overridden per-timeline in Advanced Options.
+          Choose the preferred context mode for new timelines.
         </p>
         <div className="grid grid-cols-2 gap-3">
           {(['rag', 'legacy'] as const).map((mode) => {
-            const isActive = settings?.context_retrieval_mode === mode;
+            const isActive = capabilities?.context.configured === mode;
             return (
               <button
                 key={mode}
@@ -217,12 +220,31 @@ export default function DebugSettingsManager({ isLoading: parentLoading }: Debug
             );
           })}
         </div>
-        <div className="border-l-2 border-quantum pl-4 py-1">
-          <p className="font-caption text-xs text-dim">
-            This sets the default for all new timelines. Individual timelines can override this via
-            Advanced Options at the review step.
+        {capabilities?.embeddings.reason && (
+          <CapabilityNotice reason={`Embeddings: ${capabilities.embeddings.reason}`} setup={{ provider: 'google' }} />
+        )}
+        {capabilities?.rag.state === 'missing' && (
+          <p className="font-caption text-xs text-warning">
+            Smart Search index is missing. From <code>backend/</code>, run <code>venv/bin/python scripts/index_ground_truth.py</code>.
           </p>
-        </div>
+        )}
+        {capabilities?.rag.state === 'disabled' && (
+          <p className="font-caption text-xs text-warning">
+            {settings.vector_store_enabled
+              ? 'Restart the app to enable Smart Search.'
+              : 'Enable Vector RAG Mode below to use Smart Search.'}
+          </p>
+        )}
+        {capabilities?.corpus.reason && (
+          <p className="font-caption text-xs text-warning">
+            {capabilities.corpus.reason} Restore the bundled files in <code>backend/resources/ground_truth/</code> and restart the app.
+          </p>
+        )}
+        {capabilities?.spacy.reason && (
+          <p className="font-caption text-xs text-warning">
+            {capabilities.spacy.reason} Run the installer again to add the spaCy language model, then restart the app.
+          </p>
+        )}
       </div>
 
       <div className="double-rule" />

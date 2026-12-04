@@ -1,7 +1,10 @@
 import { createContext, useContext } from 'react';
-import type { ConnectionProvider, ConnectionStatus } from '../types';
+import type { Capabilities, ConnectionProvider, ConnectionStatus } from '../types';
 
 interface ConnectionControls {
+  capabilities: Capabilities | null;
+  capabilitiesError: string | null;
+  recheckNotebookLM: () => Promise<string | null>;
   status: ConnectionStatus | null;
   openConnect: (provider?: ConnectionProvider) => void;
   requireConnection: (provider?: 'deepl' | 'google') => Promise<boolean>;

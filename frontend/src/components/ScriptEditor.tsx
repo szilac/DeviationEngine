@@ -1,3 +1,4 @@
+import { useCapabilities } from '../hooks/useCapabilities';
 import { useConnection } from '../hooks/useConnection';
 /**
  * Per-Language Audio Generation Implementation
@@ -175,10 +176,12 @@ export default function ScriptEditor({ script, onUpdate, onClose, onDelete }: Sc
   };
 
   const { requireConnection } = useConnection();
+  const { capabilities } = useCapabilities();
+  const ttsAvailable = capabilities?.tts.available === true;
 
   const generateAudioForCurrentLanguage = async () => {
     const languageCode = selectedLanguage;
-    if (generatingLanguages.has(languageCode)) return;
+    if (!ttsAvailable || generatingLanguages.has(languageCode)) return;
     if (!(await requireConnection('google'))) return;
     try {
       setGeneratingLanguages(prev => new Set([...prev, languageCode]));
@@ -370,7 +373,7 @@ export default function ScriptEditor({ script, onUpdate, onClose, onDelete }: Sc
               {currentAudioFiles.length === 0 && (
                 <button
                   onClick={generateAudioForCurrentLanguage}
-                  disabled={generatingLanguages.has(selectedLanguage)}
+                  disabled={!ttsAvailable || generatingLanguages.has(selectedLanguage)}
                   className={[
                     'font-mono text-[10px] tracking-widest uppercase border px-3 py-1.5 transition-colors',
                     generatingLanguages.has(selectedLanguage)

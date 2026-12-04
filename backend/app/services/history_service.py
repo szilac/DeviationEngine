@@ -23,6 +23,7 @@ from app.paths import GROUND_TRUTH_DIR
 
 # Configure logging
 logger = logging.getLogger(__name__)
+REPORT_FILENAME = re.compile(r"^(\d{4})-(\d{4})\.md$")
 
 # Cache for loaded reports to avoid repeated file I/O
 _reports_cache: Dict[str, str] = {}
@@ -80,12 +81,9 @@ class HistoryService:
 
         periods = []
 
-        # Pattern to match YYYY-YYYY.md files
-        filename_pattern = re.compile(r"^(\d{4})-(\d{4})\.md$")
-
         try:
             for file_path in self.data_dir.glob("*.md"):
-                match = filename_pattern.match(file_path.name)
+                match = REPORT_FILENAME.fullmatch(file_path.name)
                 if match:
                     start_year = int(match.group(1))
                     end_year = int(match.group(2))

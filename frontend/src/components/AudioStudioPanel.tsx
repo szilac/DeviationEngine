@@ -1,6 +1,7 @@
 import { useConnection } from '../hooks/useConnection';
 import { useState, useEffect } from 'react';
-import { useNotebookLMEnabled } from '../hooks/useNotebookLMEnabled';
+import { useCapabilities } from '../hooks/useCapabilities';
+import CapabilityNotice from './CapabilityNotice';
 import type { Timeline, AudioScript, ScriptPreset } from '../types';
 import { AudioScriptUtils } from '../types';
 import * as audioService from '../services/audioService';
@@ -24,7 +25,10 @@ export default function AudioStudioPanel({
   timeline,
   onScriptCreated,
 }: AudioStudioPanelProps) {
-  const [nlmEnabled] = useNotebookLMEnabled();
+  const { capabilities, recheckNotebookLM } = useCapabilities();
+  const notebookLM = capabilities?.notebooklm;
+  const [checkingNotebookLM, setCheckingNotebookLM] = useState(true);
+  const [notebookLMError, setNotebookLMError] = useState<string | null>(null);
   type AudioMode = 'tts' | 'notebooklm';
   const [audioMode, setAudioMode] = useState<AudioMode>('tts');
   const [presets, setPresets] = useState<ScriptPreset[]>([]);
@@ -43,6 +47,22 @@ export default function AudioStudioPanel({
   const [isGeneratingScript, setIsGeneratingScript] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [customInstructions, setCustomInstructions] = useState<string>('');
+
+  useEffect(() => {
+    let active = true;
+    void recheckNotebookLM().then((error) => {
+      if (!active) return;
+      setNotebookLMError(error);
+      setCheckingNotebookLM(false);
+    });
+    return () => { active = false; };
+  }, [recheckNotebookLM]);
+
+  const handleNotebookLMRecheck = async () => {
+    setCheckingNotebookLM(true);
+    setNotebookLMError(await recheckNotebookLM());
+    setCheckingNotebookLM(false);
+  };
 
   useEffect(() => { loadPresets(); }, []);
   useEffect(() => {
@@ -133,8 +153,7 @@ export default function AudioStudioPanel({
 
   return (
     <div className="px-6 pb-6 pt-4 text-ink">
-      {/* Mode toggle — only visible when NotebookLM is enabled */}
-      {nlmEnabled && (
+      {notebookLM?.installed && (
         <div className="flex border border-border mb-6">
           {(['tts', 'notebooklm'] as AudioMode[]).map((mode) => (
             <button
@@ -153,7 +172,30 @@ export default function AudioStudioPanel({
         </div>
       )}
 
-      {audioMode === 'tts' ? (
+      <div className="space-y-2 mb-4">
+        {capabilities?.tts.reason && (
+          <CapabilityNotice reason={`Google TTS: ${capabilities.tts.reason}`} setup={{ provider: 'google' }} />
+        )}
+        {notebookLM?.checked_at && !notebookLM.authenticated && (
+          <CapabilityNotice
+            reason={notebookLM.installed
+              ? 'NotebookLM requires sign-in. Run nlm login.'
+              : 'NotebookLM needs the nlm CLI. Run pip install notebooklm-cli.'}
+            setup={{ to: '/settings/advanced#integrations' }}
+          />
+        )}
+        {notebookLMError && <p role="alert" className="font-caption text-xs text-rubric">{notebookLMError}</p>}
+        <button
+          type="button"
+          className="font-caption text-xs text-gold underline disabled:opacity-50"
+          disabled={checkingNotebookLM}
+          onClick={handleNotebookLMRecheck}
+        >
+          {checkingNotebookLM ? 'Checking NotebookLM…' : 'Re-check NotebookLM'}
+        </button>
+      </div>
+
+      {audioMode === 'tts' || !notebookLM?.installed ? (
         <>
           {/* Error */}
           {error && (
@@ -299,9 +341,9 @@ export default function AudioStudioPanel({
             />
           )}
         </>
-      ) : nlmEnabled ? (
+      ) : (
         <NotebookLMPanel timeline={timeline} />
-      ) : null}
+      )}
     </div>
   );
 }

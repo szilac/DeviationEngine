@@ -52,8 +52,12 @@ async def _run_nlm(*args: str, timeout: int = 300) -> tuple[int, str, str]:
         stdout_bytes, stderr_bytes = await asyncio.wait_for(
             proc.communicate(), timeout=timeout
         )
-    except asyncio.TimeoutError:
-        proc.kill()
+    except (asyncio.TimeoutError, asyncio.CancelledError) as exc:
+        if proc.returncode is None:
+            proc.kill()
+            await proc.communicate()
+        if isinstance(exc, asyncio.CancelledError):
+            raise
         raise RuntimeError(f"nlm command timed out after {timeout}s: {' '.join(cmd)}")
 
     stdout = stdout_bytes.decode("utf-8", errors="replace")

@@ -19,7 +19,6 @@ import type {
   ScriptStatus,
   NotebookLMGenerateRequest,
   NotebookLMJob,
-  NLMAvailabilityResponse,
 } from '../types';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
@@ -251,14 +250,6 @@ export function getAudioFileUrl(audioFile: AudioFile): string {
 // ============================================================================
 // NotebookLM Studio Integration
 // ============================================================================
-
-/**
- * Check if nlm CLI is installed and authenticated.
- */
-export async function checkNLMAvailable(): Promise<NLMAvailabilityResponse> {
-  const response = await api.get<NLMAvailabilityResponse>('/api/notebooklm/available');
-  return response.data;
-}
 
 /**
  * Start a new NotebookLM generation job.

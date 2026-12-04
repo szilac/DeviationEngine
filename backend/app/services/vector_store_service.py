@@ -13,6 +13,8 @@ import asyncio
 import os
 import logging
 import hashlib
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 from typing import List, Dict, Optional, Tuple, Any
 from datetime import datetime, timezone
@@ -34,6 +36,37 @@ logger = logging.getLogger(__name__)
 
 # Global singleton instance
 _vector_store_service: Optional["VectorStoreService"] = None
+
+
+GROUND_TRUTH_COLLECTION = "ground_truth_events"
+
+
+def vector_store_is_enabled() -> bool:
+    """Honor the flag and the running store's restart requirement."""
+    configured = os.getenv("VECTOR_STORE_ENABLED", "true").lower() == "true"
+    return configured and (_vector_store_service is None or _vector_store_service.enabled)
+
+
+def ground_truth_chunk_count() -> int:
+    """Read Chroma's local metadata without initializing or migrating a store."""
+    database = vector_store_dir() / "chroma.sqlite3"
+    if not database.is_file():
+        return 0
+    try:
+        with closing(sqlite3.connect(f"{database.as_uri()}?mode=ro", uri=True, timeout=1)) as db:
+            return db.execute(
+                """SELECT count(*)
+                   FROM embeddings
+                   JOIN segments ON segments.id = embeddings.segment_id
+                   JOIN collections ON collections.id = segments.collection
+                   JOIN databases ON databases.id = collections.database_id
+                   WHERE collections.name = ? AND segments.scope = 'METADATA'
+                     AND databases.name = 'default_database' AND databases.tenant_id = 'default_tenant'""",
+                (GROUND_TRUTH_COLLECTION,),
+            ).fetchone()[0]
+    except sqlite3.Error:
+        logger.warning("Cannot read the local ground truth index", exc_info=True)
+        return 0
 
 
 class VectorStoreService:
@@ -82,7 +115,7 @@ class VectorStoreService:
 
         # Collection names
         self.collection_names = {
-            "ground_truth": "ground_truth_events",
+            "ground_truth": GROUND_TRUTH_COLLECTION,
             "reports": "generated_reports",
             "narratives": "generated_narratives",
             "historical_figures": "historical_figures",

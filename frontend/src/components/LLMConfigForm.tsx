@@ -6,7 +6,9 @@
 
 import { useState, useEffect } from 'react';
 import type { LLMProvider, LLMConfig, LLMConfigRequest, EnabledModels, EnabledModel, ProviderConnections } from '../types';
-import { useCLIProxyEnabled } from '../hooks/useCLIProxyEnabled';
+import { isModelProviderConfigured, useCapabilities } from '../hooks/useCapabilities';
+import CapabilityNotice from './CapabilityNotice';
+import ModelProviderOptions from './ModelProviderOptions';
 import { getConnections, updateConnection } from '../services/api';
 import ConnectionSourceBadge from './ConnectionSourceBadge';
 import ModelCatalogPicker from './ModelCatalogPicker';
@@ -42,7 +44,8 @@ export default function LLMConfigForm({
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const [connectionSaved, setConnectionSaved] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
-  const [clipProxyEnabled] = useCLIProxyEnabled();
+  const { capabilities } = useCapabilities();
+  const hasProvider = isModelProviderConfigured(capabilities, provider);
 
   useEffect(() => {
     let active = true;
@@ -57,6 +60,7 @@ export default function LLMConfigForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaveSuccess(false);
+    if (!hasProvider || !selectedModel) return;
 
     if (await onSave({ provider, model_name: selectedModel || undefined })) {
       setModelName(undefined);
@@ -142,7 +146,7 @@ export default function LLMConfigForm({
           <div className="relative">
             <select
               id="provider"
-              value={provider}
+              value={hasProvider ? provider : ''}
               onChange={(e) => {
                 setProvider(e.target.value as LLMProvider);
                 setModelName(undefined);
@@ -150,13 +154,7 @@ export default function LLMConfigForm({
               className={bottomSelect}
               disabled={isLoading}
             >
-              <option value="google" style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>Google Gemini</option>
-              <option value="openrouter" style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>OpenRouter</option>
-              <option value="anthropic" style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>Anthropic Claude</option>
-              <option value="openai" style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>OpenAI (ChatGPT)</option>
-              {(clipProxyEnabled || Boolean(enabledModels?.cliproxy.length) || provider === 'cliproxy') && (
-                <option value="cliproxy" style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>CLIProxy (Subscription)</option>
-              )}
+              <ModelProviderOptions />
             </select>
             <span className="absolute right-0 top-1/2 -translate-y-1/2 text-dim pointer-events-none">
               <svg width="12" height="7" viewBox="0 0 12 7" fill="none">
@@ -164,7 +162,11 @@ export default function LLMConfigForm({
               </svg>
             </span>
           </div>
-          <p className="mt-1.5 font-caption text-xs text-faint">{providerHint[provider]}</p>
+          {hasProvider ? (
+            <p className="mt-1.5 font-caption text-xs text-faint">{providerHint[provider]}</p>
+          ) : capabilities && (
+            <CapabilityNotice reason="Save or connect a provider to select its models." setup={{ provider }} />
+          )}
         </div>
 
         {/* Model */}
@@ -179,7 +181,7 @@ export default function LLMConfigForm({
               value={selectedModel}
               onChange={(e) => setModelName(e.target.value)}
               className={bottomSelect}
-              disabled={isLoading || currentModels.length === 0}
+              disabled={isLoading || !hasProvider || currentModels.length === 0}
             >
               <option value="" disabled>Choose an enabled model</option>
               {currentModels.map((model) => (
@@ -221,7 +223,7 @@ export default function LLMConfigForm({
         <div className="sticky bottom-0 bg-parchment border-t border-border pt-3 pb-3 -mx-6 px-6 flex gap-3 mt-4">
           <button
             type="submit"
-            disabled={isLoading || !selectedModel}
+            disabled={isLoading || !hasProvider || !selectedModel}
             className="flex-1 bg-gold/10 hover:bg-gold/20 border border-gold text-gold
                        font-mono text-xs tracking-widest uppercase px-6 py-2.5
                        transition-colors disabled:opacity-40 disabled:cursor-not-allowed"

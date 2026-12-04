@@ -70,12 +70,16 @@ Atlas before connecting a provider.
 
 If you start a generation first, the same dialog opens over the form. After connecting, submit
 the form again. Choose **DeepL** in the dialog to connect it separately and see the remaining
-translation quota. To set up NotebookLM after installing and authenticating the `nlm` CLI, use
-**Settings → Advanced Configuration → § V. Integrations**.
+translation quota. Audio Studio shows the NotebookLM tab once the `nlm` CLI is installed.
+Click **Re-check NotebookLM** after installation or sign-in.
 
 ---
 
 ## 4. Creating Your First Timeline
+
+The create form reports problems with the bundled historical reports and blocks generation if
+none can be read. Smart Search requires a tested Google connection and an index. When either
+is missing, the form shows the reason and uses full historical reports.
 
 You have two main options:
 
@@ -297,7 +301,7 @@ Uses Google's NotebookLM to generate a natural-sounding AI podcast discussion ab
 
 Requires: `nlm` CLI installed and authenticated. See [NotebookLM audio](SETUP.md#notebooklm-audio).
 
-Enable: **Settings → Advanced Configuration → § V. Integrations** → toggle **NotebookLM Podcast Generation**.
+Audio Studio checks the CLI when it opens. Click **Re-check NotebookLM** after running `nlm login`.
 
 Steps:
 
@@ -530,13 +534,13 @@ If something doesn't work as expected:
   - Confirm DeepL or LLM translation is enabled.
   - Check error messages or backend logs.
 - NotebookLM Audio not appearing:
-  - Confirm the feature is enabled in **Settings → Advanced Configuration → § V. Integrations**.
-  - Run `nlm login --check` in your terminal to verify authentication.
+  - Check that the `nlm` CLI is on the backend's PATH. Run `nlm login` if sign-in is required.
+  - Click **Re-check NotebookLM** in Audio Studio.
   - Note: generation takes 5–20 minutes; check Past Generations after waiting.
 - CLIProxy generation fails:
   - Confirm `./cli-proxy-api` is running in a terminal (from the `cliproxyapi` folder).
   - If the session has expired, re-authenticate with your provider: `./cli-proxy-api -antigravity-login`, `-claude-login`, or `-codex-login`.
-  - Verify CLIProxy is enabled in **Settings → Advanced Configuration → § V. Integrations**.
+  - Check the CLIProxy connection in the header's **Connect** dialog.
 - Historical Figure Chat not responding correctly:
   - Ensure the timeline has at least one generation with content.
   - Try regenerating the figure's profile.

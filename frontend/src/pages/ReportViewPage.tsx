@@ -1,3 +1,4 @@
+import { canSearchPreviousGenerations, useCapabilities } from '../hooks/useCapabilities';
 import { useConnection } from '../hooks/useConnection';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
@@ -114,6 +115,7 @@ function ReportViewPage() {
   };
 
   const { requireConnection } = useConnection();
+  const { capabilities } = useCapabilities();
 
   const handleExtendTimeline = async (
     additionalYears: number,
@@ -129,7 +131,9 @@ function ReportViewPage() {
 
     try {
       if (useSkeletonWorkflow) {
-        const response = await generateExtensionSkeleton(timelineId, additionalYears, additionalContext);
+        const response = await generateExtensionSkeleton(
+          timelineId, additionalYears, additionalContext, canSearchPreviousGenerations(capabilities),
+        );
         if (response.error) {
           setExtensionError(response.error);
         } else if (response.data) {
@@ -143,6 +147,7 @@ function ReportViewPage() {
           timeline_id: timelineId,
           additional_years: additionalYears,
           additional_context: additionalContext,
+          use_rag: canSearchPreviousGenerations(capabilities),
           narrative_mode: narrativeMode,
           narrative_custom_pov: customPov,
         };

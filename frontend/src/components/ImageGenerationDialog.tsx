@@ -1,3 +1,4 @@
+import { useCapabilities } from '../hooks/useCapabilities';
 import { useConnection } from '../hooks/useConnection';
 import { useState } from 'react';
 import type { Timeline } from '../types';
@@ -31,9 +32,11 @@ const ImageGenerationDialog = ({
   };
 
   const { requireConnection } = useConnection();
+  const { capabilities } = useCapabilities();
+  const imagesAvailable = capabilities?.images.available === true;
 
   const handleGenerate = async () => {
-    if (!(await requireConnection())) return;
+    if (!imagesAvailable || !(await requireConnection())) return;
     setIsGenerating(true);
     setError(null);
     try {
@@ -168,7 +171,7 @@ const ImageGenerationDialog = ({
 
         <button
           onClick={handleGenerate}
-          disabled={isGenerating}
+          disabled={!imagesAvailable || isGenerating}
           className={[
             'w-full px-5 py-2.5 font-mono text-[10px] tracking-widest uppercase border transition-all flex items-center justify-center gap-2',
             isGenerating

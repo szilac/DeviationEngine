@@ -1,3 +1,5 @@
+import { useCapabilities } from '../hooks/useCapabilities';
+import CapabilityNotice from './CapabilityNotice';
 /**
  * Translation Configuration Manager Component
  *
@@ -31,6 +33,8 @@ const LANGUAGES = [
 export const TranslationConfigManager: React.FC<TranslationConfigManagerProps> = ({
   isLoading: externalLoading = false,
 }) => {
+  const { capabilities } = useCapabilities();
+  const deepl = capabilities?.translation.deepl;
   const [config, setConfig] = useState<TranslationConfig | null>(null);
   const [connection, setConnection] = useState<ProviderConnection | null>(null);
   const [usage, setUsage] = useState<TranslationUsage | null>(null);
@@ -161,6 +165,9 @@ export const TranslationConfigManager: React.FC<TranslationConfigManagerProps> =
 
         {/* API Key */}
         <div>
+          {deepl?.reason && deepl.state !== 'connected' && (
+            <CapabilityNotice reason={deepl.reason} setup={{ provider: 'deepl' }} />
+          )}
           <label htmlFor="deepl-api-key" className={fieldLabel}>
             API Key
           </label>

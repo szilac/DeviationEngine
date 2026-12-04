@@ -1,28 +1,45 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
-  CONNECTIONS_CHANGED, CONNECTION_REQUIRED, getConnectionStatus,
+  CAPABILITIES_CHANGED, CONNECTION_REQUIRED, getCapabilities, recheckNotebookLM,
 } from '../services/api';
-import type { ConnectionProvider as Provider, ConnectionStatus } from '../types';
+import type { Capabilities, ConnectionProvider as Provider } from '../types';
 import { ConnectionContext } from '../hooks/useConnection';
 import ConnectDialog from './ConnectDialog';
 
 export default function ConnectionProvider({ children }: { children: ReactNode }) {
-  const [status, setStatus] = useState<ConnectionStatus | null>(null);
+  const [capabilities, setCapabilities] = useState<Capabilities | null>(null);
+  const status = capabilities?.generation ?? null;
   const [requestedProvider, setRequestedProvider] = useState<Provider | null>(null);
   const [statusError, setStatusError] = useState<string | null>(null);
   const statusRequest = useRef(0);
   const checking = useRef(false);
+  const notebookLMRequest = useRef<Promise<string | null> | null>(null);
 
-  const refreshStatus = useCallback(async () => {
+  const refreshCapabilities = useCallback(async () => {
     const request = ++statusRequest.current;
-    const response = await getConnectionStatus();
+    const response = await getCapabilities();
     if (request === statusRequest.current) {
-      setStatus(response.data ?? null);
+      setCapabilities(response.data ?? null);
       setStatusError(response.error?.message ?? null);
     }
-    return response.data;
+    return response;
   }, []);
+
+  const refreshStatus = useCallback(async () =>
+    (await refreshCapabilities()).data?.generation, [refreshCapabilities]);
+
+
+  const refreshNotebookLM = useCallback(() => {
+    if (!notebookLMRequest.current) {
+      notebookLMRequest.current = recheckNotebookLM().then(async (response) => {
+        if (response.error) return response.error.message;
+        const refreshed = await refreshCapabilities();
+        return refreshed.error?.message ?? null;
+      }).finally(() => { notebookLMRequest.current = null; });
+    }
+    return notebookLMRequest.current;
+  }, [refreshCapabilities]);
 
   const openConnect = (provider?: Provider) => {
     setRequestedProvider(provider ?? status?.global.provider ?? 'google');
@@ -44,9 +61,9 @@ export default function ConnectionProvider({ children }: { children: ReactNode }
 
   useEffect(() => {
     const updateStatus = () => { void refreshStatus(); };
-    window.addEventListener(CONNECTIONS_CHANGED, updateStatus);
+    window.addEventListener(CAPABILITIES_CHANGED, updateStatus);
     updateStatus();
-    return () => window.removeEventListener(CONNECTIONS_CHANGED, updateStatus);
+    return () => window.removeEventListener(CAPABILITIES_CHANGED, updateStatus);
   }, [refreshStatus]);
 
   useEffect(() => {
@@ -60,7 +77,10 @@ export default function ConnectionProvider({ children }: { children: ReactNode }
   }, [refreshStatus, status?.global.provider]);
 
   return (
-    <ConnectionContext.Provider value={{ status, openConnect, requireConnection }}>
+    <ConnectionContext.Provider value={{
+      capabilities, capabilitiesError: statusError, recheckNotebookLM: refreshNotebookLM,
+      status, openConnect, requireConnection,
+    }}>
       {children}
       {requestedProvider && (
         <ConnectDialog

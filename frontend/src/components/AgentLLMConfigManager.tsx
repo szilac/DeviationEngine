@@ -13,7 +13,9 @@ import type {
   LLMProvider,
 } from '../types';
 import { AgentConfigUtils, AgentType as AgentTypeEnum } from '../types';
-import { useCLIProxyEnabled } from '../hooks/useCLIProxyEnabled';
+import { isModelProviderConfigured, useCapabilities } from '../hooks/useCapabilities';
+import CapabilityNotice from './CapabilityNotice';
+import ModelProviderOptions from './ModelProviderOptions';
 
 interface AgentLLMConfigManagerProps {
   allConfigs: AllLLMConfigs | null;
@@ -63,7 +65,8 @@ export default function AgentLLMConfigManager({
     enabled: true,
   });
   const [saveSuccess, setSaveSuccess] = useState<AgentType | null>(null);
-  const [clipProxyEnabled] = useCLIProxyEnabled();
+  const { capabilities } = useCapabilities();
+  const hasProvider = isModelProviderConfigured(capabilities, formState.provider);
 
   const agents: AgentType[] = [
     AgentTypeEnum.HISTORIAN,
@@ -103,6 +106,7 @@ export default function AgentLLMConfigManager({
   }, [editingAgent, allConfigs]);
 
   const handleSave = async (agentType: AgentType) => {
+    if (!hasProvider) return;
     setSaveSuccess(null);
 
     const config: AgentLLMConfigRequest = {
@@ -266,7 +270,7 @@ export default function AgentLLMConfigManager({
                       <label className={fieldLabel}>LLM Provider</label>
                       <div className="relative">
                         <select
-                          value={formState.provider}
+                          value={hasProvider ? formState.provider : ''}
                           onChange={(e) => {
                             const provider = e.target.value as LLMProvider;
                             setFormState((prev) => ({ ...prev, provider, modelName: '' }));
@@ -274,13 +278,7 @@ export default function AgentLLMConfigManager({
                           className={bottomSelect}
                           disabled={isLoading}
                         >
-                          <option value="google" style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>Google Gemini</option>
-                          <option value="openrouter" style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>OpenRouter</option>
-                          <option value="anthropic" style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>Anthropic Claude</option>
-                          <option value="openai" style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>OpenAI (ChatGPT)</option>
-                          {(clipProxyEnabled || Boolean(enabledModels?.cliproxy.length) || formState.provider === 'cliproxy') && (
-                            <option value="cliproxy" style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>CLIProxy (Subscription)</option>
-                          )}
+                          <ModelProviderOptions />
                         </select>
                         <span className="absolute right-0 top-1/2 -translate-y-1/2 text-dim pointer-events-none">
                           <svg width="12" height="7" viewBox="0 0 12 7" fill="none">
@@ -288,6 +286,9 @@ export default function AgentLLMConfigManager({
                           </svg>
                         </span>
                       </div>
+                      {!hasProvider && capabilities && (
+                        <CapabilityNotice reason="Save or connect a provider to select its models." setup={{ provider: formState.provider }} />
+                      )}
                     </div>
 
                     {/* Model */}
@@ -298,7 +299,7 @@ export default function AgentLLMConfigManager({
                           value={formState.modelName}
                           onChange={(e) => setFormState((prev) => ({ ...prev, modelName: e.target.value }))}
                           className={bottomSelect}
-                          disabled={isLoading || currentModels.length === 0}
+                          disabled={isLoading || !hasProvider || currentModels.length === 0}
                         >
                           <option value="" disabled>Choose an enabled model</option>
                           {currentModels.map((model) => (
@@ -357,7 +358,7 @@ export default function AgentLLMConfigManager({
                     <div className="flex gap-2">
                       <button
                         type="submit"
-                        disabled={isLoading || !formState.modelName}
+                        disabled={isLoading || !hasProvider || !formState.modelName}
                         className="flex-1 bg-gold/10 hover:bg-gold/20 border border-gold text-gold
                                    font-mono text-xs tracking-widest uppercase px-4 py-2.5
                                    transition-colors disabled:opacity-40 disabled:cursor-not-allowed"

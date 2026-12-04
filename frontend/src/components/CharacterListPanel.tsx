@@ -1,3 +1,5 @@
+import { useCapabilities } from '../hooks/useCapabilities';
+import CapabilityNotice from './CapabilityNotice';
 import { useConnection } from '../hooks/useConnection';
 import React, { useState, useEffect, useCallback } from 'react';
 import type { Character, Timeline, ChatSession, CreateCustomCharacterRequest, CharacterProfileSummary } from '../types';
@@ -101,6 +103,7 @@ const CharacterListPanel: React.FC<CharacterListPanelProps> = ({ timeline }) => 
   };
 
   const { requireConnection } = useConnection();
+  const { capabilities } = useCapabilities();
 
   const handleConfirmGenerateProfile = async () => {
     if (!showProfileYearPicker || !profileYearInput) return;
@@ -281,6 +284,10 @@ const CharacterListPanel: React.FC<CharacterListPanelProps> = ({ timeline }) => 
           </button>
         </div>
       </div>
+
+      {capabilities?.spacy.reason && (
+        <CapabilityNotice reason={capabilities.spacy.reason} setup={{ to: '/settings/advanced#debug' }} />
+      )}
 
       {/* Filter tabs */}
       {characters.length > 0 && (

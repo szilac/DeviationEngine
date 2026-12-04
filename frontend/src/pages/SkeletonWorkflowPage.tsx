@@ -1,3 +1,4 @@
+import { useCapabilities } from '../hooks/useCapabilities';
 import { useConnection } from '../hooks/useConnection';
 /**
  * Skeleton Workflow Page
@@ -97,6 +98,7 @@ const SkeletonWorkflowPage = () => {
   };
 
   const { requireConnection } = useConnection();
+  const { capabilities } = useCapabilities();
 
   const handleGenerateReport = async () => {
     if (!skeleton) return;
@@ -118,6 +120,7 @@ const SkeletonWorkflowPage = () => {
           narrativeMode,
           narrativeMode === NarrativeModeEnum.ADVANCED_CUSTOM_POV ? customPov : undefined,
           token,
+          capabilities?.context.effective === 'rag',
         );
         if (response.error) { setError(response.error.message); setIsGenerating(false); return; }
         sessionStorage.removeItem('extensionParentTimelineId');
@@ -129,6 +132,7 @@ const SkeletonWorkflowPage = () => {
           skeleton_id: skeleton.id,
           narrative_mode: narrativeMode,
           narrative_custom_pov: narrativeMode === NarrativeModeEnum.ADVANCED_CUSTOM_POV ? customPov : undefined,
+          use_rag: capabilities?.context.effective === 'rag',
           progress_token: token,
         };
         const response = await api.generateFromSkeleton(request);

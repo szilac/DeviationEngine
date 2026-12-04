@@ -10,11 +10,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse, FileResponse
 from pathlib import Path
+import asyncio
 import logging
 import os
 
 from app.database import init_db, AsyncSessionLocal
-from app.services.history_service import get_history_service
+from app.services import capabilities
 from app.services.llm_service import get_current_llm_config
 
 from app.exceptions import (
@@ -23,6 +24,7 @@ from app.exceptions import (
 )
 from app.middleware import RequestLoggingMiddleware
 # NEW: Import routers for refactoring
+from app.api import capabilities as capabilities_router
 from app.api import health as health_router
 from app.api import historical as historical_router
 from app.api import translation as translation_router
@@ -70,6 +72,7 @@ app.mount("/audio", StaticFiles(directory=str(audio_dir)), name="audio")
 
 # NEW: Include routers for refactoring (keep old endpoints for now)
 app.include_router(health_router.router)
+app.include_router(capabilities_router.router)
 app.include_router(historical_router.router)
 app.include_router(translation_router.router)
 app.include_router(settings_router.router)
@@ -220,9 +223,9 @@ async def startup_event():
         await init_db()
         logger.debug("Database initialized")
 
-        # Initialize history service
-        history_service = get_history_service()
-        available_reports = history_service.get_available_reports()
+        corpus = capabilities.scan_corpus()
+        capabilities.spacy_status()
+        app.state.notebooklm_check = asyncio.create_task(capabilities.recheck_notebooklm())
 
         try:
             async with AsyncSessionLocal() as db:
@@ -233,7 +236,7 @@ async def startup_event():
         logger.info(
             f"Ready: model {model}, context mode {os.getenv('CONTEXT_RETRIEVAL_MODE', 'rag')}, "
             f"vector store {'on' if os.getenv('VECTOR_STORE_ENABLED', 'true').lower() == 'true' else 'off'}, "
-            f"{len(available_reports)} historical reports"
+            f"{corpus.reports} historical reports"
         )
     except Exception as e:
         logger.error(f"Error during startup: {e}", exc_info=True)
@@ -247,4 +250,8 @@ async def shutdown_event():
 
     Cleans up resources on shutdown.
     """
+    check = getattr(app.state, "notebooklm_check", None)
+    if check and not check.done():
+        check.cancel()
+        await asyncio.gather(check, return_exceptions=True)
     logger.info("Deviation Engine API shutting down...")

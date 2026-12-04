@@ -1,3 +1,4 @@
+import { useCapabilities } from '../hooks/useCapabilities';
 import { useConnection } from '../hooks/useConnection';
 import { useState, useEffect } from 'react';
 import type { ImagePromptSkeleton, ImagePrompt, ImagePromptUpdate, Timeline } from '../types';
@@ -114,10 +115,11 @@ const ImagePromptEditor = ({ skeletonId, timeline, onComplete, onCancel }: Image
   };
 
   const { requireConnection } = useConnection();
+  const { capabilities } = useCapabilities();
+  const imagesAvailable = capabilities?.images.available === true;
 
   const handleGenerateImages = async () => {
-    if (!skeleton) return;
-    if (!(await requireConnection())) return;
+    if (!skeleton || !imagesAvailable || !(await requireConnection())) return;
     setIsGenerating(true);
     setError(null);
     try {
@@ -387,7 +389,7 @@ const ImagePromptEditor = ({ skeletonId, timeline, onComplete, onCancel }: Image
           {canGenerate && (
             <button
               onClick={handleGenerateImages}
-              disabled={isGenerating}
+              disabled={!imagesAvailable || isGenerating}
               className="font-mono text-[10px] tracking-widest uppercase border border-gold text-gold hover:bg-gold/10 px-6 py-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               {isGenerating && <span className="w-3 h-3 border border-gold border-t-transparent animate-spin" />}

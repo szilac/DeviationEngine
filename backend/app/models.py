@@ -16,6 +16,10 @@ from uuid import UUID, uuid4
 from typing import List, Optional, Dict, Any, Literal, Annotated
 
 
+MIN_DEVIATION_DATE = date(1, 1, 1)
+MAX_DEVIATION_DATE = date(2025, 12, 31)
+
+
 # ============================================================================
 # Language Constants
 # ============================================================================
@@ -458,12 +462,9 @@ class TimelineCreationRequest(BaseModel):
     @classmethod
     def validate_deviation_date(cls, v: date) -> date:
         """Validate that deviation date is within acceptable historical range."""
-        min_date = date(1, 1, 1)
-        max_date = date(2025, 12, 31)
-
-        if v < min_date or v > max_date:
+        if not MIN_DEVIATION_DATE <= v <= MAX_DEVIATION_DATE:
             raise ValueError(
-                f"Deviation date must be between {min_date} and {max_date}. "
+                f"Deviation date must be between {MIN_DEVIATION_DATE} and {MAX_DEVIATION_DATE}. "
                 f"This ensures sufficient historical context and avoids recent events."
             )
         return v
@@ -1412,6 +1413,78 @@ class NLMAvailabilityResponse(BaseModel):
     available: bool
     authenticated: bool
     error: Optional[str] = None
+
+
+class Availability(BaseModel):
+    available: bool
+    reason: str | None = None
+
+
+class GenerationCapability(ConnectionStatusResponse):
+    retired_models: dict[LLMProvider, list[EnabledModelResponse]]
+
+
+class RagCapability(BaseModel):
+    state: str = Field(description="Extensible state. Current values: missing, present, disabled.")
+    chunks: int
+
+
+class ContextCapability(BaseModel):
+    configured: str
+    effective: Literal["rag", "legacy"]
+    reason: str | None = None
+
+
+class CorpusCapability(BaseModel):
+    ok: bool
+    reports: int
+    first_year: int | None = None
+    last_year: int | None = None
+    reason: str | None = None
+
+
+class DateRangeCapability(BaseModel):
+    min: date
+    max: date
+
+
+class DeepLCapability(Availability, ProviderConnectionStatus):
+    enabled: bool
+
+
+class TranslationCapability(BaseModel):
+    deepl: DeepLCapability
+    ai: Availability
+
+
+class ImagesCapability(BaseModel):
+    available: Literal[True] = True
+    key: ConnectionSource
+
+
+class NotebookLMCapability(BaseModel):
+    installed: bool = False
+    authenticated: bool = False
+    checked_at: datetime | None = None
+
+
+class SpacyCapability(BaseModel):
+    installed: bool
+    reason: str | None = None
+
+
+class CapabilitiesResponse(BaseModel):
+    generation: GenerationCapability
+    embeddings: Availability
+    tts: Availability
+    rag: RagCapability
+    context: ContextCapability
+    corpus: CorpusCapability
+    date_range: DateRangeCapability
+    translation: TranslationCapability
+    images: ImagesCapability
+    notebooklm: NotebookLMCapability
+    spacy: SpacyCapability
 
 
 # ============================================================================
