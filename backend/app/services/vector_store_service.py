@@ -6,15 +6,14 @@ This service manages ChromaDB collections for:
 - Generated reports (structured 8-section reports)
 - Generated narratives (storyteller prose)
 
-Uses sentence-transformers for local embedding generation (fully offline).
+Embeddings come from the Gemini API (EMBEDDING_MODEL, default gemini-embedding-001), so
+indexing and querying need a connected Google provider. The ground truth index keeps its
+own bookkeeping in a manifest beside the store; see app/services/rag_index.py.
 """
 
 import asyncio
 import os
 import logging
-import hashlib
-import sqlite3
-from contextlib import closing
 from pathlib import Path
 from typing import List, Dict, Optional, Tuple, Any
 from datetime import datetime, timezone
@@ -40,6 +39,9 @@ _vector_store_service: Optional["VectorStoreService"] = None
 
 GROUND_TRUTH_COLLECTION = "ground_truth_events"
 
+# Pause after each embedded ground truth chunk, to stay under the Gemini per-minute limit.
+INDEXING_DELAY_SECONDS = 3.0
+
 
 def vector_store_is_enabled() -> bool:
     """Honor the flag and the running store's restart requirement."""
@@ -47,26 +49,15 @@ def vector_store_is_enabled() -> bool:
     return configured and (_vector_store_service is None or _vector_store_service.enabled)
 
 
-def ground_truth_chunk_count() -> int:
-    """Read Chroma's local metadata without initializing or migrating a store."""
-    database = vector_store_dir() / "chroma.sqlite3"
-    if not database.is_file():
-        return 0
-    try:
-        with closing(sqlite3.connect(f"{database.as_uri()}?mode=ro", uri=True, timeout=1)) as db:
-            return db.execute(
-                """SELECT count(*)
-                   FROM embeddings
-                   JOIN segments ON segments.id = embeddings.segment_id
-                   JOIN collections ON collections.id = segments.collection
-                   JOIN databases ON databases.id = collections.database_id
-                   WHERE collections.name = ? AND segments.scope = 'METADATA'
-                     AND databases.name = 'default_database' AND databases.tenant_id = 'default_tenant'""",
-                (GROUND_TRUTH_COLLECTION,),
-            ).fetchone()[0]
-    except sqlite3.Error:
-        logger.warning("Cannot read the local ground truth index", exc_info=True)
-        return 0
+def embedding_settings() -> Dict[str, Any]:
+    """The embedding and chunking settings that decide whether an existing index still fits."""
+    return {
+        "embedding_model": os.getenv("EMBEDDING_MODEL", "gemini-embedding-001"),
+        "embedding_dimensions": int(os.getenv("EMBEDDING_DIMENSIONS", "768")),
+        "embedding_task_type": os.getenv("EMBEDDING_TASK_TYPE", "RETRIEVAL_DOCUMENT"),
+        "chunk_size": int(os.getenv("RAG_CHUNK_SIZE", "800")),
+        "chunk_overlap": int(os.getenv("RAG_CHUNK_OVERLAP", "50")),
+    }
 
 
 class VectorStoreService:
@@ -85,7 +76,7 @@ class VectorStoreService:
 
         Args:
             persist_directory: Path to ChromaDB persistence directory (default: from env)
-            embedding_model: Sentence-transformers model name (default: from env)
+            embedding_model: Gemini embedding model name (default: from env)
         """
         # Configuration from environment
         self.debug = os.getenv("RAG_DEBUG_MODE", "false").lower() == "true"
@@ -93,19 +84,17 @@ class VectorStoreService:
 
         # Paths and models
         self.persist_directory = persist_directory or str(vector_store_dir())
-        self.embedding_model_name = embedding_model or os.getenv(
-            "EMBEDDING_MODEL",
-            "gemini-embedding-001"
-        )
-        self.embedding_dimensions = int(os.getenv("EMBEDDING_DIMENSIONS", "768"))
-        self.embedding_task_type = os.getenv("EMBEDDING_TASK_TYPE", "RETRIEVAL_DOCUMENT")
+        settings = embedding_settings()
+        self.embedding_model_name = embedding_model or settings["embedding_model"]
+        self.embedding_dimensions = settings["embedding_dimensions"]
+        self.embedding_task_type = settings["embedding_task_type"]
         self.embedding_query_task_type = os.getenv("EMBEDDING_QUERY_TASK_TYPE", "RETRIEVAL_QUERY")
 
         # Retrieval parameters
         self.ground_truth_top_k = int(os.getenv("RAG_GROUND_TRUTH_TOP_K", "10"))
         self.previous_gen_top_k = int(os.getenv("RAG_PREVIOUS_GEN_TOP_K", "8"))
-        self.chunk_size = int(os.getenv("RAG_CHUNK_SIZE", "800"))
-        self.chunk_overlap = int(os.getenv("RAG_CHUNK_OVERLAP", "50"))
+        self.chunk_size = settings["chunk_size"]
+        self.chunk_overlap = settings["chunk_overlap"]
         self.query_count = int(os.getenv("RAG_QUERY_COUNT", "4"))
 
         # Initialize components
@@ -276,10 +265,6 @@ class VectorStoreService:
         # Should never reach here, but just in case
         raise last_error if last_error else Exception("Embedding generation failed")
 
-    def _compute_hash(self, content: str) -> str:
-        """Compute MD5 hash of content for change detection."""
-        return hashlib.md5(content.encode()).hexdigest()
-
     def _sanitize_metadata(self, metadata: Dict[str, Any]) -> Dict[str, Any]:
         """
         Sanitize metadata to ensure ChromaDB compatibility.
@@ -300,48 +285,53 @@ class VectorStoreService:
                 sanitized[key] = str(value)
         return sanitized
 
-    async def index_ground_truth_chunk(
-        self,
-        chunk_id: str,
-        text: str,
-        metadata: Dict[str, Any],
-        db: AsyncSession
-    ) -> bool:
+    def ground_truth_source_files(self) -> set[str]:
+        """Source files that have chunks in the ground truth collection."""
+        metadatas = self.collections["ground_truth"].get(include=["metadatas"])["metadatas"]
+        return {metadata["source_file"] for metadata in metadatas if metadata and "source_file" in metadata}
+
+    def delete_ground_truth_chunks(self, source_file: str) -> None:
+        """Delete every chunk of one source file, whatever its chunk IDs are."""
+        self.collections["ground_truth"].delete(where={"source_file": source_file})
+
+    def clear_ground_truth(self) -> None:
+        """Drop and recreate the ground truth collection (a new one accepts any embedding dimensions)."""
+        self.client.delete_collection(GROUND_TRUTH_COLLECTION)
+        self.collections["ground_truth"] = self.client.get_or_create_collection(
+            name=GROUND_TRUTH_COLLECTION,
+            metadata={"description": "Collection for ground_truth"}
+        )
+
+    async def index_ground_truth_file(self, name: str, content: str) -> int:
         """
-        Index a single ground truth chunk.
+        Replace one source file's chunks: delete what it already has, then chunk, embed and add.
 
         Args:
-            chunk_id: Unique identifier for the chunk
-            text: Chunk text content
-            metadata: Metadata dict with year_start, year_end, source_file, etc.
-            db: Database session for tracking
+            name: File stem, "YYYY-YYYY"
+            content: The file's text
 
         Returns:
-            True if indexed successfully
+            Number of chunks indexed. Any embedding or storage error is raised, leaving the
+            file's partial chunks for the next attempt to delete.
         """
-        try:
-            # Generate embedding
-            embedding = self._embed_texts([text])[0]
+        import re
 
-            # Sanitize metadata for ChromaDB
-            sanitized_metadata = self._sanitize_metadata(metadata)
+        years = re.match(r"(\d{4})-(\d{4})", name)
+        chunks = self._chunk_markdown(content, name, int(years.group(1)), int(years.group(2)), self.chunk_size)
+        self.delete_ground_truth_chunks(name)
 
-            # Add to ChromaDB
+        for chunk in chunks:
+            # The Gemini call blocks (and may sleep on rate limits), so keep it off the event loop
+            embedding = (await asyncio.to_thread(self._embed_texts, [chunk["text"]]))[0]
             self.collections["ground_truth"].add(
-                ids=[chunk_id],
+                ids=[chunk["metadata"]["chunk_id"]],
                 embeddings=[embedding],
-                documents=[text],
-                metadatas=[sanitized_metadata]
+                documents=[chunk["text"]],
+                metadatas=[self._sanitize_metadata(chunk["metadata"])]
             )
+            await asyncio.sleep(INDEXING_DELAY_SECONDS)
 
-            if self.debug:
-                logger.debug(f"Indexed ground truth chunk: {chunk_id}")
-
-            return True
-
-        except Exception as e:
-            logger.error(f"Failed to index ground truth chunk {chunk_id}: {e}")
-            return False
+        return len(chunks)
 
     async def index_report_section(
         self,
@@ -911,7 +901,7 @@ class VectorStoreService:
                 "by_type": {}
             }
 
-            for content_type in ["ground_truth", "report", "narrative"]:
+            for content_type in ["report", "narrative"]:
                 count = sum(1 for r in index_records if r[0] == content_type)
                 stats["index_records"]["by_type"][content_type] = count
 
@@ -1131,181 +1121,6 @@ class VectorStoreService:
             logger.debug(f"Chunked {source_file} into {len(chunks)} chunks")
 
         return chunks
-
-    async def index_ground_truth_reports(
-        self,
-        ground_truth_dir: str,
-        db: AsyncSession,
-        force_reindex: bool = False
-    ) -> Dict[str, Any]:
-        """
-        Index all ground truth markdown files from directory.
-
-        Args:
-            ground_truth_dir: Path to ground truth directory
-            db: Database session
-            force_reindex: If True, re-index even if already indexed
-
-        Returns:
-            Dictionary with indexing stats
-        """
-        import re
-        from pathlib import Path
-
-        if not self.enabled:
-            return {"error": "Vector store is disabled"}
-
-        logger.info(f"Starting ground truth indexing from {ground_truth_dir}")
-
-        stats = {
-            "files_processed": 0,
-            "files_skipped": 0,
-            "chunks_indexed": 0,
-            "errors": []
-        }
-
-        ground_truth_path = Path(ground_truth_dir)
-        if not ground_truth_path.exists():
-            return {"error": f"Directory not found: {ground_truth_dir}"}
-
-        # Get all markdown files
-        md_files = sorted(ground_truth_path.glob("*.md"))
-
-        for md_file in md_files:
-            try:
-                # Extract year range from filename (e.g., "1900-1910.md")
-                filename = md_file.stem
-                year_match = re.match(r'(\d{4})-(\d{4})', filename)
-
-                if not year_match:
-                    logger.warning(f"Skipping {md_file.name}: filename doesn't match YYYY-YYYY pattern")
-                    stats["files_skipped"] += 1
-                    continue
-
-                year_start = int(year_match.group(1))
-                year_end = int(year_match.group(2))
-
-                # Read and chunk the file first (needed for partial index detection)
-                content = md_file.read_text(encoding="utf-8")
-                current_hash = self._compute_hash(content)
-
-                chunks = self._chunk_markdown(
-                    content,
-                    filename,
-                    year_start,
-                    year_end,
-                    self.chunk_size
-                )
-
-                if not chunks:
-                    logger.warning(f"No chunks extracted from {filename}")
-                    stats["files_skipped"] += 1
-                    continue
-
-                # Check if already indexed (unless force_reindex)
-                should_reindex = force_reindex
-                existing_index = None
-
-                if not force_reindex:
-                    result = await db.execute(
-                        select(VectorStoreIndexDB).where(
-                            VectorStoreIndexDB.content_type == "ground_truth",
-                            VectorStoreIndexDB.content_id == filename
-                        )
-                    )
-                    existing_index = result.scalar_one_or_none()
-
-                    if existing_index:
-                        # Check if content changed via hash
-                        if current_hash != existing_index.source_hash:
-                            logger.info(f"Re-indexing {filename}: content changed (hash mismatch)")
-                            should_reindex = True
-                        # Check for partial indexing (rate limit mid-process)
-                        elif existing_index.chunk_count < len(chunks):
-                            logger.warning(
-                                f"Re-indexing {filename}: partial index detected "
-                                f"({existing_index.chunk_count}/{len(chunks)} chunks)"
-                            )
-                            should_reindex = True
-                        else:
-                            # Fully indexed, skip
-                            logger.info(f"Skipping {filename}: already indexed ({existing_index.chunk_count} chunks)")
-                            stats["files_skipped"] += 1
-                            continue
-
-                # Delete old chunks if re-indexing
-                if should_reindex and existing_index:
-                    # Try to delete all possible chunk IDs (including sub-chunks)
-                    chunk_ids_to_delete = []
-                    for i in range(existing_index.chunk_count + 10):  # Extra buffer for sub-chunks
-                        chunk_ids_to_delete.append(f"gt_{filename}_{i}")
-                        for sub_i in range(10):  # Sub-chunks
-                            chunk_ids_to_delete.append(f"gt_{filename}_{i}_{sub_i}")
-
-                    try:
-                        self.collections["ground_truth"].delete(ids=chunk_ids_to_delete)
-                        logger.debug(f"Deleted old chunks for {filename}")
-                    except Exception as e:
-                        logger.warning(f"Failed to delete old chunks: {e}")
-
-                # Index each chunk with a delay to avoid hitting the Gemini embedding rate limit
-                indexed_count = 0
-                for chunk in chunks:
-                    success = await self.index_ground_truth_chunk(
-                        chunk_id=chunk["metadata"]["chunk_id"],
-                        text=chunk["text"],
-                        metadata=chunk["metadata"],
-                        db=db
-                    )
-                    if success:
-                        indexed_count += 1
-                    await asyncio.sleep(3.0)
-
-                # Update index tracking in database
-                result = await db.execute(
-                    select(VectorStoreIndexDB).where(
-                        VectorStoreIndexDB.content_type == "ground_truth",
-                        VectorStoreIndexDB.content_id == filename
-                    )
-                )
-                existing_index = result.scalar_one_or_none()
-
-                if existing_index:
-                    existing_index.chunk_count = indexed_count
-                    existing_index.source_hash = current_hash
-                    existing_index.indexed_at = datetime.now(timezone.utc)
-                else:
-                    new_index = VectorStoreIndexDB(
-                        content_type="ground_truth",
-                        content_id=filename,
-                        timeline_id=None,
-                        chunk_count=indexed_count,
-                        embedding_model=self.embedding_model_name,
-                        source_hash=current_hash
-                    )
-                    db.add(new_index)
-
-                await db.commit()
-
-                logger.info(f"Indexed {filename}: {indexed_count}/{len(chunks)} chunks")
-                stats["files_processed"] += 1
-                stats["chunks_indexed"] += indexed_count
-
-            except Exception as e:
-                error_msg = f"Error processing {md_file.name}: {str(e)}"
-                logger.error(error_msg)
-                stats["errors"].append(error_msg)
-                continue
-
-        logger.info(
-            f"Ground truth indexing complete: "
-            f"{stats['files_processed']} files, "
-            f"{stats['chunks_indexed']} chunks, "
-            f"{stats['files_skipped']} skipped, "
-            f"{len(stats['errors'])} errors"
-        )
-
-        return stats
 
     async def is_generation_indexed(
         self,

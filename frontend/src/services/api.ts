@@ -20,6 +20,7 @@ import type {
   LLMConfigRequest,
   ConnectionProvider,
   Capabilities,
+  IndexRebuildStart,
   NotebookLMCapability,
   ConnectionTest,
   ConnectionUpdate,
@@ -400,6 +401,32 @@ export async function updateLLMConfig(
 export async function getCapabilities(): Promise<ApiResponse<Capabilities>> {
   try {
     const response = await apiClient.get<Capabilities>('/api/capabilities', { timeout: 10000 });
+    return { data: response.data, status: response.status };
+  } catch (error) {
+    return {
+      error: handleApiError(error),
+      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
+    };
+  }
+}
+
+export async function startIndexRebuild(): Promise<ApiResponse<IndexRebuildStart>> {
+  try {
+    const response = await apiClient.post<IndexRebuildStart>('/api/vector-store/ground-truth/reindex');
+    window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
+    return { data: response.data, status: response.status };
+  } catch (error) {
+    return {
+      error: handleApiError(error),
+      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
+    };
+  }
+}
+
+export async function setIndexAutoUpdate(enabled: boolean): Promise<ApiResponse<{ enabled: boolean }>> {
+  try {
+    const response = await apiClient.put<{ enabled: boolean }>('/api/vector-store/ground-truth/auto-update', { enabled });
+    window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
     return { data: response.data, status: response.status };
   } catch (error) {
     return {

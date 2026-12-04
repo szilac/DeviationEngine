@@ -149,23 +149,13 @@ class PurgeService:
                 stats["audio_files_deleted"] = audio_file_count
                 logger.info(f"Deleted {audio_file_count} audio file records")
 
-            # 6. Delete vector store index records (except ground truth if preserving)
-            if preserve_ground_truth:
-                # Delete only non-ground-truth indices
-                await db.execute(
-                    delete(VectorStoreIndexDB).where(
-                        VectorStoreIndexDB.content_type != "ground_truth"
-                    )
-                )
-                logger.info("Deleted vector store indices (preserved ground truth)")
-            else:
-                # Delete all vector store indices
-                result = await db.execute(select(VectorStoreIndexDB))
-                indices = result.scalars().all()
-                index_count = len(indices)
-                await db.execute(delete(VectorStoreIndexDB))
-                stats["vector_indices_deleted"] = index_count
-                logger.info(f"Deleted {index_count} vector store index records")
+            # 6. Delete vector store index records (reports and narratives; the ground truth
+            # index is tracked by its manifest, not here)
+            result = await db.execute(select(VectorStoreIndexDB))
+            index_count = len(result.scalars().all())
+            await db.execute(delete(VectorStoreIndexDB))
+            stats["vector_indices_deleted"] = index_count
+            logger.info(f"Deleted {index_count} vector store index records")
 
             # Commit database changes
             await db.commit()
@@ -293,6 +283,9 @@ class PurgeService:
                             vector_service.client.delete_collection("ground_truth_events")
                             vector_service.client.get_or_create_collection("ground_truth_events")
                             logger.info("Reset ground truth collection")
+                        # The manifest must not claim chunks the collection no longer has
+                        from app.services import rag_index
+                        rag_index.manifest_path().unlink(missing_ok=True)
                     except Exception as e:
                         logger.error(f"Failed to clear ground_truth collection: {e}")
                         stats["errors"].append(f"Ground truth collection error: {str(e)}")

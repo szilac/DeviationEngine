@@ -1295,16 +1295,16 @@ class AudioFileDB(Base):
 
 class VectorStoreIndexDB(Base):
     """
-    Track indexed content in vector store for cache management.
+    Track generated content (reports, narratives) indexed in the vector store.
 
-    This table maintains a record of what content has been indexed into the
-    ChromaDB vector store, enabling incremental indexing and cache invalidation.
+    The ground truth index keeps its own bookkeeping in ground_truth_manifest.json
+    beside the store (see app/services/rag_index.py); it has no rows here.
 
     Attributes:
         id: UUID primary key
-        content_type: Type of content ('ground_truth' | 'report' | 'narrative')
-        content_id: ID of the content (generation_id for reports/narratives, filename for ground_truth)
-        timeline_id: FK to timeline (null for ground_truth)
+        content_type: Type of content ('report' | 'narrative')
+        content_id: ID of the content (the generation_id)
+        timeline_id: The timeline the content belongs to
         indexed_at: UTC timestamp when content was indexed
         chunk_count: Number of chunks created from this content
         embedding_model: Name of the embedding model used
@@ -1326,19 +1326,35 @@ class VectorStoreIndexDB(Base):
         DateTime, nullable=False, default=lambda: datetime.now(timezone.utc), index=True
     )
     chunk_count = Column(Integer, nullable=False)
-    embedding_model = Column(String(100), nullable=False, default="all-MiniLM-L6-v2")
+    embedding_model = Column(String(100), nullable=False, default="gemini-embedding-001")
     source_hash = Column(String(32), nullable=False)
 
     # Table constraints
     __table_args__ = (
         CheckConstraint(
-            "content_type IN ('ground_truth', 'report', 'narrative')",
+            "content_type IN ('report', 'narrative')",
             name="valid_content_type",
         ),
     )
 
     def __repr__(self) -> str:
         return f"<VectorStoreIndex {self.content_type}:{self.content_id} [{self.chunk_count} chunks]>"
+
+
+class AppSettingDB(Base):
+    """
+    Small persisted application settings as key/value text.
+
+    Keys in use: rag_auto_update ("true" / "false").
+    """
+
+    __tablename__ = "app_settings"
+
+    key = Column(String(100), primary_key=True)
+    value = Column(Text, nullable=False)
+
+    def __repr__(self) -> str:
+        return f"<AppSetting {self.key}={self.value!r}>"
 
 
 # ============================================================================

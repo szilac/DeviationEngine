@@ -8,8 +8,11 @@
 import { useState, useEffect } from 'react';
 import { useCapabilities } from '../hooks/useCapabilities';
 import CapabilityNotice from './CapabilityNotice';
-import { getDebugSettings, updateDebugSettings, purgeAllData, clearSavedConnections } from '../services/api';
-import type { DebugSettings, DebugSettingsUpdate, PurgeDataResponse, ConnectionProvider } from '../types';
+import {
+  CAPABILITIES_CHANGED, getDebugSettings, updateDebugSettings, purgeAllData, clearSavedConnections,
+  startIndexRebuild, setIndexAutoUpdate,
+} from '../services/api';
+import type { DebugSettings, DebugSettingsUpdate, PurgeDataResponse, ConnectionProvider, RagStatus } from '../types';
 
 interface DebugSettingsManagerProps {
   isLoading?: boolean;
@@ -42,6 +45,62 @@ const ManuscriptToggle = ({
   </button>
 );
 
+function describeIndex(rag: RagStatus): string {
+  switch (rag.state) {
+    case 'missing': return 'Not built yet.';
+    case 'fresh': return `Up to date (${rag.chunks} chunks).`;
+    case 'stale': return `Out of date: ${rag.new.length} new, ${rag.changed.length} changed, ${rag.removed.length} removed. `
+      + 'Smart Search still uses it.';
+    case 'incompatible': return `${rag.reason ?? 'Built with different settings.'} It must be rebuilt from scratch.`;
+    case 'rebuilding': return rag.progress
+      ? `Rebuilding: ${rag.progress.done} of ${rag.progress.total} files${rag.progress.current ? ` (${rag.progress.current})` : ''}.`
+      : 'Rebuilding.';
+    case 'disabled': return 'The vector store is disabled.';
+    default: return rag.state;
+  }
+}
+
+function SmartSearchIndex({ rag, onRebuild, onAutoUpdate }: {
+  rag: RagStatus;
+  onRebuild: () => void;
+  onAutoUpdate: () => void;
+}) {
+  return (
+    <div className="space-y-3">
+      <p className="rubric-label">Smart Search Index</p>
+      <p role="status" className="font-caption text-sm text-dim">{describeIndex(rag)}</p>
+      {rag.last_error && (
+        <p role="alert" className="font-caption text-xs text-rubric">
+          The last rebuild stopped: {rag.last_error}. Finished files are kept; rebuild again to resume.
+        </p>
+      )}
+      <button
+        type="button"
+        onClick={onRebuild}
+        disabled={rag.state === 'rebuilding' || rag.state === 'disabled'}
+        className="px-5 py-2.5 border border-border text-dim hover:border-gold-dim hover:text-ink
+                   font-mono text-xs tracking-widest uppercase transition-colors disabled:opacity-40"
+      >
+        {rag.state === 'rebuilding' ? 'Rebuilding…' : 'Rebuild index'}
+      </button>
+      <div className="flex items-start justify-between gap-4 pt-2">
+        <div className="min-w-0">
+          <div className="font-body text-sm text-ink">Update the index automatically</div>
+          <div className="font-caption text-xs text-dim mt-0.5">
+            After startup, rebuild in the background when the index is missing or out of date and Google is connected.
+            Uses embedding requests from your Gemini quota.
+          </div>
+        </div>
+        <ManuscriptToggle
+          checked={rag.auto_update}
+          onChange={onAutoUpdate}
+          label="Toggle automatic index update"
+        />
+      </div>
+    </div>
+  );
+}
+
 export default function DebugSettingsManager({ isLoading: parentLoading }: DebugSettingsManagerProps) {
   const { capabilities } = useCapabilities();
   const [settings, setSettings] = useState<DebugSettings | null>(null);
@@ -55,6 +114,13 @@ export default function DebugSettingsManager({ isLoading: parentLoading }: Debug
   const [showPurgeConfirmation, setShowPurgeConfirmation] = useState(false);
   const [purgeInProgress, setPurgeInProgress] = useState(false);
   const [purgeResult, setPurgeResult] = useState<PurgeDataResponse | null>(null);
+
+  const rebuilding = capabilities?.rag.state === 'rebuilding';
+  useEffect(() => {
+    if (!rebuilding) return;
+    const timer = window.setInterval(() => window.dispatchEvent(new Event(CAPABILITIES_CHANGED)), 3000);
+    return () => window.clearInterval(timer);
+  }, [rebuilding]);
 
   useEffect(() => {
     const fetchSettings = async () => {
@@ -115,6 +181,20 @@ export default function DebugSettingsManager({ isLoading: parentLoading }: Debug
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const handleRebuildIndex = async () => {
+    setError(null);
+    const response = await startIndexRebuild();
+    // A missing Google connection opens the Connect dialog instead of showing an error here.
+    if (response.error && response.error.code !== 'not_connected') setError(response.error.message);
+  };
+
+  const handleAutoUpdate = async () => {
+    if (!capabilities) return;
+    setError(null);
+    const response = await setIndexAutoUpdate(!capabilities.rag.auto_update);
+    if (response.error) setError(response.error.message);
   };
 
   const handleClearConnections = async () => {
@@ -223,11 +303,6 @@ export default function DebugSettingsManager({ isLoading: parentLoading }: Debug
         {capabilities?.embeddings.reason && (
           <CapabilityNotice reason={`Embeddings: ${capabilities.embeddings.reason}`} setup={{ provider: 'google' }} />
         )}
-        {capabilities?.rag.state === 'missing' && (
-          <p className="font-caption text-xs text-warning">
-            Smart Search index is missing. From <code>backend/</code>, run <code>venv/bin/python scripts/index_ground_truth.py</code>.
-          </p>
-        )}
         {capabilities?.rag.state === 'disabled' && (
           <p className="font-caption text-xs text-warning">
             {settings.vector_store_enabled
@@ -246,6 +321,10 @@ export default function DebugSettingsManager({ isLoading: parentLoading }: Debug
           </p>
         )}
       </div>
+
+      <div className="double-rule" />
+
+      {capabilities && <SmartSearchIndex rag={capabilities.rag} onRebuild={handleRebuildIndex} onAutoUpdate={handleAutoUpdate} />}
 
       <div className="double-rule" />
 

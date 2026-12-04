@@ -720,12 +720,44 @@ export interface NotebookLMCapability {
   checked_at: string | null;
 }
 
+export interface RagStatus {
+  /** Extensible. Current values: missing, fresh, stale, incompatible, rebuilding, disabled. */
+  state: string;
+  /** Chunks recorded in the index manifest. */
+  chunks: number;
+  /** Whether Smart Search can use the index now (a stale index still can). */
+  usable: boolean;
+  /** Why the index is incompatible. */
+  reason: string | null;
+  new: string[];
+  changed: string[];
+  removed: string[];
+  manifest: {
+    chroma_version: string;
+    embedding_model: string;
+    embedding_dimensions: number;
+    embedding_task_type: string;
+    chunk_size: number;
+    chunk_overlap: number;
+    files: number;
+    updated_at: string | null;
+  } | null;
+  progress: { done: number; total: number; current: string | null } | null;
+  last_error: string | null;
+  auto_update: boolean;
+}
+
+export interface IndexRebuildStart {
+  /** False when a rebuild was already running. */
+  started: boolean;
+  progress: RagStatus['progress'];
+}
+
 export interface Capabilities {
   generation: ConnectionStatus & { retired_models: EnabledModels };
   embeddings: Availability;
   tts: Availability;
-  /** State is extensible. Current values are missing, present, and disabled. */
-  rag: { state: string; chunks: number };
+  rag: RagStatus;
   context: { configured: string; effective: 'rag' | 'legacy'; reason: string | null };
   corpus: {
     ok: boolean;

@@ -15,7 +15,7 @@ import logging
 import os
 
 from app.database import init_db, AsyncSessionLocal
-from app.services import capabilities
+from app.services import capabilities, rag_index
 from app.services.llm_service import get_current_llm_config
 
 from app.exceptions import (
@@ -228,6 +228,16 @@ async def startup_event():
         app.state.notebooklm_check = asyncio.create_task(capabilities.recheck_notebooklm())
 
         try:
+            if capabilities.vector_store_is_enabled():
+                index = await asyncio.to_thread(rag_index.check_freshness)
+                logger.info(f"Smart Search index: {index.state}")
+            async with AsyncSessionLocal() as db:
+                if await rag_index.maybe_start_auto_rebuild(db):
+                    logger.info("Updating the Smart Search index in the background")
+        except Exception:
+            logger.warning("Could not start the automatic index update", exc_info=True)
+
+        try:
             async with AsyncSessionLocal() as db:
                 config = await get_current_llm_config(db)
             model = f"{config.provider}/{config.model_name}" if config.model_name else "unselected"
@@ -254,4 +264,5 @@ async def shutdown_event():
     if check and not check.done():
         check.cancel()
         await asyncio.gather(check, return_exceptions=True)
+    await rag_index.cancel_rebuild()
     logger.info("Deviation Engine API shutting down...")

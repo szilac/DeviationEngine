@@ -1424,9 +1424,37 @@ class GenerationCapability(ConnectionStatusResponse):
     retired_models: dict[LLMProvider, list[EnabledModelResponse]]
 
 
+class RagManifestInfo(BaseModel):
+    chroma_version: str
+    embedding_model: str
+    embedding_dimensions: int
+    embedding_task_type: str
+    chunk_size: int
+    chunk_overlap: int
+    files: int
+    updated_at: datetime | None = None
+
+
+class RagProgress(BaseModel):
+    done: int
+    total: int
+    current: str | None = None
+
+
 class RagCapability(BaseModel):
-    state: str = Field(description="Extensible state. Current values: missing, present, disabled.")
-    chunks: int
+    state: str = Field(
+        description="Extensible state. Current values: missing, fresh, stale, incompatible, rebuilding, disabled."
+    )
+    chunks: int = Field(description="Chunks recorded in the manifest.")
+    usable: bool = Field(default=False, description="Whether retrieval can use the index now.")
+    reason: str | None = Field(default=None, description="Why the index is incompatible.")
+    new: list[str] = Field(default_factory=list, description="Sources not indexed yet (stale or rebuilding).")
+    changed: list[str] = Field(default_factory=list, description="Sources edited since indexing.")
+    removed: list[str] = Field(default_factory=list, description="Indexed sources that no longer exist.")
+    manifest: RagManifestInfo | None = None
+    progress: RagProgress | None = None
+    last_error: str | None = None
+    auto_update: bool = False
 
 
 class ContextCapability(BaseModel):

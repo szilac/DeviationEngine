@@ -44,8 +44,11 @@ def test_capabilities_reports_degraded_local_state_without_probing(test_client, 
     assert data["embeddings"] == data["tts"] == {
         "available": False, "reason": "Google connection is not set up.",
     }
-    assert data["rag"] == {"state": "missing", "chunks": 0}
-    assert data["context"]["effective"] == "legacy"
+    assert data["rag"]["state"] == "missing"
+    assert (data["rag"]["chunks"], data["rag"]["usable"], data["rag"]["auto_update"]) == (0, False, False)
+    assert data["context"] == {
+        "configured": "rag", "effective": "legacy", "reason": "Google connection is not set up.",
+    }
     assert data["corpus"] == {
         "ok": False, "reports": 0, "first_year": None, "last_year": None,
         "reason": "No readable historical reports were found.",
@@ -86,7 +89,7 @@ async def test_capabilities_reports_index_and_retired_models(async_test_client, 
 
     from app import paths
     from app.db_models import ConnectionCheckDB, EnabledModelDB, LLMConfigDB, TranslationConfigDB
-    from app.services import capabilities, connections
+    from app.services import capabilities, connections, rag_index
 
     monkeypatch.setattr(connections, "_saved", {})
     monkeypatch.setenv("GEMINI_API_KEY", "fixture-google")
@@ -102,11 +105,13 @@ async def test_capabilities_reports_index_and_retired_models(async_test_client, 
     (tmp_path / "1920-1929.md").write_bytes(b"\xff")
     (tmp_path / "1930-1939.md").write_text("", encoding="utf-8")
 
-    client = chromadb.PersistentClient(
-        path=str(tmp_path / "vector"), settings=Settings(anonymized_telemetry=False),
-    )
-    client.create_collection("ground_truth_events").add(ids=["a", "b"], embeddings=[[1, 0], [0, 1]])
-    client.create_collection("generated_reports").add(ids=["other"], embeddings=[[1, 0]])
+    chromadb.PersistentClient(path=str(tmp_path / "vector"), settings=Settings(anonymized_telemetry=False))
+    sources, _ = rag_index._source_hashes(tmp_path)
+    rag_index.write_manifest(rag_index.new_manifest({
+        "1900-1909": {"md5": sources["1900-1909"], "chunks": 1},
+        "1910-1919": {"md5": sources["1910-1919"], "chunks": 1},
+        "1930-1939": {"md5": sources["1930-1939"], "chunks": 0},
+    }))
     now = datetime.now(timezone.utc)
     db_session.add_all([
         ConnectionCheckDB(provider="google", ok=True, checked_at=now),
@@ -123,7 +128,7 @@ async def test_capabilities_reports_index_and_retired_models(async_test_client, 
     assert data["generation"]["ready"] is True
     assert data["generation"]["retired_models"]["google"][0]["used_by"] == ["global"]
     assert data["context"] == {"configured": "rag", "effective": "rag", "reason": None}
-    assert data["rag"] == {"state": "present", "chunks": 2}
+    assert (data["rag"]["state"], data["rag"]["chunks"], data["rag"]["usable"]) == ("fresh", 2, True)
     assert data["corpus"] == {"ok": True, "reports": 2, "first_year": 1900, "last_year": 1919, "reason": None}
     assert data["translation"]["ai"]["available"] is True
     assert data["translation"]["deepl"]["reason"] == "DeepL translation is disabled."
@@ -133,5 +138,5 @@ async def test_capabilities_reports_index_and_retired_models(async_test_client, 
     monkeypatch.setenv("VECTOR_STORE_ENABLED", "false")
     disabled = (await async_test_client.get("/api/capabilities")).json()
     assert disabled["translation"]["deepl"]["available"] is True
-    assert disabled["rag"] == {"state": "disabled", "chunks": 0}
+    assert (disabled["rag"]["state"], disabled["rag"]["chunks"], disabled["rag"]["usable"]) == ("disabled", 0, False)
     assert disabled["context"]["reason"] == "The vector store is disabled."

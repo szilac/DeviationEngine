@@ -221,19 +221,57 @@ and deletes the notebook.
 
 Smart Search (RAG) retrieves only the relevant parts of the historical sources (about 90% fewer
 tokens than full context). It needs the sources in `backend/resources/ground_truth/` indexed into the
-vector store, and a Google connection that has passed **Test connection**. New timelines use
-full historical reports when Smart Search is unavailable. If the create form reports a missing or
+vector store, and a Google connection that has passed **Test connection**: the embeddings come from
+the Gemini API (`gemini-embedding-001`), so indexing and every search need that key. New timelines
+use full historical reports when Smart Search is unavailable. If the create form reports a missing or
 unreadable corpus, restore the bundled files in `backend/resources/ground_truth/` and restart the app.
+
+**The manifest.** The index keeps its own bookkeeping in
+`backend/data/vector_store/ground_truth_manifest.json`: the Chroma version, the embedding model,
+dimensions and task type, the chunk size, and for each source file its MD5 and chunk count. It is
+rewritten after every finished file. The app compares it with the sources whenever it starts and
+whenever Settings is open, locally and without any embedding request:
+
+| State | Meaning | Smart Search |
+|---|---|---|
+| `missing` | no manifest or no store | not used |
+| `fresh` | every source matches the manifest | used |
+| `stale` | new, changed or removed source files (Settings lists the counts) | still used |
+| `incompatible` | the embedding model, dimensions, task type or Chroma major.minor changed | not used until rebuilt |
+| `rebuilding` | a rebuild is running (progress shows in Settings) | used if the index was usable when it began |
+| `disabled` | the vector store is off (`VECTOR_STORE_ENABLED=false`) | not used |
+
+**Rebuild index** (Settings, Debug & Vector Store) starts a background rebuild and returns at once.
+It indexes new files, re-indexes changed ones, deletes the chunks of removed files, and removes any
+chunks left by an interrupted run. An `incompatible` index is cleared and built again from
+scratch. If a rebuild stops (for example the daily quota runs out), the finished files stay in the
+manifest, the error shows in Settings, and the next rebuild resumes after them. Only one rebuild
+runs at a time. The command line does the same, in the foreground, printing progress:
 
 ```bash
 cd backend
 source venv/bin/activate          # Windows: venv\Scripts\activate
-python scripts/index_ground_truth.py            # --force re-indexes everything, --debug is verbose
+python scripts/index_ground_truth.py            # --force starts over, --debug is verbose
 ```
 
+**Update the index automatically** (Settings, off by default): after startup, if Google is connected
+and the index is `stale` or `missing`, one rebuild runs in the background. An `incompatible` index is
+never rebuilt automatically.
+
 The 103 source reports make about 2,700 chunks. On Gemini's **free tier** (1,000 embedding
-requests a day) indexing takes **about three days**. The script skips finished files, so run it
-again each day until it completes. Without an index, generation uses full context.
+requests a day) a full build takes **about three days**: rebuild again each day until the state is
+`fresh`. Without an index, generation uses full context.
+
+**Carrying over an index built by an older version.** Older versions tracked the index in
+`timelines.db`. To keep an index you already built, write its manifest once from the old database
+(read-only, no embedding request) into the vector store you want to keep using:
+
+```bash
+python scripts/export_gt_manifest.py --db <old>/timelines.db --vector-store <data>/vector_store
+```
+
+If the old index used a different embedding model than the current settings, the app reports it as
+`incompatible`.
 
 ---
 

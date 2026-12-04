@@ -12,9 +12,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import models, paths
 from app.db_models import TranslationConfigDB
-from app.services import connections, model_catalog, notebooklm_service
+from app.services import connections, model_catalog, notebooklm_service, rag_index
 from app.services.history_service import REPORT_FILENAME
-from app.services.vector_store_service import ground_truth_chunk_count, vector_store_is_enabled
+from app.services.vector_store_service import vector_store_is_enabled
 
 logger = logging.getLogger(__name__)
 
@@ -90,7 +90,7 @@ def _connection_availability(name: str, status: models.ProviderConnectionStatus)
 
 def _context_status(rag: models.RagCapability, embeddings: models.Availability) -> models.ContextCapability:
     configured = os.getenv("CONTEXT_RETRIEVAL_MODE", "rag").lower()
-    if configured == "rag" and rag.state == "present" and embeddings.available:
+    if configured == "rag" and rag.usable and embeddings.available:
         return models.ContextCapability(configured=configured, effective="rag")
 
     if configured != "rag":
@@ -101,10 +101,22 @@ def _context_status(rag: models.RagCapability, embeddings: models.Availability) 
         reason = embeddings.reason
     elif rag.state == "missing":
         reason = "The ground truth index is missing."
+    elif rag.state == "incompatible":
+        reason = "The ground truth index was built with different embedding settings and needs a rebuild."
+    elif rag.state == "rebuilding":
+        reason = "The ground truth index is being rebuilt."
     else:
         reason = "The ground truth index is unavailable."
 
     return models.ContextCapability(configured=configured, effective="legacy", reason=reason)
+
+
+async def _rag_status(db: AsyncSession) -> models.RagCapability:
+    auto_update = await rag_index.auto_update_enabled(db)
+    if not vector_store_is_enabled():
+        return models.RagCapability(state="disabled", chunks=0, auto_update=auto_update)
+    freshness = await asyncio.to_thread(rag_index.check_freshness)
+    return rag_index.to_capability(freshness, auto_update)
 
 
 async def get_capabilities(db: AsyncSession) -> models.CapabilitiesResponse:
@@ -118,11 +130,7 @@ async def get_capabilities(db: AsyncSession) -> models.CapabilitiesResponse:
         },
     )
     embeddings = _connection_availability("Google", status.providers["google"])
-    if vector_store_is_enabled():
-        chunks = await asyncio.to_thread(ground_truth_chunk_count)
-        rag = models.RagCapability(state="present" if chunks else "missing", chunks=chunks)
-    else:
-        rag = models.RagCapability(state="disabled", chunks=0)
+    rag = await _rag_status(db)
 
     deepl_status = status.providers["deepl"]
     deepl_connection = _connection_availability("DeepL", deepl_status)

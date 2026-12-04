@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """
-CLI script to index ground truth historical data into vector store.
+CLI script to bring the ground truth index up to date.
+
+The same rebuild as Settings > Rebuild index: it indexes new and changed source files, deletes
+the chunks of removed ones, and records each finished file in the index manifest, so an
+interrupted run resumes where it stopped. Progress is printed as it goes.
 
 Usage:
     python scripts/index_ground_truth.py [--force] [--debug]
 
 Options:
-    --force     Force re-indexing even if files already indexed
+    --force     Start over: clear the index and embed every file again
     --debug     Enable debug logging
 """
 
@@ -20,8 +24,8 @@ from pathlib import Path
 # Add parent directory to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from app.database import AsyncSessionLocal
 from app.paths import GROUND_TRUTH_DIR
+from app.services import rag_index
 from app.services.vector_store_service import get_vector_store_service
 from dotenv import load_dotenv
 
@@ -104,39 +108,32 @@ async def main(force: bool = False, debug: bool = False):
             logger.warning("No markdown files to index")
             return 0
 
-        # Create database session
-        async with AsyncSessionLocal() as db:
-            # Index ground truth reports
-            stats = await vector_service.index_ground_truth_reports(
-                ground_truth_dir=str(ground_truth_dir),
-                db=db,
-                force_reindex=force
+        def show_progress(done: int, total: int, current):
+            if current:
+                logger.info(f"[{done + 1}/{total}] Indexing {current}")
+
+        try:
+            result = await rag_index.run_rebuild(
+                vector_service, force=force, ground_truth_dir=ground_truth_dir, on_progress=show_progress
             )
+        except rag_index.RebuildInProgress:
+            logger.error("A rebuild is already running")
+            return 1
 
-            # Print results
-            logger.info("")
-            logger.info("=" * 80)
-            logger.info("Indexing Complete")
-            logger.info("=" * 80)
-            logger.info(f"Files processed: {stats.get('files_processed', 0)}")
-            logger.info(f"Files skipped: {stats.get('files_skipped', 0)}")
-            logger.info(f"Chunks indexed: {stats.get('chunks_indexed', 0)}")
+        logger.info("")
+        logger.info("=" * 80)
+        logger.info("Indexing Complete")
+        logger.info("=" * 80)
+        logger.info(f"Files indexed: {result.files_indexed}")
+        logger.info(f"Files removed: {result.files_removed}")
+        logger.info(f"Chunks indexed: {result.chunks_indexed}")
+        logger.info(f"Index state: {rag_index.check_freshness(ground_truth_dir).state}")
 
-            if stats.get("errors"):
-                logger.error(f"Errors encountered: {len(stats['errors'])}")
-                for error in stats["errors"]:
-                    logger.error(f"  - {error}")
-            else:
-                logger.info("No errors encountered ✓")
-
-            # Get final stats
-            logger.info("")
-            logger.info("Vector Store Stats:")
-            vector_stats = await vector_service.get_stats(db)
-
-            if vector_stats.get("collections"):
-                for collection_name, collection_info in vector_stats["collections"].items():
-                    logger.info(f"  - {collection_name}: {collection_info['count']} documents")
+        if result.error:
+            logger.error(f"Stopped: {result.error}")
+            logger.error("Finished files are kept; run the script again to resume.")
+            return 1
+        logger.info("No errors encountered ✓")
 
         logger.info("")
         logger.info("=" * 80)
