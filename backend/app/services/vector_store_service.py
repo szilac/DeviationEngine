@@ -27,6 +27,7 @@ import numpy as np
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, delete
 
+from app.services import diagnostics
 from app.services.connections import resolve_connection
 from app.db_models import VectorStoreIndexDB
 from app.paths import vector_store_dir
@@ -79,7 +80,6 @@ class VectorStoreService:
             embedding_model: Gemini embedding model name (default: from env)
         """
         # Configuration from environment
-        self.debug = os.getenv("RAG_DEBUG_MODE", "false").lower() == "true"
         self.enabled = os.getenv("VECTOR_STORE_ENABLED", "true").lower() == "true"
 
         # Paths and models
@@ -114,6 +114,11 @@ class VectorStoreService:
             self._initialize()
         else:
             logger.info("Vector store disabled (VECTOR_STORE_ENABLED=false)")
+
+    @property
+    def debug(self) -> bool:
+        """RAG debug logging, read per use so a saved change applies without a restart."""
+        return diagnostics.rag_debug_mode()
 
     def _initialize(self):
         """Initialize ChromaDB client and Gemini API."""

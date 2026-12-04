@@ -2112,7 +2112,7 @@ export interface DebugSettings {
   /** Save agent prompts to files */
   debug_agent_prompts: boolean;
 
-  /** Enable vector RAG (false = legacy mode) */
+  /** Vector store switch (VECTOR_STORE_ENABLED); read-only, an environment setting */
   vector_store_enabled: boolean;
 
   /** Default context mode (saved) */
@@ -2128,9 +2128,6 @@ export interface DebugSettingsUpdate {
 
   /** Save agent prompts to files */
   debug_agent_prompts?: boolean;
-
-  /** Enable vector RAG (false = legacy mode) */
-  vector_store_enabled?: boolean;
 
   /** Default context mode to save */
   context_retrieval_mode?: ContextMode;

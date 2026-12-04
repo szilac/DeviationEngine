@@ -9,7 +9,7 @@ export default function TranslationSetupNotice({ method }: { method: 'deepl' | '
   if (!reason) return null;
   if (method === 'llm') return <CapabilityNotice reason={reason} setup={{}} />;
   if (translation?.deepl.state === 'connected') {
-    return <CapabilityNotice reason={reason} setup={{ to: '/settings/advanced#translation' }} />;
+    return <CapabilityNotice reason={reason} setup={{ to: '/settings#translation' }} />;
   }
   return <CapabilityNotice reason={reason} setup={{ provider: 'deepl' }} />;
 }

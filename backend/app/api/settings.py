@@ -36,7 +36,7 @@ from app.models import (
     ConnectionUpdateResponse,
     ConnectionsClearedResponse,
 )
-from app.services import connections, context_mode, llm_service, model_catalog
+from app.services import connections, context_mode, diagnostics, llm_service, model_catalog
 from app.exceptions import ConfigurationError
 
 logger = logging.getLogger(__name__)
@@ -440,8 +440,8 @@ async def get_debug_settings(db: AsyncSession = Depends(get_db)) -> DebugSetting
         HTTPException: If settings cannot be retrieved
     """
     try:
-        rag_debug = os.getenv("RAG_DEBUG_MODE", "false").lower() == "true"
-        agent_prompts_debug = os.getenv("DEBUG_AGENT_PROMPTS", "false").lower() == "true"
+        rag_debug = diagnostics.rag_debug_mode()
+        agent_prompts_debug = diagnostics.debug_agent_prompts()
         vector_store_enabled = os.getenv("VECTOR_STORE_ENABLED", "true").lower() == "true"
         context_retrieval_mode, _ = await context_mode.get_configured(db)
 
@@ -467,16 +467,13 @@ async def get_debug_settings(db: AsyncSession = Depends(get_db)) -> DebugSetting
     "/debug-settings",
     response_model=DebugSettings,
     summary="Update debug settings",
-    description="Update debug settings (requires restart for some changes to take effect)",
+    description="Update the diagnostics toggles and the default context mode (saved, no restart needed)",
 )
 async def update_debug_settings(
     settings_update: DebugSettingsUpdate, db: AsyncSession = Depends(get_db)
 ) -> DebugSettings:
     """
-    Update debug settings.
-
-    Note: Changes to these settings update environment variables but may require
-    a server restart for some components to pick up the changes.
+    Update debug settings: saved in app_settings and applied without a restart.
 
     Args:
         settings_update: New debug settings
@@ -488,22 +485,13 @@ async def update_debug_settings(
         HTTPException: If settings update fails
     """
     try:
-        # Update environment variables if values provided
         if settings_update.rag_debug_mode is not None:
-            os.environ["RAG_DEBUG_MODE"] = "true" if settings_update.rag_debug_mode else "false"
-            logger.info(f"Updated RAG_DEBUG_MODE to {settings_update.rag_debug_mode}")
+            await diagnostics.set_diagnostic(db, diagnostics.RAG_DEBUG_MODE, settings_update.rag_debug_mode)
+            logger.info(f"Saved RAG debug mode: {settings_update.rag_debug_mode}")
 
         if settings_update.debug_agent_prompts is not None:
-            os.environ["DEBUG_AGENT_PROMPTS"] = (
-                "true" if settings_update.debug_agent_prompts else "false"
-            )
-            logger.info(f"Updated DEBUG_AGENT_PROMPTS to {settings_update.debug_agent_prompts}")
-
-        if settings_update.vector_store_enabled is not None:
-            os.environ["VECTOR_STORE_ENABLED"] = (
-                "true" if settings_update.vector_store_enabled else "false"
-            )
-            logger.info(f"Updated VECTOR_STORE_ENABLED to {settings_update.vector_store_enabled}")
+            await diagnostics.set_diagnostic(db, diagnostics.DEBUG_AGENT_PROMPTS, settings_update.debug_agent_prompts)
+            logger.info(f"Saved agent prompt logging: {settings_update.debug_agent_prompts}")
 
         if settings_update.context_retrieval_mode is not None:
             if context_mode.normalize(settings_update.context_retrieval_mode) is None:
@@ -516,8 +504,8 @@ async def update_debug_settings(
 
         # Return current settings
         return DebugSettings(
-            rag_debug_mode=os.getenv("RAG_DEBUG_MODE", "false").lower() == "true",
-            debug_agent_prompts=os.getenv("DEBUG_AGENT_PROMPTS", "false").lower() == "true",
+            rag_debug_mode=diagnostics.rag_debug_mode(),
+            debug_agent_prompts=diagnostics.debug_agent_prompts(),
             vector_store_enabled=os.getenv("VECTOR_STORE_ENABLED", "true").lower() == "true",
             context_retrieval_mode=(await context_mode.get_configured(db))[0],
         )

@@ -1,16 +1,15 @@
 /**
  * LLM Configuration Form Component.
  *
- * Form for configuring LLM provider, model selection, and API keys.
+ * Global model: refresh and enable models, then choose the provider and model new generations use.
+ * Provider keys and URLs live in the provider cards.
  */
 
-import { useState, useEffect } from 'react';
-import type { LLMProvider, LLMConfig, LLMConfigRequest, EnabledModels, EnabledModel, ProviderConnections } from '../types';
+import { useState } from 'react';
+import type { LLMProvider, LLMConfig, LLMConfigRequest, EnabledModels, EnabledModel } from '../types';
 import { isModelProviderConfigured, useCapabilities } from '../hooks/useCapabilities';
 import CapabilityNotice from './CapabilityNotice';
 import ModelProviderOptions from './ModelProviderOptions';
-import { getConnections, updateConnection } from '../services/api';
-import ConnectionSourceBadge from './ConnectionSourceBadge';
 import ModelCatalogPicker from './ModelCatalogPicker';
 
 interface LLMConfigFormProps {
@@ -23,7 +22,6 @@ interface LLMConfigFormProps {
 }
 
 const fieldLabel = "block font-caption text-xs text-dim tracking-widest uppercase mb-2";
-const bottomInput = "w-full bg-transparent border-0 border-b border-border text-ink font-mono text-sm py-2 px-0 focus:outline-none focus:border-gold placeholder-faint transition-colors disabled:opacity-50";
 const bottomSelect = "w-full appearance-none bg-transparent border-0 border-b border-border text-ink font-mono text-sm py-2 pl-0 pr-8 focus:outline-none focus:border-gold transition-colors cursor-pointer disabled:opacity-50";
 
 export default function LLMConfigForm({
@@ -36,26 +34,9 @@ export default function LLMConfigForm({
 }: LLMConfigFormProps) {
   const [provider, setProvider] = useState<LLMProvider>(currentConfig?.provider ?? 'google');
   const [modelName, setModelName] = useState<string | undefined>();
-  const [connections, setConnections] = useState<ProviderConnections | null>(null);
-  const [connectionProvider, setConnectionProvider] = useState<LLMProvider>('google');
-  const [apiKey, setApiKey] = useState('');
-  const [baseUrl, setBaseUrl] = useState<string | undefined>();
-  const [savingConnection, setSavingConnection] = useState(false);
-  const [connectionError, setConnectionError] = useState<string | null>(null);
-  const [connectionSaved, setConnectionSaved] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const { capabilities } = useCapabilities();
   const hasProvider = isModelProviderConfigured(capabilities, provider);
-
-  useEffect(() => {
-    let active = true;
-    void getConnections().then((response) => {
-      if (!active) return;
-      if (response.data) setConnections(response.data);
-      if (response.error) setConnectionError(response.error.message);
-    });
-    return () => { active = false; };
-  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,35 +56,6 @@ export default function LLMConfigForm({
     setSaveSuccess(false);
   };
 
-  const selectConnection = (nextProvider: LLMProvider) => {
-    setConnectionProvider(nextProvider);
-    setApiKey('');
-    setBaseUrl(undefined);
-    setConnectionSaved(false);
-    setConnectionError(null);
-  };
-
-  const handleSaveConnection = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSavingConnection(true);
-    setConnectionSaved(false);
-    setConnectionError(null);
-    const response = await updateConnection(connectionProvider, {
-      api_key: apiKey.trim() || undefined,
-      base_url: baseUrl,
-    });
-    if (response.data) {
-      const updated = response.data;
-      setConnections((previous) => previous && { ...previous, [connectionProvider]: updated });
-      setApiKey('');
-      setBaseUrl(undefined);
-      setConnectionSaved(true);
-    } else {
-      setConnectionError(response.error?.message ?? 'Failed to save connection.');
-    }
-    setSavingConnection(false);
-  };
-
   const providerNames: Record<LLMProvider, string> = {
     google: 'Google Gemini',
     openrouter: 'OpenRouter',
@@ -111,9 +63,6 @@ export default function LLMConfigForm({
     openai: 'OpenAI',
     cliproxy: 'CLIProxy',
   };
-  const connection = connections?.[connectionProvider];
-  const usesBaseUrl = connectionProvider === 'cliproxy';
-
   const currentModels = enabledModels?.[provider] ?? [];
   const savedModel = currentConfig?.provider === provider ? currentConfig.model_name : null;
   const providerDefault = currentConfig?.provider && currentConfig.provider !== provider
@@ -243,72 +192,6 @@ export default function LLMConfigForm({
         </div>
       </form>
 
-      <form onSubmit={handleSaveConnection} className="border-t border-border pt-5 space-y-4">
-        <p className={fieldLabel}>Provider connections</p>
-        <div className="flex flex-wrap gap-2">
-          {(Object.keys(providerNames) as LLMProvider[]).map((name) => {
-            const source = connections?.[name].source;
-            return (
-              <button
-                key={name}
-                type="button"
-                aria-pressed={name === connectionProvider}
-                onClick={() => selectConnection(name)}
-                disabled={savingConnection}
-                className="flex items-center gap-2 border border-border px-2 py-1 font-caption text-sm text-dim aria-pressed:border-gold aria-pressed:text-ink"
-              >
-                {providerNames[name]}
-                {source && <ConnectionSourceBadge source={source} />}
-              </button>
-            );
-          })}
-        </div>
-        <div>
-          <label htmlFor="connection-api-key" className={fieldLabel}>
-            {providerNames[connectionProvider]} API Key
-          </label>
-          <input
-            id="connection-api-key"
-            type="password"
-            value={apiKey}
-            onChange={(e) => setApiKey(e.target.value)}
-            placeholder="Enter a new API key"
-            autoComplete="new-password"
-            spellCheck={false}
-            className={bottomInput}
-            disabled={!connections || savingConnection}
-          />
-        </div>
-        {usesBaseUrl && (
-          <div>
-            <label htmlFor="connection-base-url" className={fieldLabel}>
-              {providerNames[connectionProvider]} Base URL
-            </label>
-            <input
-              id="connection-base-url"
-              type="text"
-              value={baseUrl ?? connection?.base_url ?? ''}
-              onChange={(e) => setBaseUrl(e.target.value)}
-              placeholder="http://localhost:8317/v1"
-              autoComplete="off"
-              spellCheck={false}
-              className={bottomInput}
-              disabled={!connections || savingConnection}
-            />
-          </div>
-        )}
-        {connectionError && <p role="alert" className="font-caption text-sm text-rubric">{connectionError}</p>}
-        {connectionSaved && <p role="status" className="font-caption text-sm text-success">Connection saved</p>}
-        <button
-          type="submit"
-          disabled={!connections || savingConnection || (!apiKey.trim() && baseUrl === undefined)}
-          className="bg-gold/10 hover:bg-gold/20 border border-gold text-gold
-                     font-mono text-xs tracking-widest uppercase px-6 py-2.5
-                     transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          {savingConnection ? 'Saving…' : 'Save connection'}
-        </button>
-      </form>
     </div>
   );
 }

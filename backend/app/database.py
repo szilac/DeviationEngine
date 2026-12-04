@@ -133,9 +133,11 @@ async def init_db():
     await _seed_audio_presets()
 
     from app.services.connections import load_connections
+    from app.services.diagnostics import load_diagnostics
 
     async with AsyncSessionLocal() as session:
         await load_connections(session)
+        await load_diagnostics(session)
 
 
 async def _seed_llm_config():

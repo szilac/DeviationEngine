@@ -240,8 +240,8 @@ Supported concepts:
 Typical usage:
 
 1. Configure translation:
-   - In **Settings → Advanced Configuration → § III. Translation**:
-     - Enable DeepL with an API key, or rely on LLM translation (where available).
+   - Save your DeepL key on the DeepL card in **Settings → § I. Connections & Model**.
+   - In **Settings → Advanced → § IV. Translation Usage**, choose the tier, switch translation on and watch your monthly usage. Or rely on LLM translation (where available).
 2. In a timeline view:
    - Select target language from the language selector.
 3. For a Generation:
@@ -471,11 +471,11 @@ generating; add style notes such as *"photorealistic 1920s documentary"*.
 ## 14. Choosing Models
 
 Use the header’s connection button to test a provider and set a global model. To manage
-multiple models, open **Settings → § I. Language Model** and click **Refresh models**. Choose
+multiple models, open **Settings → § I. Connections & Model** and click **Refresh models**. Choose
 which models to enable and select a provider default, then click **Save enabled models**.
 Use **Add by ID** if the provider list omits a model you need.
 
-Use **Settings → Advanced Configuration → § II. Per-Agent Models** to choose an enabled model for
+Use **Settings → Advanced → § III. Per-Agent Models** to choose an enabled model for
 an agent. Agents without an override use the global model. If a refresh flags a model as retired,
 review the affected settings and choose replacements yourself.
 
@@ -499,8 +499,7 @@ review the affected settings and choose replacements yourself.
 
 ### Context mode: Auto, Smart Search or Full Context
 
-Set the default in Settings → Advanced Configuration → **§ IV. Debug & Vector Store → Default
-Context Mode**; it is saved and survives a restart. The default is **Full Context** until you change
+Set the default in **Settings → § II. Context & Index → Default context mode**; it is saved and survives a restart. The default is **Full Context** until you change
 it (the `CONTEXT_RETRIEVAL_MODE` environment variable applies only while nothing is saved). The
 create form (**Advanced: context mode** on the review step), the extend dialog and a skeleton draft
 can choose a mode for that one generation.
@@ -527,8 +526,8 @@ accepted alias for `full`.
 
 ### Diagnostics
 
-In § IV: **RAG Debug Mode** logs retrieval details in the terminal (start with `./start.sh --debug` to see them); **Agent Prompt Logging**
-saves every prompt to `backend/data/agent_prompts/`; **Purge All Data** resets your data.
+In **Settings → Advanced → § V. Diagnostics**: **RAG Debug Mode** logs retrieval details in the terminal (start with `./start.sh --debug` to see them); **Agent Prompt Logging**
+saves every prompt to `backend/data/agent_prompts/`. Both are saved, apply at once and survive a restart. **Reset creative work** (§ VI. Data Management) resets your data.
 
 ---
 

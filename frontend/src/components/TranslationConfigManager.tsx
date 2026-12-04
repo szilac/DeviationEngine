@@ -1,14 +1,13 @@
+/**
+ * Translation Usage (Settings § IV)
+ *
+ * DeepL tier, the translation switch and monthly usage. The DeepL key itself is set on the DeepL card in § I.
+ */
 import { useCapabilities } from '../hooks/useCapabilities';
 import CapabilityNotice from './CapabilityNotice';
-/**
- * Translation Configuration Manager Component
- *
- * Manages DeepL API configuration and displays translation usage statistics.
- * Includes API key management, tier selection, usage tracking, and connection testing.
- */
 
 import { useState, useEffect } from 'react';
-import { getTranslationConfig, updateTranslationConfig, getTranslationUsage, getConnections, updateConnection } from '../services/api';
+import { getTranslationConfig, updateTranslationConfig, getTranslationUsage, getConnections } from '../services/api';
 import type { TranslationConfig, TranslationConfigRequest, TranslationUsage, ProviderConnection } from '../types';
 import ConnectionSourceBadge from './ConnectionSourceBadge';
 
@@ -17,7 +16,6 @@ interface TranslationConfigManagerProps {
 }
 
 const fieldLabel = "block font-caption text-xs text-dim tracking-widest uppercase mb-2";
-const bottomInput = "w-full bg-transparent border-0 border-b border-border text-ink font-mono text-sm py-2 px-0 focus:outline-none focus:border-gold placeholder-faint transition-colors";
 
 const LANGUAGES = [
   { code: 'hu', name: 'Magyar', flag: '🇭🇺' },
@@ -40,14 +38,11 @@ export const TranslationConfigManager: React.FC<TranslationConfigManagerProps> =
   const [usage, setUsage] = useState<TranslationUsage | null>(null);
   const [isLoadingData, setIsLoadingData] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [isTesting, setIsTesting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  const [apiKey, setApiKey] = useState('');
   const [apiTier, setApiTier] = useState<'free' | 'pro'>('free');
   const [enabled, setEnabled] = useState(false);
-  const hasApiKey = connection?.source === 'saved' || connection?.source === 'env';
 
   useEffect(() => { fetchData(); }, []);
 
@@ -83,15 +78,6 @@ export const TranslationConfigManager: React.FC<TranslationConfigManagerProps> =
   const handleSave = async () => {
     setIsSaving(true); setError(null); setSuccessMessage(null);
     try {
-      if (apiKey.trim()) {
-        const response = await updateConnection('deepl', { api_key: apiKey.trim() });
-        if (!response.data) {
-          setError(response.error?.message ?? 'Failed to save DeepL connection.');
-          return;
-        }
-        setConnection(response.data);
-        setApiKey('');
-      }
       const request: TranslationConfigRequest = { api_tier: apiTier, enabled };
       const response = await updateTranslationConfig(request);
       if (response.error) {
@@ -106,24 +92,6 @@ export const TranslationConfigManager: React.FC<TranslationConfigManagerProps> =
       console.error('Translation config save error:', err);
     } finally {
       setIsSaving(false);
-    }
-  };
-
-  const handleTestConnection = async () => {
-    if (!hasApiKey) { setError('Please save your API key first before testing'); return; }
-    setIsTesting(true); setError(null); setSuccessMessage(null);
-    try {
-      const response = await getTranslationUsage();
-      if (response.error) {
-        setError(`Connection test failed: ${response.error.message}`);
-      } else {
-        setSuccessMessage('Connection successful — DeepL API is working correctly');
-        setTimeout(() => setSuccessMessage(null), 3000);
-      }
-    } catch {
-      setError('Connection test failed. Please check your API key.');
-    } finally {
-      setIsTesting(false);
     }
   };
 
@@ -161,39 +129,11 @@ export const TranslationConfigManager: React.FC<TranslationConfigManagerProps> =
 
       {/* API Configuration */}
       <div className="space-y-5">
-        <p className="rubric-label">DeepL API Configuration</p>
+        <p className="rubric-label">DeepL Translation</p>
 
-        {/* API Key */}
-        <div>
-          {deepl?.reason && deepl.state !== 'connected' && (
-            <CapabilityNotice reason={deepl.reason} setup={{ provider: 'deepl' }} />
-          )}
-          <label htmlFor="deepl-api-key" className={fieldLabel}>
-            API Key
-          </label>
-          <input
-            id="deepl-api-key"
-            type="password"
-            value={apiKey}
-            onChange={(e) => setApiKey(e.target.value)}
-            placeholder="Enter a new DeepL API key"
-            autoComplete="new-password"
-            spellCheck={false}
-            className={bottomInput}
-          />
-          <p className="mt-1.5 font-caption text-xs text-faint">
-            Free API key at{' '}
-            <a
-              href="https://www.deepl.com/pro-api"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-quantum hover:text-wave transition-colors"
-            >
-              deepl.com/pro-api
-            </a>
-            {' '}— 500,000 chars/month free
-          </p>
-        </div>
+        {deepl?.reason && deepl.state !== 'connected' && (
+          <CapabilityNotice reason={deepl.reason} setup={{ provider: 'deepl' }} />
+        )}
 
         {/* API Tier */}
         <div>
@@ -261,24 +201,6 @@ export const TranslationConfigManager: React.FC<TranslationConfigManagerProps> =
                 SAVING...
               </>
             ) : 'SAVE CONFIGURATION'}
-          </button>
-          <button
-            onClick={handleTestConnection}
-            disabled={isTesting || !hasApiKey}
-            className="px-5 py-2.5 border border-border text-dim hover:border-gold-dim hover:text-ink
-                       font-mono text-xs tracking-widest uppercase transition-colors
-                       disabled:opacity-40 disabled:cursor-not-allowed
-                       flex items-center gap-2"
-          >
-            {isTesting ? (
-              <>
-                <svg className="animate-spin h-3.5 w-3.5" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                </svg>
-                TESTING...
-              </>
-            ) : 'TEST CONNECTION'}
           </button>
         </div>
       </div>

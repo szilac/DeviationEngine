@@ -152,17 +152,17 @@ with `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KE
 `http://localhost:8317/v1` if an API key is configured without a URL. To use an
 unauthenticated proxy, save its Base URL or set `CLIPROXY_BASE_URL`.
 
-To manage several models for a provider, open **Settings → Language Model**. Click **Refresh
+To manage several models for a provider, open **Settings → § I. Connections & Model**. Click **Refresh
 models**, choose which models to enable, and click **Save enabled models**. Use **Add by ID** if
 the provider omits a model you want. Saved keys are write-only.
 
-In **Advanced Configuration → Per-Agent Models**, agents can choose from the same enabled
+In **Settings → Advanced → § III. Per-Agent Models**, agents can choose from the same enabled
 models and use their provider's shared connection. A later refresh marks models that are
 missing and shows which settings use them. To remove an in-use model, change those settings
 first. See the [User Guide](USER_GUIDE.md#14-choosing-models) for model advice.
 
-In the Advanced Configuration data section, **Clear saved connections** removes saved keys and URLs
-and lists active environment fallbacks. **Reset creative work** deletes generated work and keeps
+In **Settings → Advanced → § VI. Data Management**, **Clear saved connections** removes saved keys and URLs
+and lists active environment fallbacks (each provider card in § I also has its own **Clear**). **Reset creative work** deletes generated work and keeps
 your provider connections.
 
 ---
@@ -243,7 +243,7 @@ whenever Settings is open, locally and without any embedding request:
 | `rebuilding` | a rebuild is running (progress shows in Settings) | used if the index was usable when it began |
 | `disabled` | the vector store is off (`VECTOR_STORE_ENABLED=false`) | not used |
 
-**Rebuild index** (Settings, Debug & Vector Store) starts a background rebuild and returns at once.
+**Rebuild index** (Settings → § II. Context & Index) starts a background rebuild and returns at once.
 It indexes new files, re-indexes changed ones, deletes the chunks of removed files, and removes any
 chunks left by an interrupted run. An `incompatible` index is cleared and built again from
 scratch. If a rebuild stops (for example the daily quota runs out), the finished files stay in the
@@ -310,7 +310,7 @@ cd backend
 python scripts/purge_data.py --yes                         # timelines and media
 python scripts/purge_data.py --include-ground-truth --yes  # also the index (re-index afterwards)
 ```
-or Settings → Advanced Configuration → § IV → **Reset creative work**. This keeps provider
+or Settings → Advanced → § VI. Data Management → **Reset creative work**. This keeps provider
 connections and model settings.
 
 ---
@@ -326,7 +326,7 @@ The groups: provider keys and `CLIPROXY_BASE_URL`; data location (`DATA_DIR`,
 `VECTOR_STORE_PATH`); context mode (`CONTEXT_RETRIEVAL_MODE`: `auto`, `rag` or `full`; `legacy` means `full`; default `full`; a mode saved in Settings wins); translation
 and images (`DEEPL_API_KEY`, `DEEPL_API_TIER`, `DEEPL_ENABLED`, `POLLINATIONS_API_KEY`); RAG and
 embedding tuning (`VECTOR_STORE_ENABLED`, `EMBEDDING_*`, `RAG_*`); diagnostics (`LOG_LEVEL`,
-`RAG_DEBUG_MODE`, `DEBUG_AGENT_PROMPTS`).
+`RAG_DEBUG_MODE`, `DEBUG_AGENT_PROMPTS`; both are only the fallback while nothing is saved in Settings → Advanced → § V. Diagnostics). `VECTOR_STORE_ENABLED` is an environment setting only; there is no switch for it in Settings.
 
 **Terminal log.** At the default `LOG_LEVEL=INFO` a generation prints a handful of lines: started,
 context built, models used, each step with its duration, saved; plus any warning or error. Each

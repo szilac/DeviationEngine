@@ -18,7 +18,7 @@ export function smartSearchBlock(
   if (!capabilities) return null;
   const { rag, embeddings } = capabilities;
   if (rag.usable && embeddings.available) return null;
-  const index = { to: '/settings/advanced#debug' };
+  const index = { to: '/settings#context' };
   if (rag.state === 'disabled') return { reason: 'The vector store is disabled.', setup: index };
   if (!embeddings.available) {
     return { reason: embeddings.reason ?? 'Embeddings are not available.', setup: { provider: 'google' } };

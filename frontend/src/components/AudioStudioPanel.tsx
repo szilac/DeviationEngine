@@ -181,7 +181,7 @@ export default function AudioStudioPanel({
             reason={notebookLM.installed
               ? 'NotebookLM requires sign-in. Run nlm login.'
               : 'NotebookLM needs the nlm CLI. Run pip install notebooklm-cli.'}
-            setup={{ to: '/settings/advanced#integrations' }}
+            setup={{ href: 'https://github.com/szilac/DeviationEngine/blob/main/docs/SETUP.md#notebooklm-audio' }}
           />
         )}
         {notebookLMError && <p role="alert" className="font-caption text-xs text-rubric">{notebookLMError}</p>}

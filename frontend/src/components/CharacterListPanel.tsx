@@ -286,7 +286,7 @@ const CharacterListPanel: React.FC<CharacterListPanelProps> = ({ timeline }) => 
       </div>
 
       {capabilities?.spacy.reason && (
-        <CapabilityNotice reason={capabilities.spacy.reason} setup={{ to: '/settings/advanced#debug' }} />
+        <CapabilityNotice reason={capabilities.spacy.reason} setup={{ to: '/settings#context' }} />
       )}
 
       {/* Filter tabs */}

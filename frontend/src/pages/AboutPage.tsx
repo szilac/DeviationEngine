@@ -314,7 +314,7 @@ const AboutPage: React.FC = () => {
             </div>
             <div className="space-y-1">
               {[
-                'Configure in Settings → Debug → Default Context Mode',
+                'Configure in Settings → § II Context & Index → Default context mode',
                 'Per-timeline override available in Advanced Options',
                 'Index ground truth: python scripts/index_ground_truth.py',
               ].map(item => <Row key={item}>{item}</Row>)}
@@ -440,7 +440,7 @@ const AboutPage: React.FC = () => {
               {[
                 ['OpenRouter',         'Requires a small credit balance — not a subscription. Costs are very low and a modest top-up lasts a long time. Provides access to almost all major LLMs; pay attention to each model\'s context window and per-token pricing.'],
                 ['Transient Failures', 'LLM providers occasionally fail during periods of high server load. If a generation fails unexpectedly, wait a few minutes and try again. Check the backend terminal for detailed error output.'],
-                ['NotebookLM Audio',   'Requires separate setup: install notebooklm-cli, authenticate with your Google account, then enable in Settings → Audio.'],
+                ['NotebookLM Audio',   'Requires separate setup: install notebooklm-cli, authenticate with your Google account, then press Re-check NotebookLM in Audio Studio (see docs/SETUP.md).'],
               ].map(([label, desc]) => (
                 <Row key={label} marker="✓" markerClass="text-gold">
                   <strong className="text-ink">{label}:</strong> {desc}

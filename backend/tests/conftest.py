@@ -24,6 +24,13 @@ from app.db_models import (
     AgentLLMConfigDB,
 )
 from app.models import ScenarioType, GenerationType, SkeletonType, SkeletonStatus
+from app.services import diagnostics
+
+
+@pytest.fixture(autouse=True)
+def isolate_diagnostics(monkeypatch):
+    """A toggle saved by one test must not leak into the next through the in-process snapshot."""
+    monkeypatch.setattr(diagnostics, "_saved", {})
 
 
 # ============================================================================

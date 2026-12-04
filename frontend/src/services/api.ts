@@ -490,9 +490,11 @@ export async function updateConnection(
   }
 }
 
-export async function clearSavedConnections(): Promise<ApiResponse<ConnectionsCleared>> {
+export async function clearSavedConnections(provider?: ConnectionProvider): Promise<ApiResponse<ConnectionsCleared>> {
   try {
-    const response = await apiClient.delete<ConnectionsCleared>('/api/connections');
+    const response = await apiClient.delete<ConnectionsCleared>(
+      provider ? `/api/connections/${provider}` : '/api/connections',
+    );
     window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
     return { data: response.data, status: response.status };
   } catch (error) {

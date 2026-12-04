@@ -1513,7 +1513,7 @@ class DebugSettings(BaseModel):
 
     rag_debug_mode: bool = Field(default=False, description="Enable RAG retrieval debugging logs")
     debug_agent_prompts: bool = Field(default=False, description="Save agent prompts to files")
-    vector_store_enabled: bool = Field(default=True, description="Enable vector RAG (false = legacy mode)")
+    vector_store_enabled: bool = Field(default=True, description="Vector store switch (VECTOR_STORE_ENABLED); read-only")
     context_retrieval_mode: str = Field(default="full", description="Default context mode: 'auto', 'rag' or 'full'")
 
 
@@ -1522,7 +1522,6 @@ class DebugSettingsUpdate(BaseModel):
 
     rag_debug_mode: Optional[bool] = Field(None, description="Enable RAG retrieval debugging logs")
     debug_agent_prompts: Optional[bool] = Field(None, description="Save agent prompts to files")
-    vector_store_enabled: Optional[bool] = Field(None, description="Enable vector RAG (false = legacy mode)")
     context_retrieval_mode: Optional[str] = Field(
         None, description="Default context mode to save: 'auto', 'rag' or 'full' ('legacy' = 'full')"
     )

@@ -273,7 +273,7 @@ const DeviationConsole: React.FC<DeviationConsoleProps> = ({
       <div className="space-y-2 mb-4">
         {capabilitiesError && <p role="alert" className="font-caption text-xs text-rubric">{capabilitiesError}</p>}
         {corpus?.reason && (
-          <CapabilityNotice reason={corpus.reason} setup={{ to: '/settings/advanced#debug' }} />
+          <CapabilityNotice reason={corpus.reason} setup={{ to: '/settings#context' }} />
         )}
         {isReview && dateRange && dateError && <p role="alert" className="font-caption text-xs text-rubric">{dateError}</p>}
       </div>
