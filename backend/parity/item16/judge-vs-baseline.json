@@ -1,0 +1,154 @@
+[
+  {
+    "mode": "full",
+    "case": "grounded",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs begin cleanly on 28 June 1914 and keep all reported events strictly within the stated 0–15 year window (1914–1929), referencing the 1930s only as future outlook."
+        },
+        "event_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Neither run lists user-approved key events, so both receive the default score of 5."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs populate all eight sections with specific, well-differentiated, and on-topic analysis, with no empty, generic, or duplicated material."
+        },
+        "grounding": {
+          "reference": 4,
+          "candidate": 5,
+          "note": "Both show strong pre-1914 historical knowledge, but Run X's causal chain is tighter with only minor slips (e.g., placing Reşadiye on the Tyne and retaining the 1916 Lucknow Pact), whereas Run Y has more noticeable slips and wartime carryovers (calling the Russian Empire's government \"Moscow,\" retaining Japan's 1915 Twenty-One Demands without WWI, having the Reichstag abolish Prussia's franchise in peacetime, and deploying mustard gas and airpower in the Rif despite lagging military R&D)."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both timelines consist of a single report, so both score 5 by rule (and both are largely internally consistent, aside from Run Y's St. Petersburg/Moscow slip)."
+        }
+      },
+      "main_difference": "Run X turns the 1917 Habsburg constitutional crisis into a 1918–1921 Continental War with slightly tighter causal grounding, whereas Run Y avoids general European war for a gold-standard \"Protracted Armed Peace\" and localized Danubian War but includes a few historical carryovers such as referring to imperial Russia as \"Moscow\" and retaining Japan's 1915 Twenty-One Demands without a European war."
+    },
+    "flagged": false,
+    "reasons": []
+  },
+  {
+    "mode": "full",
+    "case": "speculative",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs start precisely at 00:00 GMT on 1 January 1900 (with accurate local-time conversions), cover the 1900–1915 window thoroughly, and place no events outside the stated period."
+        },
+        "event_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Neither run lists user-approved key events, so both receive full marks under the rubric."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs deliver eight substantive, clearly differentiated, on-topic sections with concrete detail and no filler or repetition."
+        },
+        "grounding": {
+          "reference": 4,
+          "candidate": 5,
+          "note": "Run X maintains accurate pre-1900 history, strong physical and ecological reasoning (e.g., CO2/scalding submarine hazards, nitrate and wildfire effects, ionospheric compass drift), and organic divergence, with only a minor wording slip on a mercury-arc explosion. Run Y is also well-researched and plausible, but misstates Abdülhamid II's historical deposition as 1908 rather than 1909, blames carbon monoxide for a non-combustion soda-boiler/compressed-air submarine loss, includes slightly fanciful bioluminescent endoscopes, and sticks closer to OTL crisis dates."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both timelines consist of a single report, so both score 5 under the rubric (and remain internally consistent within their respective reports)."
+        }
+      },
+      "main_difference": "Run X achieves tighter historical and scientific grounding with causal chains that diverge organically from real-world timelines, whereas Run Y relies more heavily on real-world crisis dates (such as a 1904–1905 Russo-Japanese schedule and an autumn 1914 Balkan assassination war) and contains minor factual and technical slips."
+    },
+    "flagged": false,
+    "reasons": []
+  },
+  {
+    "mode": "full",
+    "case": "skeleton_edited",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 4,
+          "candidate": 5,
+          "note": "Run X starts on 1347-10-01, covers exactly 1347–1362, and places no dates outside the period; Run Y covers 1347–1361 accurately in its narrative but slips OTL post-period dates (Innocent VI's reign to 1362 and Ibn al-Khatib's death in 1374) into its key figures section."
+        },
+        "event_adherence": {
+          "reference": 4,
+          "candidate": 5,
+          "note": "Run X includes all 22 approved key events with exact dates and places (even smoothly integrating both the 1348-06-22 Serres header and 1351 Venice containment body, omitting only the city name Paris for the 1349-04-12 French ordinance); Run Y omits the 1348-06-14 Cairo date/place from its mismatched event as well as the exact days for 1350-08-19 Venice and 1352-09-08 Moscow (and Doge Dandolo's name)."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs deliver eight substantive, distinct, on-topic sections that analyze the timeline through each section's specific lens without generic filler or duplication."
+        },
+        "grounding": {
+          "reference": 5,
+          "candidate": 4,
+          "note": "Both runs are deeply rooted in 14th-century history and Malthusian-epidemiological causality, but Run Y has sharper pre-deviation specificity (e.g., Duke John of Randazzo, the 1348 Paris consilium, Alburquerque, Taydula, broader Eurasian context) and more plausible Anglo-French logistics than Run X's inflated 40,000-man English offensive described as twice Crécy's size despite Crécy being pre-plague."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both timelines consist of a single report, so both score 5 (and both remain internally consistent across sections)."
+        }
+      },
+      "main_difference": "Run X adheres more strictly to its report period and approved key-event dates—even reconciling the mismatched 1348/1351 event cleanly—whereas Run Y achieves slightly stronger historical grounding and military-demographic plausibility while omitting a few exact event dates and leaking two post-1361 historical end-dates into its key figures."
+    },
+    "flagged": false,
+    "reasons": []
+  },
+  {
+    "mode": "full",
+    "case": "extension",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 4,
+          "candidate": 5,
+          "note": "Run X strictly respects the October 27 anniversary boundaries across all three reports (all Report 3 events fall between 1977-11-18 and 1984-09-19). Run Y places General Zia-ul-Haq's July 5, 1977 coup in Report 3 (years 15–22, starting 1977-10-27) instead of Report 2 and includes Khrushchev's 1971 death date in Report 1 (1962–1970)."
+        },
+        "event_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs incorporate all 20 of their respective user-approved key events with exact dates, matching locations, and full substantive detail, with no contradictions across reports."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "All eight sections across all three reports in both runs are substantive, domain-appropriate, non-generic, and distinct without copying across sections."
+        },
+        "grounding": {
+          "reference": 4,
+          "candidate": 4,
+          "note": "Both runs show strong pre-deviation accuracy on B-59 and plausible causal chains, and both share the same error placing Rodion Malinovsky's death in 1971 (historically March 1967). Run X also has minor slips (Sverdlovsk treated as a maritime radar approach; Mitterrand signing a treaty on election night), while Run Y keeps Martin Luther King Jr. alive into the 1980s without explanation, places the Prince Edward Islands in the South Atlantic rather than the South Indian Ocean, and slightly overstates Western economies as completely nuclear-free."
+        },
+        "continuity": {
+          "reference": 4,
+          "candidate": 5,
+          "note": "Run X maintains seamless consistency across all three reports in leadership successions, treaties, monetary institutions, and scientific programs. Run Y has strong overall continuity but exhibits minor seams: the 1964 test ban shifts from halting 'most underground tests' in Report 1 to barring underground testing outright in Report 2, and Report 2's late-1977 overview omits Zia's July 1977 coup before Report 3 introduces it."
+        }
+      },
+      "main_difference": "Both runs construct richly grounded, well-structured timelines that fulfill all of their approved key events, but Run X maintains stricter period boundaries and cross-report continuity, whereas Run Y places a July 1977 coup (and a 1971 death date) outside the corresponding report windows and leaves Martin Luther King Jr.'s survival past 1968 unexplained."
+    },
+    "flagged": false,
+    "reasons": []
+  }
+]

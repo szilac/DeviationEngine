@@ -1,0 +1,26 @@
+[
+  {
+    "git_sha": "dda44ff",
+    "git_dirty": false,
+    "started": "2026-12-04T19:03:49+00:00",
+    "model": "gemini-4-neon-xhigh",
+    "proxy": "http://localhost:8317/v1",
+    "cases": [
+      "grounded",
+      "speculative",
+      "skeleton_edited",
+      "extension"
+    ],
+    "vector_store": {
+      "path": "/tmp/claude-1000/-home-laszlo-szigeti-work-ai-second-brain-Projects-DeviationEngine/03214411-ae07-44b7-add6-40e4bbfbcdd6/scratchpad/eval-store",
+      "chroma_sqlite_sha256_16": "f81262bffe2f0e4e",
+      "counts": {
+        "generated_narratives": 25,
+        "generated_reports": 288,
+        "ground_truth_events": 2734,
+        "historical_figures": 6
+      }
+    },
+    "mode": "full"
+  }
+]

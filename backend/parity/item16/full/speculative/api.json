@@ -1,0 +1,741 @@
+{
+  "generate_timeline": {
+    "status": 200,
+    "body": {
+      "id": "16affe77-6aff-4c0f-94b1-8c0630381809",
+      "parent_timeline_id": null,
+      "branch_point_year": null,
+      "branch_deviation_description": null,
+      "root_deviation_date": "1900-01-01",
+      "root_deviation_description": "At midnight on 1 January 1900 every electrical phenomenon on Earth stops working: batteries, dynamos, telegraph lines and lightning all fall silent, while chemistry and steam power are unaffected.",
+      "scenario_type": "reality_fracture",
+      "timeline_name": "The Great Galvanic Silence",
+      "generations": [
+        {
+          "world_state_snapshot": {
+            "as_of_year": 1915,
+            "summary": "At 00:00 GMT on 1 January 1900, the Galvanic Extinction permanently disabled all macroscopic electricity, electrodynamics, and lightning while leaving chemistry, biology, optics, thermodynamics, and ferromagnetism intact. By 1915, telegraphic severance forced the British, Qing, Ottoman, and Russian empires into sweeping regional devolution, fractured positivist and Marxist ideologies, ended the South African, Philippine, and Manchurian wars under crippled logistics, and fueled an ongoing Austro-Russian Balkan proxy conflict. Global finance reorganized into slower regional bullion blocs where indigenous Asian banking houses outcompeted blinded Western banks, while industry pivoted to coal-choked pneumatic and hydraulic power grids, optical semaphore corridors, Diesel oil engines, precision optics, and steam-driven Haber-Bosch chemistry under the scientific coordination of Zürich's International Barometric and Optical Union—leaving a polycentric, smog-ridden world grappling with oil rivalries, declining soil nitrates, and unresolved dread over the unexplained anomaly.",
+            "entities": [
+              {
+                "name": "Balkan Proxy Conflict",
+                "type": "conflict",
+                "status": "Ongoing grinding Austro-Russian proxy war metastasizing from Macedonian border clashes since 1912.",
+                "note": "Slow diplomatic latency prevents instant continental mobilization but lets field marshals create escalating faits accomplis.",
+                "ended": null
+              },
+              {
+                "name": "Boxer Crisis",
+                "type": "conflict",
+                "status": "Ended after 1900 North China intervention without cabled European diplomatic coordination.",
+                "note": "Included the August 1900 Peiho Incident clash between Russian and Japanese troops near Tianjin.",
+                "ended": true
+              },
+              {
+                "name": "French Towermen's Strike",
+                "type": "conflict",
+                "status": "Ended after a nine-day 1911 strike by optical telegraphers paralyzed Paris.",
+                "note": "Forced unprecedented collective-bargaining concessions and proved the strategic leverage of optical relay workers.",
+                "ended": true
+              },
+              {
+                "name": "Manchurian War",
+                "type": "conflict",
+                "status": "Ended in 1905 with Japanese victory over Russia on land and sea.",
+                "note": "Triggered early in 1903 on the Yalu River; exposed lethal courier delays and blind close-range naval combat.",
+                "ended": true
+              },
+              {
+                "name": "Philippine-American War",
+                "type": "conflict",
+                "status": "Ended after dragging into 1906 and exhausting American congressional support.",
+                "note": "General Arthur MacArthur's lack of telegraphic links to Washington severely prolonged counterinsurgency operations.",
+                "ended": true
+              },
+              {
+                "name": "South African War",
+                "type": "conflict",
+                "status": "Ended in 1903 with negotiated autonomy for the Boer republics.",
+                "note": "Loss of cables and field telegraphs crippled British coordination against mobile Boer commandos.",
+                "ended": true
+              },
+              {
+                "name": "Galvanic Extinction",
+                "type": "force",
+                "status": "Active since 1 Jan 1900; macroscopic electricity, electrodynamics, and lightning permanently inert.",
+                "note": "Atomic chemistry, biology, optics, steam thermodynamics, and ferromagnetism persist, but auroras vanished, compasses drift, soil nitrates fell 5–8%, and forest timber loads accumulated.",
+                "ended": null
+              },
+              {
+                "name": "Austria-Hungary",
+                "type": "nation",
+                "status": "Central European empire bogged down in a grinding Balkan proxy war.",
+                "note": "Diplomatic latency allows field marshals to escalate localized Macedonian wars without immediate metropolitan control.",
+                "ended": null
+              },
+              {
+                "name": "Boer Republics",
+                "type": "nation",
+                "status": "Autonomous South African polities established by a 1903 negotiated settlement with Britain.",
+                "note": "Exploited British telegraphic collapse to avoid complete subjugation in the South African War.",
+                "ended": null
+              },
+              {
+                "name": "British Empire",
+                "type": "nation",
+                "status": "Loose, quarrelsome confederation of autonomous realms under the 1906 Proconsular Charters.",
+                "note": "London lost centralized control while severe coal smogs killed over 4,000 in London's January 1913 Black January.",
+                "ended": null
+              },
+              {
+                "name": "British India",
+                "type": "nation",
+                "status": "Quasi-sovereign imperial realm with fiscal, military, and diplomatic autonomy under 1906 Charters.",
+                "note": "Calcutta is a premier scientific hub while Bombay and Ahmedabad industrialize via indigenous credit amid declining atmospheric nitrates.",
+                "ended": null
+              },
+              {
+                "name": "France",
+                "type": "nation",
+                "status": "Republic reliant on compressed-air power grids, optical relays, and coal-fired industry.",
+                "note": "Paralyzed for nine days by the 1911 Towermen's Strike and lost experimental submarines between 1911 and 1913.",
+                "ended": null
+              },
+              {
+                "name": "German Empire",
+                "type": "nation",
+                "status": "Coal-intensive industrial power rebuilt around hydraulics, precision optics, and compression-ignition engineering.",
+                "note": "Leads in Diesel engines, optics, and thermochemistry, though Berlin endures lethal winter sulfurous coal smogs.",
+                "ended": null
+              },
+              {
+                "name": "Japan",
+                "type": "nation",
+                "status": "Dominant East Asian maritime power holding spheres over Manchuria and Korea.",
+                "note": "Won the 1903–1905 Manchurian War and expands Osaka industry, optical workshops, and northern Manchurian border clashes with Russia.",
+                "ended": null
+              },
+              {
+                "name": "Ottoman Empire",
+                "type": "nation",
+                "status": "Chaotic decentralized constitutional state presiding over de facto regional military satrapies.",
+                "note": "Sultan Abdülhamid II's telegraphic autocracy collapsed internally as Macedonia's Third Army and Syrian Arab notables gained autonomy.",
+                "ended": null
+              },
+              {
+                "name": "Qing Empire",
+                "type": "nation",
+                "status": "Hollow dynastic umbrella surviving past 1915 over semi-autonomous provincial federations.",
+                "note": "Manchuria and Korea fell into Japan's sphere while southern provinces stabilized under the Yangtze Viceregal Council.",
+                "ended": null
+              },
+              {
+                "name": "Russian Empire",
+                "type": "nation",
+                "status": "Weakened Eurasian autocracy forced into regional concessions to zemstvos, Finland, and Poland.",
+                "note": "Defeated in the Manchurian War and entangled in Balkan proxy fighting and Manchurian border clashes.",
+                "ended": null
+              },
+              {
+                "name": "United States",
+                "type": "nation",
+                "status": "Major industrial power anchoring the Dollar-Hemisphere bullion bloc after prolonged Philippine fighting.",
+                "note": "Electrical titans collapsed into restructuring while Chicago and Pittsburgh shifted heavily to coal, hydraulics, and optical trunk lines.",
+                "ended": null
+              },
+              {
+                "name": "Asian Indigenous Banking Networks",
+                "type": "organization",
+                "status": "Dominant Asian merchant-banking houses outcompeting paralyzed Western exchange banks.",
+                "note": "Shanxi piaohao, Shanghai qianzhuang, Marwari, Gujarati, and Chettiar houses finance rapid import-substitution industrialization across Asia.",
+                "ended": null
+              },
+              {
+                "name": "Boxer Movement",
+                "type": "organization",
+                "status": "Dissolved into anti-clerical bandit bands and syncretic healing cults after 1900.",
+                "note": "Swelled in spring 1900 across North China before shattering when foreign rifles and steamships persisted.",
+                "ended": true
+              },
+              {
+                "name": "Carl Zeiss Jena",
+                "type": "organization",
+                "status": "Premier German optics manufacturer pioneering automated semaphores, acetylene beacons, and rangefinders.",
+                "note": "Major beneficiary of capital diverted from dead electrical engineering into optical infrastructure.",
+                "ended": null
+              },
+              {
+                "name": "Diesel Consortium",
+                "type": "organization",
+                "status": "Munich-based industrial giant rivaling Krupp in strategic importance across Eurasia.",
+                "note": "Dominates global internal-combustion markets through Rudolf Diesel's compression-ignition oil engines.",
+                "ended": null
+              },
+              {
+                "name": "International Barometric and Optical Union",
+                "type": "organization",
+                "status": "Zürich-based international scientific union coordinating non-electrical physics research since 1904.",
+                "note": "Codified the 1907 Law of Macroscopic Quenching but still lacks any theoretical explanation for the Silence.",
+                "ended": null
+              },
+              {
+                "name": "Lloyd's of London",
+                "type": "organization",
+                "status": "Restructured maritime insurer operating through slower, high-premium regional insurance syndicates.",
+                "note": "Survived near-insolvency in 1900 through Bank of England emergency underwriting as unreportable maritime losses mounted.",
+                "ended": null
+              },
+              {
+                "name": "Marconi Wireless Company",
+                "type": "organization",
+                "status": "Bankrupted and liquidated in 1902 after wireless telegraphy permanently failed.",
+                "note": "Guglielmo Marconi pivoted to manufacturing acetylene coastal beacons in Genoa.",
+                "ended": true
+              },
+              {
+                "name": "Optical Telegraphers' Guilds",
+                "type": "organization",
+                "status": "Powerful labor aristocracy operating national shutter-semaphore and heliograph relay networks.",
+                "note": "Demonstrated formidable national bargaining power during the nine-day 1911 French Towermen's Strike.",
+                "ended": null
+              },
+              {
+                "name": "Optical Trunk Companies",
+                "type": "organization",
+                "status": "Chartered monopolies running high-speed shutter-semaphore corridors across Europe, North America, and India.",
+                "note": "Levy high tariffs on prioritized commercial dispatches, deepening the gap between trunk metropoles and rural hinterlands.",
+                "ended": null
+              },
+              {
+                "name": "Physikalisch-Technische Reichsanstalt",
+                "type": "organization",
+                "status": "German state physics institute that abandoned failed induction re-ignition attempts after 1909.",
+                "note": "Suffered the fatal 1904 Charlottenburg high-pressure mercury-arc explosion during desperate electrical experiments.",
+                "ended": null
+              },
+              {
+                "name": "Russian Social Democratic Labour Party",
+                "type": "organization",
+                "status": "Underground Russian socialist party crippled by ideological schisms over collapsed physics.",
+                "note": "Permanent split between Alexander Bogdanov's empiriomonists and Vladimir Lenin's materialists crippled Bolshevik unity through 1915.",
+                "ended": null
+              },
+              {
+                "name": "Second International",
+                "type": "organization",
+                "status": "Ideologically fractured socialist international divided since the 1904 Amsterdam Congress.",
+                "note": "Split between Karl Kautsky's Orthodox Mechanists and breakaway Thermal-Guild and syndicalist heresies.",
+                "ended": null
+              },
+              {
+                "name": "Yangtze Viceregal Council",
+                "type": "organization",
+                "status": "Permanent semi-autonomous southern Chinese federation evolved from the 1900 Mutual Protection pact.",
+                "note": "Stabilized southern China using Hanyang steelworks and indigenous piaohao credit, delaying Qing collapse.",
+                "ended": null
+              },
+              {
+                "name": "Albert Einstein",
+                "type": "person",
+                "status": "Leading young IBOU theorist specializing in thermodynamics and optical kinematics.",
+                "note": "Published landmark 1905 papers on statistical thermodynamics and pure optical kinematics while at Bern's Patent Office.",
+                "ended": null
+              },
+              {
+                "name": "Alexander Bogdanov",
+                "type": "person",
+                "status": "Empiriomonist RSDLP faction leader opposing orthodox materialist dogma.",
+                "note": "Broke permanently with Lenin over the empirical collapse of Maxwellian physics.",
+                "ended": null
+              },
+              {
+                "name": "Carl Bosch",
+                "type": "person",
+                "status": "German engineer who co-developed steam-driven Haber-Bosch ammonia synthesis by 1912.",
+                "note": "Adapted Haber's high-pressure synthesis to non-electrical steam compressors for industrial fertilizer production.",
+                "ended": null
+              },
+              {
+                "name": "Fritz Haber",
+                "type": "person",
+                "status": "German chemist who co-developed steam-driven high-pressure ammonia synthesis by 1912.",
+                "note": "His steam-driven ammonia process helps offset falling atmospheric soil nitrates after lightning vanished.",
+                "ended": null
+              },
+              {
+                "name": "Guglielmo Marconi",
+                "type": "person",
+                "status": "Former wireless pioneer manufacturing acetylene coastal beacons in Genoa.",
+                "note": "Liquidated his bankrupt wireless enterprise in 1902 following the permanent failure of radio coherers.",
+                "ended": null
+              },
+              {
+                "name": "Jagadish Chandra Bose",
+                "type": "person",
+                "status": "Leading Calcutta physicist and IBOU co-founder in optical crystallography and plant physiology.",
+                "note": "His 1900–1904 logs separating optical refraction from dead radio coherers anchored IBOU physics and elevated Calcutta globally.",
+                "ended": null
+              },
+              {
+                "name": "Karl Kautsky",
+                "type": "person",
+                "status": "Leader of the Orthodox Mechanist faction within the fractured Second International.",
+                "note": "Insists the Silence is a temporary geophysical interruption against decentralized Thermal-Guild and syndicalist heresies.",
+                "ended": null
+              },
+              {
+                "name": "Liu Kunyi",
+                "type": "person",
+                "status": "Southern Chinese governor-general and co-founder of the Yangtze Viceregal Council.",
+                "note": "Converted the 1900 emergency Mutual Protection pact into a permanent southern Chinese provincial federation.",
+                "ended": null
+              },
+              {
+                "name": "Lord Curzon",
+                "type": "person",
+                "status": "British statesman whose autonomous Indian viceroyalty precipitated the 1906 Proconsular Charters.",
+                "note": "His clashes with Westminster inadvertently empowered provincial Indian assemblies and Indian commercial elites.",
+                "ended": null
+              },
+              {
+                "name": "Marie Curie",
+                "type": "person",
+                "status": "Retired iconic IBOU co-founder and theorist suffering severe radiation sickness since 1912.",
+                "note": "Proved radioactive heat persisted without electricity in 1906 using photographic dosimetry before unmonitored exposure ended her benchwork.",
+                "ended": null
+              },
+              {
+                "name": "Max Planck",
+                "type": "person",
+                "status": "Leading European physicist and co-founder of the Zürich IBOU.",
+                "note": "Helped overcome diplomatic rivalries to codify the 1907 Law of Macroscopic Quenching.",
+                "ended": null
+              },
+              {
+                "name": "Nagaoka Hantarō",
+                "type": "person",
+                "status": "Japanese physicist and co-founder of the Zürich IBOU.",
+                "note": "Represented rising Japanese physical science within the international post-Silence research coalition.",
+                "ended": null
+              },
+              {
+                "name": "Nikola Tesla",
+                "type": "person",
+                "status": "Ruined former electrical inventor pursuing eccentric mechanical-acoustic oscillators in New York.",
+                "note": "Lost scientific and commercial standing permanently after macroscopic electrodynamics ceased in 1900.",
+                "ended": null
+              },
+              {
+                "name": "Rudolf Diesel",
+                "type": "person",
+                "status": "Preeminent post-Silence industrialist heading the Munich-based Diesel Consortium.",
+                "note": "Became the sole viable internal-combustion manufacturer after Otto-cycle spark-ignition engines permanently failed.",
+                "ended": null
+              },
+              {
+                "name": "Sultan Abdülhamid II",
+                "type": "person",
+                "status": "Ottoman sovereign whose telegraphic autocracy collapsed internally by 1906.",
+                "note": "Forced into a chaotic 1906 constitutional settlement leaving Istanbul presiding over autonomous military satrapies.",
+                "ended": null
+              },
+              {
+                "name": "Tsar Nicholas II",
+                "type": "person",
+                "status": "Russian monarch forced into territorial concessions to regional zemstvos, Finland, and Poland.",
+                "note": "Inability to coordinate responses across eleven time zones during 1905 strikes weakened imperial centralization.",
+                "ended": null
+              },
+              {
+                "name": "Vladimir Lenin",
+                "type": "person",
+                "status": "Underground RSDLP materialist leader weakened by factional rupture over collapsed electrodynamics.",
+                "note": "Rigid materialist stance failed to prevent a permanent split crippling Bolshevik unity through 1915.",
+                "ended": null
+              },
+              {
+                "name": "Zhang Zhidong",
+                "type": "person",
+                "status": "Governor-General at Wuchang who institutionalized the southern Yangtze Viceregal Council.",
+                "note": "Pioneered a decentralized merchant-gentry modernization model utilizing Hanyang steelworks and Chinese piaohao banking.",
+                "ended": null
+              },
+              {
+                "name": "Chemical Therapeutics and Vaccines",
+                "type": "technology",
+                "status": "Rapidly advancing, heavily state-funded medical domain unaffected by the Silence.",
+                "note": "Researchers including Kitasato, Haffkine, Ross, and Wu Lien-teh accelerated Salvarsan, dye antimicrobials, and vaccine development.",
+                "ended": null
+              },
+              {
+                "name": "Compression-Ignition Diesel Engines",
+                "type": "technology",
+                "status": "Dominant internal-combustion prime mover for shipping, industry, and crude experimental aviation.",
+                "note": "Strategic reliance on Diesel oil has turned Baku, Masjed Soleyman, Sumatra, and Tampico into geopolitical flashpoints.",
+                "ended": null
+              },
+              {
+                "name": "Electrical and Electrodynamic Technology",
+                "type": "technology",
+                "status": "Permanently inert across all macroscopic applications since 1 January 1900.",
+                "note": "Dynamos, telegraphs, wireless, electrolysis, spark-ignition engines, X-rays, and electrometers remain unusable scrap.",
+                "ended": true
+              },
+              {
+                "name": "Fireless-Steam and Compressed-Air Submarines",
+                "type": "technology",
+                "status": "Experimental, treacherous non-electrical underwater warships deployed by Britain and France.",
+                "note": "Five Royal Navy and Marine Nationale boats were lost to scalding and CO2 asphyxiation in 1911–1913.",
+                "ended": null
+              },
+              {
+                "name": "Optical Semaphore Networks",
+                "type": "technology",
+                "status": "Primary rapid long-distance communication infrastructure for commerce and military command.",
+                "note": "Mechanized acetylene-shutter towers and heliographs remain slow, expensive, weather-dependent, and vulnerable to labor strikes.",
+                "ended": null
+              },
+              {
+                "name": "Pneumatic and Hydraulic Power Grids",
+                "type": "technology",
+                "status": "Widespread urban power, postal, and rail-signaling infrastructure replacing dead electric grids.",
+                "note": "Restored urban factory throughput and railway block-signaling by 1910 while driving heavy urban coal toxicity.",
+                "ended": null
+              },
+              {
+                "name": "Precision Optics and Acetylene Beacons",
+                "type": "technology",
+                "status": "Advanced mechanical-optical rangefinders, shutters, and high-intensity lamps for commerce and war.",
+                "note": "Developed by Carl Zeiss Jena and rising Japanese workshops for automated semaphores and naval fire-direction.",
+                "ended": null
+              },
+              {
+                "name": "Steam Turbines",
+                "type": "technology",
+                "status": "Core motive power for modern warships, merchant shipping, and heavy industry.",
+                "note": "Pioneered by Charles Parsons and paired with hydraulic turret gears in heavily armored close-action battleships.",
+                "ended": null
+              },
+              {
+                "name": "Steam-Driven Haber-Bosch Ammonia Synthesis",
+                "type": "technology",
+                "status": "High-pressure ammonia fertilizer production adapted to steam compressors by 1912.",
+                "note": "Critical industrial counterbalance to declining rain-borne soil nitrates across monsoon agrarian economies.",
+                "ended": null
+              }
+            ],
+            "relations": [
+              {
+                "source": "Albert Einstein",
+                "relation": "leading theorist of",
+                "target": "International Barometric and Optical Union",
+                "active": true
+              },
+              {
+                "source": "Alexander Bogdanov",
+                "relation": "leads empiriomonist faction in",
+                "target": "Russian Social Democratic Labour Party",
+                "active": true
+              },
+              {
+                "source": "Alexander Bogdanov",
+                "relation": "split from",
+                "target": "Vladimir Lenin",
+                "active": true
+              },
+              {
+                "source": "Asian Indigenous Banking Networks",
+                "relation": "finances",
+                "target": "Yangtze Viceregal Council",
+                "active": true
+              },
+              {
+                "source": "Asian Indigenous Banking Networks",
+                "relation": "finances industrialization in",
+                "target": "British India",
+                "active": true
+              },
+              {
+                "source": "Austria-Hungary",
+                "relation": "engaged in proxy war with",
+                "target": "Russian Empire",
+                "active": true
+              },
+              {
+                "source": "Austria-Hungary",
+                "relation": "fought in",
+                "target": "Balkan Proxy Conflict",
+                "active": true
+              },
+              {
+                "source": "Boer Republics",
+                "relation": "fought in",
+                "target": "South African War",
+                "active": false
+              },
+              {
+                "source": "Boer Republics",
+                "relation": "negotiated autonomy from",
+                "target": "British Empire",
+                "active": true
+              },
+              {
+                "source": "Boxer Movement",
+                "relation": "fought in",
+                "target": "Boxer Crisis",
+                "active": false
+              },
+              {
+                "source": "British Empire",
+                "relation": "fought in",
+                "target": "South African War",
+                "active": false
+              },
+              {
+                "source": "British Empire",
+                "relation": "operates",
+                "target": "Fireless-Steam and Compressed-Air Submarines",
+                "active": true
+              },
+              {
+                "source": "British India",
+                "relation": "autonomous realm of",
+                "target": "British Empire",
+                "active": true
+              },
+              {
+                "source": "Carl Bosch",
+                "relation": "co-developed",
+                "target": "Steam-Driven Haber-Bosch Ammonia Synthesis",
+                "active": true
+              },
+              {
+                "source": "Carl Zeiss Jena",
+                "relation": "develops",
+                "target": "Precision Optics and Acetylene Beacons",
+                "active": true
+              },
+              {
+                "source": "Diesel Consortium",
+                "relation": "produces",
+                "target": "Compression-Ignition Diesel Engines",
+                "active": true
+              },
+              {
+                "source": "France",
+                "relation": "operates",
+                "target": "Fireless-Steam and Compressed-Air Submarines",
+                "active": true
+              },
+              {
+                "source": "Fritz Haber",
+                "relation": "co-developed",
+                "target": "Steam-Driven Haber-Bosch Ammonia Synthesis",
+                "active": true
+              },
+              {
+                "source": "Galvanic Extinction",
+                "relation": "permanently disabled",
+                "target": "Electrical and Electrodynamic Technology",
+                "active": true
+              },
+              {
+                "source": "Guglielmo Marconi",
+                "relation": "led",
+                "target": "Marconi Wireless Company",
+                "active": false
+              },
+              {
+                "source": "Jagadish Chandra Bose",
+                "relation": "co-founded",
+                "target": "International Barometric and Optical Union",
+                "active": true
+              },
+              {
+                "source": "Japan",
+                "relation": "controls Manchuria and Korea sphere of",
+                "target": "Qing Empire",
+                "active": true
+              },
+              {
+                "source": "Japan",
+                "relation": "fought in",
+                "target": "Manchurian War",
+                "active": false
+              },
+              {
+                "source": "Japan",
+                "relation": "rivals in Manchuria with",
+                "target": "Russian Empire",
+                "active": true
+              },
+              {
+                "source": "Karl Kautsky",
+                "relation": "leads Orthodox Mechanist faction in",
+                "target": "Second International",
+                "active": true
+              },
+              {
+                "source": "Liu Kunyi",
+                "relation": "co-founded",
+                "target": "Yangtze Viceregal Council",
+                "active": true
+              },
+              {
+                "source": "Lloyd's of London",
+                "relation": "based in",
+                "target": "British Empire",
+                "active": true
+              },
+              {
+                "source": "Lord Curzon",
+                "relation": "governed",
+                "target": "British India",
+                "active": true
+              },
+              {
+                "source": "Marie Curie",
+                "relation": "co-founded",
+                "target": "International Barometric and Optical Union",
+                "active": true
+              },
+              {
+                "source": "Max Planck",
+                "relation": "co-founded",
+                "target": "International Barometric and Optical Union",
+                "active": true
+              },
+              {
+                "source": "Nagaoka Hantarō",
+                "relation": "co-founded",
+                "target": "International Barometric and Optical Union",
+                "active": true
+              },
+              {
+                "source": "Optical Telegraphers' Guilds",
+                "relation": "operates",
+                "target": "Optical Semaphore Networks",
+                "active": true
+              },
+              {
+                "source": "Optical Telegraphers' Guilds",
+                "relation": "participated in",
+                "target": "French Towermen's Strike",
+                "active": false
+              },
+              {
+                "source": "Optical Trunk Companies",
+                "relation": "operates",
+                "target": "Optical Semaphore Networks",
+                "active": true
+              },
+              {
+                "source": "Physikalisch-Technische Reichsanstalt",
+                "relation": "state institute of",
+                "target": "German Empire",
+                "active": true
+              },
+              {
+                "source": "Rudolf Diesel",
+                "relation": "leads",
+                "target": "Diesel Consortium",
+                "active": true
+              },
+              {
+                "source": "Russian Empire",
+                "relation": "fought in",
+                "target": "Balkan Proxy Conflict",
+                "active": true
+              },
+              {
+                "source": "Russian Empire",
+                "relation": "fought in",
+                "target": "Manchurian War",
+                "active": false
+              },
+              {
+                "source": "Sultan Abdülhamid II",
+                "relation": "presides over",
+                "target": "Ottoman Empire",
+                "active": true
+              },
+              {
+                "source": "Tsar Nicholas II",
+                "relation": "rules",
+                "target": "Russian Empire",
+                "active": true
+              },
+              {
+                "source": "United States",
+                "relation": "fought in",
+                "target": "Philippine-American War",
+                "active": false
+              },
+              {
+                "source": "Vladimir Lenin",
+                "relation": "leads materialist faction in",
+                "target": "Russian Social Democratic Labour Party",
+                "active": true
+              },
+              {
+                "source": "Yangtze Viceregal Council",
+                "relation": "autonomous federation within",
+                "target": "Qing Empire",
+                "active": true
+              },
+              {
+                "source": "Zhang Zhidong",
+                "relation": "co-founded",
+                "target": "Yangtze Viceregal Council",
+                "active": true
+              }
+            ]
+          },
+          "id": "b5181b67-5fda-4d9d-bd15-d56e3e1496bd",
+          "timeline_id": "16affe77-6aff-4c0f-94b1-8c0630381809",
+          "generation_order": 1,
+          "generation_type": "initial",
+          "start_year": 0,
+          "end_year": 15,
+          "period_years": 15,
+          "executive_summary": "At 00:00 GMT on 1 January 1900—7:00 PM New Year's Eve in New York, 8:00 AM in Shanghai—Earth experienced the \"Galvanic Extinction\" (commonly termed the Silence). Every macroscopic electrical and electrodynamic phenomenon ceased instantaneously: dynamos, batteries, telegraph cables, wireless coherers, X-ray tubes, electrolytic vats, spark-ignition engines, and atmospheric lightning fell permanently inert. Crucially, the anomaly operated under strict, empirically verifiable limits: atomic chemical bonds, biological nervous impulses, thermal and optical radiation, steam thermodynamics, and permanent ferromagnetism remained intact, though Earth's aurorae vanished and high-latitude compasses developed slow, erratic drift as ionospheric currents died. The fundamental systemic constraint of the post-1900 world became the Friction of Latency and Mechanical Transmission: information could travel no faster than steamship, express locomotive, pigeon, or line-of-sight optical semaphore, while motive power had to be distributed through coal, gas, steam, hydraulics, or compressed air.\n\nOver the fifteen years to 1915, humanity moved through acute panic and denial (1900–1903), chaotic state investigations alongside halting international scientific cooperation (1902–1909), and deep socio-economic restructuring (1905–1915), reaching only the crudest experimental edges of new strategic applications. The sudden severance of telegraphic centralization fractured transoceanic empires, forcing London, Beijing, and Istanbul into messy devolution while paralyzing the cable-dependent gold standard. Established ideologies—Victorian scientific positivism, orthodox Marxism, and imperial absolutism—suffered severe internal schisms. Yet crises bred extraordinary adaptation: indigenous Asian banking networks outcompeted blinded Western banks; urban centers erected vast pneumatic and hydraulic power grids; and diverted capital accelerated compression-ignition Diesel engineering, precision optics, bacteriology, and steam-driven synthetic chemistry. By 1915, the world had neither collapsed nor stabilized, lingering in a coal-choked, multipolar equilibrium marked by simmering regional conflicts and unresolved scientific dread.",
+          "political_changes": "The instantaneous death of telegraphy struck directly at the administrative nervous system of the 1900 imperial order. Transoceanic maritime empires and vast Eurasian autocracies had relied on undersea cables and trunk wires to subordinate distant governors and synchronize diplomacy; overnight, governance regressed to the latency of steamships and express trains.\n\nIn the British Empire, the severing of the Red Sea, Atlantic, and Cape cables created an immediate constitutional crisis. Viceroy Lord Curzon in Calcutta and High Commissioner Alfred Milner in Cape Town operated for weeks without Whitehall oversight during the Indian famine and the South African War. When London attempted to reassert metropolitan control through rigid standing orders in 1902–1904, colonial administrations balked at policies rendered obsolete before steamships arrived. Facing imperial paralysis, Britain's Liberal government enacted the Proconsular Charters of 1906, formalizing sweeping fiscal, military, and diplomatic autonomy for the Indian Viceroyalty, the settler dominions, and regional governors—transforming the Empire from a London-directed system into a loose, quarrelsome confederation of imperial realms.\n\nSimilar centrifugal pressures fractured Eurasian land empires. In China, with the Qing court blinded during the 1900 Boxer crisis, southern governors-general Zhang Zhidong and Liu Kunyi converted their emergency \"Mutual Protection\" pact into a permanent Yangtze Viceregal Council. Rather than suffering a single centralized 1911 revolution, the Qing realm survived past 1915 as a hollow dynastic umbrella over semi-autonomous provincial federations, with Manchuria and Korea falling rapidly under Meiji Japan's sphere due to Tokyo's decisive steamship proximity advantage over St. Petersburg and London. In the Ottoman Empire, Sultan Abdülhamid II's Yıldız Palace autocracy—built explicitly on telegraphic surveillance—collapsed from within; provincial Third Army officers in Macedonia and Arab notables in Syria exercised autonomous authority by 1904, forcing a chaotic, decentralized constitutional settlement in 1906 that left Istanbul presiding over de facto military satrapies. In Russia, the inability to coordinate responses across eleven time zones during the 1905 strikes forced Nicholas II into deeper territorial concessions to regional *zemstvos*, the Finnish Diet, and Polish estates.\n\nCrucially, the Silence triggered profound ideological fragility across established belief systems. Western liberal positivism, whose claim to global leadership rested on linear mastery of physical law, suffered a shattering crisis of legitimacy. Within the Second International, orthodox Marxism—premised on dialectical materialism and the relentless centralization of industrial productive forces—fractured violently at the 1904 Amsterdam Congress. Karl Kautsky's \"Orthodox Mechanists\" insisted the Silence was a temporary geophysical interruption, while breakaway \"Thermal-Guild\" and syndicalist heresies rejected scientific determinism altogether, arguing for decentralized cooperative production. In Russia's underground RSDLP, Alexander Bogdanov's empiriomonist faction broke permanently from Vladimir Lenin's rigid materialism over the empirical collapse of Maxwellian physics, crippling Bolshevik organizational unity through 1915. Across Europe, parliamentary politics reoriented around bitter battles between centralizing \"State-Pneumatic\" technocrats and regionalist, anti-scientistic coalitions.",
+          "conflicts_and_wars": "The Galvanic Extinction immediately crippled modern command-and-control systems, transforming military operations across three active 1900 theaters. In South Africa, the loss of the Cape cable and field telegraphs isolated British forces under Lord Roberts and Kitchener for weeks at a time. Tactical communications reverted to sunny-weather heliographs and mounted dispatch riders, giving mobile Boer commandos a decisive intelligence advantage on the veldt; unable to coordinate sweeping rail-and-wire blockhouse lines efficiently, Britain settled for a bruised negotiated autonomy with the Boer republics in 1903 rather than complete subjugation. In the Philippines, General Arthur MacArthur's inability to wire Washington prolonged counterinsurgency operations well into 1906, exhausting American congressional support.\n\nThe most dramatic immediate rupture occurred in North China during the summer of 1900. When Boxer bands besieged the Beijing legations, European capitals could not coordinate by cable. Acting on regional initiative, Russian and Japanese field commanders raced unilaterally into Zhili and Manchuria, colliding near Tianjin in the August 1900 \"Peiho Incident\"—a lethal friendly-fire clash between Russian Cossacks and Japanese infantry caused by conflicting dispatch dates. This friction accelerated the Manchurian War (1903–1905), triggered a year earlier than in our timeline when local garrisons on the Yalu River escalated border skirmishes weeks before St. Petersburg or Tokyo could countermand them.\n\nThe Manchurian War exposed the lethal logistics of a non-electrical battlefield. With electric railway block-signaling dead, the single-track Trans-Siberian Railway reverted to manual staff-and-ticket operation, halving Russian troop throughput. At the Battle of Liaoyang (September 1904), the 3rd Siberian Rifle Regiment famously received two mutually exclusive written orders carried by separate couriers delayed by rain, marching directly into crossfire from Japanese Krupp howitzers with 60 percent casualties. At sea, without wireless telegraphy, electric ammunition hoists, or centralized electric fire-control, fleets fought blind. The decisive Yellow Sea engagement (1904) devolved into a chaotic close-range artillery brawl illuminated by oxy-hydrogen limelight projectors and directed by mechanical flag semaphores, favoring Japan's shorter steamship supply lines from Sasebo.\n\nBetween 1908 and 1915, military doctrines adapted through crude, high-cost mechanical workarounds—the earliest, unreliable phase of strategic application. Great powers invested heavily in specialized Optical Signal Corps operating mechanized acetylene-shutter towers, vast military carrier-pigeon lofts, and mechanical cipher drums. Naval yards pivoted toward heavily armored close-action steam-turbine battleships with hydraulic turret gears, alongside experimental fireless-steam and compressed-air submarines; these underwater craft proved notoriously treacherous, with the Royal Navy and French Marine Nationale losing five boats to boiler scalding and carbon-dioxide asphyxiation between 1911 and 1913. In the Balkans (1912–1915), slow diplomatic latency prevented an instantaneous continental mobilization chain reaction, yet allowed localized Macedonian border wars to metastasize into a grinding, semi-autonomous Austro-Russian proxy conflict where field marshals repeatedly presented their capitals with faits accomplis.",
+          "economic_impacts": "The financial shock of January 1900 dwarfed the Baring Crisis of 1890 and the Panic of 1893. The international gold standard had depended on instantaneous telegraphic transfers (TT) and submarine-cable arbitrage to keep London bills of exchange synchronized with New York, Bombay, Shanghai, and Buenos Aires. On 2 January 1900, every major bourse went blind. Unable to verify cross-oceanic credit or bullion shipments, clearinghouses suspended settlements for weeks. Commodity prices diverged wildly across regions: wheat in Chicago traded at a 40 percent discount to Liverpool by March 1900 while ships sailed without price instructions. Lloyd's of London teetered on insolvency as unreportable maritime losses mounted, surviving only through Bank of England emergency underwriting and a permanent shift toward slower, high-premium regional insurance syndicates.\n\nCreative destruction violently reshaped global industry between 1900 and 1908. The electrical manufacturing titans—General Electric, Westinghouse, Siemens & Halske, and AEG—collapsed into receivership or brutal state-directed restructuring as dynamos, tramways, and lamps became scrap iron. Global copper prices plunged over 60 percent by 1904, triggering severe recessions in Montana, Chile, and Belgian concession plans in Katanga. Because industrial electrolysis vanished, aluminum reverted to an expensive luxury metal produced via Henri Sainte-Claire Deville's chemical sodium process, while soda and chlorine manufacturing fell back onto expanded Solvay and Deacon chemical plants.\n\nYet the Silence produced dramatic winners. Coal, town-gas, and petroleum producers boomed as cities scrambled to replace electric grids with Welsbach incandescent gas mantles, acetylene streetlamps, and centralized mechanical power distribution. Building on pre-1900 prototypes like Victor Popp's compressed-air network in Paris and the London Hydraulic Power Company, municipal consortia laid thousands of miles of high-pressure pneumatic and hydraulic mains across London, Berlin, Chicago, and Osaka to power factory lathes, lifts, and pneumatic postal tubes. Chartered \"Optical Trunk Companies\" constructed high-speed shutter-semaphore corridors across Europe, North America, and India, levying lucrative tariffs on prioritized commercial dispatches.\n\nMost consequentially, the fracturing of London's cable-based clearing monopoly reorganized global finance into slower regional bullion blocs (Sterling-Atlantic, Dollar-Hemisphere, Continental Franc/Mark, and Asian Silver/Yen). Across South Asia, the Indian Ocean, and East Asia, indigenous merchant-banking networks—Shanxi *piaohao*, Shanghai *qianzhuang*, Marwari, Gujarati, and Chettiar houses—captured vast commercial terrain from paralyzed European exchange banks. Already structured around kinship trust, physical *hundi* and *huipiao* credit instruments, and maritime seasonal rhythms, these Asian networks financed rapid regional import-substitution industrialization in Bombay, Ahmedabad, Osaka, and Shanghai. By 1915, global trade volume had recovered to 1899 levels, but wealth and industrial capacity were noticeably more polycentric and coal-intensive than before the Silence.",
+          "social_developments": "The immediate human response to the Galvanic Extinction (1900–1903) was defined by localized panic, competing mythologies, and grassroots observation. Because the Silence struck at 00:00 GMT, New York's New Year's Eve crowds watched Broadway's electric arches plunge into darkness at 7:00 PM on 31 December 1899, while commuters in London's deep-level electric tube railways were trapped for hours in pitch-black tunnels. Newspapers initially blamed anarchist sabotage or a solar storm akin to the 1859 Carrington Event; when days turned into months without a single spark or thunderbolt, official assurances collapsed.\n\nReligious and millenarian movements surged, yet fractured internally just as sharply as secular ideologies. In drought-stricken Shandong, the simultaneous death of foreign telegraph wires and the eerie disappearance of lightning convinced Boxer bands that Heaven had broken Western sorcery, swelling their numbers across North China in spring 1900. Yet when foreign rifles and steamships continued to kill insurgents, the movement split into bitter anti-clerical bandit bands and syncretic healing cults. Across Europe and North America, apocalyptic \"Aetherist\" and \"Dark-Century\" sects preached that human Prometheanism had extinguished divine light, while mainstream Protestant and Catholic churches divided between premillennialist literalists and rationalist theologians struggling to reconcile a broken cosmos with a lawful Creator. In Cairo and Istanbul, Islamic modernists writing in *al-Manar* debated whether the failure of European \"lightning-machines\" vindicated spiritual renewal or warned against all materialist imitation.\n\nAs society adapted between 1905 and 1915, stark new social hierarchies and black markets emerged. Confidence tricksters peddled \"fulgurite\" (pre-1900 lightning-fused sand) and bogus galvanic restorers across rural fairs from Ohio to Bengal. Structurally, a sharp geographic cleavage opened between **Trunk-Line Metropoles**—cities linked by rapid optical-semaphore corridors, express railways, and pneumatic postal tubes—and newly isolated agricultural hinterlands where news arrived days or weeks late. This shift elevated a formidable new labor aristocracy: the **Optical Telegraphers' Guilds** (\"Towermen\"), highly trained shutter-operators and heliographists stationed along mountain and rooftop relays. Possessing the power to blind a nation's commerce and government, the French Towermen's Strike of 1911 paralyzed Paris for nine days and forced unprecedented collective-bargaining concessions.\n\nYet the \"Great Slowing\" also sparked vibrant cultural adaptation. Deprived of instantaneous wired syndication, local vernacular newspapers proliferated from Bombay and Cairo to Buenos Aires, deepening regional literary identities. Spring-driven mechanical phonographs, acoustic music halls, and hand-cranked, acetylene-illuminated cinema thrived as premier mass entertainments. In philosophy and the arts, a cosmopolitan \"Neo-Vitalist\" movement—linking Henri Bergson's Paris lectures, Rabindranath Tagore's writings in Bengal, and Vienna's architectural Secession—rejected mechanical reductionism in favor of organic rhythm, artisanal craft, and ecological sensitivity, leaving a younger generation coming of age in 1915 increasingly indifferent to the lost electric world their elders mourned.",
+          "technological_shifts": "The Silence detonated an unprecedented crisis within the physical sciences, followed by a remarkable redirection of global engineering. During Phase 1 (1900–1903), leading European academies insisted the anomaly was localized; meanwhile, isolated observers—including Jagadish Chandra Bose in Calcutta, who demonstrated that optical crystal refraction persisted while his radio coherers lay dead, and Dutch meteorologists in Batavia documenting the total cessation of tropical lightning—quietly compiled the earliest reliable empirical records.\n\nPhase 2 (1902–1909) saw frantic, turf-ridden state inquiries. Britain's Admiralty-backed Galvanic Commission, Germany's *Physikalisch-Technische Reichsanstalt* (PTR), and France's *Commission de l'Éther* consumed vast budgets attempting to forcibly \"re-ignite\" induction. Desperate experiments using explosive magnetic compression and concentrated radium salts produced disastrous casualties, notably the fatal 1904 Charlottenburg high-pressure mercury-arc explosion. Worse, because electroscopes and electrometers ceased functioning, early radioactivity researchers lacked sensitive ionization detectors, leading to severe unmonitored radiation poisoning across Paris and Vienna laboratories. Reputations collapsed overnight: Guglielmo Marconi's wireless enterprise went bankrupt in 1902, and cathode-ray and X-ray physicists saw their departments defunded.\n\nAgainst this nationalist chaos emerged a messy, underfunded, yet genuinely productive collaboration: the **International Barometric and Optical Union (IBOU)**, established in Zürich in 1904 by European, Japanese, Indian, and American scientists including Max Planck, Marie Curie, J. C. Bose, and Nagaoka Hantarō. Overcoming deep diplomatic suspicion, the IBOU codified the \"Law of Macroscopic Quenching\" by 1907—proving that atomic chemistry, thermal radiation, and optical physics remained unaltered—and persuaded governments to abandon futile electrical resurrection in favor of non-electrical alternatives.\n\nBetween 1908 and 1915, diverted capital triggered rapid breakthroughs across four unaffected domains:\n- **Compression-Ignition and Steam Power:** Spark-plug petrol automobiles vanished in infancy; instead, Rudolf Diesel's high-compression oil engines and Charles Parsons' steam turbines dominated shipping, industry, and heavy flash-boiler steam lorries. Powered aviation lagged due to heavy engine weight, achieving only crude, short-range hops using lightweight oil-compression and flash-steam prototypes by 1912–1914.\n- **Pneumatics and Hydraulics:** Purely pneumatic railway block-signaling and hydraulic factory actuation replaced lost electrical controls, restoring rail safety and urban industrial throughput by 1910.\n- **Precision Optics:** Carl Zeiss Jena and rising Japanese optical workshops pioneered automated shutter-semaphores, high-intensity acetylene beacons, and mechanical-optical rangefinders.\n- **Thermochemistry and Bacteriology:** Entirely untouched by the Silence, biochemistry flourished. Fritz Haber and Carl Bosch adapted high-pressure ammonia synthesis to steam-driven compressors by 1912—an early constructive lifeline offsetting a documented 5–8 percent decline in rain-borne soil nitrates following the disappearance of lightning—while Kitasato, Haffkine, Ross, and Wu Lien-teh accelerated vaccine and chemical-therapeutic research (such as Salvarsan and dye-derived antimicrobials) with unprecedented state funding.",
+          "key_figures": "**Rudolf Diesel** emerged from precarious financial struggles in 1899 to become the preeminent industrialist of the post-Silence era. With Otto-cycle spark-ignition engines permanently dead, his compression-ignition oil engine stood as the sole viable internal-combustion prime mover; by 1910, his Munich-based consortium rivaled Krupp in strategic importance across Europe and Asia.\n\n**Jagadish Chandra Bose**, whose Calcutta millimetre-wave experiments failed on New Year's morning 1900, pivoted immediately to optical crystallography and plant physiology. His meticulous 1900–1904 logs separating inert electromagnetic apparatus from functioning optical prisms became foundational to the Zürich IBOU, making Calcutta a premier global scientific node and shattering European monopolies on theoretical authority.\n\n**Marie Curie** faced professional peril when Pierre's piezoelectric electrometers ceased operating. By pioneering photographic-plate dosimetry and radium calorimetry, she proved in 1906 that radioactive heat persisted independent of electricity. However, lacking electrical warning instruments, she contracted severe radiation sickness earlier than in our timeline, retiring from benchwork by 1912 as an iconic martyr-theorist of the new physics.\n\n**Lord Curzon**, Viceroy of India, exploited the severance of the Red Sea cable to govern British India as a quasi-sovereign realm during the 1900 famine and frontier crises. His fierce clashes with Westminster directly precipitated Britain's 1906 Proconsular Charters, inadvertently empowering both provincial Indian assemblies and Indian commercial elites.\n\n**Zhang Zhidong**, Governor-General at Wuchang, leveraged Beijing's isolation in 1900 to institutionalize the Yangtze Viceregal Council. Utilizing Hanyang's steam-driven steelworks and indigenous Chinese *piaohao* credit, he stabilized southern China and pioneered a decentralized, merchant-gentry modernization model that delayed dynastic collapse.\n\n**Guglielmo Marconi** and **Nikola Tesla** suffered rapid ruin; Marconi liquidated his wireless firm in 1902 to manufacture acetylene coastal beacons in Genoa, while Tesla retreated into eccentric mechanical-acoustic oscillator schemes in New York. Meanwhile, **Albert Einstein**, reviewing pneumatic railway interlocks and clockwork synchronizers at the Bern Patent Office, published landmark 1905 papers on statistical thermodynamics and pure optical kinematics, emerging by 1914 as a leading young theorist of the IBOU.",
+          "long_term_implications": "By 1915, the fifteen-year interplay of political devolution, economic regionalization, social restructuring, and mechanical-chemical adaptation had locked the world into an unstable, half-formed equilibrium. Powerful feedback loops reinforced the new order: the loss of telegraphic command forced empires to delegate authority to regional viceroys and assemblies (Political), which aligned naturally with emerging regional bullion blocs and indigenous credit networks (Economic), thereby empowering local merchant-industrialists, optical-guild unions, and decentralist political movements (Social) that fiercely resisted metropolitan attempts to reimpose centralized control. Meanwhile, the diversion of state and corporate capital into coal, oil, optics, and thermochemistry (Technological) created deeply entrenched industrial lobbies whose survival depended on maintaining mechanical-pneumatic infrastructure.\n\nRather than resolving pre-1900 tensions, this adaptation generated four acute systemic fragilities and flashpoints as of 1915:\n\n1. **The Hydrocarbon Bottleneck and Urban Toxicity:** Running urban power on compressed air, hydraulics, town gas, and steam-driven chemical plants consumed far more coal and petroleum per unit of output than electrification. Lethal winter sulfurous smogs repeatedly paralyzed London, Berlin, and Pittsburgh (killing over 4,000 in the \"Black January\" of 1913 in London), while naval and industrial reliance on Diesel fuel turned the oilfields of Baku, Masjed Soleyman (Iran), Sumatra, and Tampico (Mexico) into razor-edged geopolitical flashpoints.\n2. **Slow-Burn Ecological Drift:** Fifteen years without lightning altered terrestrial ecology in subtle, compounding ways. Reduced lightning-ignited fires allowed massive dry timber fuel loads to accumulate across Siberian and North American forests, presaging catastrophic human-sparked megafires, while declining atmospheric nitrate deposition further strained monsoon-dependent agrarian economies in India and North China unless steam-driven Haber-Bosch fertilizers could scale rapidly enough to reach peasant markets.\n3. **Peripheral War Escalation:** Because diplomatic latency prevented instant crisis management, the grinding Balkan proxy conflict and recurring Russo-Japanese border clashes in northern Manchuria remained perpetually one reckless general's decision away from dragging reluctant great powers into a blind, protracted continental war.\n4. **Epistemological Dread:** Humanity had engineered brilliant workarounds for the Silence, yet the Zürich IBOU still possessed no theoretical explanation for *why* macroscopic electrodynamics had vanished—leaving states, scientists, and publics haunted by whether the anomaly was permanent, reversible, or merely the prelude to further fractures in natural law.",
+          "report_translations": null,
+          "narrative_mode": "none",
+          "narrative_prose": null,
+          "narrative_custom_pov": null,
+          "narrative_translations": null,
+          "audio_script": null,
+          "audio_script_format": null,
+          "audio_url": null,
+          "audio_local_path": null,
+          "audio_duration_seconds": null,
+          "audio_voice_model": null,
+          "audio_voice_settings": null,
+          "audio_translations": null,
+          "source_skeleton_id": null,
+          "has_skeleton_snapshot": false,
+          "source_context": null,
+          "context_mode_requested": "full",
+          "context_mode_used": "full",
+          "context_fallback_reason": null,
+          "report_model_provider": "cliproxy",
+          "report_model_name": "gemini-4-neon-xhigh",
+          "narrative_model_provider": null,
+          "narrative_model_name": null,
+          "audio_model_provider": null,
+          "audio_model_name": null,
+          "created_at": "2026-12-04T19:14:15.438351",
+          "updated_at": "2026-12-04T19:16:04.306818"
+        }
+      ],
+      "created_at": "2026-12-04T19:14:15.438311",
+      "updated_at": "2026-12-04T19:14:15.438314"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "n": 1,
+    "agent": "historian",
+    "requested_model": "gemini-4-neon-xhigh",
+    "system": "openai",
+    "seconds": 187.2,
+    "response_model": "gemini-4-neon",
+    "input_tokens": 35895,
+    "output_tokens": 15430
+  },
+  {
+    "n": 2,
+    "agent": "world_state_extractor",
+    "requested_model": "gemini-4-neon-xhigh",
+    "system": "openai",
+    "seconds": 108.8,
+    "response_model": "gemini-4-neon",
+    "input_tokens": 5669,
+    "output_tokens": 14227
+  }
+]

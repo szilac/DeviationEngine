@@ -1,0 +1,39 @@
+{
+  "case": "speculative",
+  "mode": "full",
+  "git_sha": "dda44ff",
+  "context_mode": "full",
+  "premise": {
+    "deviation_date": "1900-01-01",
+    "deviation_description": "At midnight on 1 January 1900 every electrical phenomenon on Earth stops working: batteries, dynamos, telegraph lines and lightning all fall silent, while chemistry and steam power are unaffected.",
+    "simulation_years": 15,
+    "scenario_type": "reality_fracture",
+    "narrative_mode": "none"
+  },
+  "model": "gemini-4-neon-xhigh",
+  "proxy": "http://localhost:8317/v1",
+  "seconds": 296.8,
+  "error": null,
+  "rag_fallbacks": [],
+  "warnings": [
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index report section executive_summary: Google connection is not configured",
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index report section political_changes: Google connection is not configured",
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index report section conflicts_and_wars: Google connection is not configured",
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index report section economic_impacts: Google connection is not configured",
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index report section social_developments: Google connection is not configured",
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index report section technological_shifts: Google connection is not configured",
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index report section key_figures: Google connection is not configured",
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index report section long_term_implications: Google connection is not configured",
+    "app.services.vector_store_service: Generation b5181b67-5fda-4d9d-bd15-d56e3e1496bd: Indexed 0 sections, failed: executive_summary, political_changes, conflicts_and_wars, economic_impacts, social_developments, technological_shifts, key_figures, long_term_implications",
+    "app.services.generation_jobs: Generation job f77fab39-457f-4c14-89ec-44c705d023b1: indexing failed"
+  ],
+  "valid": true
+}

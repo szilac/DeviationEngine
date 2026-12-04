@@ -1,0 +1,877 @@
+### request.system-prompt
+Extract explicit world-state updates established by the completed report at its absolute calendar cutoff.
+Omission means unchanged. Reuse prior entity names and relationship phrases. Include new entities
+needed for every relationship endpoint. Entity types: person, nation, organization, conflict,
+technology, force. Record scenario-specific rules as force entities where applicable.
+End superseded relationships with active=false; include the new relationship when leadership or
+alliances change. Retain deceased, dissolved and removed entities. Explicit events can change prior
+status; never infer a transition from omission. Relationships are directional.
+Distinguish current/completed facts from forecasts: hypothetical future implications, including
+those in long_term_implications, are not established events at the cutoff. Set as_of_year exactly
+to the supplied absolute end year. Output an update set, not a replacement of accumulated facts.
+The prior snapshot lists entities as "name [type]: status; note"; entities under "Ended or former"
+have ended=true, and relations marked "formerly" have active=false. Reuse those names and types exactly.
+Keep entries short: status is the current state in about 12 words; note is at most one sentence on
+what matters going forward, or omitted. Set ended=true when an entity's existence or role is over
+(deceased, dissolved, conflict ended, removed from power with no further role). Also set ended=true
+for any prior entity the report shows has ended, even if nothing else about it changed this period.
+An explicit later event may set ended back to false; omit ended to leave it unchanged.
+
+
+### request.user-prompt
+Scenario: local_deviation
+Absolute report period: 1977 to 1984
+Required as_of_year: 1984
+Prior accumulated snapshot:
+- Angolan Civil War [conflict]: Ongoing post-1974 decolonization war with fragmented covert Soviet, Chinese, US, and South African intervention.
+- Mozambican Civil War [conflict]: Ongoing post-1974 decolonization war triggered after Portugal's Carnation Revolution.
+- Broken-Taboo Deterrence [force]: Institutionalized via 1972 Vienna and 1975 Helsinki Accords, yet strained by MIRVs and proliferation.; India's 1972 test, Israel's 1973 alert, and South Africa's Kalahari site show proliferation outpacing Geneva.
+- Medical Neutralism [force]: Cuban foreign-policy doctrine leveraging radiation-medicine infrastructure for independent international medical…; Allows Havana to export hematology and medical brigades while rejecting Soviet military proxy demands.
+- Sargasso Syndrome [force]: Blocked US naval intervention in 1971 and aided Muskie in 1972, though eroding by 1976.; Ronald Reagan's 1976 presidential victory signaled rising conservative pushback against perceived diplomatic restraint.
+- Angola [nation]: Engulfed in post-1974 civil war involving fragmented covert Soviet, Chinese, US, and South African intervention.; Cuba limits its presence to independent medical and advisory brigades rather than Soviet proxy troops.
+- Bangladesh [nation]: Independent state established after Indian victory in the December 1971 Indo-Pakistani War.
+- Brazil [nation]: Military regime developing sugarcane-ethanol biofuels and 1975 West German civil nuclear and enrichment pact.; Confronts post-1973 oil deficits and Catholic opposition to military dictatorship and covert nuclear ambitions.
+- Cambodia [nation]: Neutralist state under Prince Sihanouk surviving as a tense Sino-Vietnamese buffer.; Spared US saturation bombing and a Washington-backed coup, preventing a Khmer Rouge takeover.
+- Chile [nation]: Military dictatorship under General Augusto Pinochet following 1973 coup despite US Congressional scrutiny.
+- China [nation]: Entered UN in 1971 and opened US liaison offices in 1973; still boycotts Geneva protocols.; Established minimal Sino-Soviet border hotline in 1971 after November 1970 Tacheng nuclear near-miss.
+- Cuba [nation]: Austere state pursuing independent Medical Neutralism under partial US embargo; refuses Soviet proxy warfare.; Restored uncontaminated agricultural yields while monetizing nickel exports, radiobiology, and international medical brigades.
+- Egypt [nation]: Launched October 1973 offensive with Syria; halted by joint US-Soviet Geneva ceasefire ultimatum.
+- France [nation]: Independent nuclear power outside NATO military command; joined Geneva Center as observer in 1975.; Co-founded Zurich Nuclear Suppliers Group in 1975 and joined the 1974 Basel II monetary framework.
+- India [nation]: World's sixth nuclear power after November 1972 Pokhran test; defeated Pakistan in December 1971 war.; Remains outside Geneva protocols without mature electronic launch-custody systems.
+- Indonesia [nation]: Army-dominated state following 1965–1966 anti-PKI purge covertly backed by US intelligence.; Lost Soviet economic credits during Moscow's post-1962 Garrison Modernization drive.
+- Israel [nation]: Undeclared nuclear power that armed un-PALed Dimona warheads during the October 1973 war.; Superpower satellite sharing via Geneva forced a 1973 ceasefire and disengagement talks before escalation.
+- Japan [nation]: Industrial powerhouse investing in fuel-efficient autos, automation, and microelectronics after 1973–1974 oil shock.; Signed 1974 Basel II Accords while facing militant anti-nuclear power protests amid energy insecurity.
+- Mozambique [nation]: Engulfed in civil war following Portugal's 1974 Carnation Revolution.
+- Pakistan [nation]: Pursuing covert uranium enrichment under Zulfikar Ali Bhutto after 1971 defeat by India.; Nuclear program accelerated following loss of East Pakistan and India's 1972 Pokhran test.
+- Poland [nation]: Warsaw Pact state rocked by 1970 and 1976 shipyard protests uniting workers, intellectuals, and Church.
+- South Africa [nation]: Forced in August 1977 to seal Kalahari nuclear test shaft under US-Soviet-French diplomatic blockade.; Engaged in covert Southern African conflicts; foreign intelligence suspects an ongoing underground weapons program.
+- Soviet Union [nation]: Ruled by conservative collective leadership; Siberian oil windfall masks deepening consumer stagnation.; Signed 1972 Vienna and 1975 Helsinki Accords while deploying MIRVs and mobile SS-20 missiles.
+- Syria [nation]: Joined Egypt in October 1973 surprise offensive against Israel before superpower-enforced ceasefire.
+- United Kingdom [nation]: Signatory to 1974 Basel II Accords, 1975 Helsinki Accords, and Zurich Nuclear Suppliers Group.; Connected to Geneva's encrypted international packet-switched verification backbone by 1975.
+- United States [nation]: Governed by conservative President Ronald Reagan since January 1977; SALT II ratification suspended.; Bound by 1965 Nuclear Custody Act, 1972 Vienna Accords, and 1974 Basel II; hit by stagflation.
+- Vietnam [nation]: Formally unified in 1972 with far less physical devastation after avoiding US ground warfare.
+- West Germany [nation]: Leading industrial exporter expanding automation and microelectronics; signed 1974 Basel II and 1975 Brazilian nuclear…; Ostpolitik underpinned 1975 Helsinki Accords; faces domestic grassroots protests against civilian nuclear power.
+- ARPA [organization]: Expanded packet-switched defense network past 60 nodes by 1974 and codified internetworking protocols.
+- Catholic Church [organization]: Moral critic of Latin American dictatorships and covert nuclear programs; emboldened Polish labor dissent.; Vatican II catalyzed early anti-superpower Latin American radicalism blending social justice and pacifism.
+- Citizens for Constitutional Restraint [organization]: US cross-class anti-nuclear civic coalition energized by 1963 Sargasso Commission hearings.
+- Communist Party of the Soviet Union (CPSU) [organization]: Ruling Soviet party fractured between Garrison Leninists and technocratic restraintists.; Severed ties with Beijing in 1963 and lost Western European communist allegiance.
+- European Economic Community (EEC) [organization]: Western European economic bloc expanding global manufacturing share through 1970.
+- French Communist Party (PCF) [organization]: Consolidated democratic Eurocommunism, endorsing civil liberties, European integration, and 1975 Helsinki tactical…
+- Helsinki Watch Groups [organization]: Underground human-rights monitoring networks emerging in Moscow and Prague after the 1975 Helsinki Accords.
+- International Atomic Energy Agency (IAEA) [organization]: Intermediary distributing open-source Geneva nuclear command-safety standards to emerging nuclear powers.
+- International Committee of the Red Cross (ICRC) [organization]: Co-organized the 1963 Caribbean Radiological Relief Mission in Cuba.
+- International Monetary Fund (IMF) [organization]: Operates Basel II SDR currency corridor and petrodollar Oil Recycling Facility since April 1974.
+- Italian Communist Party (PCI) [organization]: Democratic Eurocommunist party under Enrico Berlinguer winning over one-third of Italy's 1976 vote.; Endorses civil liberties, European integration, and Helsinki buffer, forcing Christian Democrat parliamentary compromise.
+- NASA [organization]: Completed July 1972 Apollo lunar landing; shifted in 1974 toward Skylab stations and satellite servicing.
+- NATO [organization]: Western military alliance weakened by France's 1964 withdrawal from integrated military command.
+- OPEC [organization]: Arab members imposed 1973–1974 oil embargoes and quadrupled crude prices, driving global stagflation.; Proven pricing power accelerated Basel II monetary reforms and delivered a Siberian oil windfall to Moscow.
+- UNCTAD [organization]: Developing-world trade body pressing for commodity-price stabilization after 1964 shocks.
+- US-Soviet Crisis Deconfliction Center [organization]: Expanded verification mandate under 1972 Vienna Accords; admitted France as observer in 1975.; Defused 1970 Sino-Soviet and 1973 Israeli nuclear alerts; linked by encrypted packet-switched network by 1975.
+- Warsaw Pact [organization]: Strained by consumer scarcity, Polish shipyard unrest in 1970 and 1976, and Helsinki rights monitoring.; Frozen under hardline orthodoxy while quietly fermenting underground Eastern European dissent.
+- World Health Organization (WHO) [organization]: Co-organized Caribbean radiation relief and funds international oceanographic radiotracer monitoring network.
+- Zurich Nuclear Suppliers Group [organization]: Multilateral export-control body founded in 1975 by US, USSR, UK, and France restricting enrichment exports.
+- Aleksei Kosygin [person]: Soviet Premier who anchored 1972 Vienna Accords and Western grain diplomacy.; Post-1973 Siberian oil windfall allowed conservatives to shelve his managerial reforms again.
+- Andrei Sakharov [person]: Soviet nuclear physicist and dissident linking atomic restraint to Helsinki human rights.; Faces intensifying KGB harassment while celebrated globally as the foremost voice of Soviet dissent.
+- Augusto Pinochet [person]: Chilean general ruling a military dictatorship installed by the 1973 coup.
+- Barry Goldwater [person]: Defeated by Rockefeller for 1964 GOP nomination after hawkish atomic rhetoric alienated delegates.
+- Dmitri Ustinov [person]: Soviet Defense Minister and armaments chief co-leading collective leadership since 1976.
+- Edmund Muskie [person]: Former US President (1973–1977); moderate Democrat defeated by Ronald Reagan in November 1976.; Guided US through 1973 nuclear alert, Basel II, and 1975 Helsinki Accords before inflation backlash.
+- Enrico Berlinguer [person]: Leader of Italy's PCI consolidating democratic Eurocommunism and capturing over one-third of 1976 votes.
+- Fidel Castro [person]: Cuban leader steering Havana toward independent Medical Neutralism while refusing Soviet military proxy role.; Maintains austere garrison state through Chinese trade, European medical solidarity, and nationalist defiance.
+- Indira Gandhi [person]: Indian leader who guided 1971 Bangladesh War and authorized November 1972 Pokhran nuclear test.
+- John F. Kennedy [person]: Former US President; survived 1963, lost 1964 election; disarmament elder statesman.; Politically broken by Sargasso Exchange and 1963 Congressional hearings; passed 1964 Civil Rights Act.
+- Leonid Brezhnev [person]: Co-leader of Soviet collective leadership; health declining by 1977 while relying on oil revenues.; Preserves ideological orthodoxy and Garrison Modernization despite deepening domestic consumer stagnation.
+- Mikhail Suslov [person]: Chief Soviet ideologue co-leading the post-1962 conservative collective leadership.
+- Norodom Sihanouk [person]: Neutralist Cambodian leader governing a tense Sino-Vietnamese buffer state.
+- Pope Paul VI [person]: Head of Catholic Church overseeing 1965 Gaudium et Spes and atomic pacifism.
+- Ronald Reagan [person]: US President since January 1977; conservative Republican pausing SALT II treaty ratification.; Demands stricter verification and deeper warhead cuts while bound by the 1965 Nuclear Custody Act.
+- Ryurik Ketov [person]: Former B-4 captain who surrendered in 1962; Western symbol of restraint, Soviet pariah.; His testimony proved Moscow had not ordered a general nuclear strike.
+- Valéry Giscard d'Estaing [person]: French President since 1974; maintains independent nuclear deterrent while joining Geneva as observer.; Co-founded Zurich Nuclear Suppliers Group in 1975 while keeping France outside NATO military command.
+- Vasili Arkhipov [person]: Soviet Flotilla Chief of Staff absent from submarine B-59 on October 27, 1962.
+- Zulfikar Ali Bhutto [person]: Pakistani leader directing a covert nuclear enrichment drive following India's 1972 Pokhran test.
+- Digital Electro-Optical Reconnaissance Satellites [technology]: High-resolution verification satellites accelerated nearly two years by US and USSR for arms monitoring.; Detected 1970 Sino-Soviet, 1973 Israeli, and 1977 South African Kalahari nuclear activity.
+- Extremely Low Frequency (ELF) Submarine Communications [technology]: Heavily funded by US and Soviet navies to prevent blind submarine launches.
+- Force de Frappe [technology]: French independent nuclear deterrent accelerated by Charles de Gaulle after 1962.
+- Green Revolution Crops [technology]: Semi-dwarf wheat and IR8 rice breeding advancing rapidly with Rockefeller Foundation support.
+- Multiple Independently Targetable Reentry Vehicles (MIRVs) [technology]: Multi-warhead missile technology left unregulated by 1972 Vienna Accords, stalling SALT II by 1977.
+- Oceanographic Radiotracer Monitoring Network [technology]: Completed decade of Sargasso isotope tracking, producing coupled ocean-atmosphere computer models by 1975.; Provided early empirical insights into global thermohaline circulation and rising atmospheric carbon dioxide.
+- Packet-Switched Strategic Defense Network [technology]: Expanded past 60 nodes by 1974; internetworking protocols created an encrypted Geneva backbone by 1975.; Also enabled early transatlantic interbank settlement prototypes supporting Basel II SDR clearing.
+- Permissive Action Links (PALs) [technology]: Second-generation US and Soviet locks incorporate environmental sensing and insensitive high explosives.; Regional nuclear powers including India, Israel, and China still lack mature electronic launch-custody systems.
+- Public-Key Cryptography [technology]: Early academic and intelligence breakthroughs spurred by ELF submarine key-distribution security challenges.
+- Radiation Medicine and Bone-Marrow Transplantation [technology]: Advanced nearly a decade by 1976 in HLA tissue typing, marrow transplants, and immunosuppressive drugs.; Substantially improved leukemia and organ-transplant survival rates via ongoing international hematology exchanges.
+- Skylab Orbital Laboratories [technology]: Modular orbital stations prioritized by NASA from 1974 following conclusion of lunar missions.
+- Sugarcane-Ethanol Biofuels [technology]: Brazilian state-backed biofuel program launched after 1973–1974 oil-import deficits.
+- ARPA — operates → Packet-Switched Strategic Defense Network [active]
+- Aleksei Kosygin — administers → Soviet Union [active]
+- Augusto Pinochet — leads → Chile [active]
+- Brazil — cooperates on nuclear energy with → West Germany [active]
+- Brazil — develops → Sugarcane-Ethanol Biofuels [active]
+- Broken-Taboo Deterrence — shapes → Soviet Union [active]
+- Broken-Taboo Deterrence — shapes → United States [active]
+- China — maintains border hotline with → Soviet Union [active]
+- China — maintains liaison offices with → United States [active]
+- China — rivals → Soviet Union [active]
+- China — trades with → Cuba [active]
+- Dmitri Ustinov — co-leads → Soviet Union [active]
+- Enrico Berlinguer — leads → Italian Communist Party (PCI) [active]
+- Fidel Castro — leads → Cuba [active]
+- France — allied with → West Germany [active]
+- France — co-founded → Zurich Nuclear Suppliers Group [active]
+- France — develops → Force de Frappe [active]
+- France — funds → Oceanographic Radiotracer Monitoring Network [active]
+- France — observer at → US-Soviet Crisis Deconfliction Center [active]
+- India — rivals → Pakistan [active]
+- International Committee of the Red Cross (ICRC) — organized → Caribbean Radiological Relief Mission [active]
+- Leonid Brezhnev — co-leads → Soviet Union [active]
+- Medical Neutralism — shapes → Cuba [active]
+- Mikhail Suslov — co-leads → Soviet Union [active]
+- NASA — develops → Skylab Orbital Laboratories [active]
+- Norodom Sihanouk — leads → Cambodia [active]
+- Pope Paul VI — leads → Catholic Church [active]
+- Ronald Reagan — leads → United States [active]
+- Sargasso Syndrome — constrains → Soviet Union [active]
+- Sargasso Syndrome — constrains → United States [active]
+- Soviet Union — co-founded → Zurich Nuclear Suppliers Group [active]
+- Soviet Union — co-operates → US-Soviet Crisis Deconfliction Center [active]
+- Soviet Union — deploys → Digital Electro-Optical Reconnaissance Satellites [active]
+- Soviet Union — deploys → Permissive Action Links (PALs) [active]
+- Soviet Union — develops → Extremely Low Frequency (ELF) Submarine Communications [active]
+- Soviet Union — leads → Warsaw Pact [active]
+- US-Soviet Crisis Deconfliction Center — uses → Packet-Switched Strategic Defense Network [active]
+- United Kingdom — co-founded → Zurich Nuclear Suppliers Group [active]
+- United Kingdom — funds → Oceanographic Radiotracer Monitoring Network [active]
+- United States — backs covertly → Brazil [active]
+- United States — backs covertly → Indonesia [active]
+- United States — co-founded → Zurich Nuclear Suppliers Group [active]
+- United States — co-operates → US-Soviet Crisis Deconfliction Center [active]
+- United States — cooperates monetarily with → France [active]
+- United States — cooperates monetarily with → Japan [active]
+- United States — cooperates monetarily with → United Kingdom [active]
+- United States — cooperates monetarily with → West Germany [active]
+- United States — cooperates on nuclear custody with → Soviet Union [active]
+- United States — deploys → Digital Electro-Optical Reconnaissance Satellites [active]
+- United States — deploys → Permissive Action Links (PALs) [active]
+- United States — develops → Extremely Low Frequency (ELF) Submarine Communications [active]
+- United States — funds → Oceanographic Radiotracer Monitoring Network [active]
+- United States — leads → NATO [active]
+- United States — permits medical exchanges with → Cuba [active]
+- Valéry Giscard d'Estaing — leads → France [active]
+- World Health Organization (WHO) — funds → Oceanographic Radiotracer Monitoring Network [active]
+- World Health Organization (WHO) — organized → Caribbean Radiological Relief Mission [active]
+Ended or former (do not present as current unless a report explains a return):
+- 1962 Sino-Indian Border War [conflict] (Concluded by November 1962 ceasefire…)
+- 1971 Indo-Pakistani War [conflict] (December 1971 war securing Bangladeshi…)
+- June 1967 Arab-Israeli War [conflict] (Halted in central Sinai within 72 hours…)
+- November 1970 Sino-Soviet Border Clash [conflict] (Near-miss nuclear clash near Tacheng…)
+- October 1973 Arab-Israeli War [conflict] (Egypt-Syria offensive triggering an…)
+- Sargasso Exchange [conflict] (72-hour October 1962 limited nuclear…)
+- Vietnam War [conflict] (Ended by 1967 French-mediated…)
+- North Vietnam [nation] (Formally unified with South Vietnam…)
+- South Vietnam [nation] (Formally unified with North Vietnam…)
+- Caribbean Radiological Relief Mission [organization] (1963–1970 international medical relief…)
+- Sargasso Commission [organization] (1963 US Congressional inquiry exposing…)
+- Andrei Grechko [person] (Former Soviet Defense Minister…)
+- Charles de Gaulle [person] (Former French President; withdrew…)
+- Ivan Maslennikov [person] (Soviet B-59 political officer killed…)
+- Mao Zedong [person] (Former Chinese leader; died in 1976.)
+- Nelson Rockefeller [person] (Former US President (1965–1973); signed…)
+- Nikita Khrushchev [person] (Deposed as Soviet leader in December…)
+- Pope John XXIII [person] (Rewrote April 1963 Pacem in Terris…)
+- Rodion Malinovsky [person] (Former Soviet Defense Minister; died…)
+- Valentin Savitsky [person] (Soviet B-59 captain killed October 27…)
+- Zhou Enlai [person] (Former Chinese Premier; died in 1976.)
+- Project Apollo [technology] (Completed July 1972 Apollo 11 lunar…)
+- formerly: Andrei Grechko — co-leads → Soviet Union
+- formerly: Caribbean Radiological Relief Mission — assists → Cuba
+- formerly: Charles de Gaulle — leads → France
+- formerly: China — allied with → Soviet Union
+- formerly: Cuba — allied with → Soviet Union
+- formerly: Edmund Muskie — leads → United States
+- formerly: France — member of integrated military command of → NATO
+- formerly: French Communist Party (PCF) — aligned with → Communist Party of the Soviet Union (CPSU)
+- formerly: Italian Communist Party (PCI) — aligned with → Communist Party of the Soviet Union (CPSU)
+- formerly: John F. Kennedy — leads → United States
+- formerly: NASA — develops → Project Apollo
+- formerly: Nelson Rockefeller — leads → United States
+- formerly: Nikita Khrushchev — leads → Soviet Union
+- formerly: North Vietnam — dominates → South Vietnam
+- formerly: Pope John XXIII — leads → Catholic Church
+- formerly: Rodion Malinovsky — co-leads → Soviet Union
+Completed report sections:
+## executive_summary
+Between 1977 and 1984, the post-Sargasso international order underwent its gravest structural stress test since 1962, swinging from renewed nuclear brinkmanship and ideological retrenchment toward a fragile, technologically mediated regime of "Custodial Arms Control." Entering 1977, the superpower restraint framework established at Vienna (1972) and Helsinki (1975) was already strained by unregulated MIRVs, creeping regional proliferation, and post-1973 stagflation. President Ronald Reagan's November 1977 NSDD-12 missile buildup and Moscow's June 1978 Garrison Leninist crackdown shattered bipartisan détente, plunging both blocs into a dangerous phase of automated warning systems, covert procurement, and proxy escalation.
+
+Yet the period's defining dynamic was the collision between ideological blunders and institutional adaptation. Two shocks exposed the limits of technological hubris and rigid orthodoxy: the May 1979 Cheyenne Mountain "Nine-Minute Glitch," which nearly triggered accidental retaliation before the 1965 Nuclear Custody Act's human safeguards intervened, and Moscow's December 1979 invasion of Afghanistan, which bled Soviet resources alongside the crippling electronics vulnerabilities exposed by Washington's October 1981 "Operation Glass Mirror." Simultaneously, multilateral institutions proved remarkably resilient. Coordinated Basel II monetary tightening (April 1980) broke Western inflation while exposing Soviet-bloc and Latin American debt fragility; joint US-French oceanographic verification exposed South Africa's September 1979 "Prince Edward Flash"; and IAEA-Geneva satellite sharing defused a September 1982 Indo-Pakistani nuclear crisis.
+
+By late 1984, these converging pressures produced historic—though incomplete—realignments: China's market-oriented Four Modernizations, Poland's Solidarity movement, the November 1983 Reykjavik cryptographic verification framework, and Brazil's September 1984 debt-for-nonproliferation bargain. Entering 1985, however, the world remained mid-transition, shadowed by Moscow's post-Andropov succession, raging Afghan and Southern African wars, and emerging battles over climate policy and stalled nuclear power.
+## political_changes
+Between 1977 and 1984, domestic constitutional constraints and institutional fault lines repeatedly redirected superpower diplomacy. In Washington, President Ronald Reagan initially rode conservative backlash against post-1973 stagflation and perceived "Sargasso Syndrome" timidity to dismantle the bipartisan arms-control consensus. Bypassing State Department holdovers on November 18, 1977, Reagan signed National Security Decision Directive 12 (NSDD-12), abandoning SALT II ceilings for mobile MX-MIRV missiles and the automated "Sentinel-II" orbital warning grid. Yet Reagan's unilateralism immediately collided with the entrenched 1965 Nuclear Custody Act, which preserved strict congressional oversight over launch procedures and strategic appropriations. Following the May 19, 1979 Cheyenne Mountain "Nine-Minute Glitch," bipartisan faith in automated deterrence collapsed. Facing Democratic nominee Edward Kennedy's nuclear-freeze challenge alongside inflation and the Iranian hostage crisis, Reagan eked out a razor-thin re-election on November 4, 1980 only by conceding a bipartisan Commission on Nuclear Verification Reform under former Treasury Secretary George Shultz—a concession that eroded Pentagon hardliners' grip over a skeptical Democratic House.
+
+In Moscow, systemic rigidity produced a sharper oscillation. Alarmed by NSDD-12, expanding Helsinki Watch groups, and plateauing Siberian oil growth, Defense Minister Dmitri Ustinov and Chief Ideologue Mikhail Suslov exploited Leonid Brezhnev's physical decline in a closed June 9, 1978 Politburo session to oust Premier Aleksei Kosygin's Technocratic Restraintists, reasserting Garrison Leninist orthodoxy. That hardline victory, however, bred catastrophic strategic overreach—most visibly the December 25, 1979 invasion of Afghanistan—and an acute microelectronic deficit exposed by Washington's October 1981 "Operation Glass Mirror." Following Suslov's January 1982 death and General Wojciech Jaruzelski's December 1981 martial-law crackdown in Poland, KGB Chairman Yuri Andropov forged a pragmatic alliance on February 18, 1982 with Kosygin's protégés and rising Stavropol secretary Mikhail Gorbachev. Armed with classified military-vulnerability audits and stark grain-import deficits, Andropov stripped Ustinov's faction of veto power over Geneva backchannels before succeeding Brezhnev in November 1982.
+
+This dual leadership pivot yielded a startling diplomatic paradox. On January 24, 1983, Reagan's populist distrust of unaccountable bureaucracies fused with his alarm over the Sentinel-II malfunction; overruling Pentagon hawks, he unveiled Secretary of State Shultz's "Geneva Open-Custody Initiative," offering unclassified cryptographic warhead-tagging hardware and shared orbital warning data in exchange for deep MIRV and SS-20 cuts. Despite fracturing the American right, the proposal unlocked the November 12, 1983 Reykjavik Warhead Reduction and Cryptographic Verification Framework, signed by Reagan alongside Andrei Gromyko and Gorbachev under an ailing Andropov's mandate. Establishing "Custodial Arms Control," Reykjavik mandated a one-third strategic warhead cut over five years, dismantled European SS-20s, and admitted China as a formal observer at the Geneva Crisis Deconfliction Center.
+
+Elsewhere, middle powers asserted strategic autonomy. In Beijing, Deng Xiaoping outmaneuvered Hua Guofeng at the December 22, 1978 Third Plenum, trading nuclear parity for economic modernization. In Western Europe, French Socialist President François Mitterrand and West German Chancellor Helmut Schmidt signed the May 10, 1981 Strasbourg Security and Export Protocol, converting the 1975 Helsinki buffer into an EEC-monitored Dual-Use Verification Inspectorate. In Pakistan, Prime Minister Zulfikar Ali Bhutto's February 14, 1978 secret authorization of clandestine centrifuge procurement backfired when leaked ledgers triggered Islamist-military unrest, accelerating General Zia-ul-Haq's institutional marginalization of civilian control over Islamabad's nuclear program. By September 19, 1984, mounting debt and democratic protests forced Brazil's outgoing junta to join civilian transition leaders in suspending covert uranium enrichment. Yet Andropov's February 1984 death left Moscow's post-Reykjavik leadership unsettled entering 1985.
+## conflicts_and_wars
+Military tensions between 1977 and 1984 shifted from static deterrence to high-stakes algorithmic brinkmanship, covert regional proliferation, and asymmetric proxy warfare. The period opened with an acute crisis of nuclear command-and-control. By rushing the automated Sentinel-II warning architecture under NSDD-12 to counter mobile Soviet SS-20 missiles, the Pentagon inadvertently engineered the May 19, 1979 "Nine-Minute Glitch" at Cheyenne Mountain, Colorado. A corrupted diagnostic tape in an ARPA-derived telemetry relay triggered a simulated 200-missile Soviet strike across NORAD displays and delayed Geneva Crisis Deconfliction Center confirmation. Catastrophe was averted strictly through bureaucratic inertia turned beneficial: the 1965 Nuclear Custody Act's mandatory two-man physical Permissive Action Link (PAL) checks and a manual voice call to Soviet duty officers in Geneva.
+
+Moscow's military-industrial blunders proved equally destabilizing. Relying on flawed KGB intelligence claiming Afghan Marxist leader Hafizullah Amin was courting Washington and Beijing, Ustinov and Suslov overruled Soviet General Staff warnings on December 25, 1979, ordering airborne forces to assassinate Amin and occupy Kabul. What the Kremlin envisioned as a swift stabilization morphed into an attritional counterinsurgency. Rather than securing Moscow's southern flank, the invasion forged a covert US-Chinese-Pakistani weapons corridor channeled through General Zia-ul-Haq's military regime, draining Soviet manpower and hard currency while deterring direct Warsaw Pact military intervention during Poland's 1980–1981 Solidarity crisis.
+
+Simultaneously, the US military exploited the structural fragility created by Moscow's June 1978 diversion of civilian electronics budgets. On October 14, 1981, US intelligence and naval forces initiated "Operation Glass Mirror" from Sverdlovsk's radar approaches to Kola and Kamchatka, conducting lawful orbital maneuvers and radar-reflecting decoy probes strictly outside the 1972 Vienna maritime custody buffer. By saturating Moscow's hand-assembled analog-digital processors, the operation induced three consecutive false-alarm stand-tos in Soviet Strategic Rocket Forces bunkers—a non-kinetic demonstration of Western microelectronic superiority that shocked Soviet generals into backing arms-control concessions.
+
+Outside the superpower core, regional conflicts intersected dangerously with proliferation. On September 22, 1979, South Africa—assisted by Israeli technical observers after being blocked from its Kalahari shaft in 1977—detonated a low-yield nuclear device from a naval barge near the Prince Edward Islands. Though Pretoria's covert test underscored escalation risks in the ongoing Angolan and Mozambican civil wars, Havana preserved its independent Medical Neutralism doctrine, expanding Cuban medical brigades in Southern Africa to deter South African offensives without becoming a Soviet combat proxy. Even more perilous was the September 1982 South Asian crisis, when Pakistani aircraft rehearsed low-altitude nuclear delivery near Sargodha opposite massive Indian armored maneuvers along the Rajasthan border. Only an unprecedented September 7, 1982 emergency IAEA-Geneva technical session in Vienna—sharing verified US-Soviet satellite imagery and open-source PAL safety architecture with both militaries—persuaded New Delhi and Islamabad to stand down and establish a bilateral military crisis hotline. By late 1984, while Reykjavik began dismantling European SS-20s, shooting wars still raged across Afghanistan, Angola, and Mozambique.
+## economic_impacts
+The global economy between 1977 and 1984 was defined by the stress-testing of the 1974 Basel II Special Drawing Rights (SDR) monetary corridor, the second Iranian oil shock, and a decisive divergence between Western-Pacific digital dynamism and Soviet-bloc industrial sclerosis. President Reagan's November 18, 1977 NSDD-12 arms buildup immediately collided with post-1973 US stagflation; widening defense deficits drove capital flight against the dollar and pressed the greenback toward the floor of the Basel II currency band. When Iranian revolutionary strikes disrupted Persian Gulf crude exports in early 1979, inflationary pressures threatened to shatter the entire post-Bretton Woods financial order.
+
+Rather than resorting to unilateral dollar depreciation—which would have triggered retaliatory European protectionism—Federal Reserve Chairman Paul Volcker secured reluctant White House backing to coordinate a landmark multilateral stabilization on April 11, 1980 in Basel, Switzerland. Working with West German Bundesbank President Karl Otto Pöhl and IMF directors over the encrypted transatlantic interbank settlement network, Volcker paired steep US interest-rate hikes with widened SDR parity bands and tightened petrodollar liquidity. This adaptive monetary response successfully crushed Western inflation over the ensuing two years and preserved reserve stability, but its global second-order shockwaves were severe. Soaring borrowing costs instantly froze Western commercial credit to indebted developing and socialist states, precipitating acute sovereign-debt crises across Poland, Brazil, and Eastern Europe.
+
+Economic leverage increasingly functioned as an instrument of grand strategy. In Western Europe, the May 10, 1981 Strasbourg Protocol turned the EEC's dominance in precision machine tools and Basel II clearing access into an asymmetric export-control regime, choking Soviet industrial imports and tightening financial sanctions first tested against South Africa after the September 1979 "Prince Edward Flash." In East Asia, China executed the period's most consequential economic pivot: on December 22, 1978, Deng Xiaoping's Third Plenum launched the "Four Modernizations," abandoning ruinous nuclear parity to redirect scarce foreign exchange toward Japanese microelectronics, Western industrial machinery, and coastal export enclaves. Meanwhile, Japan's post-oil-shock investments in automation and semiconductors matured into Pacific commercial leadership, culminating in the June 15, 1983 Tokyo–Palo Alto encrypted internetworking standards consortium.
+
+Conversely, Moscow's June 9, 1978 decision to starve civilian electronics to fund MIRVs and SS-20s compounded the plateauing of Siberian oil revenues and the hard-currency drain of Afghanistan, leaving the USSR dependent on Western grain imports by 1982. In the energy sector, the March 28, 1979 Three Mile Island meltdown and subsequent US federal reactor moratorium—echoed by protests in West Germany and Japan—stalled commercial nuclear power across the industrialized democracies, forcing utilities back onto coal while elevating alternative fuels. Brazil leveraged this shift on September 19, 1984 in Brasília, trading the suspension of its covert uranium-enrichment cascade for IMF debt restructuring and multilateral capital for its sugarcane-ethanol biofuel industry.
+## social_developments
+Social and cultural transformations between 1977 and 1984 drew heavily upon two enduring post-Sargasso legacies: heightened public radiological literacy and the transnational moral authority of the Catholic Church. The pivotal catalyst arrived on October 16, 1978 in Vatican City, where European and Latin American cardinals—extending the atomic pacifism initiated under Popes John XXIII and Paul VI—elected Polish Archbishop Karol Wojtyła as Pope John Paul II. Unaligned with either superpower bloc, the new pontiff transformed ecclesiastical networks into formidable civic coalitions against both Soviet neo-Stalinism and Western-backed military juntas.
+
+The most dramatic social rupture erupted in Poland. Already politicized by the 1970 and 1976 shipyard strikes and galvanized by John Paul II's 1979 pilgrimage, Polish workers faced severe food-price hikes after the April 1980 Basel II interest-rate shock froze Western credit to Warsaw. On August 31, 1980, Gdańsk shipyard electrician Lech Wałęsa led an inter-factory strike committee—advised by Catholic clergy and underground Helsinki Watch legal monitors—to force Poland's Communist authorities into signing the Gdańsk Agreement recognizing the independent Solidarity trade union. Decentralized strike communications and intense Western media coverage thwarted Warsaw's customary divide-and-rule repression. Although General Jaruzelski imposed martial law in December 1981, Solidarity permanently shattered the Warsaw Pact's monopoly on civil society and prompted Italian Eurocommunist leader Enrico Berlinguer to sever all remaining doctrinal ties between the Italian Communist Party (PCI) and Moscow. Across Latin America, Catholic bishops similarly emboldened pro-democracy marches in Brazil, linking opposition to military dictatorship directly to public rejection of the junta's covert nuclear-enrichment ambitions—a civic wave that helped compel the September 19, 1984 Brasília suspension accord.
+
+In the industrialized democracies, lingering "Sargasso Syndrome" anxieties fused with environmentalism to reshape energy politics. When a partial reactor core meltdown struck Three Mile Island in Harrisburg, Pennsylvania on March 28, 1979, Citizens for Constitutional Restraint, state governors, and independent scientists cited long-term isotope health studies from the 1963–1970 Caribbean Radiological Relief Mission to win an immediate US federal moratorium on new civilian nuclear licensing. This legislative victory energized mass anti-nuclear street movements across West Germany and Japan, where grassroots coalitions already distrusted state-utility secrecy. Paradoxically, the retreat from civilian nuclear energy forced utilities back toward coal just as the Oceanographic Radiotracer Monitoring Network's coupled climate models publicized ominous projections of atmospheric carbon dioxide accumulation—sowing the early ideological tension between anti-nuclear greens and emerging climate-security advocates visible at the September 1984 Geneva conference.
+
+Meanwhile, the June 1978 KGB crackdown drove Soviet dissidents like Andrei Sakharov under harsher repression, yet the June 1983 Pacific adoption of open encrypted commercial networking quietly began undermining Warsaw Pact information controls, foreshadowing a widening cultural chasm between digitally connected democracies and closed socialist societies.
+## technological_shifts
+Technological change from 1977 to 1984 demonstrated how post-1962 nuclear-command anxieties accelerated dual-use breakthroughs in cryptography, distributed networking, environmental sensing, and verification hardware—while exposing the perils of premature military automation. The central cautionary episode was the May 19, 1979 Cheyenne Mountain "Nine-Minute Glitch." Rushed into operational testing under NSDD-12 to track mobile Soviet SS-20s, the Sentinel-II orbital-warning architecture suffered a software-correlation failure when a corrupted diagnostic tape entered an ARPA-derived telemetry relay. The crisis proved that complex automated launch-on-warning algorithms could replicate or amplify human error, forcing systems engineers to pivot from centralized automation toward cryptographically auditable, human-in-the-loop verification.
+
+This technical reassessment converged with an asymmetric semiconductor divergence. Moscow's June 9, 1978 diversion of civilian microelectronics funding into MIRVs and SS-20s hollowed out Soviet solid-state manufacturing, leaving its early-warning infrastructure dependent on fragile, hand-assembled analog-digital relays. Washington's October 14, 1981 "Operation Glass Mirror" weaponized this gap through precision orbital decoy profiles that overwhelmed Soviet processors, demonstrating that computational density and digital signal processing now outweighed raw missile throw-weight.
+
+Out of these dual crises emerged transformative cryptographic and civilian standards. Public-key cryptography—originally spurred by Extremely Low Frequency (ELF) submarine key-distribution problems—became the centerpiece of Reagan's January 24, 1983 Geneva Open-Custody Initiative and the November 12, 1983 Reykjavik Framework, which pioneered cryptographically tagged warhead quotas and zero-knowledge sensor telemetry to permit verification without exposing proprietary design secrets. Simultaneously, Washington's partial declassification of public-key protocols enabled American ARPA packet-switched network architects and Japanese semiconductor firms to convene a landmark consortium in Tokyo and Palo Alto on June 15, 1983. Anchoring open encrypted internetworking standards to the proven architecture of Basel II SDR interbank clearing overcame corporate security fears, accelerating cross-border commercial banking, logistics, and medical-research grids across the Pacific years ahead of baseline trajectories.
+
+Parallel advances transformed non-military verification and Earth sciences. On September 22, 1979, US Vela satellite sensors and French Indian Ocean hydrophones funded through the World Health Organization's Oceanographic Radiotracer Monitoring Network triangulated South Africa's covert "Prince Edward Flash," validating cross-domain acoustic-radiological detection. Concurrently, that same radiotracer network's coupled ocean-atmosphere computer models—operating since 1975—yielded stark empirical warnings of rising atmospheric carbon dioxide by 1979–1984, elevating climate modeling alongside Brazilian sugarcane-ethanol biofuels onto the formal diplomatic agenda at the September 1984 Geneva conference.
+## key_figures
+**Ronald Reagan** (US President, 1977–present): Elected on conservative backlash against post-1973 stagflation and perceived diplomatic weakness, Reagan initially dismantled SALT II via NSDD-12 (November 1977). Yet his deep populist suspicion of unaccountable bureaucracies—galvanized by the May 1979 Sentinel-II false alarm and Congressional limits under the 1965 Nuclear Custody Act—drove a startling pivot toward George Shultz's Open-Custody Initiative (January 1983) and the Reykjavik Framework (November 1983).
+
+**George Shultz**: Appointed to chair the bipartisan Commission on Nuclear Verification Reform after Reagan's narrow November 1980 re-election and later serving as Secretary of State, Shultz bridged conservative skepticism and post-Sargasso restraint, architecting the cryptographic warhead-tagging diplomacy that unlocked Reykjavik.
+
+**Dmitri Ustinov & Mikhail Suslov**: The Garrison Leninist architects who exploited Leonid Brezhnev's decline to purge Kosygin's technocrats in June 1978 and force the disastrous December 1979 invasion of Afghanistan. Suslov's January 1982 death and the exposure of Ustinov's electronics vulnerabilities via Operation Glass Mirror ended their Politburo dominance.
+
+**Yuri Andropov & Mikhail Gorbachev**: KGB Chairman Andropov leveraged classified military-vulnerability audits in February 1982 to strip hardliners of their arms-control veto before succeeding Brezhnev in November 1982. Even as Andropov's terminal illness led to his February 1984 death, his protégé Gorbachev emerged at Reykjavik (November 1983) as the leading advocate of Soviet technological accommodation.
+
+**Pope John Paul II (Karol Wojtyła) & Lech Wałęsa**: Elected in October 1978, the Polish pontiff mobilized Catholic anti-nuclear and human-rights networks across Eastern Europe and Latin America, directly inspiring electrician Lech Wałęsa's August 1980 Gdańsk strike and the birth of Solidarity.
+
+**Deng Xiaoping**: Architect of China's December 1978 Third Plenum reforms, choosing economic modernization and minimum deterrence over a ruinous superpower MIRV race.
+
+**Paul Volcker, Helmut Schmidt & François Mitterrand**: Architects of Western economic and diplomatic adaptation—Volcker through the April 1980 Basel II monetary stabilization, and Schmidt and Mitterrand through the May 1981 Strasbourg dual-use export regime.
+## long_term_implications
+By the close of 1984—twenty-two years after the Sargasso Exchange—the international system stood not at a settled equilibrium, but at the volatile threshold of a new technological and geopolitical era. The most consequential institutional legacy of the 1977–1984 period was the transition from launcher-based arms control to "Custodial Arms Control." Codified at Reykjavik on November 12, 1983, the integration of public-key cryptography, zero-knowledge sensor telemetry, and intrusive on-site verification offered a durable blueprint for managing multi-warhead arsenals, while Beijing's entry as a formal observer at the Geneva Crisis Deconfliction Center began converting a bipolar verification regime into a genuinely multipolar system. Yet implementation remained in its infancy: Reykjavik's five-year warhead-reduction schedule depended entirely on political continuity during Washington's post-1984 transition and Moscow's turbulent post-Andropov succession following his February 1984 death.
+
+Structurally, the Cold War's center of gravity had shifted decisively from raw nuclear throw-weight to microelectronics, financial integration, and industrial adaptability. The June 1983 Tokyo–Palo Alto encrypted internetworking consortium and Deng Xiaoping's Four Modernizations signaled the rise of an interconnected Pacific commercial order that Soviet central planning—crippled by its 1978 electronics misallocation and Afghan war costs—could neither match nor censor. In Europe, the Strasbourg Protocol and Solidarity's enduring underground legitimacy ensured that Western economic leverage and Eastern civic dissent would remain permanent pressures on the Warsaw Pact, even under Jaruzelski's martial law.
+
+Finally, non-proliferation and energy politics had become inextricably entangled. While Brazil's September 19, 1984 enrichment suspension demonstrated that IMF debt relief, export controls, and Catholic civic pressure could roll back covert nuclear ambitions, the survival of clandestine arsenals in Pakistan (under General Zia's military custody) and South Africa proved that Geneva and the Zurich NSG still lagged behind regional insecurities. Simultaneously, the Three Mile Island moratorium and the September 1984 Geneva Intergovernmental Conference on Atmospheric Carbon and Energy Security opened a contentious new frontier: how an energy-hungry world, skeptical of civilian nuclear power yet warned by radiotracer climate models of rising carbon dioxide, would reconcile industrial growth with atmospheric stability in the decades ahead.
+
+
+### response.tool-call final_result
+{
+                  "summary": "Between 1977 and 1984, the post-Sargasso order lurched from renewed nuclear brinkmanship—including Reagan's NSDD-12 missile buildup, Moscow's June 1978 hardline purge, the May 1979 Cheyenne Mountain glitch, the December 1979 Soviet invasion of Afghanistan, and Washington's October 1981 Operation Glass Mirror—toward \"Custodial Arms Control\" codified by the November 1983 Reykjavik Framework, which mandated one-third warhead cuts, European SS-20 dismantlement, cryptographic verification, and Chinese observer status at Geneva. Multilateral economic and civic realignments reshaped both blocs: coordinated April 1980 Basel II tightening broke Western inflation while triggering Polish and Brazilian debt crises; the May 1981 Strasbourg Protocol restricted EEC dual-use exports to Moscow; Deng Xiaoping launched China's 1978 Four Modernizations; the 1983 Tokyo–Palo Alto consortium advanced encrypted Pacific commercial networking; Pope John Paul II catalyzed Poland's Solidarity (driven underground under 1981 martial law) and Brazilian democratization; and the 1979 Three Mile Island moratorium stalled Western nuclear power alongside 1984 Geneva carbon-climate talks. By late 1984, Brazil had traded covert enrichment suspension for IMF debt relief and an Indo-Pakistani hotline had defused the 1982 South Asian crisis, yet Moscow remained in post-Andropov succession, covert nuclear programs persisted in South Africa (after its 1979 test) and Pakistan, and wars raged in Afghanistan, Angola, and Mozambique.",
+                  "entities": [
+                    {
+                      "note": "The May 1979 Nine-Minute Glitch and 1981 Operation Glass Mirror forced both superpowers away from automated launch-on-warning.",
+                      "type": "force",
+                      "status": "Strained by 1977–1981 brinkmanship before evolving into Custodial Arms Control at Reykjavik.",
+                      "name": "Broken-Taboo Deterrence"
+                    },
+                    {
+                      "note": "Implementation of Reykjavik's five-year warhead cuts faces uncertainty during Moscow's post-Andropov succession.",
+                      "type": "force",
+                      "name": "Custodial Arms Control",
+                      "status": "Cryptographic verification regime established by the November 1983 Reykjavik Framework."
+                    },
+                    {
+                      "type": "force",
+                      "status": "Cuban doctrine expanded via Southern African medical brigades while refusing Soviet proxy combat.",
+                      "name": "Medical Neutralism"
+                    },
+                    {
+                      "type": "force",
+                      "status": "Sustained US 1979 nuclear licensing moratorium and anti-nuclear protests after Three Mile Island.",
+                      "name": "Sargasso Syndrome",
+                      "note": "Anti-nuclear coalitions increasingly clash with rising coal dependence and climate warnings."
+                    },
+                    {
+                      "name": "Soviet-Afghan War",
+                      "note": "Drains Soviet manpower and hard currency while deterring Warsaw Pact intervention in Poland.",
+                      "type": "conflict",
+                      "status": "Ongoing counterinsurgency since Moscow's December 1979 invasion, fueled by covert arms corridor."
+                    },
+                    {
+                      "status": "South Asian nuclear standoff defused September 7, 1982 via IAEA-Geneva satellite sharing.",
+                      "note": "Prompted establishment of a bilateral Indian-Pakistani military crisis hotline.",
+                      "type": "conflict",
+                      "ended": true,
+                      "name": "September 1982 Indo-Pakistani Nuclear Crisis"
+                    },
+                    {
+                      "name": "Angolan Civil War",
+                      "status": "Ongoing conflict shadowed by South Africa's 1979 nuclear test and Cuban medical deployments.",
+                      "type": "conflict"
+                    },
+                    {
+                      "name": "United States",
+                      "status": "Led by re-elected President Ronald Reagan; pivoted from NSDD-12 to Reykjavik Framework.",
+                      "note": "Enacted 1979 nuclear reactor moratorium, 1980 Basel II tightening, and 1981 Operation Glass Mirror.",
+                      "type": "nation"
+                    },
+                    {
+                      "note": "June 1978 electronics cuts left defenses vulnerable to Operation Glass Mirror and grain deficits.",
+                      "type": "nation",
+                      "name": "Soviet Union",
+                      "status": "In post-Andropov succession after February 1984; signed Reykjavik amid Afghan war drain."
+                    },
+                    {
+                      "status": "Pursuing Deng Xiaoping's 1978 Four Modernizations; formal Geneva Center observer since 1983.",
+                      "note": "Abandoned nuclear parity for Western technology imports while co-supplying the Afghan resistance corridor.",
+                      "type": "nation",
+                      "name": "China"
+                    },
+                    {
+                      "name": "Afghanistan",
+                      "status": "Occupied by Soviet forces since December 1979 amid an attritional counterinsurgency.",
+                      "note": "Covert US-Chinese-Pakistani arms corridor flows through Pakistan to Afghan insurgents.",
+                      "type": "nation"
+                    },
+                    {
+                      "name": "Brazil",
+                      "status": "Outgoing junta suspended covert uranium enrichment in September 1984 for IMF debt relief.",
+                      "note": "Secured multilateral capital for sugarcane-ethanol biofuels amid Catholic-backed pro-democracy marches.",
+                      "type": "nation"
+                    },
+                    {
+                      "status": "Expanded independent Southern African medical brigades under Medical Neutralism, rejecting proxy warfare.",
+                      "name": "Cuba",
+                      "type": "nation"
+                    },
+                    {
+                      "name": "France",
+                      "note": "Co-verified South Africa's September 1979 nuclear test using Indian Ocean hydrophones.",
+                      "type": "nation",
+                      "status": "Led by Socialist President François Mitterrand; co-signed 1981 Strasbourg export protocol."
+                    },
+                    {
+                      "name": "West Germany",
+                      "note": "Faces mass anti-nuclear street protests following the 1979 Three Mile Island meltdown.",
+                      "type": "nation",
+                      "status": "Co-signed 1981 Strasbourg dual-use protocol and coordinated 1980 Basel II monetary tightening."
+                    },
+                    {
+                      "status": "Under General Jaruzelski's December 1981 martial law following the 1980 Solidarity movement.",
+                      "note": "Hit by sovereign-debt crisis after 1980 rate hikes while underground Solidarity endures.",
+                      "type": "nation",
+                      "name": "Poland"
+                    },
+                    {
+                      "name": "Pakistan",
+                      "status": "Military regime under Zia-ul-Haq controlling clandestine nuclear program and Afghan arms corridor.",
+                      "note": "Established bilateral military crisis hotline with India after the September 1982 nuclear standoff.",
+                      "type": "nation"
+                    },
+                    {
+                      "status": "Nuclear power maintaining bilateral military crisis hotline with Pakistan since September 1982.",
+                      "note": "Accepted IAEA-Geneva satellite verification and open-source PAL architecture during the 1982 crisis.",
+                      "type": "nation",
+                      "name": "India"
+                    },
+                    {
+                      "note": "Assisted by Israeli technical observers; continues covert intervention in Angola and Mozambique.",
+                      "type": "nation",
+                      "status": "Detonated covert Prince Edward Islands nuclear test in 1979; hit by financial sanctions.",
+                      "name": "South Africa"
+                    },
+                    {
+                      "name": "Israel",
+                      "type": "nation",
+                      "status": "Undeclared nuclear power whose technical observers assisted South Africa's September 1979 nuclear test."
+                    },
+                    {
+                      "type": "nation",
+                      "status": "Pacific semiconductor leader; co-launched June 1983 Tokyo–Palo Alto encrypted internetworking consortium.",
+                      "name": "Japan",
+                      "note": "Supplies microelectronics to China's modernization while facing domestic anti-nuclear power protests."
+                    },
+                    {
+                      "type": "nation",
+                      "name": "Iran",
+                      "status": "Experienced 1979 revolution, oil export strikes, and hostage crisis with the United States."
+                    },
+                    {
+                      "note": "Anchors Custodial Arms Control through cryptographic warhead tagging and shared orbital warning data.",
+                      "type": "organization",
+                      "name": "US-Soviet Crisis Deconfliction Center",
+                      "status": "Admitted China as observer in 1983; defused 1979 glitch and 1982 South Asian crisis."
+                    },
+                    {
+                      "type": "organization",
+                      "name": "International Atomic Energy Agency (IAEA)",
+                      "status": "Co-hosted September 1982 Vienna session with Geneva, defusing Indo-Pakistani nuclear standoff."
+                    },
+                    {
+                      "status": "Coordinated April 1980 Basel II tightening and granted Brazil 1984 debt-for-nonproliferation relief.",
+                      "name": "International Monetary Fund (IMF)",
+                      "type": "organization"
+                    },
+                    {
+                      "type": "organization",
+                      "name": "European Economic Community (EEC)",
+                      "status": "Operates Dual-Use Verification Inspectorate under 1981 Strasbourg Protocol restricting exports to Moscow."
+                    },
+                    {
+                      "name": "Catholic Church",
+                      "status": "Led by Pope John Paul II; catalyzed Solidarity and Brazilian anti-nuclear democracy protests.",
+                      "type": "organization"
+                    },
+                    {
+                      "status": "Severed all remaining doctrinal ties with Moscow following Poland's December 1981 martial law.",
+                      "type": "organization",
+                      "name": "Italian Communist Party (PCI)"
+                    },
+                    {
+                      "type": "organization",
+                      "name": "Warsaw Pact",
+                      "status": "Deterred from Polish intervention by Afghan war; strained by Solidarity and debt crises."
+                    },
+                    {
+                      "name": "Citizens for Constitutional Restraint",
+                      "status": "Helped secure 1979 US federal moratorium on new civilian nuclear reactor licensing.",
+                      "type": "organization"
+                    },
+                    {
+                      "status": "Faced June 1978 Soviet KGB crackdown while underground monitors advised Poland's 1980 strikes.",
+                      "type": "organization",
+                      "name": "Helsinki Watch Groups"
+                    },
+                    {
+                      "status": "Co-launched June 1983 Tokyo–Palo Alto consortium establishing open encrypted commercial internetworking standards.",
+                      "type": "organization",
+                      "name": "ARPA"
+                    },
+                    {
+                      "type": "organization",
+                      "name": "Solidarity",
+                      "status": "Independent Polish trade union recognized in August 1980; driven underground by 1981 martial law.",
+                      "note": "Permanently broke the Warsaw Pact civil-society monopoly and retains underground legitimacy."
+                    },
+                    {
+                      "name": "Federal Reserve",
+                      "type": "organization",
+                      "status": "US central bank led by Paul Volcker; anchored April 1980 Basel II tightening."
+                    },
+                    {
+                      "name": "Ronald Reagan",
+                      "status": "Re-elected US President; pivoted from 1977 NSDD-12 buildup to 1983 Reykjavik Framework.",
+                      "note": "Overruled Pentagon hawks to unveil Shultz's Open-Custody Initiative after the 1979 false alarm.",
+                      "type": "person"
+                    },
+                    {
+                      "type": "person",
+                      "status": "US Secretary of State who chaired 1980 verification commission and architected Reykjavik Framework.",
+                      "name": "George Shultz",
+                      "note": "Bridged conservative skepticism and post-Sargasso restraint through cryptographic warhead-tagging diplomacy."
+                    },
+                    {
+                      "type": "person",
+                      "status": "Former Soviet leader; sidelined by physical decline before dying in November 1982.",
+                      "name": "Leonid Brezhnev",
+                      "ended": true
+                    },
+                    {
+                      "name": "Mikhail Suslov",
+                      "ended": true,
+                      "status": "Former Soviet chief ideologue; drove 1978 purge and Afghan invasion before dying in 1982.",
+                      "type": "person"
+                    },
+                    {
+                      "type": "person",
+                      "ended": true,
+                      "status": "Former Soviet Premier; ousted with his Technocratic Restraintists in June 1978 purge.",
+                      "name": "Aleksei Kosygin"
+                    },
+                    {
+                      "note": "Lost Politburo dominance after Operation Glass Mirror exposed Soviet electronics vulnerabilities.",
+                      "type": "person",
+                      "name": "Dmitri Ustinov",
+                      "status": "Soviet hardliner stripped of arms-control veto power by Andropov in February 1982."
+                    },
+                    {
+                      "status": "Former KGB Chairman and Soviet leader (1982–1984); backed Reykjavik before dying February 1984.",
+                      "type": "person",
+                      "note": "His terminal illness left Moscow's post-Reykjavik leadership unsettled entering 1985.",
+                      "name": "Yuri Andropov",
+                      "ended": true
+                    },
+                    {
+                      "type": "person",
+                      "status": "Senior Soviet official and Andropov protégé who co-signed November 1983 Reykjavik Framework.",
+                      "name": "Mikhail Gorbachev",
+                      "note": "Leading advocate of Soviet technological accommodation amid Moscow's post-Andropov succession."
+                    },
+                    {
+                      "status": "Senior Soviet diplomat who signed November 1983 Reykjavik Framework alongside Gorbachev.",
+                      "name": "Andrei Gromyko",
+                      "type": "person"
+                    },
+                    {
+                      "name": "Deng Xiaoping",
+                      "status": "Chinese paramount leader since December 1978 Third Plenum; architect of Four Modernizations.",
+                      "note": "Directed scarce foreign exchange toward Japanese microelectronics, Western machinery, and coastal export enclaves.",
+                      "type": "person"
+                    },
+                    {
+                      "ended": true,
+                      "name": "Hua Guofeng",
+                      "status": "Former Chinese leader outmaneuvered by Deng Xiaoping at the December 1978 Third Plenum.",
+                      "type": "person"
+                    },
+                    {
+                      "type": "person",
+                      "status": "Former head of Catholic Church; succeeded by Pope John Paul II in October 1978.",
+                      "name": "Pope Paul VI",
+                      "ended": true
+                    },
+                    {
+                      "type": "person",
+                      "name": "Pope John Paul II",
+                      "status": "Polish pontiff elected October 1978; mobilized anti-nuclear and human-rights civic networks.",
+                      "note": "His 1979 Polish pilgrimage inspired Solidarity while Catholic bishops bolstered Brazil's democracy movement."
+                    },
+                    {
+                      "name": "Lech Wałęsa",
+                      "status": "Gdańsk shipyard electrician who led August 1980 strike and founded Solidarity union.",
+                      "type": "person"
+                    },
+                    {
+                      "status": "Polish general and leader who imposed December 1981 martial law against Solidarity.",
+                      "name": "Wojciech Jaruzelski",
+                      "type": "person"
+                    },
+                    {
+                      "name": "Valéry Giscard d'Estaing",
+                      "status": "Former French President; succeeded by Socialist President François Mitterrand by May 1981.",
+                      "type": "person",
+                      "ended": true
+                    },
+                    {
+                      "status": "Socialist President of France who co-signed May 1981 Strasbourg dual-use export protocol.",
+                      "type": "person",
+                      "name": "François Mitterrand"
+                    },
+                    {
+                      "type": "person",
+                      "status": "West German Chancellor who co-signed May 1981 Strasbourg dual-use export protocol.",
+                      "name": "Helmut Schmidt"
+                    },
+                    {
+                      "status": "US Federal Reserve Chairman who coordinated April 1980 Basel II monetary stabilization.",
+                      "note": "Rate hikes crushed Western inflation while freezing commercial credit to Poland and Brazil.",
+                      "type": "person",
+                      "name": "Paul Volcker"
+                    },
+                    {
+                      "type": "person",
+                      "name": "Karl Otto Pöhl",
+                      "status": "West German Bundesbank President who co-engineered April 1980 Basel II monetary stabilization."
+                    },
+                    {
+                      "ended": true,
+                      "type": "person",
+                      "status": "Former Pakistani Prime Minister marginalized as Zia-ul-Haq's military assumed nuclear control.",
+                      "name": "Zulfikar Ali Bhutto"
+                    },
+                    {
+                      "status": "Pakistani general leading military regime controlling nuclear custody and Afghan arms corridor.",
+                      "name": "Zia-ul-Haq",
+                      "type": "person"
+                    },
+                    {
+                      "name": "Andrei Sakharov",
+                      "status": "Soviet nuclear physicist and dissident facing harsher KGB repression since June 1978.",
+                      "type": "person"
+                    },
+                    {
+                      "type": "person",
+                      "status": "Italian Communist leader who severed remaining doctrinal ties with Moscow after 1981 martial law.",
+                      "name": "Enrico Berlinguer"
+                    },
+                    {
+                      "status": "Democratic US presidential nominee advocating nuclear freeze; narrowly lost 1980 election to Reagan.",
+                      "type": "person",
+                      "name": "Edward Kennedy"
+                    },
+                    {
+                      "ended": true,
+                      "type": "person",
+                      "name": "Hafizullah Amin",
+                      "status": "Former Afghan Marxist leader assassinated by Soviet airborne forces on December 25, 1979."
+                    },
+                    {
+                      "status": "Partially declassified in 1983; underpins Reykjavik verification and Pacific commercial internetworking standards.",
+                      "name": "Public-Key Cryptography",
+                      "type": "technology"
+                    },
+                    {
+                      "name": "Packet-Switched Strategic Defense Network",
+                      "status": "Expanded into open encrypted commercial internetworking via June 1983 Tokyo–Palo Alto consortium.",
+                      "note": "Linked Basel II clearing in 1980; a telemetry relay fault caused the 1979 glitch.",
+                      "type": "technology"
+                    },
+                    {
+                      "status": "Co-detected South Africa's 1979 test; climate models drove September 1984 Geneva carbon conference.",
+                      "type": "technology",
+                      "name": "Oceanographic Radiotracer Monitoring Network"
+                    },
+                    {
+                      "type": "technology",
+                      "status": "Targeted for one-third warhead cuts and European SS-20 dismantlement under 1983 Reykjavik Framework.",
+                      "name": "Multiple Independently Targetable Reentry Vehicles (MIRVs)"
+                    },
+                    {
+                      "status": "Physical checks averted 1979 accidental launch; open-source safety shared with South Asia in 1982.",
+                      "name": "Permissive Action Links (PALs)",
+                      "type": "technology"
+                    },
+                    {
+                      "name": "Sugarcane-Ethanol Biofuels",
+                      "type": "technology",
+                      "status": "Secured multilateral capital under Brazil's 1984 Brasília accord and Geneva climate talks prominence."
+                    },
+                    {
+                      "name": "Digital Electro-Optical Reconnaissance Satellites",
+                      "type": "technology",
+                      "status": "Verified imagery shared via IAEA-Geneva defused the September 1982 Indo-Pakistani nuclear standoff."
+                    },
+                    {
+                      "name": "Sentinel-II Orbital Warning Grid",
+                      "status": "Automated US early-warning system rushed under NSDD-12; discredited after May 1979 glitch.",
+                      "note": "Triggered shift away from centralized military automation toward human-in-the-loop cryptographic verification.",
+                      "type": "technology"
+                    },
+                    {
+                      "name": "Cryptographic Warhead Tagging and Zero-Knowledge Telemetry",
+                      "type": "technology",
+                      "status": "Reykjavik verification hardware enabling warhead quota auditing without exposing proprietary design secrets."
+                    }
+                  ],
+                  "relations": [
+                    {
+                      "target": "Soviet Union",
+                      "relation": "administers",
+                      "active": false,
+                      "source": "Aleksei Kosygin"
+                    },
+                    {
+                      "target": "Soviet Union",
+                      "relation": "co-leads",
+                      "active": false,
+                      "source": "Leonid Brezhnev"
+                    },
+                    {
+                      "relation": "co-leads",
+                      "target": "Soviet Union",
+                      "active": false,
+                      "source": "Mikhail Suslov"
+                    },
+                    {
+                      "relation": "co-leads",
+                      "active": false,
+                      "source": "Dmitri Ustinov",
+                      "target": "Soviet Union"
+                    },
+                    {
+                      "active": false,
+                      "source": "Yuri Andropov",
+                      "relation": "leads",
+                      "target": "Soviet Union"
+                    },
+                    {
+                      "target": "Catholic Church",
+                      "relation": "leads",
+                      "active": false,
+                      "source": "Pope Paul VI"
+                    },
+                    {
+                      "active": false,
+                      "source": "Valéry Giscard d'Estaing",
+                      "relation": "leads",
+                      "target": "France"
+                    },
+                    {
+                      "active": false,
+                      "source": "Hafizullah Amin",
+                      "relation": "leads",
+                      "target": "Afghanistan"
+                    },
+                    {
+                      "active": true,
+                      "source": "Pope John Paul II",
+                      "target": "Catholic Church",
+                      "relation": "leads"
+                    },
+                    {
+                      "relation": "leads",
+                      "target": "France",
+                      "active": true,
+                      "source": "François Mitterrand"
+                    },
+                    {
+                      "source": "Helmut Schmidt",
+                      "relation": "leads",
+                      "target": "West Germany",
+                      "active": true
+                    },
+                    {
+                      "source": "Deng Xiaoping",
+                      "relation": "leads",
+                      "target": "China",
+                      "active": true
+                    },
+                    {
+                      "active": true,
+                      "source": "Zia-ul-Haq",
+                      "target": "Pakistan",
+                      "relation": "leads"
+                    },
+                    {
+                      "relation": "leads",
+                      "active": true,
+                      "source": "Wojciech Jaruzelski",
+                      "target": "Poland"
+                    },
+                    {
+                      "source": "Lech Wałęsa",
+                      "target": "Solidarity",
+                      "relation": "leads",
+                      "active": true
+                    },
+                    {
+                      "relation": "leads",
+                      "target": "Federal Reserve",
+                      "active": true,
+                      "source": "Paul Volcker"
+                    },
+                    {
+                      "target": "United States",
+                      "active": true,
+                      "source": "George Shultz",
+                      "relation": "serves"
+                    },
+                    {
+                      "relation": "serves",
+                      "active": true,
+                      "source": "Mikhail Gorbachev",
+                      "target": "Soviet Union"
+                    },
+                    {
+                      "target": "Soviet Union",
+                      "relation": "serves",
+                      "active": true,
+                      "source": "Andrei Gromyko"
+                    },
+                    {
+                      "relation": "observer at",
+                      "active": true,
+                      "source": "China",
+                      "target": "US-Soviet Crisis Deconfliction Center"
+                    },
+                    {
+                      "target": "Afghanistan",
+                      "active": true,
+                      "source": "Soviet Union",
+                      "relation": "occupies"
+                    },
+                    {
+                      "relation": "fights in",
+                      "active": true,
+                      "source": "Soviet Union",
+                      "target": "Soviet-Afghan War"
+                    },
+                    {
+                      "relation": "coordinates Afghan arms corridor with",
+                      "target": "China",
+                      "active": true,
+                      "source": "United States"
+                    },
+                    {
+                      "active": true,
+                      "source": "United States",
+                      "target": "Pakistan",
+                      "relation": "coordinates Afghan arms corridor with"
+                    },
+                    {
+                      "active": true,
+                      "source": "China",
+                      "relation": "coordinates Afghan arms corridor with",
+                      "target": "Pakistan"
+                    },
+                    {
+                      "relation": "maintains crisis hotline with",
+                      "active": true,
+                      "source": "India",
+                      "target": "Pakistan"
+                    },
+                    {
+                      "active": true,
+                      "source": "Israel",
+                      "target": "South Africa",
+                      "relation": "assisted nuclear test of"
+                    },
+                    {
+                      "target": "Soviet Union",
+                      "active": true,
+                      "source": "European Economic Community (EEC)",
+                      "relation": "restricts dual-use exports to"
+                    },
+                    {
+                      "source": "Custodial Arms Control",
+                      "relation": "shapes",
+                      "target": "United States",
+                      "active": true
+                    },
+                    {
+                      "source": "Custodial Arms Control",
+                      "target": "Soviet Union",
+                      "relation": "shapes",
+                      "active": true
+                    },
+                    {
+                      "relation": "shapes",
+                      "target": "China",
+                      "active": true,
+                      "source": "Custodial Arms Control"
+                    },
+                    {
+                      "target": "Cryptographic Warhead Tagging and Zero-Knowledge Telemetry",
+                      "relation": "uses",
+                      "active": true,
+                      "source": "US-Soviet Crisis Deconfliction Center"
+                    },
+                    {
+                      "relation": "develops commercial standards with",
+                      "active": true,
+                      "source": "ARPA",
+                      "target": "Japan"
+                    },
+                    {
+                      "relation": "supports",
+                      "active": true,
+                      "source": "Catholic Church",
+                      "target": "Solidarity"
+                    },
+                    {
+                      "target": "Brazil",
+                      "active": true,
+                      "source": "International Monetary Fund (IMF)",
+                      "relation": "restructures debt of"
+                    },
+                    {
+                      "active": true,
+                      "source": "Cuba",
+                      "target": "Angola",
+                      "relation": "deploys medical brigades to"
+                    }
+                  ],
+                  "as_of_year": 1984
+                }
