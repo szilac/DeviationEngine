@@ -266,6 +266,10 @@ function ReportViewPage() {
     );
   }
 
+  const skeletonSource = selectedGeneration?.source_skeleton_id || selectedGeneration?.has_skeleton_snapshot
+    ? selectedGeneration
+    : null;
+
   // ── Main layout ──────────────────────────────────────────────────────────
   return (
     <div className="flex flex-col h-[calc(100vh-3.5rem)] overflow-hidden bg-vellum">
@@ -279,7 +283,7 @@ function ReportViewPage() {
         onCharacters={() => setShowCharacters(true)}
         onExport={handleExportTimeline}
         onDeleteTimeline={handleDeleteTimeline}
-        onViewSkeleton={() => setShowSkeletonModal(true)}
+        onViewSkeleton={skeletonSource ? () => setShowSkeletonModal(true) : undefined}
       />
 
       {/* Breadcrumb bar */}
@@ -392,10 +396,10 @@ function ReportViewPage() {
       </Dialog>
 
       {/* Skeleton modal */}
-      {showSkeletonModal && selectedGeneration?.source_skeleton_id && (
+      {showSkeletonModal && skeletonSource && (
         <SkeletonModal
           timeline={timeline}
-          generationId={selectedGeneration.id}
+          generationId={skeletonSource.id}
           onClose={() => setShowSkeletonModal(false)}
         />
       )}

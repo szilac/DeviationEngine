@@ -31,6 +31,15 @@ class DeviationEngineError(Exception):
         super().__init__(self.message)
 
 
+class DraftChangedError(DeviationEngineError):
+    """The saved draft no longer matches the revision under review."""
+
+    code = "draft_changed"
+
+    def __init__(self):
+        super().__init__("Draft changed since approval — review and approve again", status_code=409)
+
+
 class HistoricalContextError(DeviationEngineError):
     """Raised when historical context cannot be loaded or is invalid."""
 

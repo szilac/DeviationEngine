@@ -9,6 +9,8 @@ This redesigned schema supports:
 - Future-proof audio features
 """
 
+import json
+
 from sqlalchemy import (
     Boolean,
     Column,
@@ -264,6 +266,7 @@ class GenerationDB(Base):
         nullable=True,
     )
     source_context = Column(Text, nullable=True)
+    skeleton_snapshot = Column(JSON, nullable=True)
 
     # === CONTEXT MODE ===
     context_mode_requested = Column(String(10), nullable=True)
@@ -317,6 +320,10 @@ class GenerationDB(Base):
 
     def __repr__(self) -> str:
         return f"<Generation {self.id}: Timeline {self.timeline_id} Years {self.start_year}-{self.end_year}>"
+
+    @property
+    def has_skeleton_snapshot(self) -> bool:
+        return self.skeleton_snapshot is not None
 
     @property
     def period_description(self) -> str:
@@ -435,7 +442,7 @@ class SkeletonDB(Base):
         branch_point_year: Year where branch diverges (for branches)
         branch_deviation_description: What changed at branch point
 
-        status: Current status (pending, editing, approved, generated)
+        status: Current status (pending, editing, approved)
         model_provider: LLM provider used
         model_name: Model used
         generated_at: UTC timestamp of generation
@@ -487,6 +494,9 @@ class SkeletonDB(Base):
     branch_deviation_description = Column(Text, nullable=True)
 
     # Status tracking
+    revision = Column(Integer, nullable=False, default=1)
+    approved_revision = Column(Integer, nullable=True)
+
     status = Column(String(20), nullable=False, default="pending", index=True)
 
     # Model metadata
@@ -532,7 +542,7 @@ class SkeletonDB(Base):
             name="valid_skeleton_type",
         ),
         CheckConstraint(
-            "status IN ('pending', 'editing', 'approved', 'generated')",
+            "status IN ('pending', 'editing', 'approved')",
             name="valid_skeleton_status",
         ),
     )
@@ -649,6 +659,8 @@ class ImagePromptSkeletonDB(Base):
     )
 
     # Status tracking
+    revision = Column(Integer, nullable=False, default=1)
+    approved_revision = Column(Integer, nullable=True)
     status = Column(String(20), nullable=False, default="pending", index=True)
 
     # Configuration
@@ -1108,6 +1120,8 @@ class AudioScriptDB(Base):
     estimated_duration_seconds = Column(Integer, nullable=False)
 
     # Status workflow
+    revision = Column(Integer, nullable=False, default=1)
+    approved_revision = Column(Integer, nullable=True)
     status = Column(String(20), nullable=False, default="draft", index=True)
 
     # Model tracking
@@ -1146,6 +1160,13 @@ class AudioScriptDB(Base):
             name="valid_script_status",
         ),
     )
+
+    @property
+    def source_generation_ids(self) -> list[str]:
+        # Earlier script writers stored a JSON string inside the JSON column.
+        if isinstance(self.generation_ids, str):
+            return json.loads(self.generation_ids)
+        return self.generation_ids
 
     def __repr__(self) -> str:
         return f"<AudioScript {self.id}: '{self.title}' [{self.status}]>"

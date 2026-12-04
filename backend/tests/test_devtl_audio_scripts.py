@@ -1,13 +1,14 @@
 """.devtl carries audio scripts (text only); audio files are not exported."""
 
 from datetime import datetime, timezone
+import json
 from uuid import uuid4
 
 import pytest
 from sqlalchemy import select
 
 from app.db_models import AudioScriptDB, GenerationDB, ScriptPresetDB
-from app.services import export_service, import_service
+from app.services import export_service, import_service, script_service
 
 
 def _script(generation_ids, preset_id=None, status="audio_generated"):
@@ -36,7 +37,9 @@ async def test_scripts_round_trip_against_new_generations(db_session, timeline_w
                                   prompt_template_name="script_writer/documentary.jinja2", is_system=1,
                                   is_active=1, created_at=datetime.now(timezone.utc),
                                   updated_at=datetime.now(timezone.utc)))
-    db_session.add(_script([generation_id], preset_id="preset-documentary"))
+    reviewed = _script([generation_id], preset_id="preset-documentary")
+    reviewed.revision = reviewed.approved_revision = 3
+    db_session.add(reviewed)
     db_session.add(_script([str(uuid4())], status="draft"))  # another timeline's script: not exported
     await db_session.commit()
 
@@ -51,6 +54,8 @@ async def test_scripts_round_trip_against_new_generations(db_session, timeline_w
     assert script.script_content == "NARRATOR: The car turned left."
     assert script.preset_id == "preset-documentary"
     assert script.status == "approved"  # no audio file came along; audio can be generated again
+    restored = await script_service.get_script_by_id(db_session, script.id)
+    assert restored.revision == restored.approved_revision == 3
 
 
 @pytest.mark.asyncio
@@ -59,11 +64,31 @@ async def test_missing_preset_is_dropped_and_old_files_still_import(db_session, 
     await db_session.commit()
     data = await export_service.export_timeline_to_json(db_session, timeline_with_generation.id)
     data["audio_scripts"][0]["preset_id"] = "custom-preset-elsewhere"
+    del data["audio_scripts"][0]["revision"], data["audio_scripts"][0]["approved_revision"]
     new_id = await import_service.import_timeline_from_json(db_session, data)
     _, scripts = await _imported_scripts(db_session, new_id)
     assert scripts[0].preset_id is None
+    assert scripts[0].revision == scripts[0].approved_revision == 1
 
     data.pop("audio_scripts")  # a .devtl written before scripts were exported
     older = await import_service.import_timeline_from_json(db_session, data)
     _, scripts = await _imported_scripts(db_session, older)
     assert scripts == []
+
+
+@pytest.mark.asyncio
+async def test_script_archive_preserves_an_edit_with_stale_approval(db_session, timeline_with_generation):
+    # The script writer previously double-encoded the source generation IDs.
+    generation_id = timeline_with_generation.generations[0].id
+    draft = _script(json.dumps([generation_id]), status="draft")
+    draft.revision, draft.approved_revision = 4, 3
+    db_session.add(draft)
+    await db_session.commit()
+
+    data = await export_service.export_timeline_to_json(db_session, timeline_with_generation.id)
+    assert data["audio_scripts"][0]["generation_ids"] == [generation_id]
+    new_id = await import_service.import_timeline_from_json(db_session, data)
+    _, scripts = await _imported_scripts(db_session, new_id)
+    restored = await script_service.get_script_by_id(db_session, scripts[0].id)
+    assert restored.status == "draft"
+    assert (restored.revision, restored.approved_revision) == (4, 3)

@@ -62,6 +62,10 @@ async def test_http_snapshot_paths(
             timeline_id=timeline_with_generation.id, skeleton_id=skeleton_with_events.id)),
     }
     url, body = endpoints[path]
+    if "skeleton_id" in body:
+        approval = await async_job_client.post(f"/api/skeleton/{body['skeleton_id']}/approve")
+        assert approval.status_code == 200, approval.text
+        body["revision"] = approval.json()["revision"]
     response = await async_job_client.post(url, json={**body, 'narrative_mode': 'none', 'context_mode': 'full'})
     assert response.status_code == 202, response.text
     job = await async_terminal_job(async_job_client, response.json()['job_id'])
@@ -99,6 +103,9 @@ async def test_real_extension_failure_still_saves(async_job_client, db_session, 
     else:
         url = '/api/extend-from-skeleton'
         body['skeleton_id'] = skeleton_with_events.id
+        approval = await async_job_client.post(f"/api/skeleton/{skeleton_with_events.id}/approve")
+        assert approval.status_code == 200, approval.text
+        body["revision"] = approval.json()["revision"]
     response = await async_job_client.post(url, json=body)
     assert response.status_code == 202, response.text
     job = await async_terminal_job(async_job_client, response.json()['job_id'])

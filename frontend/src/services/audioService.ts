@@ -122,8 +122,8 @@ export async function updateScript(
 /**
  * Approve script for audio generation.
  */
-export async function approveScript(scriptId: string): Promise<AudioScript> {
-  const response = await api.post<AudioScript>(`/api/audio/scripts/${scriptId}/approve`);
+export async function approveScript(scriptId: string, revision?: number): Promise<AudioScript> {
+  const response = await api.post<AudioScript>(`/api/audio/scripts/${scriptId}/approve`, undefined, { params: { revision } });
   return response.data;
 }
 
@@ -191,11 +191,13 @@ export async function getScriptTranslations(
  */
 export async function updateTranslation(
   translationId: string,
-  translatedContent: string
+  translatedContent: string,
+  revision?: number
 ): Promise<ScriptTranslation> {
   const response = await api.put<ScriptTranslation>(
     `/api/audio/translations/${translationId}`,
-    { script_content: translatedContent }
+    { script_content: translatedContent },
+    { params: { revision } }
   );
   return response.data;
 }
@@ -208,11 +210,11 @@ export async function updateTranslation(
 export async function generateAudio(
   request: AudioGenerationRequest
 ): Promise<AudioFile> {
-  const { script_id, language_code = 'en', voice_settings, voice_ids } = request;
+  const { script_id, language_code = 'en', voice_settings, voice_ids, revision } = request;
 
   const response = await api.post<AudioFile>(
     '/api/audio/generate',
-    { voice_settings, voice_ids },
+    { voice_settings, voice_ids, revision },
     {
       params: {
         script_id,

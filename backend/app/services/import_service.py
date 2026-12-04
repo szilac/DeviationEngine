@@ -209,8 +209,19 @@ async def _import_generation(
     # Extract metadata
     metadata = generation_data.get("metadata", {})
 
+    snapshot = generation_data.get("skeleton_snapshot")
+    if snapshot is not None:
+        if not isinstance(snapshot, dict):
+            raise InvalidFileFormatError("Invalid skeleton snapshot")
+        snapshot = dict(snapshot)
+        if snapshot.get("status") == "generated":
+            snapshot["status"] = "approved"
+        snapshot.setdefault("revision", 1)
+        snapshot.setdefault("approved_revision", snapshot["revision"] if snapshot.get("status") == "approved" else None)
+
     # Create generation record
     db_generation = GenerationDB(
+        skeleton_snapshot=snapshot,
         world_state_snapshot=generation_data.get("world_state_snapshot"),
         id=str(new_generation_id),
         timeline_id=str(timeline_id),
@@ -230,7 +241,6 @@ async def _import_generation(
         narrative_mode=narrative.get("narrative_mode"),
         narrative_prose=narrative.get("narrative_prose"),
         narrative_custom_pov=narrative.get("narrative_custom_pov"),
-        source_skeleton_id=source.get("source_skeleton_id"),
         source_context=source.get("source_context"),
         context_mode_requested=metadata.get("context_mode_requested"),
         context_mode_used=metadata.get("context_mode_used"),
@@ -290,6 +300,8 @@ async def _import_audio_scripts(db: AsyncSession, scripts: List[Dict[str, Any]],
         if not linked:
             continue
         status = script.get("status") or "draft"
+        revision = script.get("revision", 1)
+        approved_revision = script.get("approved_revision", revision if status in ("approved", "audio_generated") else None)
         db.add(AudioScriptDB(
             id=str(uuid4()),
             generation_ids=linked,
@@ -302,6 +314,8 @@ async def _import_audio_scripts(db: AsyncSession, scripts: List[Dict[str, Any]],
             word_count=script["word_count"],
             estimated_duration_seconds=script["estimated_duration_seconds"],
             status="approved" if status == "audio_generated" else status,
+            revision=revision,
+            approved_revision=approved_revision,
             model_provider=script.get("model_provider"),
             model_name=script.get("model_name"),
             created_at=datetime.fromisoformat(script["created_at"]) if script.get("created_at") else datetime.now(timezone.utc),

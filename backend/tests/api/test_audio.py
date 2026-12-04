@@ -4,13 +4,18 @@ Tests for Audio Router endpoints.
 Tests the audio script generation, preset management, and audio file operations.
 """
 
-import pytest
-from unittest.mock import patch, MagicMock, AsyncMock
-from uuid import uuid4
-from fastapi.testclient import TestClient
+import asyncio
 from datetime import datetime
+from types import SimpleNamespace
+from unittest.mock import patch, MagicMock, AsyncMock, Mock
+from uuid import uuid4
 
+import pytest
+from fastapi.testclient import TestClient
+
+from app.db_models import AudioScriptDB, ScriptPresetDB, ScriptTranslationDB
 from app.models import ScriptStatus, ScriptType
+from app.services import audio_service
 
 
 # Preset endpoints tests
@@ -144,3 +149,116 @@ def test_list_script_translations_returns_200(test_client: TestClient):
         mock_list.return_value = []
         response = test_client.get(f"/api/audio/scripts/{script_id}/translations")
         assert response.status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_post_generate_audio_uses_the_saved_approved_script(
+    async_test_client, db_session, timeline_with_generation, monkeypatch, tmp_path,
+):
+    preset = ScriptPresetDB(id="approval-test", name="Approval test", script_type="documentary",
+                            description="Test preset", tone="neutral", pacing="medium", voice_count=1,
+                            style_instructions="Read clearly.", voice_roles={"primary": "narrator"}, prompt_template_name="test")
+    draft = AudioScriptDB(
+        id=str(uuid4()), generation_ids=[timeline_with_generation.generations[0].id], title="Draft", preset_id=preset.id,
+        script_content="Original audio script.", script_structure="single_voice", word_count=3, estimated_duration_seconds=2,
+    )
+    translation_id = str(uuid4())
+    translation = ScriptTranslationDB(
+        id=translation_id, script=draft, language_code="fr", language_name="French",
+        translated_content="Version originale.", word_count=2, translation_method="deepl",
+    )
+    db_session.add_all([preset, draft, translation])
+    await db_session.commit()
+    path = f"/api/audio/scripts/{draft.id}"
+    params = {"script_id": draft.id}
+    generate_content = Mock(return_value=SimpleNamespace(candidates=[
+        SimpleNamespace(content=SimpleNamespace(parts=[
+            SimpleNamespace(inline_data=SimpleNamespace(data=b"\0" * 48000)),
+        ])),
+    ]))
+    monkeypatch.setattr(audio_service.genai, "Client", lambda **_: SimpleNamespace(
+        models=SimpleNamespace(generate_content=generate_content),
+    ))
+    monkeypatch.setattr(audio_service, "resolve_connection", lambda _: SimpleNamespace(api_key="mock"))
+    monkeypatch.setattr(audio_service, "AUDIO_DIR", tmp_path)
+
+    assert (await async_test_client.post(f"{path}/approve")).status_code == 200
+    reviewed_content = "The reviewed audio script is long enough to meet the minimum length for editing through the API. It is the only content sent to the provider."
+    updated = await async_test_client.put(path, json={"script_content": reviewed_content})
+    assert updated.status_code == 200, updated.text
+    stale = await async_test_client.post("/api/audio/generate", params=params, json={})
+    assert stale.status_code == 409, stale.text
+    assert stale.json()["code"] == "draft_changed"
+    generate_content.assert_not_called()
+    assert updated.json()["revision"] == 2
+
+    approval = await async_test_client.post(f"{path}/approve", params={"revision": 2})
+    assert approval.json()["approved_revision"] == 2
+    stale = await async_test_client.post("/api/audio/generate", params=params, json={"revision": 1})
+    assert stale.status_code == 409
+    generate_content.assert_not_called()
+    audio = await async_test_client.post("/api/audio/generate", params=params, json={"revision": 2})
+    assert audio.status_code == 201, audio.text
+    assert generate_content.call_args.kwargs["contents"] == reviewed_content
+
+    translated = "Voici la version révisée et relue du script audio. Cette version est suffisamment longue pour être enregistrée."
+    updated = await async_test_client.put(f"/api/audio/translations/{translation_id}", params={"revision": 2},
+                                          json={"script_content": translated})
+    assert updated.status_code == 200, updated.text
+    french_params = {**params, "language_code": "fr"}
+    generate_content.reset_mock()
+    stale = await async_test_client.post("/api/audio/generate", params=french_params, json={"revision": 2})
+    assert stale.status_code == 409, stale.text
+    generate_content.assert_not_called()
+    assert updated.json()["script_revision"] == 3
+
+    assert (await async_test_client.post(f"{path}/approve", params={"revision": 3})).status_code == 200
+    audio = await async_test_client.post("/api/audio/generate", params=french_params, json={"revision": 3})
+    assert audio.status_code == 201, audio.text
+    assert generate_content.call_args.kwargs["contents"] == translated
+
+
+@pytest.mark.asyncio
+async def test_post_generate_audio_cannot_replace_newer_revision(
+    async_job_client, db_session, timeline_with_generation, monkeypatch, tmp_path,
+):
+    draft = AudioScriptDB(
+        id=str(uuid4()), generation_ids=[timeline_with_generation.generations[0].id],
+        title="Draft", script_content="Original audio script.", script_structure="single_voice",
+        word_count=3, estimated_duration_seconds=2,
+    )
+    db_session.add(draft)
+    await db_session.commit()
+    params = {"script_id": draft.id}
+    path = f"/api/audio/scripts/{draft.id}"
+    started = asyncio.Event()
+    release = asyncio.Event()
+
+    async def tts(script_content, **_):
+        if script_content == "Original audio script.":
+            started.set()
+            await release.wait()
+        return b"\0" * 48000, 1
+
+    monkeypatch.setattr(audio_service, "_generate_tts_audio", tts)
+    monkeypatch.setattr(audio_service, "AUDIO_DIR", tmp_path)
+
+    assert (await async_job_client.post(f"{path}/approve")).status_code == 200
+    older = asyncio.create_task(async_job_client.post("/api/audio/generate", params=params, json={"revision": 1}))
+    try:
+        async with asyncio.timeout(5):
+            await started.wait()
+            content = "The second revision is approved while the older text is still being rendered. Only the newer audio should be saved."
+            edited = await async_job_client.put(path, json={"script_content": content})
+            assert edited.status_code == 200, edited.text
+            assert (await async_job_client.post(f"{path}/approve")).status_code == 200
+            newer = await async_job_client.post("/api/audio/generate", params=params, json={"revision": 2})
+            assert newer.status_code == 201, newer.text
+    finally:
+        release.set()
+        stale = await older
+
+    assert stale.status_code == 409, stale.text
+    assert stale.json()["code"] == "draft_changed"
+    files = (await async_job_client.get(f"{path}/audio")).json()
+    assert [file["id"] for file in files] == [newer.json()["id"]]

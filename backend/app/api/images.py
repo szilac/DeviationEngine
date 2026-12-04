@@ -11,7 +11,7 @@ This module handles:
 import logging
 from typing import List, Optional
 from uuid import UUID
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
@@ -26,7 +26,8 @@ from app.models import (
 from app.db_models import GenerationDB
 from app.services import timeline_service, media_service
 from app.agents.workflows import execute_image_prompt_generation
-from app.exceptions import AIGenerationError, NotConnectedError
+from app.exceptions import AIGenerationError, DraftChangedError, NotConnectedError
+from app.services.draft_approval import require_approval
 
 logger = logging.getLogger(__name__)
 
@@ -308,7 +309,7 @@ async def update_image_prompts_endpoint(
 
 @router.post("/image-prompts/{skeleton_id}/approve", response_model=ImagePromptSkeletonResponse)
 async def approve_image_prompt_skeleton_endpoint(
-    skeleton_id: UUID, db: AsyncSession = Depends(get_db)
+    skeleton_id: UUID, db: AsyncSession = Depends(get_db), revision: int | None = Query(default=None, ge=1),
 ):
     """
     Mark image prompt skeleton as approved by user.
@@ -324,7 +325,7 @@ async def approve_image_prompt_skeleton_endpoint(
     """
     logger.info(f"Approving image prompt skeleton: {skeleton_id}")
 
-    skeleton = await media_service.approve_image_prompt_skeleton(db, skeleton_id)
+    skeleton = await media_service.approve_image_prompt_skeleton(db, skeleton_id, revision)
 
     if not skeleton:
         raise HTTPException(
@@ -357,7 +358,7 @@ async def generate_images_endpoint(request: GenerateImagesRequest, db: AsyncSess
         List[TimelineImageResponse]: Generated timeline images
 
     Raises:
-        HTTPException: 404 if skeleton not found, 400 if not approved, 500 if generation fails
+        HTTPException: 404 if skeleton not found, 409 if approval is stale, 500 if generation fails
     """
     logger.info(f"Generating images from skeleton: {request.skeleton_id}")
 
@@ -371,7 +372,9 @@ async def generate_images_endpoint(request: GenerateImagesRequest, db: AsyncSess
                 detail=f"Image prompt skeleton with ID {request.skeleton_id} not found",
             )
 
-        # Check if skeleton is approved
+        require_approval(skeleton["revision"], skeleton["approved_revision"], request.revision)
+
+        # Only approved image drafts can transition to generating.
         if skeleton["status"] != "approved":
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -379,8 +382,7 @@ async def generate_images_endpoint(request: GenerateImagesRequest, db: AsyncSess
             )
 
         # Mark skeleton as generating
-        await media_service.mark_skeleton_generating(db, request.skeleton_id)
-        await db.commit()
+        await media_service.mark_skeleton_generating(db, request.skeleton_id, skeleton["revision"])
 
         # Generate images using pollinations.ai
         generated_images = []
@@ -451,7 +453,7 @@ async def generate_images_endpoint(request: GenerateImagesRequest, db: AsyncSess
 
         return generated_images
 
-    except HTTPException:
+    except (HTTPException, DraftChangedError):
         raise
     except Exception as e:
         logger.error(f"Unexpected error generating images: {e}", exc_info=True)

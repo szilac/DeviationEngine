@@ -10,11 +10,13 @@ This module tests:
 - Extension skeleton workflows
 """
 
+import json
 from uuid import uuid4
 from unittest.mock import patch, MagicMock
 from starlette.testclient import TestClient
 from datetime import datetime, date
 
+from app.services import llm_service
 from tests.api.generation_helpers import REQUEST, result_response, terminal_job
 
 
@@ -297,3 +299,90 @@ def test_skeleton_workflow_integration(job_client, llm_config, mocked_agents):
     timeline = result_response(job_client, report_job).json()
     assert timeline["generations"][0]["source_skeleton_id"] == skeleton_id
     assert job_client.get(f"/api/skeleton/{skeleton_id}").json()["timeline_id"] == timeline["id"]
+
+
+def test_post_generate_from_skeleton_requires_renewed_approval(job_client, llm_config, mocked_agents, monkeypatch):
+    draft = job_client.post("/api/generate-skeleton", json={**REQUEST, "narrative_mode": "none"})
+    skeleton = result_response(job_client, terminal_job(job_client, draft.json()["job_id"])).json()
+    path = f"/api/skeleton/{skeleton['id']}"
+    job_request = {"skeleton_id": skeleton["id"], "narrative_mode": "none"}
+
+    approval = job_client.post(f"{path}/approve")
+    assert approval.status_code == 200
+    event = {**skeleton["events"][0], "description": "Revised event for the report."}
+    edit = job_client.put(f"{path}/events", json={"events_update": [event]})
+    assert edit.status_code == 200, edit.text
+
+    rejected = job_client.post("/api/generate-from-skeleton", json=job_request)
+    assert rejected.status_code == 409, rejected.text
+    assert rejected.json()["code"] == "draft_changed"
+    assert edit.json()["revision"] == 2
+    assert edit.json()["approved_revision"] == 1
+
+    stale_approval = job_client.post(f"{path}/approve", params={"revision": 1})
+    assert stale_approval.status_code == 409, stale_approval.text
+    approval = job_client.post(f"{path}/approve", params={"revision": 2})
+    assert approval.json()["approved_revision"] == 2
+    rejected = job_client.post("/api/generate-from-skeleton", json={**job_request, "revision": 1})
+    assert rejected.status_code == 409, rejected.text
+    provider_inputs = []
+    real_model = llm_service.resolve_model
+
+    async def resolve(db, agent_type):
+        model = await real_model(db, agent_type)
+        if agent_type.value == "skeleton_historian":
+            send = model.request
+
+            async def capture(messages, *args, **kwargs):
+                provider_inputs.extend(messages)
+                return await send(messages, *args, **kwargs)
+
+            monkeypatch.setattr(model, "request", capture)
+        return model
+
+    monkeypatch.setattr(llm_service, "resolve_model", resolve)
+    report = job_client.post("/api/generate-from-skeleton", json={**job_request, "revision": 2})
+    assert report.status_code == 202, report.text
+    timeline = result_response(job_client, terminal_job(job_client, report.json()["job_id"])).json()
+    assert "Revised event for the report." in repr(provider_inputs)
+    assert skeleton["events"][0]["description"] not in repr(provider_inputs)
+
+    changed_again = {**event, "description": "Unapproved change after the report."}
+    assert job_client.put(f"{path}/events", json={"events_update": [changed_again]}).status_code == 200
+    snapshot = job_client.get(f"/api/timelines/{timeline['id']}/skeleton-snapshot").json()
+    assert snapshot["revision"] == snapshot["approved_revision"] == 2
+    assert snapshot["events"][0]["description"] == "Revised event for the report."
+    # The same snapshot by generation id; an unknown generation has none.
+    generation_id = timeline["generations"][0]["id"]
+    by_generation = job_client.get(
+        f"/api/timelines/{timeline['id']}/skeleton-snapshot", params={"generation_id": generation_id}
+    )
+    assert by_generation.status_code == 200, by_generation.text
+    assert by_generation.json()["events"] == snapshot["events"]
+    unknown = job_client.get(
+        f"/api/timelines/{timeline['id']}/skeleton-snapshot", params={"generation_id": str(uuid4())}
+    )
+    assert unknown.status_code == 404
+
+    archive = job_client.get(f"/api/timeline/{timeline['id']}/export").json()
+    saved = archive["timeline"]["generations"][0]["skeleton_snapshot"]
+    assert saved["revision"] == 2
+    for legacy in (False, True):
+        if legacy:
+            saved["status"] = "generated"
+            del saved["revision"], saved["approved_revision"]
+        restored = job_client.post("/api/timeline/import", files={
+            "file": ("draft.devtl", json.dumps(archive), "application/json"),
+        })
+        assert restored.status_code == 201, restored.text
+        new_id = restored.json()["id"]
+        snapshot = job_client.get(f"/api/timelines/{new_id}/skeleton-snapshot").json()
+        assert snapshot["status"] == "approved"
+        assert snapshot["revision"] == snapshot["approved_revision"] == (1 if legacy else 2)
+        assert snapshot["events"][0]["description"] == "Revised event for the report."
+
+
+def test_skeleton_snapshot_is_404_for_a_timeline_not_made_from_a_skeleton(test_client, timeline_with_generation):
+    response = test_client.get(f"/api/timelines/{timeline_with_generation.id}/skeleton-snapshot")
+    assert response.status_code == 404
+

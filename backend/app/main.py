@@ -20,6 +20,7 @@ from app.services.llm_service import get_current_llm_config
 
 from app.exceptions import (
     DeviationEngineError,
+    DraftChangedError,
     NotConnectedError,
 )
 from app.middleware import RequestLoggingMiddleware
@@ -130,6 +131,8 @@ async def deviation_engine_error_handler(
     )
 
     content = {"error": type(exc).__name__, "message": exc.message, "details": exc.details}
+    if isinstance(exc, DraftChangedError):
+        content["code"] = exc.code
     if isinstance(exc, NotConnectedError):
         content["code"] = "not_connected"
         if exc.provider:

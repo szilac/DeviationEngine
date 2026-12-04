@@ -14,11 +14,12 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type {
   Skeleton,
+  SkeletonEvent,
   SkeletonEventUpdate,
   GenerateFromSkeletonRequest,
   NarrativeMode,
 } from '../types';
-import { NarrativeMode as NarrativeModeEnum } from '../types';
+import { NarrativeMode as NarrativeModeEnum, SkeletonUtils } from '../types';
 import { api, extendFromSkeleton } from '../services/api';
 import SkeletonEditor from '../components/SkeletonEditor';
 import NarrativeModeSelector from '../components/wizard/NarrativeModeSelector';
@@ -32,8 +33,10 @@ const SkeletonWorkflowPage = () => {
 
   const [skeleton, setSkeleton] = useState<Skeleton | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [isGenerating, setIsGenerating] = useState(false);
+  const [draft, setDraft] = useState<{ events: SkeletonEvent[]; deletedIds: string[] } | null>(null);
+  const [action, setAction] = useState<'save' | 'approve' | 'generate' | 'approve-and-generate' | null>(null);
+  const isGenerating = action === 'generate' || action === 'approve-and-generate';
+  const busy = action !== null;
   const [error, setError] = useState<string | null>(null);
 
   const [isExtensionSkeleton, setIsExtensionSkeleton] = useState(false);
@@ -62,6 +65,7 @@ const SkeletonWorkflowPage = () => {
       }
       const loaded = response.data!;
       setSkeleton(loaded);
+      setDraft(null);
 
       const extension = loaded.skeleton_type === 'extension_draft' && !!loaded.parent_timeline_id;
       setIsExtensionSkeleton(extension);
@@ -76,61 +80,75 @@ const SkeletonWorkflowPage = () => {
     return () => { disposed = true; };
   }, [skeletonId, sourceJobId]);
 
-  const handleSaveEvents = async (eventsUpdate: SkeletonEventUpdate[], deletedIds: string[]) => {
-    if (!skeleton) return;
-    setIsSaving(true);
-    setError(null);
-    const response = await api.updateSkeletonEvents(skeleton.id, { events_update: eventsUpdate, deleted_event_ids: deletedIds });
-    if (response.error) { setError(response.error.message); setIsSaving(false); return; }
-    setSkeleton(response.data!);
-    setIsSaving(false);
-  };
-
-  const handleApprove = async () => {
-    if (!skeleton) return;
-    setIsSaving(true);
-    setError(null);
-    const response = await api.approveSkeleton(skeleton.id);
-    if (response.error) { setError(response.error.message); setIsSaving(false); return; }
-    setSkeleton(response.data!);
-    setIsSaving(false);
-  };
-
   const { requireConnection } = useConnection();
   const { mode: contextMode, setMode: setContextMode, blocked: smartSearchBlocked } = useContextMode(skeleton?.context_mode);
 
-  const handleGenerateReport = async () => {
-    if (!skeleton || smartSearchBlocked) return;
-    if (narrativeMode === NarrativeModeEnum.ADVANCED_CUSTOM_POV && !customPov.trim()) {
+  const handleAction = async (nextAction: NonNullable<typeof action>) => {
+    if (!skeleton || busy) return;
+    const generate = nextAction === 'generate' || nextAction === 'approve-and-generate';
+    const approve = nextAction === 'approve' || nextAction === 'approve-and-generate';
+    if (generate && smartSearchBlocked) return;
+    if (generate && narrativeMode === NarrativeModeEnum.ADVANCED_CUSTOM_POV && !customPov.trim()) {
       setError('Please provide custom perspective instructions for Advanced Custom POV mode');
       return;
     }
-    const reportRequest: GenerateFromSkeletonRequest = {
-      skeleton_id: skeleton.id,
-      narrative_mode: narrativeMode,
-      narrative_custom_pov: narrativeMode === NarrativeModeEnum.ADVANCED_CUSTOM_POV ? customPov : undefined,
-      context_mode: contextMode,
-    };
-    const extensionRequest = isExtensionSkeleton && parentTimelineId
-      ? { ...reportRequest, timeline_id: parentTimelineId }
-      : null;
-    const key = extensionRequest
-      ? generationKey('extend-from-skeleton', extensionRequest)
-      : generationKey('generate-from-skeleton', reportRequest);
-    if (!(await requireConnection())) return;
-    setIsGenerating(true);
-    setError(null);
 
+    setAction(nextAction);
+    setError(null);
     try {
-      const response = extensionRequest
-        ? await extendFromSkeleton(extensionRequest, key)
-        : await api.generateFromSkeleton(reportRequest, key);
+      if (generate && !(await requireConnection())) return;
+      let saved = skeleton;
+      if (draft && nextAction !== 'generate') {
+        const eventsUpdate: SkeletonEventUpdate[] = draft.events.map(event => ({
+          id: event.id.startsWith('temp-') ? null : event.id,
+          event_date: event.event_date,
+          location: event.location,
+          description: event.description,
+          event_order: event.event_order,
+        }));
+        const response = await api.updateSkeletonEvents(saved.id, {
+          events_update: eventsUpdate,
+          deleted_event_ids: draft.deletedIds,
+        });
+        if (response.error) {
+          setError(response.error.message);
+          return;
+        }
+        saved = response.data!;
+        setSkeleton(saved);
+        setDraft(null);
+      }
+
+      if (approve) {
+        const response = await api.approveSkeleton(saved.id, saved.revision);
+        if (response.error) {
+          setError(response.error.message);
+          return;
+        }
+        saved = response.data!;
+        setSkeleton(saved);
+      }
+
+      if (!generate) return;
+      const request: GenerateFromSkeletonRequest = {
+        skeleton_id: saved.id,
+        revision: saved.revision,
+        narrative_mode: narrativeMode,
+        narrative_custom_pov: narrativeMode === NarrativeModeEnum.ADVANCED_CUSTOM_POV ? customPov : undefined,
+        context_mode: contextMode,
+      };
+      const extension = isExtensionSkeleton && parentTimelineId
+        ? { ...request, timeline_id: parentTimelineId }
+        : null;
+      const response = extension
+        ? await extendFromSkeleton(extension, generationKey('extend-from-skeleton', extension))
+        : await api.generateFromSkeleton(request, generationKey('generate-from-skeleton', request));
       if (response.error) setError(response.error.message);
       else if (response.data) navigate(`/jobs/${response.data.job_id}`);
     } catch {
-      setError('An unexpected error occurred during report generation');
+      setError('An unexpected error occurred while processing the skeleton');
     } finally {
-      setIsGenerating(false);
+      setAction(null);
     }
   };
 
@@ -178,6 +196,8 @@ const SkeletonWorkflowPage = () => {
     );
   }
 
+  const approved = SkeletonUtils.canGenerateReport(skeleton) && !draft;
+
   return (
     <div className="min-h-screen bg-vellum">
       <div className="max-w-5xl mx-auto px-4 py-8">
@@ -204,13 +224,13 @@ const SkeletonWorkflowPage = () => {
         <div className="mb-6 flex items-center justify-between px-5 py-3 bg-parchment border border-border">
           <div className="flex items-center gap-3">
             <span className={`font-mono text-[9px] tracking-widest uppercase border px-2 py-0.5 ${
-              skeleton.status === 'approved' || skeleton.status === 'report_generated'
+              approved
                 ? 'border-success/50 text-success'
                 : 'border-gold-dim text-gold-dim'
             }`}>
-              {skeleton.status === 'approved' || skeleton.status === 'report_generated'
+              {approved
                 ? '✓ Approved'
-                : skeleton.status === 'pending' ? 'Pending Review' : skeleton.status}
+                : draft ? 'Unsaved changes' : skeleton.status === 'pending' ? 'Pending Review' : skeleton.status}
             </span>
             <span className="font-mono text-[9px] text-faint">
               {skeleton.events?.length ?? 0} events
@@ -218,62 +238,61 @@ const SkeletonWorkflowPage = () => {
           </div>
 
           <div className="flex gap-3">
-            {skeleton.status === 'pending' && (
+            {!approved && (
               <button
-                onClick={handleApprove}
-                disabled={isSaving}
+                onClick={() => handleAction('approve')}
+                disabled={busy}
                 className="font-mono text-[9px] tracking-widest uppercase border border-quantum/60 text-quantum px-5 py-2 hover:bg-quantum/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                {isSaving ? 'Approving…' : 'Approve Skeleton'}
+                {action === 'approve' ? 'Approving…' : 'Approve Skeleton'}
               </button>
             )}
-            {(skeleton.status === 'approved' || skeleton.status === 'report_generated') && (
-              <button
-                onClick={handleGenerateReport}
-                disabled={isGenerating || !!smartSearchBlocked}
-                className="font-mono text-[9px] tracking-widest uppercase border border-gold text-gold px-5 py-2 hover:bg-gold/10 hover:shadow-[var(--shadow-gold)] transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                {isGenerating ? 'Generating…' : 'Generate Full Report'}
-              </button>
-            )}
+            <button
+              onClick={() => handleAction(approved ? 'generate' : 'approve-and-generate')}
+              disabled={busy || !!smartSearchBlocked}
+              className="font-mono text-[9px] tracking-widest uppercase border border-gold text-gold px-5 py-2 hover:bg-gold/10 hover:shadow-[var(--shadow-gold)] transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              {isGenerating ? 'Generating…' : approved ? 'Generate Full Report' : 'Approve & Generate'}
+            </button>
           </div>
         </div>
 
-        {/* Narrative Mode (shown after approval) */}
-        {(skeleton?.status === 'approved' || skeleton?.status === 'report_generated') && (
-          <section className="mb-6 bg-parchment border border-border p-6 corner-brackets" aria-label="Narrative Generation Settings">
-            <div className="mb-4 pb-3 border-b border-border">
-              <h2 className="font-mono text-[9px] tracking-widest uppercase text-dim">Narrative Generation Settings</h2>
-              <p className="font-body text-sm text-dim mt-1">
-                Choose how the narrative layer should be generated when creating the final report.
+        {/* Narrative Mode */}
+        <section className="mb-6 bg-parchment border border-border p-6 corner-brackets" aria-label="Narrative Generation Settings">
+          <div className="mb-4 pb-3 border-b border-border">
+            <h2 className="font-mono text-[9px] tracking-widest uppercase text-dim">Narrative Generation Settings</h2>
+            <p className="font-body text-sm text-dim mt-1">
+              Choose how the narrative layer should be generated when creating the final report.
+            </p>
+          </div>
+          <NarrativeModeSelector
+            narrativeMode={narrativeMode}
+            customPov={customPov}
+            onModeChange={setNarrativeMode}
+            onCustomPovChange={setCustomPov}
+          />
+          <div className="mt-5 pt-4 border-t border-border">
+            <ContextModeSelector name="draft-context-mode" value={contextMode} onChange={setContextMode} disabled={busy} />
+            {skeleton.context_mode && (
+              <p className="font-caption text-xs text-faint mt-2">
+                This draft was created with {skeleton.context_mode === 'rag' ? 'Smart Search' : skeleton.context_mode === 'full' ? 'Full Context' : 'Auto'}.
               </p>
-            </div>
-            <NarrativeModeSelector
-              narrativeMode={narrativeMode}
-              customPov={customPov}
-              onModeChange={setNarrativeMode}
-              onCustomPovChange={setCustomPov}
-            />
-            <div className="mt-5 pt-4 border-t border-border">
-              <ContextModeSelector name="draft-context-mode" value={contextMode} onChange={setContextMode} disabled={isGenerating} />
-              {skeleton.context_mode && (
-                <p className="font-caption text-xs text-faint mt-2">
-                  This draft was created with {skeleton.context_mode === 'rag' ? 'Smart Search' : skeleton.context_mode === 'full' ? 'Full Context' : 'Auto'}.
-                </p>
-              )}
-            </div>
-          </section>
-        )}
+            )}
+          </div>
+        </section>
 
         {/* Skeleton Editor */}
         <section aria-label="Skeleton Timeline Editor">
           <SkeletonEditor
             skeleton={skeleton}
-            onSave={handleSaveEvents}
-            onApprove={handleApprove}
-            onGenerateReport={handleGenerateReport}
-            isSaving={isSaving}
-            isGenerating={isGenerating}
+            events={draft?.events ?? SkeletonUtils.sortEventsByOrder(skeleton.events)}
+            onChange={(events, deletedId) => setDraft(prev => ({
+              events,
+              deletedIds: deletedId ? [...(prev?.deletedIds ?? []), deletedId] : prev?.deletedIds ?? [],
+            }))}
+            onSave={() => handleAction('save')}
+            hasChanges={draft !== null}
+            busy={busy}
           />
         </section>
       </div>

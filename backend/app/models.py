@@ -84,7 +84,6 @@ class SkeletonStatus(str, Enum):
     PENDING = "pending"  # Just generated, waiting for user review
     EDITING = "editing"  # User is actively editing
     APPROVED = "approved"  # User approved, ready to generate
-    GENERATED = "generated"  # DEPRECATED: Previously marked after generation, now skeletons remain editable
 
 
 class LLMProvider(str, Enum):
@@ -266,6 +265,7 @@ class Generation(BaseModel):
 
     # Source tracking
     source_skeleton_id: Optional[UUID] = Field(None, description="Skeleton used for generation")
+    has_skeleton_snapshot: bool = False
     source_context: Optional[str] = Field(None, description="Additional context used")
 
     # Context mode
@@ -526,6 +526,7 @@ class TimelineExtensionRequest(BaseModel):
 class GenerateFromSkeletonRequest(BaseModel):
     """Request for generating timeline from skeleton."""
     skeleton_id: UUID
+    revision: int | None = Field(default=None, ge=1)
     narrative_mode: Optional[NarrativeMode] = NarrativeMode.BASIC
     narrative_custom_pov: Optional[str] = None
     context_mode: Optional[ContextModeName] = Field(
@@ -549,6 +550,7 @@ class ExtendFromSkeletonRequest(BaseModel):
     """Request for extending timeline from skeleton."""
     timeline_id: UUID
     skeleton_id: UUID
+    revision: int | None = Field(default=None, ge=1)
     narrative_mode: Optional[NarrativeMode] = NarrativeMode.BASIC
     narrative_custom_pov: Optional[str] = None
     context_mode: Optional[ContextModeName] = Field(
@@ -704,6 +706,9 @@ class SkeletonResponse(BaseModel):
     generation_id: Optional[UUID] = Field(None, description="Associated generation ID")
 
     skeleton_type: SkeletonType = Field(..., description="Type of skeleton")
+    revision: int = 1
+    approved_revision: int | None = None
+
     status: SkeletonStatus = Field(..., description="Current status")
 
     # For timeline drafts
@@ -1029,6 +1034,8 @@ class ImagePromptSkeletonResponse(BaseModel):
     id: UUID = Field(..., description="Unique skeleton identifier")
     timeline_id: UUID = Field(..., description="Parent timeline UUID")
     generation_id: Optional[UUID] = Field(None, description="Optional specific generation UUID")
+    revision: int = 1
+    approved_revision: int | None = None
     status: str = Field(..., description="Current status")
     num_images: int = Field(..., description="Number of images to generate")
     focus_areas: Optional[List[str]] = Field(None, description="Optional focus areas")
@@ -1064,6 +1071,7 @@ class TimelineImageResponse(BaseModel):
 class GenerateImagesRequest(BaseModel):
     """Request model for generating images from approved prompt skeleton."""
 
+    revision: int | None = Field(default=None, ge=1)
     skeleton_id: UUID = Field(..., description="UUID of the approved prompt skeleton")
 
 
@@ -1237,13 +1245,15 @@ class AudioScript(BaseModel):
     generation_ids: List[UUID] = Field(..., description="Generation UUIDs used as source")
     title: str = Field(..., description="Script title")
     description: Optional[str] = Field(None, description="Optional script description")
-    preset_id: str = Field(..., description="Preset used for generation (can be UUID or string ID)")
+    preset_id: str | None = Field(None, description="Preset used for generation (can be UUID or string ID)")
     preset: Optional[ScriptPreset] = Field(None, description="Populated preset (from join)")
     custom_instructions: Optional[str] = Field(None, description="User custom instructions")
     script_content: str = Field(..., description="Markdown script with speaker markers")
     script_structure: str = Field(..., description="'single_voice' or 'dual_voice'")
     word_count: int = Field(..., description="Total word count")
     estimated_duration_seconds: int = Field(..., description="Estimated audio duration")
+    revision: int = 1
+    approved_revision: int | None = None
     status: ScriptStatus = Field(..., description="Workflow status")
     model_provider: Optional[str] = Field(None, description="LLM provider used")
     model_name: Optional[str] = Field(None, description="Model used")
@@ -1258,6 +1268,7 @@ class ScriptTranslation(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID = Field(..., description="Unique translation identifier")
+    script_revision: int | None = None  # Populated when an edit advances the parent script.
     script_id: UUID = Field(..., description="Parent script ID")
     language_code: str = Field(..., description="ISO 639-1 language code")
     language_name: str = Field(..., description="Human-readable language name")
@@ -1327,6 +1338,7 @@ class ScriptTranslationRequest(BaseModel):
 class AudioGenerationRequest(BaseModel):
     """Request to generate audio from script."""
 
+    revision: int | None = Field(default=None, ge=1)
     voice_settings: Optional[Dict[str, Any]] = Field(None, description="Optional voice settings")
     voice_ids: Optional[Dict[str, str]] = Field(None, description="Optional voice IDs for multi-speaker")
 

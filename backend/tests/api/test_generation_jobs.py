@@ -331,3 +331,52 @@ def test_each_generation_job_persists_results_and_stage_progress(
             assert previous_finish <= stage["started_at"]
         assert stage["started_at"] <= stage["finished_at"]
         previous_finish = stage["finished_at"]
+
+
+@pytest.mark.asyncio
+async def test_post_generate_from_skeleton_rechecks_approval_before_job_start(
+    llm_config, async_job_client, mocked_agents, monkeypatch,
+):
+    from app.services import generation_jobs
+
+    draft = await async_job_client.post("/api/generate-skeleton", json={**REQUEST, "narrative_mode": "none"})
+    draft_job = await async_terminal_job(async_job_client, draft.json()["job_id"])
+    path = f"/api/skeleton/{draft_job['skeleton_id']}"
+    skeleton = (await async_job_client.get(path)).json()
+    approved = await async_job_client.post(f"{path}/approve")
+    assert approved.status_code == 200
+
+    release = asyncio.Event()
+    real_run = generation_jobs.run
+
+    async def delayed_run(job_id):
+        await release.wait()
+        await real_run(job_id)
+
+    model_calls = []
+    real_model = llm_service.resolve_model
+
+    async def track_model(db, agent_type):
+        model_calls.append(agent_type.value)
+        return await real_model(db, agent_type)
+
+    monkeypatch.setattr(generation_jobs, "run", delayed_run)
+    monkeypatch.setattr(llm_service, "resolve_model", track_model)
+    try:
+        # Even callers that omit revision are pinned to the approval at admission.
+        report = await async_job_client.post("/api/generate-from-skeleton", json={
+            "skeleton_id": skeleton["id"], "narrative_mode": "none",
+        })
+        assert report.status_code == 202, report.text
+        edited = await async_job_client.put(f"{path}/events", json={
+            "events_update": [{**skeleton["events"][0], "description": "Changed while queued."}],
+        })
+        assert edited.status_code == 200
+        assert (await async_job_client.post(f"{path}/approve")).status_code == 200
+    finally:
+        release.set()
+
+    job = await async_terminal_job(async_job_client, report.json()["job_id"])
+    assert job["status"] == "failed"
+    assert job["error"]["code"] == "draft_changed"
+    assert model_calls == []

@@ -22,11 +22,12 @@ from app.agents.world_state_extractor_agent import (
 from app.database import AsyncSessionLocal
 from app.db_models import GenerationDB, GenerationJobDB, TimelineDB
 from app.exceptions import (
-    ContextRetrievalError, DeviationEngineError, HistoricalContextError,
+    ContextRetrievalError, DeviationEngineError, DraftChangedError, HistoricalContextError,
     NotConnectedError, TimelineNotFoundError,
 )
 from app.logging_config import log_tag
 from app.services import context_mode, generation_progress, llm_service, skeleton_service, timeline_service
+from app.services.draft_approval import require_approval
 from app.services.history_service import get_history_service
 
 logger = logging.getLogger(__name__)
@@ -82,7 +83,9 @@ def utcnow() -> datetime:
 
 
 def job_error(exc: Exception) -> dict[str, str]:
-    if isinstance(exc, NotConnectedError):
+    if isinstance(exc, DraftChangedError):
+        code = exc.code
+    elif isinstance(exc, NotConnectedError):
         code = "not_connected"
     elif isinstance(exc, ContextRetrievalError):
         code = "context_retrieval"
@@ -118,11 +121,13 @@ async def _load_inputs(
         if isinstance(request, models.GenerateFromSkeletonRequest):
             if skeleton.skeleton_type != models.SkeletonType.TIMELINE_DRAFT:
                 raise HTTPException(400, "This endpoint is for timeline draft skeletons only.")
-            _creation_request(request, skeleton)
         elif skeleton.parent_timeline_id != request.timeline_id:
             raise HTTPException(400, f"Skeleton {skeleton.id} is not an extension skeleton for this timeline")
         elif skeleton.extension_start_year is None or skeleton.extension_end_year is None:
             raise HTTPException(400, f"Skeleton {skeleton.id} has no extension period")
+        require_approval(skeleton.revision, skeleton.approved_revision, request.revision)
+        if isinstance(request, models.GenerateFromSkeletonRequest):
+            _creation_request(request, skeleton)
     return timeline, skeleton
 
 
@@ -198,6 +203,7 @@ async def submit(
         id=job_id, kind=kind, idempotency_key=key,
         request={
             "inputs": inputs,
+            "approved_revision": skeleton.revision if skeleton else None,
             "context_mode": asdict(decision),
             "expected_parent_generation_id": str(parent.id) if parent else None,
         },
@@ -381,7 +387,10 @@ class JobExecution:
         return saved["historical_context"], context_mode.ContextDecision(**saved["decision"])
 
     async def generate_and_save(self, plan: JobPlan) -> None:
-        request = plan.request_type.model_validate(self.job.request["inputs"])
+        inputs = self.job.request["inputs"]
+        if self.job.request.get("approved_revision") is not None:
+            inputs = {**inputs, "revision": self.job.request["approved_revision"]}
+        request = plan.request_type.model_validate(inputs)
         timeline, skeleton = await _load_inputs(self.db, request)
         prepared = await self.retrieve_context(request, timeline, skeleton)
         result = await _generate(
@@ -394,6 +403,8 @@ class JobExecution:
             self.job.skeleton_id = str(draft.id)
         else:
             report = await _save_report(self.db, request, result, prepared[1], skeleton)
+            if skeleton:
+                report.skeleton_snapshot = skeleton_service.serialize_skeleton_snapshot(skeleton)
             self.job.timeline_id = report.timeline_id
             self.job.generation_id = report.id
         # The result and the checkpoint share a transaction. A crash cannot save a

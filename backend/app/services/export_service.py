@@ -86,7 +86,7 @@ async def _serialize_audio_scripts(db: AsyncSession, generation_ids: set) -> lis
     rows = (await db.execute(select(AudioScriptDB).order_by(AudioScriptDB.created_at))).scalars()
     return [
         {
-            "generation_ids": script.generation_ids,
+            "generation_ids": script.source_generation_ids,
             "title": script.title,
             "description": script.description,
             "preset_id": script.preset_id,
@@ -96,13 +96,15 @@ async def _serialize_audio_scripts(db: AsyncSession, generation_ids: set) -> lis
             "word_count": script.word_count,
             "estimated_duration_seconds": script.estimated_duration_seconds,
             "status": script.status,
+            "revision": script.revision,
+            "approved_revision": script.approved_revision,
             "model_provider": script.model_provider,
             "model_name": script.model_name,
             "created_at": script.created_at.isoformat() if script.created_at else None,
             "approved_at": script.approved_at.isoformat() if script.approved_at else None,
         }
         for script in rows
-        if generation_ids & set(script.generation_ids or [])
+        if generation_ids & set(script.source_generation_ids)
     ]
 
 
@@ -215,6 +217,9 @@ def _serialize_generation(db_generation) -> Dict[str, Any]:
             else None,
         },
     }
+
+    if db_generation.skeleton_snapshot is not None:
+        generation_data["skeleton_snapshot"] = db_generation.skeleton_snapshot
 
     if db_generation.world_state_snapshot is not None:
         generation_data["world_state_snapshot"] = db_generation.world_state_snapshot

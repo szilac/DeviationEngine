@@ -14,6 +14,8 @@ from uuid import UUID, uuid4
 from unittest.mock import patch, AsyncMock, MagicMock
 from starlette.testclient import TestClient
 
+from app.db_models import ImagePromptSkeletonDB
+
 
 # ============================================================================
 # Image Prompt Generation Tests
@@ -217,6 +219,8 @@ def test_approve_image_prompt_skeleton_returns_200(test_client: TestClient):
             "timeline_id": str(uuid4()),
             "num_images": 5,
             "status": "approved",
+            "revision": 1,
+            "approved_revision": 1,
             "created_at": datetime.now().isoformat(),
             "prompts": []
         }
@@ -244,7 +248,7 @@ def test_approve_image_prompt_skeleton_not_found_404(test_client: TestClient):
 
 
 def test_generate_images_returns_201(test_client: TestClient):
-    """Test that generate images returns 201 Created or 500/422."""
+    """Test that an approved skeleton generates images."""
     from datetime import datetime
     skeleton_id = uuid4()
 
@@ -258,6 +262,8 @@ def test_generate_images_returns_201(test_client: TestClient):
             "timeline_id": str(uuid4()),
             "num_images": 1,
             "status": "approved",
+            "revision": 1,
+            "approved_revision": 1,
             "generation_id": str(uuid4()),
             "created_at": datetime.now().isoformat(),
             "prompts": [
@@ -290,8 +296,7 @@ def test_generate_images_returns_201(test_client: TestClient):
             json={"skeleton_id": str(skeleton_id)}
         )
 
-        # May return 201, 422 (validation), or 500 (internal error)
-        assert response.status_code in [201, 422, 500]
+        assert response.status_code == 201, response.text
 
 
 def test_generate_images_skeleton_not_found_404(test_client: TestClient):
@@ -309,14 +314,16 @@ def test_generate_images_skeleton_not_found_404(test_client: TestClient):
         assert response.status_code == 404
 
 
-def test_generate_images_not_approved_400(test_client: TestClient):
-    """Test that generate returns 400 for non-approved skeleton."""
+def test_generate_images_not_approved_409(test_client: TestClient):
+    """Test that generate returns a draft conflict for an unapproved skeleton."""
     skeleton_id = uuid4()
 
     with patch("app.api.images.media_service.get_image_prompt_skeleton") as mock_get:
         mock_get.return_value = {
             "id": str(skeleton_id),
-            "status": "draft",
+            "status": "pending",
+            "revision": 1,
+            "approved_revision": None,
             "prompts": []
         }
 
@@ -325,7 +332,8 @@ def test_generate_images_not_approved_400(test_client: TestClient):
             json={"skeleton_id": str(skeleton_id)}
         )
 
-        assert response.status_code == 400
+        assert response.status_code == 409
+        assert response.json()["code"] == "draft_changed"
 
 
 # ============================================================================
@@ -475,6 +483,8 @@ def test_image_workflow_integration(test_client: TestClient):
             "timeline_id": str(timeline_id),
             "num_images": 1,
             "status": "approved",
+            "revision": 1,
+            "approved_revision": 1,
             "created_at": datetime.now().isoformat(),
             "prompts": []
         }
@@ -487,6 +497,8 @@ def test_image_workflow_integration(test_client: TestClient):
             "timeline_id": str(timeline_id),
             "num_images": 1,
             "status": "approved",
+            "revision": 1,
+            "approved_revision": 1,
             "generation_id": str(uuid4()),
             "created_at": datetime.now().isoformat(),
             "prompts": [{"prompt_text": "Test", "prompt_order": 1, "title": "Test"}]
@@ -518,3 +530,37 @@ def test_image_workflow_integration(test_client: TestClient):
 
         # At least one step should have reasonable response
         assert all(r.status_code in [200, 201, 404, 422, 500] for r in [response1, response2, response3])
+
+
+@pytest.mark.asyncio
+async def test_post_generate_images_uses_the_saved_approved_prompts(
+    async_test_client, db_session, timeline_with_generation,
+):
+    draft = ImagePromptSkeletonDB(
+        id=str(uuid4()), timeline_id=timeline_with_generation.id,
+        generation_id=timeline_with_generation.generations[0].id,
+        num_images=1, prompts_json=[{"title": "Original", "prompt_text": "Original", "prompt_order": 1}],
+    )
+    db_session.add(draft)
+    await db_session.commit()
+    path = f"/api/image-prompts/{draft.id}"
+    body = {"skeleton_id": draft.id}
+
+    assert (await async_test_client.post(f"{path}/approve")).status_code == 200
+    updated = await async_test_client.put(path, json={
+        "prompts_update": [{"title": "Revised", "prompt_text": "Reviewed scene", "prompt_order": 1}],
+    })
+    assert updated.status_code == 200, updated.text
+    stale = await async_test_client.post("/api/images/generate", json=body)
+    assert stale.status_code == 409, stale.text
+    assert stale.json()["code"] == "draft_changed"
+    assert updated.json()["revision"] == 2
+
+    approval = await async_test_client.post(f"{path}/approve", params={"revision": 2})
+    assert approval.json()["approved_revision"] == 2
+    stale = await async_test_client.post("/api/images/generate", json={**body, "revision": 1})
+    assert stale.status_code == 409
+    images = await async_test_client.post("/api/images/generate", json={**body, "revision": 2})
+    assert images.status_code == 201, images.text
+    assert images.json()[0]["prompt_text"] == "Reviewed scene"
+    assert "/Reviewed%20scene?" in images.json()[0]["image_url"]

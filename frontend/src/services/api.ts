@@ -714,11 +714,12 @@ export async function updateSkeletonEvents(
  * @returns Promise resolving to the approved skeleton or error
  */
 export async function approveSkeleton(
-  skeletonId: string
+  skeletonId: string,
+  revision?: number
 ): Promise<ApiResponse<Skeleton>> {
   try {
     const response = await apiClient.post<Skeleton>(
-      `/api/skeleton/${skeletonId}/approve`
+      `/api/skeleton/${skeletonId}/approve`, undefined, { params: { revision } }
     );
 
     return {
@@ -1099,11 +1100,12 @@ export async function updateImagePrompts(
  * @returns Promise resolving to the approved skeleton or error
  */
 export async function approveImagePromptSkeleton(
-  skeletonId: string
+  skeletonId: string,
+  revision?: number
 ): Promise<ApiResponse<ImagePromptSkeleton>> {
   try {
     const response = await apiClient.post<ImagePromptSkeleton>(
-      `/api/image-prompts/${skeletonId}/approve`
+      `/api/image-prompts/${skeletonId}/approve`, undefined, { params: { revision } }
     );
 
     return {
@@ -1128,13 +1130,15 @@ export async function approveImagePromptSkeleton(
  * @returns Promise resolving to list of generated images or error
  */
 export async function generateImages(
-  skeletonId: string
+  skeletonId: string,
+  revision?: number
 ): Promise<ApiResponse<TimelineImage[]>> {
   try {
     const response = await apiClient.post<TimelineImage[]>(
       '/api/images/generate',
       {
         skeleton_id: skeletonId,
+        revision,
       }
     );
 

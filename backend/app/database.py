@@ -81,7 +81,7 @@ async def get_db() -> AsyncSession:
 
 # Bump with every schema change. A database recording any other version is refused at
 # startup: there are no migrations (pre-rework databases are version 0).
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 
 
 class SchemaVersionError(RuntimeError):

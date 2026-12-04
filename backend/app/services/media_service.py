@@ -11,11 +11,13 @@ from typing import List, Optional
 from uuid import UUID, uuid4
 from datetime import datetime, timezone
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, delete
+from sqlalchemy import select, delete, update
 from sqlalchemy.orm import selectinload
 
 from app.db_models import MediaDB, ImagePromptSkeletonDB, GenerationDB, TimelineDB
 from app.models import ImagePromptSkeletonStatus
+from app.exceptions import DraftChangedError
+from app.services.draft_approval import approve_draft
 
 logger = logging.getLogger(__name__)
 
@@ -116,7 +118,7 @@ async def get_image_prompt_skeleton(
     result = await db.execute(
         select(ImagePromptSkeletonDB).where(
             ImagePromptSkeletonDB.id == str(skeleton_id)
-        )
+        ).execution_options(populate_existing=True)
     )
     skeleton = result.scalar_one_or_none()
 
@@ -129,6 +131,8 @@ async def get_image_prompt_skeleton(
         "timeline_id": UUID(skeleton.timeline_id),
         "generation_id": UUID(skeleton.generation_id) if skeleton.generation_id else None,
         "status": skeleton.status,
+        "revision": skeleton.revision,
+        "approved_revision": skeleton.approved_revision,
         "num_images": skeleton.num_images,
         "focus_areas": skeleton.focus_areas,
         "prompts": skeleton.prompts_json,
@@ -206,7 +210,7 @@ async def update_image_prompts(
     skeleton_id: UUID,
     prompts_update: List[dict],
     deleted_prompt_indices: List[int]
-) -> dict:
+) -> Optional[dict]:
     """
     Update prompts in an image prompt skeleton (modify, add, delete).
 
@@ -220,21 +224,8 @@ async def update_image_prompts(
         dict: Updated skeleton
 
     Raises:
-        ValueError: If skeleton not found or already completed
+        ValueError: If generation is running or has completed
     """
-    result = await db.execute(
-        select(ImagePromptSkeletonDB).where(
-            ImagePromptSkeletonDB.id == str(skeleton_id)
-        )
-    )
-    skeleton = result.scalar_one_or_none()
-
-    if not skeleton:
-        raise ValueError(f"Image prompt skeleton not found: {skeleton_id}")
-
-    if skeleton.status == ImagePromptSkeletonStatus.COMPLETED.value:
-        raise ValueError("Cannot update skeleton after completion")
-
     # The frontend sends the COMPLETE list of prompts (not just changes)
     # So we replace the entire prompts_json with the new list
     # deleted_prompt_indices tells us which ones to explicitly exclude
@@ -262,88 +253,55 @@ async def update_image_prompts(
     # Sort by prompt_order
     updated_prompts = sorted(updated_prompts, key=lambda p: p.get("prompt_order", 0))
 
-    skeleton.prompts_json = updated_prompts
-    skeleton.status = ImagePromptSkeletonStatus.EDITING.value
-    skeleton.updated_at = datetime.now(timezone.utc)
-
-    await db.flush()
+    row_id = ImagePromptSkeletonDB.id == str(skeleton_id)
+    result = await db.execute(
+        update(ImagePromptSkeletonDB).where(
+            row_id,
+            ImagePromptSkeletonDB.status.not_in((
+                ImagePromptSkeletonStatus.COMPLETED.value, ImagePromptSkeletonStatus.GENERATING.value,
+            )),
+        ).values(
+            revision=ImagePromptSkeletonDB.revision + 1,
+            prompts_json=updated_prompts,
+            status=ImagePromptSkeletonStatus.EDITING.value,
+            updated_at=datetime.now(timezone.utc),
+        )
+    )
+    if not result.rowcount:
+        if await db.scalar(select(ImagePromptSkeletonDB.id).where(row_id)):
+            raise ValueError("Cannot update skeleton during or after image generation")
+        return None
 
     logger.info(
         f"Updated skeleton {skeleton_id}: {len(prompts_update)} prompts processed, "
         f"{len(deleted_prompt_indices)} deleted"
     )
 
-    # Expire the skeleton object to force a fresh load from database
-    # This ensures we get the latest prompts_json after updates
-    db.expire(skeleton)
-
     return await get_image_prompt_skeleton(db, skeleton_id)
 
 
-async def approve_image_prompt_skeleton(db: AsyncSession, skeleton_id: UUID) -> dict:
-    """
-    Approve an image prompt skeleton for generation.
-
-    Args:
-        db: Database session
-        skeleton_id: Skeleton UUID
-
-    Returns:
-        dict: Approved skeleton
-
-    Raises:
-        ValueError: If skeleton not found
-    """
-    # CRITICAL: Expire all objects to prevent loading stale cached skeleton
-    # This ensures we get the latest prompts_json from the database after any edits
-    db.expire_all()
-
-    result = await db.execute(
-        select(ImagePromptSkeletonDB).where(
-            ImagePromptSkeletonDB.id == str(skeleton_id)
-        )
-    )
-    skeleton = result.scalar_one_or_none()
-
-    if not skeleton:
-        raise ValueError(f"Image prompt skeleton not found: {skeleton_id}")
-
-    skeleton.status = ImagePromptSkeletonStatus.APPROVED.value
-    skeleton.approved_at = datetime.now(timezone.utc)
-    skeleton.updated_at = datetime.now(timezone.utc)
-
-    await db.flush()
+async def approve_image_prompt_skeleton(
+    db: AsyncSession, skeleton_id: UUID, revision: int | None = None,
+) -> Optional[dict]:
+    if not await approve_draft(db, ImagePromptSkeletonDB, skeleton_id, ImagePromptSkeletonStatus.APPROVED.value, revision):
+        return None
 
     logger.info(f"Approved image prompt skeleton {skeleton_id}")
-
-    # Reload from database to get fresh state
     return await get_image_prompt_skeleton(db, skeleton_id)
 
 
-async def mark_skeleton_generating(db: AsyncSession, skeleton_id: UUID) -> dict:
-    """
-    Mark skeleton as generating.
-
-    Args:
-        db: Database session
-        skeleton_id: Skeleton UUID
-
-    Returns:
-        dict: Updated skeleton
-    """
+async def mark_skeleton_generating(db: AsyncSession, skeleton_id: UUID, revision: int) -> None:
+    """Claim the same approved prompts that the generation endpoint read."""
     result = await db.execute(
-        select(ImagePromptSkeletonDB).where(
-            ImagePromptSkeletonDB.id == str(skeleton_id)
-        )
+        update(ImagePromptSkeletonDB).where(
+            ImagePromptSkeletonDB.id == str(skeleton_id),
+            ImagePromptSkeletonDB.revision == revision,
+            ImagePromptSkeletonDB.approved_revision == revision,
+            ImagePromptSkeletonDB.status == ImagePromptSkeletonStatus.APPROVED.value,
+        ).values(status=ImagePromptSkeletonStatus.GENERATING.value, updated_at=datetime.now(timezone.utc))
     )
-    skeleton = result.scalar_one_or_none()
-
-    if skeleton:
-        skeleton.status = ImagePromptSkeletonStatus.GENERATING.value
-        skeleton.updated_at = datetime.now(timezone.utc)
-        await db.flush()
-
-    return await get_image_prompt_skeleton(db, skeleton_id)
+    if not result.rowcount:
+        raise DraftChangedError()
 
 
 async def mark_skeleton_completed(db: AsyncSession, skeleton_id: UUID) -> dict:

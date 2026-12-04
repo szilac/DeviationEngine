@@ -6,15 +6,14 @@ This module handles all timeline-related endpoints including:
 - Timeline listing and retrieval
 - Timeline extension
 - Timeline and generation deletion
-- Skeleton snapshot retrieval
 """
 
 import logging
-from typing import List, Optional
+from typing import List
 from uuid import UUID
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, text
+from sqlalchemy import text
 
 from app.database import get_db
 from app.models import (
@@ -24,8 +23,7 @@ from app.models import (
     TimelineExtensionRequest,
     GenerationJobAccepted,
 )
-from app.db_models import GenerationDB as GenerationDB
-from app.services import generation_jobs, timeline_service, skeleton_service
+from app.services import generation_jobs, timeline_service
 from app.exceptions import TimelineNotFoundError
 
 router = APIRouter(prefix="/api", tags=["timelines"])
@@ -133,145 +131,6 @@ async def get_timeline(
         extra={"timeline_id": str(timeline_id)}
     )
     return Timeline.model_validate(db_timeline)
-
-
-@router.get(
-    "/timelines/{timeline_id}/skeleton-snapshot",
-)
-async def get_timeline_skeleton_snapshot(
-    timeline_id: UUID,
-    generation_id: Optional[UUID] = None,
-    db: AsyncSession = Depends(get_db)
-):
-    """
-    Get the skeleton events snapshot used to generate a timeline or specific generation.
-
-    Returns the immutable snapshot of skeleton events that were used when
-    this timeline or generation was generated. This allows viewing the exact source material
-    even if the original skeleton has been modified or deleted.
-
-    Args:
-        timeline_id: Timeline UUID
-        generation_id: Optional generation UUID. If provided, returns the skeleton for that specific generation.
-                       If not provided, returns the timeline-level skeleton (for initial generations).
-
-    Returns:
-        dict: Snapshot data with skeleton events and metadata
-
-    Raises:
-        HTTPException: 404 if timeline/generation not found or was not generated from skeleton
-    """
-    if generation_id:
-        # Get skeleton snapshot from specific generation
-        logger.debug(f"Retrieving skeleton snapshot for generation {generation_id} in timeline {timeline_id}")
-
-        result = await db.execute(
-            select(GenerationDB).where(
-                GenerationDB.id == str(generation_id),
-                GenerationDB.timeline_id == str(timeline_id)
-            )
-        )
-        generation = result.scalar_one_or_none()
-
-        if not generation:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Generation {generation_id} not found in timeline {timeline_id}"
-            )
-
-        if not generation.source_skeleton_id:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="This generation was not generated from a skeleton"
-            )
-
-        # Retrieve the actual skeleton using the FK
-        skeleton = await skeleton_service.get_skeleton(db, UUID(generation.source_skeleton_id))
-
-        if not skeleton:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Source skeleton {generation.source_skeleton_id} not found"
-            )
-
-        # Convert skeleton events to snapshot format
-        events_snapshot = [
-            {
-                "id": str(event.id),
-                "event_date": event.event_date.isoformat(),
-                "event_year": event.event_year,
-                "location": event.location,
-                "description": event.description,
-                "event_order": event.event_order,
-                "is_user_added": event.is_user_added,
-                "is_user_modified": event.is_user_modified,
-            }
-            for event in skeleton.events
-        ]
-
-        return {
-            "timeline_id": str(timeline_id),
-            "generation_id": str(generation.id),
-            "skeleton_id": str(skeleton.id),
-            "events": events_snapshot,
-            "snapshot_created_at": generation.created_at.isoformat() if generation.created_at else None,
-        }
-    else:
-        # Fallback: Get skeleton from first generation (for backward compatibility)
-        logger.debug(f"Retrieving skeleton snapshot for timeline: {timeline_id}")
-
-        # Get timeline's first generation
-        result = await db.execute(
-            select(GenerationDB).where(
-                GenerationDB.timeline_id == str(timeline_id),
-                GenerationDB.generation_order == 1
-            )
-        )
-        first_generation = result.scalar_one_or_none()
-
-        if not first_generation:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Timeline {timeline_id} has no generations"
-            )
-
-        if not first_generation.source_skeleton_id:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="This timeline was not generated from a skeleton"
-            )
-
-        # Retrieve the actual skeleton using the FK
-        skeleton = await skeleton_service.get_skeleton(db, UUID(first_generation.source_skeleton_id))
-
-        if not skeleton:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Source skeleton {first_generation.source_skeleton_id} not found"
-            )
-
-        # Convert skeleton events to snapshot format
-        events_snapshot = [
-            {
-                "id": str(event.id),
-                "event_date": event.event_date.isoformat(),
-                "event_year": event.event_year,
-                "location": event.location,
-                "description": event.description,
-                "event_order": event.event_order,
-                "is_user_added": event.is_user_added,
-                "is_user_modified": event.is_user_modified,
-            }
-            for event in skeleton.events
-        ]
-
-        return {
-            "timeline_id": str(timeline_id),
-            "generation_id": str(first_generation.id),
-            "skeleton_id": str(skeleton.id),
-            "events": events_snapshot,
-            "snapshot_created_at": first_generation.created_at.isoformat() if first_generation.created_at else None,
-        }
 
 
 # ============================================================================

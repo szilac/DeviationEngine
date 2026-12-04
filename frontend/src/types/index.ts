@@ -238,6 +238,7 @@ export interface Generation {
   // === SOURCE TRACKING ===
   /** ID of skeleton used to generate this (optional) */
   source_skeleton_id?: string | null;
+  has_skeleton_snapshot?: boolean;
 
   /** Additional source context */
   source_context?: string | null;
@@ -1101,7 +1102,6 @@ export const SkeletonStatus = {
   PENDING: 'pending',
   EDITING: 'editing',
   APPROVED: 'approved',
-  REPORT_GENERATED: 'report_generated',
 } as const;
 
 export type SkeletonStatus = typeof SkeletonStatus[keyof typeof SkeletonStatus];
@@ -1148,6 +1148,8 @@ export interface SkeletonEvent {
  * Complete skeleton timeline with events.
  */
 export interface Skeleton {
+  revision: number;
+  approved_revision: number | null;
   /** Unique skeleton identifier */
   id: string;
 
@@ -1263,6 +1265,7 @@ export interface SkeletonEventsUpdateRequest {
  * Request payload for generating report from skeleton.
  */
 export interface GenerateFromSkeletonRequest {
+  revision?: number;
   /** Skeleton UUID */
   skeleton_id: string;
 
@@ -1308,7 +1311,7 @@ export const SkeletonUtils = {
    * Allow generating multiple reports from the same skeleton
    */
   canGenerateReport: (skeleton: Skeleton): boolean => {
-    return skeleton.status === SkeletonStatus.APPROVED || skeleton.status === SkeletonStatus.REPORT_GENERATED;
+    return skeleton.approved_revision === skeleton.revision;
   },
 
   /**
@@ -1432,6 +1435,8 @@ export interface ImagePromptUpdate {
  * Image prompt skeleton with prompts.
  */
 export interface ImagePromptSkeleton {
+  revision: number;
+  approved_revision: number | null;
   /** Unique skeleton identifier */
   id: string;
 
@@ -1583,7 +1588,8 @@ export const ImageUtils = {
    * Check if skeleton can be edited
    */
   canEdit: (skeleton: ImagePromptSkeleton): boolean => {
-    return skeleton.status !== ImagePromptSkeletonStatus.GENERATING;
+    return skeleton.status !== ImagePromptSkeletonStatus.GENERATING &&
+      skeleton.status !== ImagePromptSkeletonStatus.COMPLETED;
   },
 
   /**
@@ -1600,7 +1606,8 @@ export const ImageUtils = {
    * Check if images can be generated from skeleton
    */
   canGenerateImages: (skeleton: ImagePromptSkeleton): boolean => {
-    return skeleton.status === ImagePromptSkeletonStatus.APPROVED;
+    return skeleton.status === ImagePromptSkeletonStatus.APPROVED &&
+      skeleton.approved_revision === skeleton.revision;
   },
 
   /**
@@ -1860,6 +1867,8 @@ export interface ScriptPreset {
  * Audio script with timeline content.
  */
 export interface AudioScript {
+  revision: number;
+  approved_revision: number | null;
   /** Unique script identifier */
   id: string;
   /** Generation UUIDs used as source (1-10) */
@@ -1869,7 +1878,7 @@ export interface AudioScript {
   /** Optional description */
   description?: string;
   /** Preset ID (can be string or UUID) */
-  preset_id: string;
+  preset_id: string | null;
   /** Populated preset (from join) */
   preset?: ScriptPreset;
   /** User custom instructions */
@@ -1891,7 +1900,7 @@ export interface AudioScript {
   /** UTC timestamp when created */
   created_at: string;
   /** UTC timestamp when approved */
-  approved_at?: string;
+  approved_at?: string | null;
   /** UTC timestamp when last updated */
   updated_at: string;
 }
@@ -1900,6 +1909,7 @@ export interface AudioScript {
  * Script translation.
  */
 export interface ScriptTranslation {
+  script_revision?: number | null;
   /** Unique translation identifier */
   id: string;
   /** Parent script UUID */
@@ -2010,6 +2020,7 @@ export interface ScriptTranslationRequest {
  * Request to generate audio from script.
  */
 export interface AudioGenerationRequest {
+  revision?: number;
   /** Script UUID */
   script_id: string;
   /** Language code (default: 'en') */
@@ -2116,7 +2127,7 @@ export const AudioScriptUtils = {
    * Check if audio can be generated from script
    */
   canGenerateAudio: (script: AudioScript): boolean => {
-    return script.status === ScriptStatus.APPROVED || script.status === ScriptStatus.AUDIO_GENERATED;
+    return script.approved_revision === script.revision;
   },
 
   /**

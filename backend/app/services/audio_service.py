@@ -18,7 +18,8 @@ from typing import Dict, Optional
 from uuid import UUID, uuid4
 from datetime import datetime, timezone
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, update
+from sqlalchemy.orm import joinedload
 
 from google import genai
 from google.genai import types
@@ -26,8 +27,8 @@ from google.genai import types
 from app.services.connections import resolve_connection
 from app.db_models import AudioScriptDB, AudioFileDB, ScriptTranslationDB
 from app.models import AudioFile, AudioGenerationRequest
-from app.services import script_service
-from app.exceptions import ValidationError, NotFoundError, AIGenerationError, NotConnectedError
+from app.exceptions import DraftChangedError, NotFoundError, AIGenerationError, NotConnectedError
+from app.services.draft_approval import require_approval
 from app.paths import AUDIO_DIR, from_stored_path, to_stored_path
 
 logger = logging.getLogger(__name__)
@@ -69,7 +70,7 @@ async def generate_audio_from_script(
 
     Raises:
         NotFoundError: If script doesn't exist
-        ValidationError: If script not approved
+        DraftChangedError: If the script revision is not approved
         AIGenerationError: If TTS generation fails
 
     Example:
@@ -81,51 +82,36 @@ async def generate_audio_from_script(
     """
     logger.info(f"Generating audio for script: {script_id}, language: {language_code}")
 
-    # 1. Get script
-    script_pydantic = await script_service.get_script_by_id(db, script_id)
-
-    result = await db.execute(
-        select(AudioScriptDB).where(AudioScriptDB.id == str(script_id))
+    # Read approval and the selected language together so they describe the same revision.
+    statement = (
+        select(AudioScriptDB, ScriptTranslationDB)
+        .outerjoin(ScriptTranslationDB, (ScriptTranslationDB.script_id == AudioScriptDB.id) &
+                   (ScriptTranslationDB.language_code == language_code))
+        .options(joinedload(AudioScriptDB.preset))
+        .where(AudioScriptDB.id == str(script_id))
     )
-    db_script = result.scalar_one_or_none()
-
-    if not db_script:
+    row = (await db.execute(statement)).one_or_none()
+    if row is None:
         raise NotFoundError(f"Script not found: {script_id}")
 
-    # 2. Validate script status (allow both 'approved' and 'audio_generated')
-    if db_script.status not in ('approved', 'audio_generated'):
-        raise ValidationError(
-            f"Can only generate audio from approved scripts. Current status: {db_script.status}",
-            details={"script_id": str(script_id), "status": db_script.status}
-        )
+    script, translation = row
+    revision = script.revision
+    require_approval(revision, script.approved_revision, request.revision)
 
-    # 3. Get script content (original or translated)
-    script_content = db_script.script_content
+    script_content = script.script_content
     translation_id = None
-
     if language_code != 'en':
-        # Get translation
-        result = await db.execute(
-            select(ScriptTranslationDB).where(
-                ScriptTranslationDB.script_id == str(script_id),
-                ScriptTranslationDB.language_code == language_code
-            )
-        )
-        translation = result.scalar_one_or_none()
-
-        if not translation:
+        if translation is None:
             raise NotFoundError(
                 f"Translation not found for language: {language_code}",
                 details={"script_id": str(script_id), "language_code": language_code}
             )
-
         script_content = translation.translated_content
         translation_id = translation.id
 
-    # 4. Determine voice configuration
-    voice_count = script_pydantic.preset.voice_count if script_pydantic.preset else 1
+    voice_count = script.preset.voice_count if script.preset else 1
     voice_config = _determine_voice_config(
-        script_type=script_pydantic.preset.script_type.value if script_pydantic.preset else 'documentary',
+        script_type=script.preset.script_type if script.preset else 'documentary',
         voice_count=voice_count,
         voice_ids_override=request.voice_ids
     )
@@ -148,7 +134,35 @@ async def generate_audio_from_script(
             details={"error": str(e), "script_id": str(script_id)}
         ) from e
 
-    # 6. Check if audio already exists for this script+language and delete it
+    # Reserve the write before replacing existing audio. An older in-flight request
+    # must not overwrite audio from a revision that was saved while TTS ran.
+    result = await db.execute(
+        update(AudioScriptDB).where(
+            AudioScriptDB.id == str(script_id),
+            AudioScriptDB.revision == revision,
+            AudioScriptDB.approved_revision == revision,
+        ).values(updated_at=AudioScriptDB.updated_at)
+    )
+    if not result.rowcount:
+        raise DraftChangedError()
+
+    # Convert PCM to WAV before removing any existing file.
+    audio_file_id = str(uuid4())
+    output_path = AUDIO_DIR / f"{audio_file_id}.wav"
+
+    try:
+        _pcm_to_wav(audio_bytes, output_path)
+    except Exception as e:
+        logger.error(f"Audio conversion failed: {e}", exc_info=True)
+        raise AIGenerationError(
+            "Failed to convert audio to WAV format",
+            details={"error": str(e)}
+        ) from e
+
+    # Get file metadata
+    file_size = output_path.stat().st_size
+
+    # Replace any existing audio for this script and language.
     existing_audio = await _get_audio_file_by_lang(db, script_id, language_code)
     if existing_audio:
         logger.info(
@@ -169,23 +183,7 @@ async def generate_audio_from_script(
         await db.flush()
         logger.info(f"Deleted old audio file from database: {existing_audio.id}")
 
-    # 7. Convert PCM to WAV
-    audio_file_id = str(uuid4())
-    output_path = AUDIO_DIR / f"{audio_file_id}.wav"
-
-    try:
-        _pcm_to_wav(audio_bytes, output_path)
-    except Exception as e:
-        logger.error(f"Audio conversion failed: {e}", exc_info=True)
-        raise AIGenerationError(
-            "Failed to convert audio to WAV format",
-            details={"error": str(e)}
-        ) from e
-
-    # 8. Get file metadata
-    file_size = output_path.stat().st_size
-
-    # 9. Create audio file record
+    # Create audio file record
     now = datetime.now(timezone.utc)
 
     db_audio_file = AudioFileDB(

@@ -5,7 +5,7 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { SkeletonStatus } from '../types';
+import { SkeletonStatus, SkeletonUtils } from '../types';
 import type { Skeleton } from '../types';
 
 interface CompactSkeletonCardProps {
@@ -21,14 +21,12 @@ const STATUS_STYLE: Record<string, string> = {
   [SkeletonStatus.PENDING]:          'border-warning/50 text-warning',
   [SkeletonStatus.EDITING]:          'border-quantum/50 text-quantum',
   [SkeletonStatus.APPROVED]:         'border-success/50 text-success',
-  [SkeletonStatus.REPORT_GENERATED]: 'border-gold/50 text-gold',
 };
 
 const STATUS_LABEL: Record<string, string> = {
   [SkeletonStatus.PENDING]:          'Pending Review',
   [SkeletonStatus.EDITING]:          'Editing',
   [SkeletonStatus.APPROVED]:         'Approved',
-  [SkeletonStatus.REPORT_GENERATED]: 'Report Generated',
 };
 
 const SKELETON_TYPE_LABEL: Record<string, string> = {
@@ -115,7 +113,7 @@ export const CompactSkeletonCard: React.FC<CompactSkeletonCardProps> = ({
               <div className="absolute right-0 top-7 z-20 w-40 bg-parchment border border-border shadow-[var(--shadow-panel)] py-1">
                 <button
                   onClick={(e) => { e.stopPropagation(); onGenerate(); setMenuOpen(false); }}
-                  disabled={isGenerating}
+                  disabled={isGenerating || !SkeletonUtils.canGenerateReport(skeleton)}
                   className="w-full px-3 py-2 text-left font-mono text-[10px] tracking-wider text-gold hover:bg-gold/10 transition-colors flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {isGenerating ? (

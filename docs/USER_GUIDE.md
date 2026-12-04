@@ -123,17 +123,16 @@ Steps:
    - Keep cause-and-effect clear.
    - Maintain consistent geopolitical and technological logic.
 
-5. Approve skeleton:
-   - When satisfied, click "Approve Skeleton".
-   - This freezes the event structure for generation (you can always create another skeleton later).
-
-6. Generate the full Generation:
+5. Choose the report settings:
    - Choose Narrative Mode:
      - none → fastest, structured analysis only.
      - basic → single-pass narrative.
      - advanced_omniscient → high-quality, neutral third-person.
      - advanced_custom_pov → specify a custom perspective in the UI.
-   - Click "Generate from Skeleton".
+6. Approve and generate the full report:
+   - **Approve & Generate** saves pending edits, approves the saved version, and starts generation.
+   - Choose **Approve Skeleton** to save and approve now. Choose **Generate Full Report** when ready.
+   - If you edit the skeleton again, review and approve the new revision before generating.
    - Follow progress on the job page, then click **Open result**.
    - Result:
      - A new timeline with at least one Generation:
@@ -224,11 +223,10 @@ Typical flow (from a timeline):
      - Titles, descriptions.
      - Event years.
      - Style notes (e.g., "sepia-toned 1920s photograph", "newsreel frame").
-4. Approve the prompts:
-   - When the list looks coherent, approve the skeleton.
-5. Generate images:
-   - Click "Generate Images".
-   - The system requests images and displays them in a gallery.
+4. Approve the prompts and generate images:
+   - **Approve & Generate** saves pending edits, approves the saved prompts, and generates the gallery.
+   - Choose **Approve** to save and approve now, then **Generate Images** when ready.
+   - Approve the new revision if you edit the prompts again before generating.
 6. Browse and manage:
    - View images in a grid/lightbox.
    - Remove ones you don't like.
@@ -297,12 +295,13 @@ Full control over narration: generate a script, review it, then produce audio.
 5. Generate:
    - Click "Generate Audio Script".
    - Wait for processing; review the resulting script.
-6. Edit and approve:
+6. Edit the script:
    - Adjust phrasing, length, or emphasis.
-   - Approve when finalized.
-7. Generate audio:
-   - Select target language and voice options (where available).
-   - Click "Generate Audio".
+   - Select the language you want to generate.
+7. Approve and generate audio:
+   - **Approve & Generate** saves pending edits, approves the saved script, and starts audio generation.
+   - Choose **Approve for Audio** to save and approve now, then **Generate Audio** when ready.
+   - Approve the new revision after editing the script or a translation.
 8. Playback:
    - Use built-in controls to play, pause, or scrub.
    - Regenerate or delete audio if not satisfied.
@@ -425,9 +424,9 @@ Use exports to back up, share, or move timelines between installations.
 3. The app downloads a `.devtl` file containing:
    - Deviation info.
    - All Generations and narrative content.
-   - Skeleton snapshots and metadata.
-   - Audio scripts (text). Audio files are not included: a script that had audio comes back
-     approved, ready to generate its audio again.
+   - Approved skeleton snapshots with the revision and events used to generate each report.
+   - Audio script text, revision, and approval state. Audio files are not included. Scripts with
+     current approval can generate audio after import.
    - (Note: image binaries are not included; URLs are preserved.)
 
 You can also export individual generations as Markdown from the generation view.

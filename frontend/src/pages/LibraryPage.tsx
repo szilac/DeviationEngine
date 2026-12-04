@@ -206,8 +206,13 @@ const LibraryPage = () => {
 
   const { requireConnection } = useConnection();
 
-  const handleGenerateFromSkeleton = async (skeletonId: string) => {
-    const request = { skeleton_id: skeletonId };
+  const handleGenerateFromSkeleton = async (skeleton: Skeleton) => {
+    const skeletonId = skeleton.id;
+    if (skeleton.skeleton_type === 'extension_draft') {
+      handleSkeletonClick(skeletonId);
+      return;
+    }
+    const request = { skeleton_id: skeletonId, revision: skeleton.revision };
     const key = generationKey('generate-from-skeleton', request);
     if (!(await requireConnection())) return;
     if (!confirm('Generate a timeline report from this skeleton?')) return;
@@ -363,7 +368,7 @@ const LibraryPage = () => {
                       skeleton={skeleton}
                       onClick={() => handleSkeletonClick(skeleton.id)}
                       onDelete={() => handleDeleteSkeleton(skeleton.id)}
-                      onGenerate={() => handleGenerateFromSkeleton(skeleton.id)}
+                      onGenerate={() => handleGenerateFromSkeleton(skeleton)}
                       isDeleting={deletingId === skeleton.id}
                       isGenerating={generatingFromSkeleton === skeleton.id}
                     />

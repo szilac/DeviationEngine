@@ -12,7 +12,7 @@ This module handles:
 import logging
 from typing import List, Optional
 from uuid import UUID
-from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -127,7 +127,9 @@ async def update_skeleton_events_endpoint(
 
 
 @router.post("/skeleton/{skeleton_id}/approve", response_model=SkeletonResponse)
-async def approve_skeleton_endpoint(skeleton_id: UUID, db: AsyncSession = Depends(get_db)):
+async def approve_skeleton_endpoint(
+    skeleton_id: UUID, db: AsyncSession = Depends(get_db), revision: int | None = Query(default=None, ge=1),
+):
     """
     Mark skeleton as approved by user.
 
@@ -142,7 +144,7 @@ async def approve_skeleton_endpoint(skeleton_id: UUID, db: AsyncSession = Depend
     """
     logger.debug(f"Approving skeleton: {skeleton_id}")
 
-    skeleton = await skeleton_service.approve_skeleton(db, skeleton_id)
+    skeleton = await skeleton_service.approve_skeleton(db, skeleton_id, revision)
 
     if not skeleton:
         raise HTTPException(

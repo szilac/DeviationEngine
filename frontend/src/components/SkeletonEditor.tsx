@@ -4,37 +4,28 @@
  * Allows users to review and edit skeleton events before generating the full report.
  */
 
-import { useState, useEffect } from 'react';
-import type { Skeleton, SkeletonEvent, SkeletonEventUpdate } from '../types';
+import { useState } from 'react';
+import type { Skeleton, SkeletonEvent } from '../types';
 import { SkeletonUtils } from '../types';
 
 interface SkeletonEditorProps {
   skeleton: Skeleton;
-  onSave: (eventsUpdate: SkeletonEventUpdate[], deletedIds: string[]) => void;
-  onApprove: () => void;
-  onGenerateReport: () => void;
-  isSaving: boolean;
-  isGenerating: boolean;
+  events: SkeletonEvent[];
+  onChange: (events: SkeletonEvent[], deletedId?: string) => void;
+  onSave: () => void;
+  hasChanges: boolean;
+  busy: boolean;
 }
-
-const statusColors: Record<string, string> = {
-  pending: 'border-warning/50 text-warning',
-  editing: 'border-quantum/50 text-quantum',
-  approved: 'border-success/50 text-success',
-};
 
 const SkeletonEditor = ({
   skeleton,
+  events,
+  onChange,
   onSave,
-  onApprove: _onApprove,
-  onGenerateReport: _onGenerateReport,
-  isSaving,
-  isGenerating: _isGenerating,
+  hasChanges,
+  busy,
 }: SkeletonEditorProps) => {
-  const [events, setEvents] = useState<SkeletonEvent[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [deletedIds, setDeletedIds] = useState<string[]>([]);
-  const [hasChanges, setHasChanges] = useState(false);
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [newEventDraft, setNewEventDraft] = useState<{
@@ -42,12 +33,6 @@ const SkeletonEditor = ({
     location: string;
     description: string;
   }>({ event_date: skeleton.deviation_date || '', location: '', description: '' });
-
-  useEffect(() => {
-    setEvents(SkeletonUtils.sortEventsByOrder(skeleton.events));
-    setDeletedIds([]);
-    setHasChanges(false);
-  }, [skeleton]);
 
   const getDateConstraints = () => {
     let startYear: number;
@@ -80,8 +65,7 @@ const SkeletonEditor = ({
   const { minDate, maxDate } = getDateConstraints();
 
   const handleEventChange = (eventId: string, field: keyof SkeletonEvent, value: string | number) => {
-    setEvents(prev => prev.map(e => e.id === eventId ? { ...e, [field]: value } : e));
-    setHasChanges(true);
+    onChange(events.map(e => e.id === eventId ? { ...e, [field]: value } : e));
   };
 
   const handleAddEvent = () => {
@@ -110,37 +94,19 @@ const SkeletonEditor = ({
       updated_at: new Date().toISOString(),
     };
 
-    setEvents(prev => {
-      const updated = [...prev, newEvent];
-      const sorted = [...updated].sort((a, b) => {
-        const aDate = a.event_date || '';
-        const bDate = b.event_date || '';
-        if (aDate && bDate && aDate !== bDate) return aDate.localeCompare(bDate);
-        return a.event_order - b.event_order;
-      });
-      return sorted.map((e, i) => ({ ...e, event_order: i }));
+    const sorted = [...events, newEvent].sort((a, b) => {
+      const aDate = a.event_date || '';
+      const bDate = b.event_date || '';
+      if (aDate && bDate && aDate !== bDate) return aDate.localeCompare(bDate);
+      return a.event_order - b.event_order;
     });
-
-    setHasChanges(true);
+    onChange(sorted.map((e, i) => ({ ...e, event_order: i })));
     setIsAddModalOpen(false);
   };
 
   const handleDeleteEvent = (eventId: string) => {
-    setEvents(prev => prev.filter(e => e.id !== eventId));
-    if (!eventId.startsWith('temp-')) setDeletedIds([...deletedIds, eventId]);
-    setHasChanges(true);
+    onChange(events.filter(e => e.id !== eventId), eventId.startsWith('temp-') ? undefined : eventId);
     if (editingId === eventId) setEditingId(null);
-  };
-
-  const handleSave = () => {
-    const eventsUpdate: SkeletonEventUpdate[] = events.map(event => ({
-      id: event.id.startsWith('temp-') ? null : event.id,
-      event_date: event.event_date,
-      location: event.location,
-      description: event.description,
-      event_order: event.event_order,
-    }));
-    onSave(eventsUpdate, deletedIds);
   };
 
   const canEdit = SkeletonUtils.canEdit(skeleton);
@@ -149,13 +115,6 @@ const SkeletonEditor = ({
 
   return (
     <div className="bg-parchment border border-border corner-brackets">
-      {/* Header */}
-      <div className="px-5 py-3 border-b border-border flex justify-end">
-        <span className={`font-mono text-[9px] tracking-widest uppercase border px-2 py-1 ${statusColors[skeleton.status] || 'border-border text-dim'}`}>
-          {skeleton.status}
-        </span>
-      </div>
-
       {/* Events */}
       <div className="p-5">
         <div className="flex items-center justify-between mb-4">
@@ -166,7 +125,7 @@ const SkeletonEditor = ({
             <button
               type="button"
               onClick={handleAddEvent}
-              disabled={isSaving}
+              disabled={busy}
               className="font-mono text-[9px] tracking-widest uppercase border border-gold text-gold px-3 py-1.5 hover:bg-gold/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             >
               + Add Event
@@ -208,12 +167,14 @@ const SkeletonEditor = ({
                   {canEdit && (
                     <div className="flex gap-3">
                       <button
+                        disabled={busy}
                         onClick={() => setEditingId(isEditing ? null : event.id)}
                         className="font-mono text-[9px] tracking-wider text-gold-dim hover:text-gold transition-colors"
                       >
                         {isEditing ? 'Done' : 'Edit'}
                       </button>
                       <button
+                        disabled={busy}
                         onClick={() => handleDeleteEvent(event.id)}
                         className="font-mono text-[9px] tracking-wider text-rubric-dim hover:text-rubric transition-colors"
                       >
@@ -232,6 +193,7 @@ const SkeletonEditor = ({
                         value={event.event_date}
                         min={minDate}
                         max={maxDate}
+                        disabled={busy}
                         onChange={(e) => handleEventChange(event.id, 'event_date', e.target.value)}
                         className={inputClass}
                       />
@@ -241,6 +203,7 @@ const SkeletonEditor = ({
                       <input
                         type="text"
                         value={event.location}
+                        disabled={busy}
                         onChange={(e) => handleEventChange(event.id, 'location', e.target.value)}
                         placeholder="City, Country/Region"
                         className={inputClass}
@@ -250,6 +213,7 @@ const SkeletonEditor = ({
                       <label className="font-mono text-[9px] tracking-widest uppercase text-faint block mb-1">Description</label>
                       <textarea
                         value={event.description}
+                        disabled={busy}
                         onChange={(e) => handleEventChange(event.id, 'description', e.target.value)}
                         placeholder="Brief description of the event"
                         rows={3}
@@ -278,11 +242,11 @@ const SkeletonEditor = ({
         <div className="flex items-center justify-between px-5 py-4 border-t border-border">
           <span className="font-mono text-[9px] tracking-wider text-warning">⚠ Unsaved changes</span>
           <button
-            onClick={handleSave}
-            disabled={isSaving}
+            onClick={onSave}
+            disabled={busy}
             className="font-mono text-[9px] tracking-widest uppercase border border-success/60 text-success px-4 py-2 hover:bg-success/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            {isSaving ? 'Saving...' : 'Save Changes'}
+            Save Changes
           </button>
         </div>
       )}
@@ -296,8 +260,7 @@ const SkeletonEditor = ({
               'Review the AI-generated skeleton events',
               'Edit, add, or delete events as needed',
               'Save your changes',
-              'Approve the skeleton when ready',
-              'Generate the full analytical report',
+              'Approve & Generate the full report when ready',
             ].map((step, i) => (
               <li key={i} className="flex items-start gap-2">
                 <span className="font-mono text-[9px] text-faint shrink-0">{i + 1}.</span>
@@ -371,6 +334,7 @@ const SkeletonEditor = ({
                 <button
                   type="button"
                   onClick={handleConfirmAddEvent}
+                  disabled={busy}
                   className="font-mono text-[9px] tracking-widest uppercase border border-gold text-gold px-4 py-2 hover:bg-gold/10 hover:shadow-[var(--shadow-gold)] transition-all"
                 >
                   Save Event

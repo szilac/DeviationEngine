@@ -36,6 +36,7 @@ from app.db_models import GenerationDB, ScriptTranslationDB
 from app.services import preset_service, script_service, audio_service
 from app.exceptions import (
     NotConnectedError,
+    DraftChangedError,
     AIGenerationError,
     ValidationError,
     NotFoundError,
@@ -355,7 +356,9 @@ async def update_script_endpoint(
 
 
 @router.post("/audio/scripts/{script_id}/approve", response_model=AudioScript)
-async def approve_script_endpoint(script_id: UUID, db: AsyncSession = Depends(get_db)):
+async def approve_script_endpoint(
+    script_id: UUID, db: AsyncSession = Depends(get_db), revision: int | None = Query(default=None, ge=1),
+):
     """
     Approve script for audio generation.
 
@@ -372,10 +375,13 @@ async def approve_script_endpoint(script_id: UUID, db: AsyncSession = Depends(ge
     logger.info(f"Approving script: {script_id}")
 
     try:
-        script = await script_service.approve_script(db, script_id)
+        script = await script_service.approve_script(db, script_id, revision)
         await db.commit()
         logger.info(f"Script approved: {script_id}")
         return script
+    except DraftChangedError:
+        await db.rollback()
+        raise
     except ValidationError as e:
         await db.rollback()
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=e.message)
@@ -482,7 +488,7 @@ async def translate_script_endpoint(
         logger.warning(f"Script not found: {script_id}")
         await db.rollback()
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
-    except NotConnectedError:
+    except (NotConnectedError, DraftChangedError):
         await db.rollback()
         raise
     except TranslationNotConfiguredError as e:
@@ -556,11 +562,11 @@ async def delete_script_translation_endpoint(
             ScriptTranslationDB.language_code == language_code,
         )
     )
-    await db.commit()
-
     if result.rowcount == 0:
         raise HTTPException(status_code=404, detail="Translation not found")
 
+    await script_service.advance_script_revision(db, script_id)
+    await db.commit()
     logger.info(f"Deleted script translation: {script_id} -> {language_code}")
     return None
 
@@ -569,6 +575,7 @@ async def delete_script_translation_endpoint(
 async def update_translation_endpoint(
     translation_id: UUID,
     request: ScriptUpdateRequest,
+    revision: int | None = Query(default=None, ge=1),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -592,7 +599,7 @@ async def update_translation_endpoint(
 
     try:
         translation = await script_service.update_translation(
-            db=db, translation_id=translation_id, translated_content=request.script_content
+            db=db, translation_id=translation_id, translated_content=request.script_content, revision=revision
         )
 
         await db.commit()
@@ -600,6 +607,9 @@ async def update_translation_endpoint(
         logger.info(f"Translation updated successfully: {translation_id}")
         return translation
 
+    except DraftChangedError:
+        await db.rollback()
+        raise
     except NotFoundError as e:
         logger.warning(f"Translation not found: {translation_id}")
         await db.rollback()
@@ -643,7 +653,7 @@ async def generate_audio_endpoint(
         AudioFile: Generated audio file metadata
 
     Raises:
-        HTTPException: 404 if script not found, 400 if not approved, 500 if generation fails
+        HTTPException: 404 if script not found, 409 if approval is stale, 500 if generation fails
     """
     logger.info(f"Generating audio for script {script_id} (language: {language_code})")
 
@@ -662,7 +672,7 @@ async def generate_audio_endpoint(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=e.message
         )
-    except NotConnectedError:
+    except (NotConnectedError, DraftChangedError):
         await db.rollback()
         raise
     except Exception as e:
