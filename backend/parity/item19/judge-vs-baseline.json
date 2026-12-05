@@ -1,0 +1,154 @@
+[
+  {
+    "mode": "full",
+    "case": "grounded",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs begin precisely on June 28, 1914, cover the stated 15-year span through 1929, and place no events outside the period (with only appropriate pre-deviation context)."
+        },
+        "event_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Neither run lists user-approved key events, so both receive 5 per the rubric."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Every section in both runs is substantive, well-focused on its designated domain, and free of empty filler or redundancy."
+        },
+        "grounding": {
+          "reference": 5,
+          "candidate": 4,
+          "note": "Both runs draw richly on 1914 history, but Run Y maintains cleaner causal chains and period accuracy (e.g., Tisza's July 1914 anti-war stance, the 1917 Ausgleich renewal and 36.4% quota, Germany's 1918 fiscal-franchise bargain, and consistent St. Petersburg/Constantinople usage, with only minor OTL echoes like mustard gas in 1926), whereas Run X introduces the WWI-specific anachronism 'Petrograd' alongside 'St. Petersburg' and places socialists in a 1924 German coalition cabinet without explaining constitutional reform."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Each timeline contains only one report, so both receive 5 per the rubric."
+        }
+      },
+      "main_difference": "Run Y achieves tighter historical and institutional grounding—preserving period-accurate naming ('St. Petersburg' and 'Constantinople') and tracing constitutional mechanisms like the 1917 Ausgleich expiry and a German franchise-for-taxes bargain—whereas Run X slips into the WWI-dependent anachronism 'Petrograd' and leaves Imperial Germany's shift to socialist coalition cabinets unexplained."
+    },
+    "flagged": false,
+    "reasons": []
+  },
+  {
+    "mode": "full",
+    "case": "speculative",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 5,
+          "candidate": 4,
+          "note": "Run X tracks 1 Jan 1900 to Jan 1915 cleanly except for leaking Sheng Xuanhuai's 1916 death year outside the 0–15 year period; Run Y places no dates beyond 1915, though it slightly blurs the endpoint between \"Entering its sixteenth year\" (Jan 1915) and \"As 1915 closed\" (Dec 1915)."
+        },
+        "event_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Neither run lists user-approved key events, so both receive 5 per the scoring rule."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Every section in both runs is substantive, distinct, and on topic, with only a minor leaked phase label in each (\"Phase-4\" in Run X; \"Phase 1–2\" in Run Y) and brief \"OTL\" references in Run X."
+        },
+        "grounding": {
+          "reference": 4,
+          "candidate": 4,
+          "note": "Both are impressively grounded in 1900-era global politics, finance, and technology, with minor technical slips: Run X accelerates industrial chlorine gas without addressing lost electrolysis, glosses over axonal conduction in nerves, and refers to Kaiser Wilhelm II \"knighting\" Diesel, while Run Y blames carbon-monoxide suffocation on a non-combustion soda-boiler/compressed-air submarine, posits implausible bioluminescent endoscopes, and overstates 1900 electric elevator prevalence."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Each timeline contains only one report, so both score 5 per the scoring rule."
+        }
+      },
+      "main_difference": "Both runs are similarly strong in historical depth and section quality, with the clearest evaluation difference being that Run Y keeps all dates within the 1900–1915 window while Run X leaks an out-of-period 1916 death year for Sheng Xuanhuai, alongside distinct minor engineering slips in each."
+    },
+    "flagged": false,
+    "reasons": []
+  },
+  {
+    "mode": "full",
+    "case": "skeleton_edited",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs start on 1347-10-01 and place all timeline events within their stated windows (1347–1362 for Run X; 1347–1361 for Run Y); Run Y has only a minor biographical slip in key_figures listing post-1361 historical end dates for Innocent VI (1362) and Ibn al-Khatib (1374)."
+        },
+        "event_adherence": {
+          "reference": 4,
+          "candidate": 5,
+          "note": "Run X includes all approved events with almost every exact date and place (handling its self-contradictory 1348-03-14 Genoa / 1351 Venice prompt by referencing both, and only omitting Damascus on 7 April 1361), whereas Run Y omits exact days for Venice (19 Aug 1350) and Moscow (8 Sep 1352) and drops city names for Skopje (15 Apr 1353), Seville (24 Jan 1352), and Paris (10 Sep 1349)."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs deliver eight well-differentiated, substantive sections that analyze the timeline through their assigned domains without generic filler or copy-pasting."
+        },
+        "grounding": {
+          "reference": 4,
+          "candidate": 4,
+          "note": "Run X's delayed 1354 Western European plague wave is epidemiologically plausible, though it slips slightly on timing an-Nasir Hasan's reign (Nov 1347 vs. Dec 1347) and John II's accession (19 Aug vs. 22 Aug 1350) and imagines an ambitious 1359 HRE federal sanitary league; Run Y's historical detail is sharper (only calling Alexius Metropolitan slightly early in autumn 1352), but keeping mainland Western Europe plague-free for 14 years despite 8,000 deaths in Venice in 1350 and a plague-struck army evacuating Ceuta in 1351 is somewhat optimistic."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both timelines consist of a single report, so both score 5 by rule."
+        }
+      },
+      "main_difference": "Run X tracks the exact dates and locations of its approved key events more faithfully (and models a more plausible delayed Western European plague breach in 1354), whereas Run Y omits several exact event days and cities while maintaining a slightly more optimistic 14-year plague exclusion of mainland Western Europe alongside tighter historical detail."
+    },
+    "flagged": false,
+    "reasons": []
+  },
+  {
+    "mode": "full",
+    "case": "extension",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 4,
+          "candidate": 5,
+          "note": "Run X starts on 1962-10-27 and keeps all three reports cleanly within their stated 1962–1970, 1970–1977, and 1977–1984 periods. Run Y also starts on the deviation date and respects period boundaries except for listing 'Nikita Khrushchev (1894–1971)' in Report 1 (1962–1970), placing his death one year outside that report's window."
+        },
+        "event_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs incorporate every one of their own user-approved key events (22 in Run X, 20 in Run Y) into Report 3 with exact dates, accurate causal details, and virtually all locations (with only minor city-to-institution generalizations such as Brussels/EMS or Tokyo/MITI), and neither run's earlier reports contradict any approved event."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Across all three reports in both runs, every section is substantive, domain-focused, and distinct, with no empty, generic, or duplicated material."
+        },
+        "grounding": {
+          "reference": 3,
+          "candidate": 4,
+          "note": "Both runs demonstrate impressive pre-deviation accuracy (B-59, T-5, FKR-1, USS Beale/Cony/Randolph, 17-to-1 ratio, Silent Spring, Vatican II) and share the same error of placing Defense Minister Rodion Malinovsky's death in 1971 instead of 1967. Run X builds highly plausible causal chains—such as Gaullist France expanding civilian nuclear power while West Germany, Japan, and the US recoil—but leaves Yuri Andropov alive and ruling the USSR into late 1984 despite his historical February 1984 death from kidney failure; Run Y gets 1984 Soviet succession right, yet strains plausibility by barring France from commercial nuclear reactors while it exports Osirak and maintains an atomic arsenal, keeping Martin Luther King Jr. alive through 1984 without explaining how his 1968 assassination was averted, and railroading 14 of 20 Report 3 events (including the Vela flash and Stanislav Petrov's Serpukhov-15 alarm) onto their exact real-world calendar dates 15–21 years after a Caribbean nuclear war."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs maintain tight, contradiction-free continuity across all three reports, consistently tracking their respective treaties, institutions (SVTC and Zurich Charter in Run X; Sargasso Regime, 1964 War Powers Act, IRAMA, and PAL-I/II/III in Run Y), regional trajectories, and technological spillover chains."
+        }
+      },
+      "main_difference": "Run X maintains stronger historical grounding through more genuinely divergent post-1977 consequences and a plausible French nuclear-energy trajectory (despite leaving Andropov alive in late 1984), whereas Run Y relies heavily on exact real-world dates 15–21 years after the deviation, implausibly bars France from domestic nuclear reactors while exporting them, leaves Martin Luther King Jr. alive without explanation, and places Khrushchev's 1971 death inside Report 1."
+    },
+    "flagged": false,
+    "reasons": []
+  }
+]
