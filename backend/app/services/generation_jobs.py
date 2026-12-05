@@ -22,8 +22,8 @@ from app.agents.world_state_extractor_agent import (
 from app.database import AsyncSessionLocal
 from app.db_models import GenerationDB, GenerationJobDB, TimelineDB
 from app.exceptions import (
-    ContextRetrievalError, DeviationEngineError, DraftChangedError, HistoricalContextError,
-    NotConnectedError, TimelineNotFoundError,
+    ContextRetrievalError, DeviationEngineError, HistoricalContextError,
+    NotConnectedError, StaleDraftError, TimelineNotFoundError,
 )
 from app.logging_config import log_tag
 from app.services import context_mode, generation_progress, llm_service, skeleton_service, timeline_service
@@ -83,7 +83,7 @@ def utcnow() -> datetime:
 
 
 def job_error(exc: Exception) -> dict[str, str]:
-    if isinstance(exc, DraftChangedError):
+    if isinstance(exc, DeviationEngineError) and exc.code:
         code = exc.code
     elif isinstance(exc, NotConnectedError):
         code = "not_connected"
@@ -129,6 +129,27 @@ async def _load_inputs(
         if isinstance(request, models.GenerateFromSkeletonRequest):
             _creation_request(request, skeleton)
     return timeline, skeleton
+
+
+def _require_extension_parent(
+    parent_id: str | None, expected_parent_id: str | None, *, from_draft: bool,
+) -> None:
+    if parent_id != expected_parent_id:
+        raise StaleDraftError(from_draft)
+
+
+def _extension_parent_id(timeline: models.Timeline) -> str | None:
+    parent = timeline.latest_generation
+    return str(parent.id) if parent else None
+
+
+def _require_draft_parent(timeline: models.Timeline, skeleton: models.SkeletonResponse) -> None:
+    expected = skeleton.expected_parent_generation_id
+    _require_extension_parent(
+        _extension_parent_id(timeline), str(expected) if expected else None, from_draft=True,
+    )
+    if skeleton.extension_start_year != timeline.extension_start_year:
+        raise StaleDraftError(from_draft=True)
 
 
 def _creation_request(
@@ -180,6 +201,9 @@ async def submit(
             return reuse(existing)
 
     timeline, skeleton = await _load_inputs(db, request)
+    parent_id = _extension_parent_id(timeline) if timeline else None
+    if isinstance(request, models.ExtendFromSkeletonRequest):
+        _require_draft_parent(timeline, skeleton)
     if kind in ("extend-timeline", "extend-from-skeleton"):
         workflows.extension_narrative_request(timeline, request)
     requested = request.context_mode or (skeleton.context_mode if skeleton else None)
@@ -206,13 +230,22 @@ async def submit(
     if plan.stage != "skeleton":
         stages.extend(("world_state", "indexing"))
 
-    parent = max(timeline.generations, key=lambda g: g.generation_order, default=None) if timeline else None
     if timeline:
         label = timeline.timeline_name or timeline.root_deviation_description
     elif skeleton:
         label = skeleton.deviation_description
     else:
         label = request.deviation_description
+
+    if timeline:
+        current_parent_id = await timeline_service.lock_extension_parent(db, timeline.id)
+        if key is not None:
+            existing = await find_existing()
+            if existing:
+                return reuse(existing)
+        _require_extension_parent(
+            current_parent_id, parent_id, from_draft=kind == "extend-from-skeleton",
+        )
 
     job_id = str(uuid4())
     statement = insert(GenerationJobDB).values(
@@ -221,7 +254,7 @@ async def submit(
             "inputs": inputs,
             "approved_revision": skeleton.revision if skeleton else None,
             "context_mode": asdict(decision),
-            "expected_parent_generation_id": str(parent.id) if parent else None,
+            "expected_parent_generation_id": parent_id,
         },
         label=label, status="queued", stages={name: {"status": "pending"} for name in stages},
         stage_outputs={}, created_at=utcnow(),
@@ -394,13 +427,35 @@ class JobExecution:
                 self.db, self.job.kind, request, decision, timeline, skeleton,
             )
             prior = previous_snapshot(timeline) if timeline else None
-            await self.record("context", "completed", output={
+            output = {
                 "historical_context": historical,
                 "decision": asdict(decision),
                 "prior": prior.model_dump(mode="json") if prior else None,
-            })
+            }
+            if timeline:
+                output["extension_start_year"] = timeline.extension_start_year
+            await self.record("context", "completed", output=output)
         saved = self.job.stage_outputs["context"]
         return saved["historical_context"], context_mode.ContextDecision(**saved["decision"])
+
+    def require_extension_checkpoint_year(
+        self, plan: JobPlan, timeline: models.Timeline, *, from_draft: bool,
+    ) -> None:
+        generated = self.job.stage_outputs.get(plan.stage)
+        context = self.job.stage_outputs.get("context")
+        if generated is not None:
+            start_year = (
+                generated["state"]["extension_start_year"] if plan.stage == "skeleton"
+                else generated["result"]["start_year"]
+            )
+        elif context is not None and not from_draft:
+            # Older direct extension jobs fetched context from the maximum end year.
+            start_year = context.get("extension_start_year", timeline.total_years_simulated)
+        else:
+            return
+
+        if start_year != timeline.extension_start_year:
+            raise StaleDraftError(from_draft)
 
     async def generate_and_save(self, plan: JobPlan) -> None:
         inputs = self.job.request["inputs"]
@@ -408,16 +463,28 @@ class JobExecution:
             inputs = {**inputs, "revision": self.job.request["approved_revision"]}
         request = plan.request_type.model_validate(inputs)
         timeline, skeleton = await _load_inputs(self.db, request)
+        expected_parent_id = self.job.request.get("expected_parent_generation_id")
+        from_draft = isinstance(request, models.ExtendFromSkeletonRequest)
+        if from_draft:
+            _require_draft_parent(timeline, skeleton)
+        if timeline:
+            _require_extension_parent(
+                _extension_parent_id(timeline), expected_parent_id, from_draft=from_draft,
+            )
+            self.require_extension_checkpoint_year(plan, timeline, from_draft=from_draft)
         prepared = await self.retrieve_context(request, timeline, skeleton)
         result = await _generate(
             self.job.kind, self.db, request, timeline, skeleton, prepared,
             self.workflow_execution(plan),
         )
         await self.record("save", "running")
+        if timeline:
+            current_parent_id = await timeline_service.lock_extension_parent(self.db, timeline.id)
+            _require_extension_parent(current_parent_id, expected_parent_id, from_draft=from_draft)
         if plan.stage == "skeleton":
             draft = await _save_skeleton(
                 self.db, request, result, prepared[1],
-                self.job.request.get("expected_parent_generation_id"),
+                expected_parent_id,
             )
             self.job.skeleton_id = str(draft.id)
         else:
@@ -523,7 +590,7 @@ async def _retrieve_history(
             decision,
             lambda mode: history.get_context_for_extension_rag(
                 timeline_id=str(timeline.id),
-                extension_start_year=timeline.root_deviation_date.year + timeline.total_years_simulated,
+                extension_start_year=timeline.root_deviation_date.year + timeline.extension_start_year,
                 deviation_description=timeline.root_deviation_description,
                 scenario_type=scenario_type,
                 context_mode=mode, db=db,

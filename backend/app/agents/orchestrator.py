@@ -385,41 +385,9 @@ class AgentOrchestrator:
     patterns while allowing for custom workflow definitions.
     """
 
-    def __init__(self):
-        """Initialize the orchestrator."""
-        self.workflows: Dict[str, Workflow] = {}
-        logger.info("Agent orchestrator initialized")
-
-    def create_workflow(
-        self,
-        name: str,
-        description: Optional[str] = None
-    ) -> Workflow:
-        """
-        Create a new workflow.
-
-        Args:
-            name: Unique name for the workflow
-            description: Optional description
-
-        Returns:
-            A new Workflow instance
-        """
-        workflow = Workflow(name, description)
-        self.workflows[name] = workflow
-        return workflow
-
-    def get_workflow(self, name: str) -> Optional[Workflow]:
-        """
-        Get a workflow by name.
-
-        Args:
-            name: Name of the workflow
-
-        Returns:
-            The workflow if found, None otherwise
-        """
-        return self.workflows.get(name)
+    def create_workflow(self, name: str, description: Optional[str] = None) -> Workflow:
+        """Create a workflow for one execution."""
+        return Workflow(name, description)
 
     async def execute_workflow(
         self,

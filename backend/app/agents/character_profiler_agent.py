@@ -11,8 +11,9 @@ from pydantic_ai import Agent
 from pydantic_ai.models import Model
 import logging
 
+from app.agents.agent_run import generation_error, run_agent
 from app.models import CharacterProfileOutput
-from app.exceptions import ConfigurationError, AIGenerationError
+from app.exceptions import ConfigurationError
 from app.prompt_templates import render_prompt
 
 logger = logging.getLogger(__name__)
@@ -98,8 +99,7 @@ async def generate_character_profile(
 
         logger.debug(f"Character profile prompt length: {len(prompt)} chars")
 
-        result = await agent.run(prompt, output_type=CharacterProfileOutput)
-        output = result.output
+        output = await run_agent(agent, prompt, output_type=CharacterProfileOutput)
 
         logger.info(
             f"Generated profile for {character_name}: "
@@ -112,8 +112,7 @@ async def generate_character_profile(
     except ConfigurationError:
         raise
     except Exception as e:
-        logger.error(f"Error generating character profile for {character_name}: {e}", exc_info=True)
-        raise AIGenerationError(
+        raise generation_error(
+            logger, e, f"Error generating character profile for {character_name}",
             f"Failed to generate character profile for {character_name}",
-            details={"error": str(e), "error_type": type(e).__name__},
         ) from e

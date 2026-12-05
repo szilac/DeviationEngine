@@ -10,8 +10,9 @@ from pydantic_ai import Agent, ToolOutput
 from pydantic_ai.models import Model
 import logging
 
+from app.agents.agent_run import generation_error, run_agent
 from app.models import TimelineOutput, TimelineCreationRequest, Timeline, TimelineExtensionRequest
-from app.exceptions import ConfigurationError, AIGenerationError
+from app.exceptions import ConfigurationError
 from app.prompt_templates import render_prompt
 
 # Configure logging
@@ -177,10 +178,7 @@ async def generate_timeline(
 
         # Run agent with structured output type (using await since we're in async context)
         logger.debug("Calling LLM API to generate timeline...")
-        result = await agent.run(prompt, output_type=ToolOutput(TimelineOutput))
-
-        # Extract data from AgentRunResult - the actual output is in result.output
-        output_data = result.output
+        output_data = await run_agent(agent, prompt, output_type=ToolOutput(TimelineOutput))
 
         # Log the timeline_name to verify it's being generated
         logger.debug(f"Generated timeline_name: '{output_data.timeline_name}'")
@@ -212,20 +210,13 @@ async def generate_timeline(
         # Re-raise configuration errors
         raise
     except Exception as e:
-        logger.error(
-            f"Error generating timeline: {e}",
-            exc_info=True,
-            extra={
+        raise generation_error(
+            logger, e, "Error generating timeline",
+            "Failed to generate timeline with AI agent",
+            log_extra={
                 "deviation_date": str(deviation_request.deviation_date),
                 "simulation_years": deviation_request.simulation_years
-            }
-        )
-        raise AIGenerationError(
-            "Failed to generate timeline with AI agent",
-            details={
-                "error": str(e),
-                "error_type": type(e).__name__
-            }
+            },
         ) from e
 
 
@@ -259,7 +250,7 @@ def construct_extension_prompt(
 
     original_end_year = (
         deviation_date.year +
-        original_timeline.total_years_simulated
+        original_timeline.extension_start_year
     )
     new_end_year = original_end_year + extension_request.additional_years
 
@@ -282,7 +273,7 @@ def construct_extension_prompt(
         original_deviation_description=original_timeline.root_deviation_description,
         original_deviation_date=deviation_date,
         scenario_type=original_timeline.scenario_type.value if hasattr(original_timeline.scenario_type, 'value') else original_timeline.scenario_type,
-        total_simulation_years=original_timeline.total_years_simulated,
+        total_simulation_years=original_timeline.extension_start_year,
         original_end_year=original_end_year,
         new_end_year=new_end_year,
         additional_years=extension_request.additional_years,
@@ -335,7 +326,7 @@ async def extend_timeline(
 
     original_end_year = (
         deviation_date.year +
-        original_timeline.total_years_simulated
+        original_timeline.extension_start_year
     )
     new_end_year = original_end_year + extension_request.additional_years
 
@@ -403,9 +394,7 @@ async def extend_timeline(
 
         # Run agent with structured output
         logger.debug("Calling LLM API to extend timeline...")
-        result = await agent.run(prompt, output_type=ToolOutput(TimelineOutput))
-
-        output_data = result.output
+        output_data = await run_agent(agent, prompt, output_type=ToolOutput(TimelineOutput))
 
         narrative_length = len(output_data.narrative_prose) if output_data.narrative_prose else 0
         logger.debug(
@@ -424,19 +413,12 @@ async def extend_timeline(
     except ConfigurationError:
         raise
     except Exception as e:
-        logger.error(
-            f"Error extending timeline: {e}",
-            exc_info=True,
-            extra={
+        raise generation_error(
+            logger, e, "Error extending timeline",
+            "Failed to extend timeline with AI agent",
+            log_extra={
                 "timeline_id": str(extension_request.timeline_id),
                 "extension_years": extension_request.additional_years
-            }
-        )
-        raise AIGenerationError(
-            "Failed to extend timeline with AI agent",
-            details={
-                "error": str(e),
-                "error_type": type(e).__name__,
-                "timeline_id": str(extension_request.timeline_id)
-            }
+            },
+            error_details={"timeline_id": str(extension_request.timeline_id)},
         ) from e

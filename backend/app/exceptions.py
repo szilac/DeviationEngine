@@ -11,6 +11,8 @@ from typing import Any, Dict, Optional
 class DeviationEngineError(Exception):
     """Base exception for all Deviation Engine errors."""
 
+    code: str | None = None
+
     def __init__(
         self,
         message: str,
@@ -38,6 +40,20 @@ class DraftChangedError(DeviationEngineError):
 
     def __init__(self):
         super().__init__("Draft changed since approval — review and approve again", status_code=409)
+
+
+class StaleDraftError(DeviationEngineError):
+    """The timeline no longer matches the basis of an extension."""
+
+    code = "stale_draft"
+
+    def __init__(self, from_draft: bool):
+        message = (
+            "This timeline was extended since the draft was made — create a new draft"
+            if from_draft else
+            "This timeline was extended since this extension was submitted — submit it again"
+        )
+        super().__init__(message, status_code=409)
 
 
 class HistoricalContextError(DeviationEngineError):

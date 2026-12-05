@@ -4,6 +4,7 @@ import re
 from datetime import date
 from typing import Optional
 
+from app.agents.agent_run import run_agent
 from app.models import WorldEntity, WorldStateSnapshot
 
 logger = logging.getLogger(__name__)
@@ -152,8 +153,7 @@ async def extract_world_state(report_sections: dict, scenario_type: str, start_y
         except ValueError as e:
             raise ModelRetry(f'Invalid world-state snapshot: {e}') from e
 
-    result = await agent.run(user_prompt)
-    return result.output
+    return await run_agent(agent, user_prompt)
 
 
 async def try_extract_world_state(structured_report, scenario_type: str, root_year: int,

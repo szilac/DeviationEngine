@@ -375,6 +375,12 @@ class Timeline(BaseModel):
         return max(self.generations, key=lambda g: g.generation_order)
 
     @property
+    def extension_start_year(self) -> int:
+        """The end year of the generation an extension continues."""
+        parent = self.latest_generation
+        return parent.end_year if parent else 0
+
+    @property
     def total_years_simulated(self) -> int:
         """Calculate total years from all generations."""
         if not self.generations:

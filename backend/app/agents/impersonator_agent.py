@@ -12,7 +12,8 @@ from pydantic_ai.messages import ModelMessage
 from pydantic_ai.models import Model
 import logging
 
-from app.exceptions import ConfigurationError, AIGenerationError
+from app.agents.agent_run import generation_error, run_agent
+from app.exceptions import ConfigurationError
 from app.prompt_templates import render_prompt
 
 logger = logging.getLogger(__name__)
@@ -150,12 +151,12 @@ async def generate_response(
 
         logger.debug(f"Impersonator prompt length: {len(prompt)} chars")
 
-        result = await agent.run(
-            prompt,
+        output = await run_agent(
+            agent, prompt,
             message_history=message_history or [],
             output_type=ImpersonatorOutput,
         )
-        response_text = result.output.response
+        response_text = output.response
 
         logger.info(
             f"Generated response as {character_name}: {len(response_text)} chars"
@@ -166,10 +167,7 @@ async def generate_response(
     except ConfigurationError:
         raise
     except Exception as e:
-        logger.error(
-            f"Error generating response as {character_name}: {e}", exc_info=True
-        )
-        raise AIGenerationError(
+        raise generation_error(
+            logger, e, f"Error generating response as {character_name}",
             f"Failed to generate in-character response for {character_name}",
-            details={"error": str(e), "error_type": type(e).__name__},
         ) from e

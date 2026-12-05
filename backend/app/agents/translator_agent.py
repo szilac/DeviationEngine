@@ -10,6 +10,7 @@ from typing import Dict, Any, Optional
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent
 from pydantic_ai.models import Model
+from app.agents.agent_run import run_agent
 from app.prompt_templates.template_loader import render_prompt
 import logging
 
@@ -136,10 +137,7 @@ async def translate_with_llm(
 
     # Run translation without output_type to get raw text response
     # Avoids Gemini's MALFORMED_FUNCTION_CALL errors with section markers
-    result = await agent.run(prompt)
-
-    # For pydantic-ai agents without output_type, use result.output
-    translated = result.output
+    translated = await run_agent(agent, prompt)
 
     logger.info(
         f"Translation complete: {len(translated)} chars"

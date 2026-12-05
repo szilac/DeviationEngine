@@ -13,8 +13,9 @@ from typing import Any, List
 from pydantic_ai import Agent
 from pydantic_ai.models import Model
 
+from app.agents.agent_run import generation_error, run_agent
 from app.models import RippleMapOutput, CausalNode, CausalEdge
-from app.exceptions import ConfigurationError, AIGenerationError
+from app.exceptions import ConfigurationError
 from app.prompt_templates import render_prompt
 
 logger = logging.getLogger(__name__)
@@ -89,8 +90,7 @@ async def generate_ripple_map(
 
         logger.debug(f"Ripple analyst prompt length: {len(prompt)} chars")
 
-        result = await agent.run(prompt, output_type=RippleMapOutput)
-        output = result.output
+        output = await run_agent(agent, prompt, output_type=RippleMapOutput)
 
         logger.info(
             f"Generated ripple map for generation {generation_id}: "
@@ -102,10 +102,9 @@ async def generate_ripple_map(
     except ConfigurationError:
         raise
     except Exception as e:
-        logger.error(f"Error generating ripple map for generation {generation_id}: {e}", exc_info=True)
-        raise AIGenerationError(
+        raise generation_error(
+            logger, e, f"Error generating ripple map for generation {generation_id}",
             f"Failed to generate ripple map for generation {generation_id}",
-            details={"error": str(e), "error_type": type(e).__name__},
         ) from e
 
 
@@ -166,8 +165,7 @@ async def add_generations_to_ripple_map(
 
         logger.debug(f"Add-generation prompt length: {len(prompt)} chars")
 
-        result = await agent.run(prompt, output_type=RippleMapOutput)
-        output = result.output
+        output = await run_agent(agent, prompt, output_type=RippleMapOutput)
 
         logger.info(
             f"Extracted {len(output.nodes)} new nodes and {len(output.edges)} new edges "
@@ -179,10 +177,7 @@ async def add_generations_to_ripple_map(
     except ConfigurationError:
         raise
     except Exception as e:
-        logger.error(
-            f"Error adding generation {new_generation_id} to ripple map: {e}", exc_info=True
-        )
-        raise AIGenerationError(
+        raise generation_error(
+            logger, e, f"Error adding generation {new_generation_id} to ripple map",
             f"Failed to add generation {new_generation_id} to ripple map",
-            details={"error": str(e), "error_type": type(e).__name__},
         ) from e

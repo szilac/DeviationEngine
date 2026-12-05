@@ -10,9 +10,11 @@ from pydantic import BaseModel, Field
 from pydantic_ai import Agent
 from pydantic_ai.models import Model
 import logging
+from functools import partial
 
+from app.agents.agent_run import generation_error, run_agent
 from app.models import StructuredReport, TimelineCreationRequest
-from app.exceptions import ConfigurationError, AIGenerationError
+from app.exceptions import ConfigurationError
 from app.prompt_templates import render_prompt
 
 # Configure logging
@@ -173,7 +175,8 @@ async def generate_novella_prose(
 
     try:
         agent = create_novella_agent(model=model)
-        prompt = construct_novella_prompt(
+        prompt = partial(
+            construct_novella_prompt,
             generations=generations,
             deviation_date=deviation_date,
             deviation_description=deviation_description,
@@ -183,17 +186,16 @@ async def generate_novella_prose(
             previous_novella_content=previous_novella_content,
             series_order=series_order,
         )
-        result = await agent.run(prompt, output_type=NovellaOutput)
-        logger.info(f"Novella generated: '{result.output.title}' ({len(result.output.content)} chars)")
-        return result.output
+        output = await run_agent(agent, prompt, output_type=NovellaOutput)
+        logger.info(f"Novella generated: '{output.title}' ({len(output.content)} chars)")
+        return output
 
     except ConfigurationError:
         raise
     except Exception as e:
-        logger.error(f"Novella generation failed: {e}", exc_info=True)
-        raise AIGenerationError(
+        raise generation_error(
+            logger, e, "Novella generation failed",
             "Failed to generate novella",
-            details={"error": str(e), "error_type": type(e).__name__},
         ) from e
 
 
@@ -275,9 +277,8 @@ async def generate_narrative(
 
         # Run agent
         logger.debug("Calling Gemini API to generate narrative...")
-        result = await agent.run(prompt, output_type=NarrativeOutput)
-
-        narrative = result.output.narrative_prose
+        output = await run_agent(agent, prompt, output_type=NarrativeOutput)
+        narrative = output.narrative_prose
 
         logger.debug(
             f"Successfully generated narrative. Length: {len(narrative)} chars",
@@ -293,18 +294,11 @@ async def generate_narrative(
     except ConfigurationError:
         raise
     except Exception as e:
-        logger.error(
-            f"Error generating narrative: {e}",
-            exc_info=True,
-            extra={
+        raise generation_error(
+            logger, e, "Error generating narrative",
+            "Failed to generate narrative with storyteller agent",
+            log_extra={
                 "deviation_date": str(deviation_request.deviation_date),
                 "has_custom_pov": custom_pov is not None
-            }
-        )
-        raise AIGenerationError(
-            "Failed to generate narrative with storyteller agent",
-            details={
-                "error": str(e),
-                "error_type": type(e).__name__
-            }
+            },
         ) from e

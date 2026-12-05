@@ -12,8 +12,8 @@ from datetime import date
 from pydantic_ai import Agent, ToolOutput
 from pydantic_ai.models import Model
 
+from app.agents.agent_run import generation_error, run_agent
 from app.models import TimelineOutput
-from app.exceptions import AIGenerationError
 from app.prompt_templates import render_prompt
 
 # Configure logging
@@ -307,10 +307,7 @@ async def generate_report_from_skeleton(
 
         # Run agent with structured output
         logger.debug("Calling LLM API to generate report from skeleton...")
-        result = await agent.run(prompt, output_type=ToolOutput(TimelineOutput))
-
-        # Extract output
-        output_data = result.output
+        output_data = await run_agent(agent, prompt, output_type=ToolOutput(TimelineOutput))
 
         # Log the timeline_name to verify it's being generated
         logger.debug(f"Generated timeline_name: '{output_data.timeline_name}'")
@@ -340,20 +337,13 @@ async def generate_report_from_skeleton(
         return output_data
 
     except Exception as e:
-        logger.error(
-            f"Error generating report from skeleton: {e}",
-            exc_info=True,
-            extra={
+        raise generation_error(
+            logger, e, "Error generating report from skeleton",
+            "Failed to generate report from skeleton with AI agent",
+            log_extra={
                 "deviation_date": str(deviation_date),
                 "skeleton_event_count": len(skeleton_events),
                 "years": f"{start_year}-{end_year}"
-            }
-        )
-        raise AIGenerationError(
-            "Failed to generate report from skeleton with AI agent",
-            details={
-                "error": str(e),
-                "error_type": type(e).__name__,
-                "skeleton_event_count": len(skeleton_events)
-            }
+            },
+            error_details={"skeleton_event_count": len(skeleton_events)},
         ) from e

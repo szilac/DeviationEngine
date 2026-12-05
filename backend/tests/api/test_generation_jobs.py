@@ -209,10 +209,37 @@ async def test_explicit_retry_resumes_storyteller_after_interruption(
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("kind,agent", [
+    ("generate-timeline", "historian"),
+    ("extend-timeline", "historian"),
+    ("generate-from-skeleton", "skeleton_historian"),
+    ("extend-from-skeleton", "skeleton_historian"),
+])
 async def test_save_is_readable_while_world_state_and_indexing_run_and_after_they_fail(
-    llm_config, async_job_client, mocked_agents, monkeypatch
+    llm_config, async_job_client, mocked_agents, monkeypatch, timeline_with_generation, kind, agent,
 ):
     from app.agents import world_state_extractor_agent
+
+    timeline_id = timeline_with_generation.id
+    creation = {**REQUEST, "narrative_mode": "advanced_omniscient", "context_mode": "full"}
+    extension = {"timeline_id": timeline_id, "additional_years": 10,
+                 "narrative_mode": "advanced_omniscient", "context_mode": "full"}
+    body = extension if kind == "extend-timeline" else creation
+    if kind in {"generate-from-skeleton", "extend-from-skeleton"}:
+        draft_kind, draft_body = (
+            ("generate-skeleton", creation) if kind == "generate-from-skeleton"
+            else ("generate-extension-skeleton", extension)
+        )
+        draft = await async_job_client.post(f"/api/{draft_kind}", json=draft_body)
+        assert draft.status_code == 202, draft.text
+        draft_job = await async_terminal_job(async_job_client, draft.json()["job_id"])
+        assert draft_job["status"] == "succeeded", draft_job
+        skeleton_id = draft_job["skeleton_id"]
+        approval = await async_job_client.post(f"/api/skeleton/{skeleton_id}/approve")
+        assert approval.status_code == 200, approval.text
+        body = {"skeleton_id": skeleton_id}
+        if kind == "extend-from-skeleton":
+            body["timeline_id"] = timeline_id
 
     extraction_started = asyncio.Event()
     index_started = asyncio.Event()
@@ -234,9 +261,7 @@ async def test_save_is_readable_while_world_state_and_indexing_run_and_after_the
         vector_store_service, "get_vector_store_service",
         lambda: SimpleNamespace(enabled=True, index_generation_background=indexing),
     )
-    response = await async_job_client.post(
-        "/api/generate-timeline", json={**REQUEST, "narrative_mode": "none"}
-    )
+    response = await async_job_client.post(f"/api/{kind}", json=body)
     assert response.status_code == 202, response.text
     job_id = response.json()["job_id"]
     async with asyncio.timeout(5):
@@ -251,9 +276,15 @@ async def test_save_is_readable_while_world_state_and_indexing_run_and_after_the
                 assert job["stages"][stage]["status"] == "running"
                 timeline = await async_job_client.get(f"/api/timeline/{job['timeline_id']}")
                 assert timeline.status_code == 200, timeline.text
-                [generation] = timeline.json()["generations"]
+                generation = timeline.json()["generations"][-1]
                 assert generation["id"] == job["generation_id"]
-                assert generation["key_figures"] == OUTPUTS["historian"]["key_figures"]
+                assert generation["key_figures"] == OUTPUTS[agent]["key_figures"]
+                assert generation["report_model_provider"] == "google"
+                assert generation["report_model_name"] == "gemini-pro"
+                assert generation["narrative_model_provider"] == "google"
+                assert generation["narrative_model_name"] == "gemini-pro"
+                assert generation["narrative_prose"] == OUTPUTS["storyteller"]["narrative_prose"]
+                assert generation["context_mode_requested"] == generation["context_mode_used"] == "full"
                 release.set()
         finally:
             release_extraction.set()
@@ -263,7 +294,8 @@ async def test_save_is_readable_while_world_state_and_indexing_run_and_after_the
     assert job["status"] == "succeeded", job
     assert job["stages"]["world_state"]["status"] == "failed"
     assert job["stages"]["indexing"]["status"] == "failed"
-    assert (await async_job_client.get(f"/api/timeline/{job['timeline_id']}")).json()["generations"] == [generation]
+    timeline = await async_job_client.get(f"/api/timeline/{job['timeline_id']}")
+    assert timeline.json()["generations"][-1] == generation
 
 
 @pytest.mark.parametrize("kind,agent", [
@@ -380,3 +412,224 @@ async def test_post_generate_from_skeleton_rechecks_approval_before_job_start(
     assert job["status"] == "failed"
     assert job["error"]["code"] == "draft_changed"
     assert model_calls == []
+
+
+def test_post_extend_from_skeleton_rejects_stale_draft_at_admission(
+    llm_config, job_client, mocked_agents, timeline_with_generation,
+):
+    timeline_id = timeline_with_generation.id
+    extension = {"timeline_id": timeline_id, "additional_years": 10,
+                 "narrative_mode": "none", "context_mode": "full"}
+    draft = job_client.post("/api/generate-extension-skeleton", json=extension)
+    skeleton_id = terminal_job(job_client, draft.json()["job_id"])["skeleton_id"]
+    assert job_client.post(f"/api/skeleton/{skeleton_id}/approve").status_code == 200
+    winner = job_client.post("/api/extend-timeline", json=extension)
+    assert terminal_job(job_client, winner.json()["job_id"])["status"] == "succeeded"
+
+    response = job_client.post("/api/extend-from-skeleton", json={
+        "timeline_id": timeline_id, "skeleton_id": skeleton_id,
+    })
+    assert response.status_code == 409, response.text
+    assert response.json()["code"] == "stale_draft"
+    assert response.json()["message"] == (
+        "This timeline was extended since the draft was made — create a new draft"
+    )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("from_draft", [False, True])
+@pytest.mark.parametrize("race_stage", ["admission", "queued", "save"])
+async def test_post_extension_rejects_stale_parent_after_another_extension_lands(
+    llm_config, async_job_client, mocked_agents, monkeypatch, timeline_with_generation,
+    from_draft, race_stage,
+):
+    from app.services import generation_jobs
+
+    client = async_job_client
+    timeline_id = timeline_with_generation.id
+    extension = {"timeline_id": timeline_id, "additional_years": 10,
+                 "narrative_mode": "none", "context_mode": "full"}
+    endpoint, body = "/api/extend-timeline", extension
+    if from_draft:
+        draft = await client.post("/api/generate-extension-skeleton", json=extension)
+        skeleton_id = (await async_terminal_job(client, draft.json()["job_id"]))["skeleton_id"]
+        assert (await client.post(f"/api/skeleton/{skeleton_id}/approve")).status_code == 200
+        endpoint = "/api/extend-from-skeleton"
+        body = {"timeline_id": timeline_id, "skeleton_id": skeleton_id}
+
+    entered, release = asyncio.Event(), asyncio.Event()
+    real_run = generation_jobs.run
+    real_validate = llm_service.validate_model_connection
+    real_resolve = llm_service.resolve_model
+    model_calls = []
+
+    async def pause_first():
+        if not entered.is_set():
+            entered.set()
+            await release.wait()
+
+    async def run(job_id):
+        if race_stage == "queued":
+            await pause_first()
+        await real_run(job_id)
+
+    async def validate(*args, **kwargs):
+        if race_stage == "admission":
+            await pause_first()
+        return await real_validate(*args, **kwargs)
+
+    async def resolve(db, agent_type):
+        model = await real_resolve(db, agent_type)
+        request = model.request
+
+        async def record(*args, **kwargs):
+            if agent_type.value in {"historian", "skeleton_historian"}:
+                model_calls.append(agent_type.value)
+                if race_stage == "save":
+                    await pause_first()
+            return await request(*args, **kwargs)
+
+        monkeypatch.setattr(model, "request", record)
+        return model
+
+    monkeypatch.setattr(generation_jobs, "run", run)
+    monkeypatch.setattr(llm_service, "validate_model_connection", validate)
+    monkeypatch.setattr(llm_service, "resolve_model", resolve)
+    losing_request = asyncio.create_task(client.post(endpoint, json=body))
+    try:
+        await asyncio.wait_for(entered.wait(), timeout=5)
+        winner = await client.post("/api/extend-timeline", json={**extension, "additional_years": 3})
+        winner_job = await async_terminal_job(client, winner.json()["job_id"])
+        assert winner_job["status"] == "succeeded", winner_job
+    finally:
+        release.set()
+        loser = await losing_request
+
+    if race_stage == "admission":
+        assert loser.status_code == 409, loser.text
+        error = loser.json()
+    else:
+        assert loser.status_code == 202, loser.text
+        job = await async_terminal_job(client, loser.json()["job_id"])
+        assert job["status"] == "failed", job
+        assert job["stages"][race_stage if race_stage == "save" else "context"]["status"] == "failed"
+        assert job["generation_id"] is None
+        error = job["error"]
+    assert error["code"] == "stale_draft"
+    assert error["message"] == (
+        "This timeline was extended since the draft was made — create a new draft"
+        if from_draft else
+        "This timeline was extended since this extension was submitted — submit it again"
+    )
+    assert len(model_calls) == (2 if race_stage == "save" else 1)
+    timeline = (await client.get(f"/api/timeline/{timeline_id}")).json()
+    assert [(g["start_year"], g["end_year"]) for g in timeline["generations"]] == [(0, 10), (10, 13)]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("from_draft", [False, True])
+async def test_post_extension_follows_the_latest_generation_years_by_order(
+    llm_config, async_job_client, mocked_agents, db_session, timeline_with_generation, from_draft,
+):
+    client = async_job_client
+    timeline_id = timeline_with_generation.id
+    extension = {"timeline_id": timeline_id, "additional_years": 3,
+                 "narrative_mode": "none", "context_mode": "full"}
+    first = await client.post("/api/extend-timeline", json=extension)
+    first_job = await async_terminal_job(client, first.json()["job_id"])
+    assert first_job["status"] == "succeeded", first_job
+
+    # Imported timelines can have an earlier generation with a greater end year.
+    timeline_with_generation.generations[0].end_year = 20
+    timeline_with_generation.generations[0].period_years = 20
+    await db_session.commit()
+
+    endpoint, body = "/api/extend-timeline", extension
+    if from_draft:
+        draft = await client.post("/api/generate-extension-skeleton", json=extension)
+        draft_job = await async_terminal_job(client, draft.json()["job_id"])
+        assert draft_job["status"] == "succeeded", draft_job
+        skeleton_id = draft_job["skeleton_id"]
+        approval = await client.post(f"/api/skeleton/{skeleton_id}/approve")
+        assert approval.status_code == 200, approval.text
+        assert approval.json()["extension_start_year"] == 13
+        endpoint = "/api/extend-from-skeleton"
+        body = {"timeline_id": timeline_id, "skeleton_id": skeleton_id}
+
+    response = await client.post(endpoint, json=body)
+    job = await async_terminal_job(client, response.json()["job_id"])
+    assert job["status"] == "succeeded", job
+    timeline = (await client.get(f"/api/timeline/{timeline_id}")).json()
+    saved = timeline["generations"][-1]
+    assert saved["id"] == job["generation_id"]
+    assert (saved["start_year"], saved["end_year"]) == (13, 16)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("with_report", [False, True])
+async def test_post_extend_timeline_rejects_legacy_checkpoint_with_wrong_years(
+    llm_config, async_job_client, mocked_agents, monkeypatch, db_session,
+    timeline_with_generation, with_report,
+):
+    from app.db_models import GenerationJobDB
+    from app.models import StructuredReport
+    from app.services import generation_jobs
+
+    client = async_job_client
+    extension = {"timeline_id": timeline_with_generation.id, "additional_years": 3,
+                 "narrative_mode": "none", "context_mode": "full"}
+    first = await client.post("/api/extend-timeline", json=extension)
+    first_job = await async_terminal_job(client, first.json()["job_id"])
+    assert first_job["status"] == "succeeded", first_job
+    timeline_with_generation.generations[0].end_year = 20
+    timeline_with_generation.generations[0].period_years = 20
+    await db_session.commit()
+
+    run = generation_jobs.run
+
+    async def keep_queued(_job_id):
+        pass
+
+    monkeypatch.setattr(generation_jobs, "run", keep_queued)
+    response = await client.post("/api/extend-timeline", json=extension)
+    assert response.status_code == 202, response.text
+    job_id = response.json()["job_id"]
+    queued = await db_session.get(GenerationJobDB, job_id)
+    outputs = {"context": {
+        "historical_context": "Legacy context for the period starting at year 20",
+        "decision": queued.request["context_mode"],
+        "prior": None,
+    }}
+    completed = {"context"}
+    if with_report:
+        report = StructuredReport(
+            start_year=20, end_year=23, period_years=3, report_order=3, **OUTPUTS["historian"],
+        )
+        outputs["historian"] = {
+            "result": report.model_dump(mode="json"),
+            "state": {"basic_narrative": None, "model_details": ["google", "gemini-pro"]},
+        }
+        completed.add("historian")
+    queued.stage_outputs = outputs
+    queued.stages = {
+        name: {**stage, "status": "completed"} if name in completed else stage
+        for name, stage in queued.stages.items()
+    }
+    await db_session.commit()
+
+    model_calls = []
+    resolve = llm_service.resolve_model
+
+    async def track_model(db, agent_type):
+        model_calls.append(agent_type.value)
+        return await resolve(db, agent_type)
+
+    monkeypatch.setattr(llm_service, "resolve_model", track_model)
+    await run(job_id)
+    job = await async_terminal_job(client, job_id)
+    assert job["status"] == "failed", job
+    assert job["error"]["code"] == "stale_draft"
+    assert job["generation_id"] is None
+    assert model_calls == []
+    timeline = (await client.get(f"/api/timeline/{extension['timeline_id']}")).json()
+    assert len(timeline["generations"]) == 2

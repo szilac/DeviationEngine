@@ -43,6 +43,7 @@ async def test_http_snapshot_paths(
         skeleton_with_events.skeleton_type = 'extension_draft'
         skeleton_with_events.parent_timeline_id = timeline_with_generation.id
         skeleton_with_events.extension_start_year = 10
+        skeleton_with_events.expected_parent_generation_id = timeline_with_generation.generations[0].id
         skeleton_with_events.extension_end_year = 20
     await db_session.commit()
     snapshot = state(1934 if extension else 1924)
@@ -95,6 +96,7 @@ async def test_real_extension_failure_still_saves(async_job_client, db_session, 
     skeleton_with_events.parent_timeline_id = timeline_with_generation.id
     skeleton_with_events.extension_start_year = 10
     skeleton_with_events.extension_end_year = 20
+    skeleton_with_events.expected_parent_generation_id = timeline_with_generation.generations[0].id
     await db_session.commit()
     body = dict(timeline_id=timeline_with_generation.id, narrative_mode='none', context_mode='full')
     if path == 'direct':

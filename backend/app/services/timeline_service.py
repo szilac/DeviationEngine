@@ -13,7 +13,7 @@ from typing import List, Optional
 from uuid import UUID
 from datetime import datetime, timezone
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, delete, func
+from sqlalchemy import select, delete, func, update
 from sqlalchemy.orm import selectinload
 
 from app.db_models import TimelineDB, GenerationDB, MediaDB
@@ -27,6 +27,7 @@ from app.models import (
     NarrativeMode,
 )
 from app.agents.historian_agent import TimelineOutput
+from app.exceptions import TimelineNotFoundError
 from app.services.context_mode import ContextDecision
 
 logger = logging.getLogger(__name__)
@@ -169,6 +170,24 @@ async def create_timeline_with_initial_generation(
 # ============================================================================
 
 
+async def lock_extension_parent(db: AsyncSession, timeline_id: UUID) -> str | None:
+    """Reserve the SQLite writer before reading the current parent in this transaction."""
+    result = await db.execute(
+        update(TimelineDB)
+        .where(TimelineDB.id == str(timeline_id))
+        .values(updated_at=TimelineDB.updated_at)
+        .execution_options(synchronize_session=False)
+    )
+    if result.rowcount == 0:
+        raise TimelineNotFoundError(str(timeline_id))
+    return await db.scalar(
+        select(GenerationDB.id)
+        .where(GenerationDB.timeline_id == str(timeline_id))
+        .order_by(GenerationDB.generation_order.desc())
+        .limit(1)
+    )
+
+
 async def extend_timeline_with_new_generation(
     db: AsyncSession,
     timeline_id: UUID,
@@ -226,25 +245,10 @@ async def extend_timeline_with_new_generation(
         logger.warning(f"Cannot extend timeline - not found: {timeline_id}")
         return None
 
-    # Calculate the new generation details
-    # Get max end_year from existing generations
-    max_year_result = await db.execute(
-        select(func.max(GenerationDB.end_year)).where(
-            GenerationDB.timeline_id == str(timeline_id)
-        )
-    )
-    current_max_year = max_year_result.scalar() or 0
-
-    new_start_year = current_max_year
-    new_end_year = current_max_year + additional_years
-
-    # Get next generation order
-    max_order_result = await db.execute(
-        select(func.max(GenerationDB.generation_order)).where(
-            GenerationDB.timeline_id == str(timeline_id)
-        )
-    )
-    next_order = (max_order_result.scalar() or 0) + 1
+    parent = max(timeline.generations, key=lambda g: g.generation_order, default=None)
+    new_start_year = parent.end_year if parent else 0
+    new_end_year = new_start_year + additional_years
+    next_order = parent.generation_order + 1 if parent else 1
 
     # Determine narrative model info
     has_narrative = extension_output.narrative_prose is not None
