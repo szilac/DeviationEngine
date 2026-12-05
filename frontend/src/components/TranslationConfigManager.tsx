@@ -46,13 +46,20 @@ export const TranslationConfigManager: React.FC<TranslationConfigManagerProps> =
 
   useEffect(() => { fetchData(); }, []);
 
+  useEffect(() => {
+    let current = true;
+    void getTranslationUsage().then(({ data }) => {
+      if (current) setUsage(data ?? null);
+    });
+    return () => { current = false; };
+  }, [deepl?.source, deepl?.enabled]);
+
   const fetchData = async () => {
     setIsLoadingData(true);
     setError(null);
     try {
-      const [configResponse, usageResponse, connectionsResponse] = await Promise.all([
+      const [configResponse, connectionsResponse] = await Promise.all([
         getTranslationConfig(),
-        getTranslationUsage(),
         getConnections(),
       ]);
       if (configResponse.error) {
@@ -64,9 +71,6 @@ export const TranslationConfigManager: React.FC<TranslationConfigManagerProps> =
       }
       if (connectionsResponse.data) setConnection(connectionsResponse.data.deepl);
       if (connectionsResponse.error) setError(connectionsResponse.error.message);
-      if (usageResponse.data) {
-        setUsage(usageResponse.data);
-      }
     } catch (err) {
       setError('Failed to load translation settings');
       console.error('Translation config fetch error:', err);
@@ -222,7 +226,13 @@ export const TranslationConfigManager: React.FC<TranslationConfigManagerProps> =
       </div>
 
       {/* Usage Statistics */}
-      {usage && (
+      {usage?.configured === false && (
+        <>
+          <div className="double-rule" />
+          <p className="font-caption text-sm text-dim">Connect and enable DeepL to see monthly usage.</p>
+        </>
+      )}
+      {usage && usage.configured !== false && (
         <>
           <div className="double-rule" />
           <div className="space-y-4">

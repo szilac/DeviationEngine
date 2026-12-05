@@ -5,7 +5,7 @@
  */
 
 import axios from 'axios';
-import { generationRequest, observeConnectionErrors } from './api';
+import { generationRequest, observeConnectionErrors, SYNCHRONOUS_LLM_TIMEOUT_MS } from './api';
 import type {
   ScriptPreset,
   AudioScript,
@@ -160,7 +160,11 @@ export const translateScript = async (
     method: 'deepl' | 'llm';
   }
 ): Promise<ScriptTranslation[]> => {
-  const response = await api.post(`/api/audio/scripts/${scriptId}/translate`, request);
+  const response = await api.post(
+    `/api/audio/scripts/${scriptId}/translate`,
+    request,
+    request.method === 'llm' ? { timeout: SYNCHRONOUS_LLM_TIMEOUT_MS } : undefined,
+  );
   return response.data;
 };
 

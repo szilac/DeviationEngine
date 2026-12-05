@@ -6,6 +6,7 @@ from unittest.mock import patch
 import httpx
 import pytest
 
+from app.config import get_config
 from app.services.connections import PROVIDER_ENV
 
 
@@ -137,6 +138,7 @@ async def test_capabilities_reports_index_and_retired_models(async_test_client, 
 
     await async_test_client.put("/api/translation/config", json={"enabled": True})
     monkeypatch.setenv("VECTOR_STORE_ENABLED", "false")
+    get_config.cache_clear()  # Simulate the restart needed to change this flag.
     disabled = (await async_test_client.get("/api/capabilities")).json()
     assert disabled["translation"]["deepl"]["available"] is True
     assert (disabled["rag"]["state"], disabled["rag"]["chunks"], disabled["rag"]["usable"]) == ("disabled", 0, False)

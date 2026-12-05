@@ -2,7 +2,6 @@
 
 import asyncio
 import logging
-import os
 from datetime import datetime, timezone
 from functools import lru_cache
 from importlib import import_module
@@ -11,6 +10,7 @@ from shutil import which
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import models, paths
+from app.config import get_config
 from app.db_models import TranslationConfigDB
 from app.services import connections, context_mode, model_catalog, notebooklm_service, rag_index
 from app.services.history_service import REPORT_FILENAME
@@ -154,7 +154,7 @@ async def get_capabilities(db: AsyncSession) -> models.CapabilitiesResponse:
                 reason=None if status.ready else "Connect a provider and select a language model.",
             ),
         ),
-        images=models.ImagesCapability(key="env" if os.getenv("POLLINATIONS_API_KEY") else "none"),
+        images=models.ImagesCapability(key="env" if get_config().pollinations_api_key else "none"),
         notebooklm=_notebooklm_status,
         spacy=spacy_status(),
     )

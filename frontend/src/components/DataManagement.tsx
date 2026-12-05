@@ -4,13 +4,13 @@
 
 import { useState } from 'react';
 import { purgeAllData, clearSavedConnections } from '../services/api';
-import type { PurgeDataResponse, ConnectionProvider } from '../types';
+import type { PurgeDataResponse, ConnectionsCleared } from '../types';
 
 export default function DataManagement() {
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [clearingConnections, setClearingConnections] = useState(false);
-  const [environmentFallbacks, setEnvironmentFallbacks] = useState<ConnectionProvider[] | null>(null);
+  const [environmentFallbacks, setEnvironmentFallbacks] = useState<ConnectionsCleared['environment_fallbacks'] | null>(null);
   const [showPurgeConfirmation, setShowPurgeConfirmation] = useState(false);
   const [purgeInProgress, setPurgeInProgress] = useState(false);
   const [purgeResult, setPurgeResult] = useState<PurgeDataResponse | null>(null);

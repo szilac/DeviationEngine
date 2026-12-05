@@ -110,7 +110,7 @@ export default function ConnectDialog({
       }
 
       if (provider === 'deepl') {
-        setQuota(test.data.quota);
+        setQuota(test.data.quota ?? undefined);
         const config = await updateTranslationConfig({ api_tier: 'auto', enabled: true });
         if (!config.data) setError(config.error?.message ?? 'Could not enable DeepL translation.');
       } else {

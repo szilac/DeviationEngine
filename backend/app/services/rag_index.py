@@ -27,7 +27,7 @@ import chromadb
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import models, paths
-from app.paths import vector_store_dir
+from app.config import get_config
 from app.services import app_settings, connections
 from app.services.vector_store_service import (
     VectorStoreService,
@@ -59,7 +59,7 @@ def current_settings() -> dict:
 
 
 def manifest_path(directory: Optional[Path] = None) -> Path:
-    return Path(directory or vector_store_dir()) / MANIFEST_NAME
+    return Path(directory or get_config().vector_store_path) / MANIFEST_NAME
 
 
 def new_manifest(files: Optional[dict] = None) -> dict:
@@ -173,7 +173,7 @@ def check_freshness(ground_truth_dir: Optional[Path] = None) -> Freshness:
     """Compare the sources and settings with the manifest. Local only."""
     directory = Path(ground_truth_dir or paths.GROUND_TRUTH_DIR)
     sources, unreadable = _source_hashes(directory)
-    manifest = read_manifest() if (vector_store_dir() / "chroma.sqlite3").is_file() else None
+    manifest = read_manifest() if (get_config().vector_store_path / "chroma.sqlite3").is_file() else None
     files = manifest["files"] if manifest else {}
     new = sorted(name for name in sources if name not in files)
     changed = sorted(name for name in sources if name in files and files[name].get("md5") != sources[name])

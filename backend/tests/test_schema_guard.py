@@ -1,5 +1,7 @@
 """Schema version guard: an empty database gets the schema, any other version is refused."""
 
+from unittest.mock import AsyncMock
+
 import pytest
 from sqlalchemy.ext.asyncio import create_async_engine
 
@@ -61,8 +63,10 @@ async def test_fresh_profile_starts_without_a_global_model_or_saved_environment_
     monkeypatch.setattr(database, "engine", engine)
     monkeypatch.setattr(database, "AsyncSessionLocal", session_factory)
     monkeypatch.setattr(main, "AsyncSessionLocal", session_factory)
+    monkeypatch.setattr(main.capabilities, "recheck_notebooklm", AsyncMock())
     monkeypatch.setattr(generation_jobs, "AsyncSessionLocal", session_factory)
     monkeypatch.setenv("VECTOR_STORE_ENABLED", "false")
+    monkeypatch.setenv("EMBEDDING_DIMENSIONS", "")  # Unused tuning cannot block disabled RAG.
     monkeypatch.setenv("DEFAULT_LLM_PROVIDER", "openai")
     monkeypatch.setenv("DEFAULT_LLM_MODEL", "ignored-model")
     monkeypatch.setenv("GEMINI_API_KEY", "gemini-env-key")
@@ -89,9 +93,12 @@ async def test_fresh_profile_starts_without_a_global_model_or_saved_environment_
                 assert response.status_code == 409, response.text
                 assert response.json()["code"] == "not_connected"
                 assert (await client.get("/api/jobs")).json() == []
-                library = await client.get("/library")
-                assert library.status_code == 200
-                assert library.headers["content-type"].startswith("text/html")
+                health = await client.get("/api/health")
+                assert health.status_code == 200
+                assert health.json()["status"] == "healthy"
+                monkeypatch.setenv("VECTOR_STORE_ENABLED", "true")
+                settings = await client.get("/api/debug-settings")
+                assert settings.json()["vector_store_enabled"] is False
                 timelines = await client.get("/api/timelines")
                 assert timelines.status_code == 200
 

@@ -262,54 +262,19 @@ genai-prices==0.0.66
     # via
     #   -c tested-venv constraints
     #   pydantic-ai-slim
-google-ai-generativelanguage==0.6.15
-    # via
-    #   -c tested-venv constraints
-    #   google-generativeai
-google-api-core==2.25.2 ; python_full_version >= '3.14'
-    # via
-    #   -c tested-venv constraints
-    #   google-ai-generativelanguage
-    #   google-api-python-client
-    #   google-generativeai
-google-api-core==2.31.0 ; python_full_version < '3.14'
-    # via
-    #   -c tested-venv constraints
-    #   google-ai-generativelanguage
-    #   google-api-python-client
-    #   google-generativeai
-google-api-python-client==2.197.0
-    # via
-    #   -c tested-venv constraints
-    #   google-generativeai
 google-auth==2.55.0
     # via
     #   -c tested-venv constraints
-    #   google-ai-generativelanguage
-    #   google-api-core
-    #   google-api-python-client
-    #   google-auth-httplib2
     #   google-genai
-    #   google-generativeai
     #   pydantic-ai-slim
-google-auth-httplib2==0.4.0
-    # via
-    #   -c tested-venv constraints
-    #   google-api-python-client
 google-genai==2.8.0
     # via
     #   -c tested-venv constraints
     #   -r requirements.in
     #   pydantic-ai-slim
-google-generativeai==0.8.6
-    # via
-    #   -c tested-venv constraints
-    #   -r requirements.in
 googleapis-common-protos==1.75.0
     # via
     #   -c tested-venv constraints
-    #   google-api-core
-    #   grpcio-status
     #   opentelemetry-exporter-otlp-proto-grpc
     #   opentelemetry-exporter-otlp-proto-http
     #   xai-sdk
@@ -330,14 +295,8 @@ grpcio==1.81.1
     # via
     #   -c tested-venv constraints
     #   chromadb
-    #   google-api-core
-    #   grpcio-status
     #   opentelemetry-exporter-otlp-proto-grpc
     #   xai-sdk
-grpcio-status==1.71.2
-    # via
-    #   -c tested-venv constraints
-    #   google-api-core
 h11==0.16.0
     # via
     #   -c tested-venv constraints
@@ -357,11 +316,6 @@ httpcore2==2.4.0
     # via
     #   -c tested-venv constraints
     #   httpx2
-httplib2==0.31.2
-    # via
-    #   -c tested-venv constraints
-    #   google-api-python-client
-    #   google-auth-httplib2
 httptools==0.8.0
     # via
     #   -c tested-venv constraints
@@ -679,23 +633,13 @@ propcache==0.5.2
     #   -c tested-venv constraints
     #   aiohttp
     #   yarl
-proto-plus==1.28.0
-    # via
-    #   -c tested-venv constraints
-    #   google-ai-generativelanguage
-    #   google-api-core
 protobuf==5.29.6
     # via
     #   -c tested-venv constraints
-    #   google-ai-generativelanguage
-    #   google-api-core
-    #   google-generativeai
     #   googleapis-common-protos
-    #   grpcio-status
     #   logfire
     #   onnxruntime
     #   opentelemetry-proto
-    #   proto-plus
     #   temporalio
     #   xai-sdk
 py-key-value-aio==0.4.5
@@ -730,7 +674,6 @@ pydantic==2.13.4
     #   fastmcp-slim
     #   genai-prices
     #   google-genai
-    #   google-generativeai
     #   groq
     #   mcp
     #   mistralai
@@ -785,10 +728,6 @@ pyjwt==2.13.0
     # via
     #   -c tested-venv constraints
     #   mcp
-pyparsing==3.3.2
-    # via
-    #   -c tested-venv constraints
-    #   httplib2
 pyperclip==1.11.0
     # via
     #   -c tested-venv constraints
@@ -851,7 +790,6 @@ requests==2.34.2
     # via
     #   -c tested-venv constraints
     #   cohere
-    #   google-api-core
     #   google-auth
     #   google-genai
     #   kubernetes
@@ -993,7 +931,6 @@ tqdm==4.68.3
     # via
     #   -c tested-venv constraints
     #   chromadb
-    #   google-generativeai
     #   huggingface-hub
     #   openai
     #   spacy
@@ -1035,7 +972,6 @@ typing-extensions==4.15.0
     #   fastapi
     #   fastmcp-slim
     #   google-genai
-    #   google-generativeai
     #   groq
     #   grpcio
     #   httpx2
@@ -1075,10 +1011,6 @@ uncalled-for==0.3.2
     # via
     #   -c tested-venv constraints
     #   fastmcp-slim
-uritemplate==4.2.0
-    # via
-    #   -c tested-venv constraints
-    #   google-api-python-client
 urllib3==2.7.0
     # via
     #   -c tested-venv constraints

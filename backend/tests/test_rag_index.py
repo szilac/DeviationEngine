@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from app import paths
+from app.config import get_config
 from app.services import rag_index, vector_store_service
 from app.services.vector_store_service import VectorStoreService
 
@@ -222,6 +223,7 @@ async def test_changed_embedding_settings_are_incompatible_and_a_rebuild_starts_
     first_calls = embeddings.calls
 
     monkeypatch.setenv(setting, value)
+    get_config.cache_clear()  # Simulate restarting with the new setting.
     freshness = rag_index.check_freshness()
     assert freshness.state == "incompatible"
     assert reason in freshness.reason.lower()
@@ -434,6 +436,7 @@ async def test_rebuild_of_an_incompatible_index_is_not_usable_meanwhile(service,
     _write_source(sources, "1900-1909")
     await rag_index.run_rebuild(service)
     monkeypatch.setenv("EMBEDDING_DIMENSIONS", "256")
+    get_config.cache_clear()  # Simulate restarting with the new setting.
     gate = asyncio.Event()
     original = VectorStoreService.index_ground_truth_file
 
@@ -517,6 +520,7 @@ async def test_automatic_update_leaves_incompatible_indexes_to_the_user(
     _write_source(sources, "1900-1909")
     await rag_index.run_rebuild(service)
     monkeypatch.setenv("EMBEDDING_DIMENSIONS", "256")
+    get_config.cache_clear()  # Simulate restarting with the new setting.
     await _connect_google(db_session)
     await rag_index.set_auto_update(db_session, True)
 

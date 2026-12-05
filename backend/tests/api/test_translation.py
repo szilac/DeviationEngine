@@ -176,6 +176,26 @@ def test_translate_narrative_not_found_404(test_client: TestClient):
 # ============================================================================
 
 
+def test_get_translation_usage_without_deepl_key_is_unconfigured(test_client, monkeypatch):
+    from app.services import connections
+
+    monkeypatch.setattr(connections, "_saved", {})
+    monkeypatch.delenv("DEEPL_API_KEY", raising=False)
+
+    response = test_client.get("/api/translation/usage?month=2025-01")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "configured": False,
+        "year_month": "2025-01",
+        "characters_used": 0,
+        "characters_limit": 0,
+        "percentage_used": 0.0,
+        "api_calls": 0,
+        "estimated_cost": 0.0,
+    }
+
+
 @pytest.mark.asyncio
 async def test_get_translation_usage_returns_200(test_client: TestClient):
     """Test that translation usage endpoint returns 200 OK."""

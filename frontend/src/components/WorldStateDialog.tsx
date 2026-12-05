@@ -11,7 +11,9 @@ const heading = 'font-mono text-[10px] tracking-widest uppercase text-gold mb-2'
 
 export default function WorldStateDialog({ open, onOpenChange, snapshot }: WorldStateDialogProps) {
   const byType = new Map<string, WorldEntity[]>();
-  snapshot?.entities.forEach((e) => byType.set(e.type, [...(byType.get(e.type) ?? []), e]));
+  const entities = snapshot?.entities ?? [];
+  const relations = snapshot?.relations ?? [];
+  entities.forEach((e) => byType.set(e.type, [...(byType.get(e.type) ?? []), e]));
 
   return (
     <Dialog
@@ -19,7 +21,7 @@ export default function WorldStateDialog({ open, onOpenChange, snapshot }: World
       onOpenChange={onOpenChange}
       title="World State Snapshot"
       description={snapshot
-        ? `As of ${snapshot.as_of_year} · ${snapshot.entities.length} entities · ${snapshot.relations.length} relations`
+        ? `As of ${snapshot.as_of_year} · ${entities.length} entities · ${relations.length} relations`
         : undefined}
       width="max-w-3xl"
     >
@@ -46,15 +48,15 @@ export default function WorldStateDialog({ open, onOpenChange, snapshot }: World
             </section>
           ))}
 
-          {snapshot.relations.length > 0 && (
+          {relations.length > 0 && (
             <section>
-              <h3 className={heading}>Relations ({snapshot.relations.length})</h3>
+              <h3 className={heading}>Relations ({relations.length})</h3>
               <ul className="space-y-1">
-                {snapshot.relations.map((r) => (
+                {relations.map((r) => (
                   <li
                     key={`${r.source}|${r.relation}|${r.target}`}
-                    className={r.active ? '' : 'text-faint line-through'}
-                    title={r.active ? undefined : 'Inactive'}
+                    className={r.active === false ? 'text-faint line-through' : ''}
+                    title={r.active === false ? 'Inactive' : undefined}
                   >
                     {r.source} <span className="font-mono text-xs text-dim">{r.relation}</span> {r.target}
                   </li>

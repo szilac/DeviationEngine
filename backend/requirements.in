@@ -30,7 +30,6 @@ jinja2>=3.1.0
 python-dotenv>=1.0.0
 
 # Google AI & TTS
-google-generativeai>=0.8.0
 google-genai>=0.3.0
 
 # Utilities
@@ -38,7 +37,6 @@ typing-extensions>=4.12.0
 
 # Vector Database & RAG
 chromadb==1.4.1
-# Note: google-generativeai already installed for LLM, also used for embeddings
 
 # NLP (optional - for character detection)
 # The model itself (en_core_web_sm) is downloaded by `start.py install`.

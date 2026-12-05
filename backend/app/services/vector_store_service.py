@@ -12,7 +12,6 @@ own bookkeeping in a manifest beside the store; see app/services/rag_index.py.
 """
 
 import asyncio
-import os
 import logging
 from pathlib import Path
 from typing import List, Dict, Optional, Tuple, Any
@@ -27,10 +26,10 @@ import numpy as np
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, delete
 
+from app.config import get_config
 from app.services import diagnostics
 from app.services.connections import resolve_connection
 from app.db_models import VectorStoreIndexDB
-from app.paths import vector_store_dir
 
 logger = logging.getLogger(__name__)
 
@@ -46,18 +45,19 @@ INDEXING_DELAY_SECONDS = 3.0
 
 def vector_store_is_enabled() -> bool:
     """Honor the flag and the running store's restart requirement."""
-    configured = os.getenv("VECTOR_STORE_ENABLED", "true").lower() == "true"
+    configured = get_config().vector_store_enabled
     return configured and (_vector_store_service is None or _vector_store_service.enabled)
 
 
 def embedding_settings() -> Dict[str, Any]:
     """The embedding and chunking settings that decide whether an existing index still fits."""
+    config = get_config()
     return {
-        "embedding_model": os.getenv("EMBEDDING_MODEL", "gemini-embedding-001"),
-        "embedding_dimensions": int(os.getenv("EMBEDDING_DIMENSIONS", "768")),
-        "embedding_task_type": os.getenv("EMBEDDING_TASK_TYPE", "RETRIEVAL_DOCUMENT"),
-        "chunk_size": int(os.getenv("RAG_CHUNK_SIZE", "800")),
-        "chunk_overlap": int(os.getenv("RAG_CHUNK_OVERLAP", "50")),
+        "embedding_model": config.embedding_model,
+        "embedding_dimensions": int(config.embedding_dimensions),
+        "embedding_task_type": config.embedding_task_type,
+        "chunk_size": int(config.rag_chunk_size),
+        "chunk_overlap": int(config.rag_chunk_overlap),
     }
 
 
@@ -79,23 +79,23 @@ class VectorStoreService:
             persist_directory: Path to ChromaDB persistence directory (default: from env)
             embedding_model: Gemini embedding model name (default: from env)
         """
-        # Configuration from environment
-        self.enabled = os.getenv("VECTOR_STORE_ENABLED", "true").lower() == "true"
+        config = get_config()
+        self.enabled = config.vector_store_enabled
 
         # Paths and models
-        self.persist_directory = persist_directory or str(vector_store_dir())
+        self.persist_directory = persist_directory or str(config.vector_store_path)
         settings = embedding_settings()
         self.embedding_model_name = embedding_model or settings["embedding_model"]
         self.embedding_dimensions = settings["embedding_dimensions"]
         self.embedding_task_type = settings["embedding_task_type"]
-        self.embedding_query_task_type = os.getenv("EMBEDDING_QUERY_TASK_TYPE", "RETRIEVAL_QUERY")
+        self.embedding_query_task_type = config.embedding_query_task_type
 
         # Retrieval parameters
-        self.ground_truth_top_k = int(os.getenv("RAG_GROUND_TRUTH_TOP_K", "10"))
-        self.previous_gen_top_k = int(os.getenv("RAG_PREVIOUS_GEN_TOP_K", "8"))
+        self.ground_truth_top_k = int(config.rag_ground_truth_top_k)
+        self.previous_gen_top_k = int(config.rag_previous_gen_top_k)
         self.chunk_size = settings["chunk_size"]
         self.chunk_overlap = settings["chunk_overlap"]
-        self.query_count = int(os.getenv("RAG_QUERY_COUNT", "4"))
+        self.query_count = int(config.rag_query_count)
 
         # Initialize components
         self.client: Optional[chromadb.ClientAPI] = None

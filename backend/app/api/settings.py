@@ -11,8 +11,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 import httpx
 import logging
-import os
 
+from app.config import get_config
 from app.api.secret_settings import SecretSettingsRoute
 from app.database import get_db
 from app.models import (
@@ -442,7 +442,7 @@ async def get_debug_settings(db: AsyncSession = Depends(get_db)) -> DebugSetting
     try:
         rag_debug = diagnostics.rag_debug_mode()
         agent_prompts_debug = diagnostics.debug_agent_prompts()
-        vector_store_enabled = os.getenv("VECTOR_STORE_ENABLED", "true").lower() == "true"
+        vector_store_enabled = get_config().vector_store_enabled
         context_retrieval_mode, _ = await context_mode.get_configured(db)
 
         settings = DebugSettings(
@@ -506,7 +506,7 @@ async def update_debug_settings(
         return DebugSettings(
             rag_debug_mode=diagnostics.rag_debug_mode(),
             debug_agent_prompts=diagnostics.debug_agent_prompts(),
-            vector_store_enabled=os.getenv("VECTOR_STORE_ENABLED", "true").lower() == "true",
+            vector_store_enabled=get_config().vector_store_enabled,
             context_retrieval_mode=(await context_mode.get_configured(db))[0],
         )
 

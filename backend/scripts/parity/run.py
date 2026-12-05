@@ -20,6 +20,7 @@ result resources after the jobs finish.
 
 import argparse
 import asyncio
+from contextlib import asynccontextmanager
 import hashlib
 import json
 import logging
@@ -228,32 +229,46 @@ async def run_mode(mode: str, case_names: list, out_root: Path, store: Path, mod
     database.engine, database.AsyncSessionLocal = engine, Session
 
     from httpx import ASGITransport, AsyncClient
+    from app.logging_config import configure_logging
     from app.main import app
-
-    await database.init_db()  # schema and seeds, on the scratch database
-
-    if mode == "rag":  # fail in seconds, not after an hour of silent full-context fallbacks
-        from app.services.vector_store_service import get_vector_store_service
-        try:
-            get_vector_store_service()._embed_texts(["parity precheck"], task_type="RETRIEVAL_QUERY", max_retries=1)
-        except Exception as e:
-            print(f"[rag] ABORTED: embeddings unavailable ({type(e).__name__}: {str(e)[:200]})", flush=True)
-            return
-        # That call is the connection test: explicit Smart Search needs Google to count as connected.
-        from datetime import datetime, timezone
-        from app.db_models import ConnectionCheckDB
-        async with Session() as db:
-            db.add(ConnectionCheckDB(provider="google", ok=True, checked_at=datetime.now(timezone.utc)))
-            await db.commit()
-
-    # The app's own get_db (commit on success) already uses the swapped engine.
-    app.router.on_startup.clear()
-    app.router.on_shutdown.clear()
+    from app.services.generation_jobs import stop_jobs
 
     sink = _WarningSink()
-    logging.getLogger().addHandler(sink)
 
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://parity", timeout=None) as client:
+    @asynccontextmanager
+    async def parity_lifespan(_app):
+        # The harness uses a fixed index. Only initialize the scratch database.
+        configure_logging()
+        root_logger = logging.getLogger()
+        try:
+            await database.init_db()
+            root_logger.addHandler(sink)
+            yield
+        finally:
+            await stop_jobs()
+            root_logger.removeHandler(sink)
+            await engine.dispose()
+            shutil.rmtree(work, ignore_errors=True)
+
+    transport = ASGITransport(app=app)
+    async with (
+        parity_lifespan(app),
+        AsyncClient(transport=transport, base_url="http://parity", timeout=None) as client,
+    ):
+        if mode == "rag":  # fail in seconds, not after an hour of silent full-context fallbacks
+            from app.services.vector_store_service import get_vector_store_service
+            try:
+                get_vector_store_service()._embed_texts(["parity precheck"], task_type="RETRIEVAL_QUERY", max_retries=1)
+            except Exception as e:
+                print(f"[rag] ABORTED: embeddings unavailable ({type(e).__name__}: {str(e)[:200]})", flush=True)
+                return
+            # That call is the connection test: explicit Smart Search needs Google to count as connected.
+            from datetime import datetime, timezone
+            from app.db_models import ConnectionCheckDB
+            async with Session() as db:
+                db.add(ConnectionCheckDB(provider="google", ok=True, checked_at=datetime.now(timezone.utc)))
+                await db.commit()
+
         r = await client.put("/api/connections/cliproxy", json={"base_url": proxy})
         if r.status_code >= 400:
             raise RuntimeError(f"cliproxy connection -> {r.status_code}: {r.text[:500]}")
@@ -292,9 +307,6 @@ async def run_mode(mode: str, case_names: list, out_root: Path, store: Path, mod
             (case_dir / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False))
             status = "ok" if meta["valid"] else f"INVALID ({error or 'rag fell back to full context'})"
             print(f"[{mode}/{name}] {status} in {meta['seconds']}s, {len(calls)} model calls", flush=True)
-
-    await engine.dispose()
-    shutil.rmtree(work, ignore_errors=True)
 
 
 async def _post(client, path, body, api, key):

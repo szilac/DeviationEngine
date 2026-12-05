@@ -105,6 +105,7 @@ async def test_startup_starts_one_rebuild_only_when_the_option_is_on(
     db_session, service, sources, embeddings, google, monkeypatch  # noqa: F811
 ):
     from contextlib import asynccontextmanager
+    from unittest.mock import AsyncMock
 
     from app import main
     from tests.test_rag_index import _connect_google
@@ -117,17 +118,17 @@ async def test_startup_starts_one_rebuild_only_when_the_option_is_on(
         yield db_session
 
     monkeypatch.setattr(main, "init_db", no_init)
+    monkeypatch.setattr(main.capabilities, "recheck_notebooklm", AsyncMock())
     monkeypatch.setattr(main, "AsyncSessionLocal", session)
     monkeypatch.setattr(main.generation_jobs, "AsyncSessionLocal", session)
     _write_source(sources, "1900-1909")
     await _connect_google(db_session)
 
-    await main.startup_event()
-    assert not rag_index.rebuild_in_progress() and embeddings.calls == 0  # off by default
+    async with main.app.router.lifespan_context(main.app):
+        assert not rag_index.rebuild_in_progress() and embeddings.calls == 0  # off by default
 
     await rag_index.set_auto_update(db_session, True)
-    await main.startup_event()
-    await rag_index.wait_for_rebuild()
-    assert rag_index.check_freshness().state == "fresh"
-    assert embeddings.calls == 2
-    await main.shutdown_event()
+    async with main.app.router.lifespan_context(main.app):
+        await rag_index.wait_for_rebuild()
+        assert rag_index.check_freshness().state == "fresh"
+        assert embeddings.calls == 2

@@ -7,7 +7,6 @@ This module provides CRUD operations for:
 """
 
 import logging
-import os
 from urllib.parse import quote, urlencode
 from typing import List, Optional
 from uuid import UUID, uuid4
@@ -17,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, delete, update
 from sqlalchemy.orm import selectinload
 
+from app.config import get_config
 from app.db_models import MediaDB, ImagePromptSkeletonDB, GenerationDB, TimelineDB
 from app.agents.workflows import execute_image_prompt_generation
 from app.models import AgentType, ImagePromptSkeletonStatus
@@ -128,7 +128,7 @@ async def run_image_generation(db, _target, request):
 
     # As in the gallery workflow, persist provider URLs for the browser to load.
     params = {}
-    api_key = os.getenv("POLLINATIONS_API_KEY")
+    api_key = get_config().pollinations_api_key
     if api_key:
         params["key"] = api_key
     params.update(width=1024, height=1024, model="flux")

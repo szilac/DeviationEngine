@@ -209,7 +209,7 @@ class Generation(BaseModel):
     Each generation represents analysis for a specific time period.
     """
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, json_schema_serialization_defaults_required=True)
 
     world_state_snapshot: Optional[WorldStateSnapshot] = None
 
@@ -336,7 +336,7 @@ class Timeline(BaseModel):
     Timelines can branch from other timelines, creating a tree structure.
     """
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, json_schema_serialization_defaults_required=True)
 
     # Identity
     id: UUID = Field(default_factory=uuid4, description="Unique timeline identifier")
@@ -403,7 +403,7 @@ class Timeline(BaseModel):
 class TimelineListItem(BaseModel):
     """Simplified timeline model for list endpoints."""
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, json_schema_serialization_defaults_required=True)
 
     id: UUID = Field(..., description="Unique timeline identifier")
 
@@ -1163,6 +1163,7 @@ class NarrativeTranslationResponse(BaseModel):
 class TranslationUsageResponse(BaseModel):
     """Response model for translation usage statistics."""
 
+    configured: bool = Field(default=True, description="Whether DeepL usage is available")
     year_month: str = Field(..., description="Month in YYYY-MM format")
     characters_used: int = Field(..., description="Characters translated this month")
     characters_limit: int = Field(..., description="Monthly character limit")

@@ -12,15 +12,6 @@ from app.services.connections import PROVIDER_ENV
 BACKEND = Path(__file__).resolve().parents[1]
 TEMPLATE = BACKEND / ".env.example"
 
-# Read by the code today but deliberately left out of the template.
-NOT_IN_TEMPLATE = {
-    # Read only by the unused app/core/ package, deleted by item 20.
-    "API_HOST",
-    "API_PORT",
-    "MAX_TOKENS",
-    "TEMPERATURE",
-}
-
 # os.getenv("X"  |  os.environ.get("X"  |  os.environ["X"] (not followed by "=", which is a write)
 _READ = re.compile(
     r"""os\.(?:getenv|environ\.get)\(\s*["']([A-Z][A-Z0-9_]*)["']"""
@@ -46,22 +37,18 @@ def _in_template() -> set[str]:
 
 def test_scanner_finds_known_reads():
     read = _read_in_code()
-    # Plain, defaulted and multi-line calls (EMBEDDING_MODEL spans two lines).
+    # Direct and mapped reads include both defaulted and optional values.
     assert {"GEMINI_API_KEY", "LOG_LEVEL", "DATA_DIR", "EMBEDDING_MODEL"} <= read
 
 
 def test_every_variable_read_is_in_the_template():
-    missing = _read_in_code() - _in_template() - NOT_IN_TEMPLATE
+    missing = _read_in_code() - _in_template()
     assert not missing, f"read by the backend but not in backend/.env.example: {sorted(missing)}"
 
 
 def test_every_template_variable_is_read():
     unused = _in_template() - _read_in_code()
     assert not unused, f"in backend/.env.example but never read: {sorted(unused)}"
-
-
-def test_left_out_variables_stay_out_of_the_template():
-    assert not (_in_template() & NOT_IN_TEMPLATE)
 
 
 def test_every_line_is_a_comment_or_blank():

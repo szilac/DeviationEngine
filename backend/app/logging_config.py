@@ -11,10 +11,11 @@ concurrent generations in several tabs can be told apart.
 """
 
 import logging
-import os
 import uuid
 from contextvars import ContextVar
 from typing import Optional
+
+from app.config import get_config
 
 log_tag: ContextVar[str] = ContextVar("log_tag", default="-")
 
@@ -39,7 +40,7 @@ class _Context(logging.Filter):
 
 def configure_logging(level: Optional[str] = None) -> str:
     """Configure the root logger; returns the level used. Safe to call more than once."""
-    level = (level or os.getenv("LOG_LEVEL") or "INFO").upper()
+    level = (level or get_config().log_level).upper()
     debug = level == "DEBUG"
     fmt = "%(asctime)s %(levelname)-7s %(short)-22s [%(tag)s] %(message)s"
     if debug:

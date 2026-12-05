@@ -4,6 +4,7 @@ Pytest configuration and fixtures for API endpoint tests.
 Provides FastAPI TestClient and mock services for testing routers.
 """
 
+from contextlib import asynccontextmanager
 from types import SimpleNamespace
 
 import pytest
@@ -11,8 +12,7 @@ import pytest_asyncio
 from fastapi.testclient import TestClient
 from httpx import AsyncClient, ASGITransport
 from pydantic_ai.models.test import TestModel
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
-from sqlalchemy.pool import NullPool
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from typing import AsyncGenerator
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -20,23 +20,6 @@ from app.main import app
 from app.database import get_db
 from app.services import llm_service, vector_store_service
 from tests.api.generation_helpers import OUTPUTS
-
-
-@pytest_asyncio.fixture
-async def async_engine(async_engine, tmp_path, request):
-    """Use a file database so API requests can overlap generation tasks."""
-    if "job_db" not in request.fixturenames:
-        yield async_engine
-        return
-
-    from app.database import Base
-
-    engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path}/api.db", poolclass=NullPool)
-    async with engine.begin() as conn:
-        await conn.exec_driver_sql("PRAGMA journal_mode=WAL")
-        await conn.run_sync(Base.metadata.create_all)
-    yield engine
-    await engine.dispose()
 
 
 @pytest.fixture
@@ -59,12 +42,19 @@ def job_db(async_engine, monkeypatch):
         app.dependency_overrides.pop(get_db, None)
 
 
-@pytest.fixture
-def job_client(job_db, monkeypatch):
+@asynccontextmanager
+async def _job_lifespan(_app):
     from app.services.generation_jobs import stop_jobs
 
-    monkeypatch.setattr(app.router, "on_startup", [])
-    monkeypatch.setattr(app.router, "on_shutdown", [stop_jobs])
+    try:
+        yield
+    finally:
+        await stop_jobs()
+
+
+@pytest.fixture
+def job_client(job_db, monkeypatch):
+    monkeypatch.setattr(app.router, "lifespan_context", _job_lifespan)
     with TestClient(app) as client:
         yield client
 
@@ -93,6 +83,11 @@ def override_get_db(db_session: AsyncSession):
     return _override_get_db
 
 
+@asynccontextmanager
+async def _test_lifespan(_app):
+    yield
+
+
 @pytest.fixture
 def test_client(override_get_db, monkeypatch):
     """
@@ -102,8 +97,7 @@ def test_client(override_get_db, monkeypatch):
     """
     app.dependency_overrides[get_db] = override_get_db
 
-    monkeypatch.setattr(app.router, "on_startup", [])
-    monkeypatch.setattr(app.router, "on_shutdown", [])
+    monkeypatch.setattr(app.router, "lifespan_context", _test_lifespan)
     try:
         with TestClient(app) as client:
             yield client

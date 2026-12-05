@@ -36,7 +36,7 @@ AGENT_PROMPTS_DIR = DATA_DIR / "agent_prompts"
 
 
 def vector_store_dir() -> Path:
-    """Read when the vector store starts, so tests and tools can point it elsewhere first."""
+    """Resolve the documented vector path override for the startup config snapshot."""
     value = os.getenv("VECTOR_STORE_PATH")
     return _resolve(value) if value else DATA_DIR / "vector_store"
 

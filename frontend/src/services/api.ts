@@ -15,7 +15,6 @@ import type {
   Timeline,
   TimelineListItem,
   TimelineExtensionRequest,
-  TimelineBranchRequest,
   HealthResponse,
   ErrorResponse,
   ApiResponse,
@@ -73,13 +72,16 @@ import type {
  * Defaults to localhost:8000 for development.
  */
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+export const SYNCHRONOUS_LLM_TIMEOUT_MS = 20 * 60_000;
+// DeepL sends the report's eight sections sequentially, with a 30-second limit per section.
+const DEEPL_REPORT_TIMEOUT_MS = 5 * 60_000;
 
 /**
  * Configured axios instance with base URL and common settings.
  */
 const apiClient: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 1200000, // Synchronous media and other long-running requests
+  timeout: 60_000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -304,31 +306,6 @@ export function extendTimeline(
   idempotencyKey: string,
 ): Promise<ApiResponse<GenerationJobAccepted>> {
   return generationRequest('post', '/api/extend-timeline', request, idempotencyKey);
-}
-
-/**
- * Create a branch timeline from an existing timeline.
- *
- * @param request - Branch parameters including source timeline ID, branch point, and deviation
- * @returns Promise resolving to the new branched timeline or error
- */
-export async function branchTimeline(
-  request: TimelineBranchRequest
-): Promise<ApiResponse<Timeline>> {
-  try {
-    const response = await apiClient.post<Timeline>('/api/branch-timeline', request);
-
-    return {
-      data: response.data,
-      status: response.status,
-    };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return {
-      error: errorResponse,
-      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
-    };
-  }
 }
 
 /**
@@ -1313,7 +1290,8 @@ export async function translateGeneration(
       {
         target_language: targetLanguage,
         method: method,
-      }
+      },
+      { timeout: method === 'llm' ? SYNCHRONOUS_LLM_TIMEOUT_MS : DEEPL_REPORT_TIMEOUT_MS }
     );
 
     return {
@@ -1348,7 +1326,8 @@ export async function translateNarrative(
       {
         target_language: targetLanguage,
         method: method,
-      }
+      },
+      method === 'llm' ? { timeout: SYNCHRONOUS_LLM_TIMEOUT_MS } : undefined
     );
 
     return {
@@ -1732,7 +1711,8 @@ export async function sendChatMessage(
   try {
     const response = await apiClient.post<SendMessageResponse>(
       `/api/chat/sessions/${sessionId}/messages`,
-      { message }
+      { message },
+      { timeout: SYNCHRONOUS_LLM_TIMEOUT_MS }
     );
     return { data: response.data, status: response.status };
   } catch (error) {
@@ -1859,7 +1839,9 @@ export async function regenerateChatResponse(
 ): Promise<ApiResponse<ChatMessage>> {
   try {
     const response = await apiClient.post<ChatMessage>(
-      `/api/chat/sessions/${sessionId}/regenerate`
+      `/api/chat/sessions/${sessionId}/regenerate`,
+      undefined,
+      { timeout: SYNCHRONOUS_LLM_TIMEOUT_MS }
     );
     return { data: response.data, status: response.status };
   } catch (error) {
@@ -1883,7 +1865,6 @@ export const api = {
   deleteGeneration,
   deleteReport, // deprecated alias
   extendTimeline,
-  branchTimeline, // NEW: Branching feature
   checkHealth,
   // LLM Configuration API functions
   getLLMConfig,

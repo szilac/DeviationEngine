@@ -11,6 +11,7 @@ This module handles:
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from datetime import datetime, timezone
 from typing import Optional
 from uuid import UUID
 import logging
@@ -258,6 +259,15 @@ async def get_translation_usage(
 
         return TranslationUsageResponse(**usage_stats)
 
+    except NotConnectedError:
+        return TranslationUsageResponse(
+            configured=False,
+            year_month=month if month is not None else datetime.now(timezone.utc).strftime("%Y-%m"),
+            characters_used=0,
+            characters_limit=0,
+            percentage_used=0.0,
+            api_calls=0,
+        )
     except Exception as e:
         logger.error(f"Error fetching translation usage: {e}", exc_info=True)
         raise HTTPException(

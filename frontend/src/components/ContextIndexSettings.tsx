@@ -13,7 +13,7 @@ function describeIndex(rag: RagStatus): string {
   switch (rag.state) {
     case 'missing': return 'Not built yet.';
     case 'fresh': return `Up to date (${rag.chunks} chunks).`;
-    case 'stale': return `Out of date: ${rag.new.length} new, ${rag.changed.length} changed, ${rag.removed.length} removed. `
+    case 'stale': return `Out of date: ${rag.new?.length ?? 0} new, ${rag.changed?.length ?? 0} changed, ${rag.removed?.length ?? 0} removed. `
       + 'Smart Search still uses it.';
     case 'incompatible': return `${rag.reason ?? 'Built with different settings.'} It must be rebuilt from scratch.`;
     case 'rebuilding': return rag.progress
@@ -56,7 +56,7 @@ function SmartSearchIndex({ rag, onRebuild, onAutoUpdate }: {
           </div>
         </div>
         <ManuscriptToggle
-          checked={rag.auto_update}
+          checked={rag.auto_update ?? false}
           onChange={onAutoUpdate}
           label="Toggle automatic index update"
         />

@@ -8,8 +8,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sess
 from sqlalchemy.orm import declarative_base
 from sqlalchemy import select, event, text
 from sqlalchemy.pool import NullPool
-import os
 import logging
+from app.config import get_config
 from app.paths import DATA_DIR, DATABASE_FILE
 
 logger = logging.getLogger(__name__)
@@ -194,10 +194,9 @@ async def _seed_translation_config():
             existing_config = result.scalar_one_or_none()
 
             if existing_config is None:
-                # Get configuration from environment
-                api_tier = os.getenv("DEEPL_API_TIER", "free")
-                enabled_str = os.getenv("DEEPL_ENABLED", "false").lower()
-                enabled = 1 if enabled_str in ("true", "1", "yes") else 0
+                config = get_config()
+                api_tier = config.deepl_api_tier
+                enabled = int(config.deepl_enabled)
 
                 default_config = TranslationConfigDB(
                     id=1,

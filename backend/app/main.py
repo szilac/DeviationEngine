@@ -12,8 +12,9 @@ from fastapi.responses import JSONResponse, FileResponse
 from pathlib import Path
 import asyncio
 import logging
-import os
+from contextlib import asynccontextmanager
 
+from app.config import get_config
 from app.database import init_db, AsyncSessionLocal
 from app.services import capabilities, context_mode, generation_jobs, rag_index
 from app.services.llm_service import get_current_llm_config
@@ -43,14 +44,71 @@ from app.api import novellas as novellas_router
 from app.paths import AUDIO_DIR
 from app.logging_config import configure_logging
 
-configure_logging()
 logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Initialize the local profile and stop background work at shutdown."""
+    settings = get_config()
+    configure_logging(settings.log_level)
+    logger.debug("Deviation Engine API starting")
+
+    notebooklm_check = None
+    try:
+        try:
+            await init_db()
+            await generation_jobs.interrupt_jobs()
+            logger.debug("Database initialized")
+
+            corpus = capabilities.scan_corpus()
+            capabilities.spacy_status()
+            notebooklm_check = asyncio.create_task(capabilities.recheck_notebooklm())
+
+            try:
+                if capabilities.vector_store_is_enabled():
+                    index = await asyncio.to_thread(rag_index.check_freshness)
+                    logger.info(f"Smart Search index: {index.state}")
+                async with AsyncSessionLocal() as db:
+                    if await rag_index.maybe_start_auto_rebuild(db):
+                        logger.info("Updating the Smart Search index in the background")
+            except Exception:
+                logger.warning("Could not start the automatic index update", exc_info=True)
+
+            mode = "unknown"
+            try:
+                async with AsyncSessionLocal() as db:
+                    config = await get_current_llm_config(db)
+                    mode, _ = await context_mode.get_configured(db)
+                model = f"{config.provider}/{config.model_name}" if config.model_name else "unselected"
+            except Exception:
+                model = "not configured"
+            logger.info(
+                f"Ready: model {model}, context mode {mode}, "
+                f"vector store {'on' if settings.vector_store_enabled else 'off'}, "
+                f"{corpus.reports} historical reports"
+            )
+        except Exception:
+            logger.exception("Error during startup")
+            raise
+
+        yield
+    finally:
+        if notebooklm_check is not None:
+            if not notebooklm_check.done():
+                notebooklm_check.cancel()
+            await asyncio.gather(notebooklm_check, return_exceptions=True)
+            await generation_jobs.stop_jobs()
+            await rag_index.cancel_rebuild()
+            logger.info("Deviation Engine API shutting down...")
+
 
 # Create FastAPI application
 app = FastAPI(
     title="Deviation Engine API",
     description="Generate plausible alternate history timelines through AI-powered simulation",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 # Add request logging middleware
@@ -207,70 +265,3 @@ async def general_exception_handler(
 # NOTE: Audio endpoints (20 total) moved to app/api/audio.py
 # NOTE: Skeleton endpoints ( total) moved to app/api/skeleton.py
 # NOTE: Timeline endpoints (7 total: /api/generate-timeline, /api/timelines, /api/timeline/*, /api/extend-timeline) moved to app/api/timelines.py
-
-
-# ============================================================================
-# Startup/Shutdown Event Handlers
-# ============================================================================
-
-
-@app.on_event("startup")
-async def startup_event():
-    """
-    Startup event handler.
-
-    Initializes services and logs startup information.
-    """
-    logger.debug("Deviation Engine API starting")
-
-    try:
-        await init_db()
-        await generation_jobs.interrupt_jobs()
-        logger.debug("Database initialized")
-
-        corpus = capabilities.scan_corpus()
-        capabilities.spacy_status()
-        app.state.notebooklm_check = asyncio.create_task(capabilities.recheck_notebooklm())
-
-        try:
-            if capabilities.vector_store_is_enabled():
-                index = await asyncio.to_thread(rag_index.check_freshness)
-                logger.info(f"Smart Search index: {index.state}")
-            async with AsyncSessionLocal() as db:
-                if await rag_index.maybe_start_auto_rebuild(db):
-                    logger.info("Updating the Smart Search index in the background")
-        except Exception:
-            logger.warning("Could not start the automatic index update", exc_info=True)
-
-        mode = "unknown"
-        try:
-            async with AsyncSessionLocal() as db:
-                config = await get_current_llm_config(db)
-                mode, _ = await context_mode.get_configured(db)
-            model = f"{config.provider}/{config.model_name}" if config.model_name else "unselected"
-        except Exception:
-            model = "not configured"
-        logger.info(
-            f"Ready: model {model}, context mode {mode}, "
-            f"vector store {'on' if os.getenv('VECTOR_STORE_ENABLED', 'true').lower() == 'true' else 'off'}, "
-            f"{corpus.reports} historical reports"
-        )
-    except Exception as e:
-        logger.error(f"Error during startup: {e}", exc_info=True)
-        raise
-
-
-@app.on_event("shutdown")
-async def shutdown_event():
-    """
-    Shutdown event handler.
-
-    Cleans up resources on shutdown.
-    """
-    check = getattr(app.state, "notebooklm_check", None)
-    if check and not check.done():
-        check.cancel()
-        await asyncio.gather(check, return_exceptions=True)
-    await generation_jobs.stop_jobs()
-    await rag_index.cancel_rebuild()
-    logger.info("Deviation Engine API shutting down...")

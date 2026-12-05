@@ -397,3 +397,7 @@ never touched; `judge.py` compares two runs and flags regressions.
 
 **Frontend:** `npm run build` (type-check and production build into `frontend/dist`, served by
 the backend), `npm run lint`.
+
+**API types:** `frontend/src/types/api.generated.ts` is generated from the backend's OpenAPI
+schema. After changing an API model or route, run `npm run gen:api` in `frontend/` (it uses
+`backend/venv`) and commit the result; `tests/test_openapi_types.py` fails while the file is stale.
