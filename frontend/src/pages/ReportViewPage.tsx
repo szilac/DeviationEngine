@@ -32,7 +32,7 @@ const structuredSectionIds = [
 function ReportViewPage() {
   const { timelineId } = useParams<{ timelineId: string }>();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const requestedGenerationId = searchParams.get('generation');
 
   // Core data state
@@ -42,24 +42,32 @@ function ReportViewPage() {
   const [error, setError] = useState<ErrorResponse | null>(null);
 
   // Content tab state
-  const [activeContentTab, setActiveContentTab] = useState<ContentTab>('structured');
+  const [activeContentTab, setActiveContentTab] = useState<ContentTab>(() =>
+    searchParams.get('view') === 'images' ? 'images' : 'structured');
 
-  // Overlay states (replaces drawerContent)
-  const [showRippleMap, setShowRippleMap]     = useState(false);
-  const [showAudio, setShowAudio]             = useState(false);
-  const [showCharacters, setShowCharacters]   = useState(false);
-  const [showNovella, setShowNovella]         = useState(false);
-  const [showImages, setShowImages]           = useState(false);
+  const showRippleMap = searchParams.has('ripple');
+  const showAudio = searchParams.has('audio');
+  const showCharacters = searchParams.has('character');
+  const showNovella = searchParams.has('novella');
+  const showImages = searchParams.has('generateImages');
+  const currentImagePromptSkeletonId = searchParams.get('imagePrompt');
   const [showSkeletonModal, setShowSkeletonModal] = useState(false);
+
+  function updateReportParams(values: Record<string, string | null>) {
+    setSearchParams(previous => {
+      const updated = new URLSearchParams(previous);
+      for (const [name, value] of Object.entries(values)) {
+        if (value === null) updated.delete(name);
+        else updated.set(name, value);
+      }
+      return updated;
+    }, { replace: true });
+  }
 
   // Translation state
   const [currentLanguage, setCurrentLanguage] = useState<SupportedLanguage>('en');
   const [translatedContent, setTranslatedContent] = useState<Record<string, any>>({});
   const [translatedNarrative, setTranslatedNarrative] = useState<Record<string, string>>({});
-
-  // Image generation state
-  const [showImagePromptEditor, setShowImagePromptEditor] = useState(false);
-  const [currentImagePromptSkeletonId, setCurrentImagePromptSkeletonId] = useState<string | null>(null);
 
   const activeSection = useScrollSpy(
     activeContentTab === 'structured' ? structuredSectionIds : []
@@ -110,14 +118,11 @@ function ReportViewPage() {
   };
 
   const handleImagePromptsGenerated = (skeletonId: string) => {
-    setCurrentImagePromptSkeletonId(skeletonId);
-    setShowImages(false);
-    setShowImagePromptEditor(true);
+    updateReportParams({ generateImages: null, imagePrompt: skeletonId });
   };
 
   const handleImagePromptEditorComplete = () => {
-    setShowImagePromptEditor(false);
-    setCurrentImagePromptSkeletonId(null);
+    updateReportParams({ imagePrompt: null, view: 'images' });
     setActiveContentTab('images');
     if (timelineId) fetchTimelineData(timelineId);
   };
@@ -222,10 +227,10 @@ function ReportViewPage() {
       {/* Timeline-level header */}
       <TimelineHeader
         timeline={timeline}
-        onRippleMap={() => setShowRippleMap(true)}
-        onNovella={() => setShowNovella(true)}
-        onAudioStudio={() => setShowAudio(true)}
-        onCharacters={() => setShowCharacters(true)}
+        onRippleMap={() => updateReportParams({ ripple: '' })}
+        onNovella={() => updateReportParams({ novella: '' })}
+        onAudioStudio={() => updateReportParams({ audio: '' })}
+        onCharacters={() => updateReportParams({ character: '' })}
         onExport={handleExportTimeline}
         onDeleteTimeline={handleDeleteTimeline}
         onViewSkeleton={skeletonSource ? () => setShowSkeletonModal(true) : undefined}
@@ -270,7 +275,7 @@ function ReportViewPage() {
             onTranslationComplete={handleTranslationComplete}
             activeSection={activeSection}
             onSectionNavigate={handleSectionNavigate}
-            onGenerateImages={() => setShowImages(true)}
+            onGenerateImages={() => updateReportParams({ generateImages: '', generation: selectedGeneration?.id ?? null })}
             onDeleteGeneration={handleDeleteGeneration}
           />
         </div>
@@ -280,32 +285,32 @@ function ReportViewPage() {
 
       <RippleMapOverlay
         open={showRippleMap}
-        onClose={() => setShowRippleMap(false)}
+        onClose={() => updateReportParams({ ripple: null })}
         timeline={timeline}
       />
 
       <AudioStudioOverlay
         open={showAudio}
-        onClose={() => setShowAudio(false)}
+        onClose={() => updateReportParams({ audio: null, audioFile: null, notebookJob: null })}
         timeline={timeline}
       />
 
       <CharactersOverlay
         open={showCharacters}
-        onClose={() => setShowCharacters(false)}
+        onClose={() => updateReportParams({ character: null, profile: null })}
         timeline={timeline}
       />
 
       <NovellaOverlay
         open={showNovella}
-        onClose={() => setShowNovella(false)}
+        onClose={() => updateReportParams({ novella: null })}
         timeline={timeline}
       />
 
       {/* Image generation dialog */}
       <Dialog
         open={showImages}
-        onOpenChange={(v) => setShowImages(v)}
+        onOpenChange={(v) => updateReportParams({ generateImages: v ? '' : null })}
         title="Generate Images"
         description="Create period-appropriate imagery for this generation"
         width="max-w-xl"
@@ -329,16 +334,13 @@ function ReportViewPage() {
       )}
 
       {/* Image prompt editor modal */}
-      {showImagePromptEditor && currentImagePromptSkeletonId && selectedGeneration && (
+      {currentImagePromptSkeletonId && selectedGeneration && (
         <ImagePromptEditorModal
           skeletonId={currentImagePromptSkeletonId}
           timeline={timeline}
           generation={selectedGeneration}
           onComplete={handleImagePromptEditorComplete}
-          onCancel={() => {
-            setShowImagePromptEditor(false);
-            setCurrentImagePromptSkeletonId(null);
-          }}
+          onCancel={() => updateReportParams({ imagePrompt: null })}
         />
       )}
     </div>

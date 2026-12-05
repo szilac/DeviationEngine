@@ -4,7 +4,7 @@ import type { GenerationJobKind } from '../types';
 export function useGenerationKey() {
   const keys = useRef(new Map<string, string>());
 
-  return (kind: GenerationJobKind, request: object): string => {
+  const keyFor = (kind: GenerationJobKind, request: object): string => {
     const submission = JSON.stringify([kind, request]);
     const existing = keys.current.get(submission);
     if (existing) return existing;
@@ -14,4 +14,9 @@ export function useGenerationKey() {
     keys.current.set(submission, key);
     return key;
   };
+  return Object.assign(keyFor, {
+    clear(kind: GenerationJobKind, request: object) {
+      keys.current.delete(JSON.stringify([kind, request]));
+    },
+  });
 }

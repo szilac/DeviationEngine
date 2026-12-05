@@ -78,7 +78,17 @@ export type GenerationJobKind =
   | 'generate-skeleton'
   | 'generate-from-skeleton'
   | 'generate-extension-skeleton'
-  | 'extend-from-skeleton';
+  | 'extend-from-skeleton'
+  | 'generate-ripple-map'
+  | 'extend-ripple-map'
+  | 'generate-novella'
+  | 'continue-novella'
+  | 'generate-audio'
+  | 'generate-audio-script'
+  | 'generate-image-prompts'
+  | 'generate-images'
+  | 'generate-character-profile'
+  | 'notebooklm';
 
 export type GenerationJobStatus = 'queued' | 'running' | 'succeeded' | 'failed' | 'interrupted';
 
@@ -88,6 +98,8 @@ export type GenerationStageName =
   | 'skeleton'
   | 'skeleton_historian'
   | 'storyteller'
+  | 'generate'
+  | 'synthesize'
   | 'save'
   | 'world_state'
   | 'indexing';
@@ -108,6 +120,11 @@ export interface GenerationJob {
   timeline_id: string | null;
   generation_id: string | null;
   skeleton_id: string | null;
+  subject_id?: string | null;
+  result_id?: string | null;
+  timeline_name?: string | null;
+  notebooklm_phase?: string | null;
+  updated_at?: string | null;
   error: { code: string; message: string } | null;
   created_at: string;
   started_at: string | null;

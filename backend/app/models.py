@@ -583,6 +583,9 @@ class ExtendFromSkeletonRequest(BaseModel):
 GenerationJobKind = Literal[
     "generate-timeline", "extend-timeline", "generate-skeleton", "generate-from-skeleton",
     "generate-extension-skeleton", "extend-from-skeleton",
+    "generate-ripple-map", "extend-ripple-map", "generate-novella", "continue-novella",
+    "generate-audio", "generate-audio-script", "generate-image-prompts", "generate-images",
+    "generate-character-profile", "notebooklm",
 ]
 GenerationJobStatus = Literal["queued", "running", "succeeded", "failed", "interrupted"]
 GenerationStageStatus = Literal["pending", "running", "completed", "failed", "skipped"]
@@ -615,13 +618,18 @@ class GenerationJob(BaseModel):
     timeline_id: UUID | None
     generation_id: UUID | None
     skeleton_id: UUID | None
+    subject_id: UUID | None = None
+    result_id: UUID | None = None
+    timeline_name: str | None = None
+    notebooklm_phase: str | None = None
+    updated_at: datetime | None = None
     error: GenerationJobError | None
     created_at: datetime
     started_at: datetime | None
     finished_at: datetime | None
     attempt_count: int
 
-    @field_validator("created_at", "started_at", "finished_at")
+    @field_validator("created_at", "started_at", "finished_at", "updated_at")
     @classmethod
     def restore_sqlite_timezone(cls, value: datetime | None) -> datetime | None:
         return value.replace(tzinfo=timezone.utc) if value and value.tzinfo is None else value

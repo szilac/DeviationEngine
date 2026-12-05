@@ -9,6 +9,7 @@ export function useGenerationProgress(jobId: string) {
   const [revision, setRevision] = useState(0);
 
   useEffect(() => {
+    if (!jobId) return;
     let disposed = false;
     let events: EventSource | undefined;
     let retryTimer: number | undefined;

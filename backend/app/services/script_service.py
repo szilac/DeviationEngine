@@ -15,9 +15,11 @@ from uuid import UUID, uuid4
 from datetime import datetime, timezone
 import logging
 
-from app.db_models import AudioScriptDB, GenerationDB, ScriptTranslationDB
+from fastapi import HTTPException
+
+from app.db_models import AudioScriptDB, GenerationDB, ScriptTranslationDB, TimelineDB
 from app.models import (
-    AudioScript, ScriptGenerationRequest, ScriptUpdateRequest,
+    AgentType, AudioScript, ScriptGenerationRequest, ScriptUpdateRequest,
     ScriptStatus, ScriptTranslation
 )
 from app.agents.script_writer_agent import generate_script, estimate_duration_from_word_count, count_words
@@ -31,6 +33,37 @@ logger = logging.getLogger(__name__)
 
 
 # ===== SCRIPT GENERATION =====
+
+
+async def audio_job_context(db: AsyncSession, generation_ids: list[str]) -> dict:
+    # Multi-generation scripts can use more than one timeline. Anchor them to the
+    # first surviving source in request order, like other audio attachments.
+    rows = (await db.execute(
+        select(GenerationDB.id, TimelineDB.id, TimelineDB.timeline_name, TimelineDB.root_deviation_description)
+        .join(TimelineDB, GenerationDB.timeline_id == TimelineDB.id)
+        .where(GenerationDB.id.in_(generation_ids))
+    )).all()
+    by_generation = {row[0]: row for row in rows}
+    for generation_id in generation_ids:
+        if generation_id in by_generation:
+            _, timeline_id, name, premise = by_generation[generation_id]
+            return {"timeline_id": timeline_id, "generation_id": generation_id, "label": name or premise}
+    return {}
+
+
+async def admit_generation(db, inputs):
+    try:
+        await _fetch_generations_content(db, inputs["generation_ids"])
+        await preset_service.get_preset_by_id(db, inputs["preset_id"])
+    except ValidationError as exc:
+        raise HTTPException(400, exc.message) from exc
+    await llm_service.validate_model_connection(db, AgentType.SCRIPT_WRITER)
+    return await audio_job_context(db, inputs["generation_ids"])
+
+
+async def run_generation(db, _target, request):
+    script = await generate_audio_script(db, request)
+    return str(script.id)
 
 
 async def generate_audio_script(
@@ -83,7 +116,6 @@ async def generate_audio_script(
     preset_dict = preset.model_dump()
 
     # 3. Get appropriate LLM model
-    from app.models import AgentType
     model = await llm_service.resolve_model(
         db,
         agent_type=AgentType.SCRIPT_WRITER

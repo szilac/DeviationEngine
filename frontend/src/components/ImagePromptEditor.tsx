@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { useOperationJob } from '../hooks/useOperationJob';
 import { useCapabilities } from '../hooks/useCapabilities';
 import { useConnection } from '../hooks/useConnection';
 import { useState, useEffect } from 'react';
@@ -37,7 +39,11 @@ const ImagePromptEditor = ({ skeletonId, timeline, onComplete, onCancel }: Image
   const [isLoading, setIsLoading] = useState(true);
   const [action, setAction] = useState<'save' | 'approve' | 'generate' | 'approve-and-generate' | null>(null);
   const [hasChanges, setHasChanges] = useState(false);
-  const busy = action !== null;
+  const operation = useOperationJob(`images:${skeletonId}`, () => {
+    void loadSkeleton();
+    onComplete?.();
+  });
+  const busy = action !== null || operation.busy;
   const [error, setError] = useState<string | null>(null);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
 
@@ -115,9 +121,8 @@ const ImagePromptEditor = ({ skeletonId, timeline, onComplete, onCancel }: Image
       }
 
       if (!generate) return;
-      const response = await generateImages(skeletonId, saved.revision);
-      if (response.error) setError(response.error.message);
-      else onComplete?.();
+      await operation.submit('generate-images', { revision: saved.revision },
+        key => generateImages(skeletonId, saved.revision, key));
     } catch {
       setError('Failed to process image prompts');
     } finally {
@@ -217,9 +222,12 @@ const ImagePromptEditor = ({ skeletonId, timeline, onComplete, onCancel }: Image
       </div>
 
       {/* Inline error */}
-      {error && (
+      {operation.id && (
+        <Link className="text-sm text-gold underline" to={`/jobs/${operation.id}`}>View generation job</Link>
+      )}
+      {(error || operation.error) && (
         <div className="mx-6 mt-4 border border-rubric-dim px-4 py-2.5">
-          <p className="font-mono text-[10px] text-rubric">{error}</p>
+          <p className="font-mono text-[10px] text-rubric">{error || operation.error}</p>
         </div>
       )}
 

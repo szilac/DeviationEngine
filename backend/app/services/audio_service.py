@@ -8,14 +8,15 @@ This service handles:
 - Single and multi-speaker voice configuration
 """
 
-import os
+import asyncio
 import re
+import shutil
 import base64
 import wave
 import logging
 from pathlib import Path
 from typing import Dict, Optional
-from uuid import UUID, uuid4
+from uuid import UUID
 from datetime import datetime, timezone
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, update
@@ -29,6 +30,7 @@ from app.db_models import AudioScriptDB, AudioFileDB, ScriptTranslationDB
 from app.models import AudioFile, AudioGenerationRequest
 from app.exceptions import DraftChangedError, NotFoundError, AIGenerationError, NotConnectedError
 from app.services.draft_approval import require_approval
+from app.services.script_service import audio_job_context
 from app.paths import AUDIO_DIR, from_stored_path, to_stored_path
 
 logger = logging.getLogger(__name__)
@@ -50,38 +52,7 @@ VOICE_RECOMMENDATIONS = {
 # ===== AUDIO GENERATION =====
 
 
-async def generate_audio_from_script(
-    db: AsyncSession,
-    script_id: UUID,
-    request: AudioGenerationRequest,
-    language_code: str = 'en'
-) -> AudioFile:
-    """
-    Generate audio from approved script (original or translated).
-
-    Args:
-        db: Database session
-        script_id: Script UUID
-        request: Audio generation request with voice settings
-        language_code: Language code (default: 'en')
-
-    Returns:
-        AudioFile model with generated audio metadata
-
-    Raises:
-        NotFoundError: If script doesn't exist
-        DraftChangedError: If the script revision is not approved
-        AIGenerationError: If TTS generation fails
-
-    Example:
-        >>> request = AudioGenerationRequest(
-        ...     voice_settings={'stability': 0.7},
-        ...     voice_ids={'narrator': 'Kore'}
-        ... )
-        >>> audio_file = await generate_audio_from_script(db, script_id, request)
-    """
-    logger.info(f"Generating audio for script: {script_id}, language: {language_code}")
-
+async def _approved_audio_inputs(db, script_id, language_code, requested_revision):
     # Read approval and the selected language together so they describe the same revision.
     statement = (
         select(AudioScriptDB, ScriptTranslationDB)
@@ -96,7 +67,7 @@ async def generate_audio_from_script(
 
     script, translation = row
     revision = script.revision
-    require_approval(revision, script.approved_revision, request.revision)
+    require_approval(revision, script.approved_revision, requested_revision)
 
     script_content = script.script_content
     translation_id = None
@@ -109,6 +80,37 @@ async def generate_audio_from_script(
         script_content = translation.translated_content
         translation_id = translation.id
 
+    return script, script_content, translation_id
+
+
+def _google_tts_key() -> str:
+    api_key = resolve_connection("google").api_key
+    if not api_key:
+        raise NotConnectedError("Google connection is not configured.", "google")
+    return api_key
+
+
+async def admit_generation(db, inputs):
+    script_id = inputs["script_id"]
+    script, _, _ = await _approved_audio_inputs(db, script_id, inputs["language_code"], inputs["revision"])
+    _google_tts_key()
+    return {
+        **await audio_job_context(db, script.generation_ids),
+        "subject_id": script_id,
+        "approved_revision": script.revision,
+        "label": script.title,
+    }
+
+
+def _audio_checkpoint(job_id: str) -> Path:
+    return AUDIO_DIR.with_name(f"{AUDIO_DIR.name}-checkpoints") / f"{job_id}.wav"
+
+
+async def synthesize_audio(db: AsyncSession, target: dict, request: AudioGenerationRequest) -> dict:
+    script_id = target["script_id"]
+    script, script_content, translation_id = await _approved_audio_inputs(
+        db, script_id, target["language_code"], request.revision,
+    )
     voice_count = script.preset.voice_count if script.preset else 1
     voice_config = _determine_voice_config(
         script_type=script.preset.script_type if script.preset else 'documentary',
@@ -134,51 +136,57 @@ async def generate_audio_from_script(
             details={"error": str(e), "script_id": str(script_id)}
         ) from e
 
-    # Reserve the write before replacing existing audio. An older in-flight request
-    # must not overwrite audio from a revision that was saved while TTS ran.
+    output_path = _audio_checkpoint(target["job_id"])
+    try:
+        # Keep the checkpoint private until the save stage rechecks approval.
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        partial_path = output_path.with_suffix(".partial")
+        _pcm_to_wav(audio_bytes, partial_path)
+        partial_path.replace(output_path)
+    except OSError as exc:
+        raise AIGenerationError("Failed to save synthesized audio") from exc
+
+    return {
+        "voice_config": voice_config,
+        "duration_seconds": duration_seconds,
+        "translation_id": translation_id,
+    }
+
+
+async def save_generated_audio(db: AsyncSession, target: dict, request: AudioGenerationRequest, checkpoint: dict):
+    script_id = UUID(target["script_id"])
+    language_code = target["language_code"]
+    audio_file_id = target["job_id"]
+    checkpoint_path = _audio_checkpoint(audio_file_id)
+
+    # A worker that approved or synthesized an older revision cannot replace newer audio.
     result = await db.execute(
         update(AudioScriptDB).where(
             AudioScriptDB.id == str(script_id),
-            AudioScriptDB.revision == revision,
-            AudioScriptDB.approved_revision == revision,
+            AudioScriptDB.revision == request.revision,
+            AudioScriptDB.approved_revision == request.revision,
         ).values(updated_at=AudioScriptDB.updated_at)
     )
     if not result.rowcount:
+        try:
+            checkpoint_path.unlink(missing_ok=True)
+        except OSError:
+            logger.warning("Could not remove stale audio checkpoint %s", audio_file_id, exc_info=True)
         raise DraftChangedError()
 
-    # Convert PCM to WAV before removing any existing file.
-    audio_file_id = str(uuid4())
     output_path = AUDIO_DIR / f"{audio_file_id}.wav"
-
-    try:
-        _pcm_to_wav(audio_bytes, output_path)
-    except Exception as e:
-        logger.error(f"Audio conversion failed: {e}", exc_info=True)
-        raise AIGenerationError(
-            "Failed to convert audio to WAV format",
-            details={"error": str(e)}
-        ) from e
-
-    # Get file metadata
-    file_size = output_path.stat().st_size
+    file_size = checkpoint_path.stat().st_size
+    translation_id = checkpoint["translation_id"]
 
     # Replace any existing audio for this script and language.
     existing_audio = await _get_audio_file_by_lang(db, script_id, language_code)
+    old_file_path = None
     if existing_audio:
         logger.info(
             f"Deleting existing audio file for script {script_id}, language {language_code}: "
             f"{existing_audio.id}"
         )
-        # Delete file from filesystem
-        try:
-            old_file_path = from_stored_path(existing_audio.audio_local_path)
-            if old_file_path.exists():
-                old_file_path.unlink()
-                logger.info(f"Deleted old audio file from filesystem: {old_file_path}")
-        except Exception as e:
-            logger.warning(f"Failed to delete old audio file from filesystem: {e}")
-
-        # Delete from database
+        old_file_path = from_stored_path(existing_audio.audio_local_path)
         await db.delete(existing_audio)
         await db.flush()
         logger.info(f"Deleted old audio file from database: {existing_audio.id}")
@@ -195,13 +203,13 @@ async def generate_audio_from_script(
         audio_local_path=to_stored_path(output_path),
         audio_url=f"/audio/{audio_file_id}.wav",
         file_size_bytes=file_size,
-        duration_seconds=duration_seconds,
+        duration_seconds=checkpoint["duration_seconds"],
         format='wav',
         sample_rate=24000,
         bit_rate=None,  # WAV doesn't use bit rate
         voice_model='gemini-2.5-flash-preview-tts',
         voice_settings=request.voice_settings,
-        voice_ids=voice_config,
+        voice_ids=checkpoint["voice_config"],
         model_provider='google',
         model_name='gemini-2.5-flash-preview-tts',
         generated_at=now
@@ -213,13 +221,19 @@ async def generate_audio_from_script(
     # Scripts remain in 'approved' status, allowing users to edit and regenerate audio
 
     await db.flush()
+    await asyncio.to_thread(shutil.copyfile, checkpoint_path, output_path)
 
     logger.info(
         f"Audio generated successfully: {audio_file_id}, "
-        f"size={file_size} bytes, duration={duration_seconds}s"
+        f"size={file_size} bytes, duration={checkpoint['duration_seconds']}s"
     )
 
-    return AudioFile.model_validate(db_audio_file)
+    def remove_replaced_files():
+        checkpoint_path.unlink(missing_ok=True)
+        if old_file_path and old_file_path != output_path:
+            old_file_path.unlink(missing_ok=True)
+
+    return db_audio_file.id, remove_replaced_files
 
 def _chunk_script(script_content: str, max_chunk_size: int = 8000) -> list[str]:
     """
@@ -275,11 +289,7 @@ async def _generate_tts_audio(
     Raises:
         Exception: If TTS API call fails
     """
-    api_key = resolve_connection("google").api_key
-    if not api_key:
-        raise NotConnectedError("Google connection is not configured.", "google")
-
-    client = genai.Client(api_key=api_key)
+    client = genai.Client(api_key=_google_tts_key())
 
     # Configure speech config based on voice count
     if voice_count == 1:
@@ -321,7 +331,8 @@ async def _generate_tts_audio(
         logger.info(f"Generating audio for chunk {i+1}/{len(script_chunks)} ({len(chunk)} chars)...")
         logger.info(f"Chunk {i+1}: len={len(chunk)}\n{chunk[:200]}...")
         try:
-            response = client.models.generate_content(
+            response = await asyncio.to_thread(
+                client.models.generate_content,
                 model='gemini-2.5-flash-preview-tts',
                 contents=chunk,
                 config=types.GenerateContentConfig(

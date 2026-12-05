@@ -1,3 +1,5 @@
+import { Link, useSearchParams } from 'react-router-dom';
+import { useOperationJob } from '../hooks/useOperationJob';
 import { useCapabilities } from '../hooks/useCapabilities';
 import { useConnection } from '../hooks/useConnection';
 /**
@@ -54,16 +56,30 @@ export default function ScriptEditor({ script, onUpdate, onClose, onDelete }: Sc
   const [editedContent, setEditedContent] = useState(script.script_content);
   const [editedTitle, setEditedTitle] = useState(script.title);
   const [action, setAction] = useState<'save' | 'approve' | 'generate' | 'approve-and-generate' | null>(null);
-  const busy = action !== null;
-  const isGenerating = action === 'generate' || action === 'approve-and-generate';
   const [audioFilesByLanguage, setAudioFilesByLanguage] = useState<Record<string, AudioFile[]>>({});
   const [isLoadingAudio, setIsLoadingAudio] = useState(false);
   const [showTranslationDialog, setShowTranslationDialog] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [translations, setTranslations] = useState<ScriptTranslation[]>([]);
   const [isLoadingTranslations, setIsLoadingTranslations] = useState(false);
+  const [searchParams] = useSearchParams();
+  const requestedFile = searchParams.get('audioFile');
+  const [appliedFile, setAppliedFile] = useState<string | null>(null);
   const [selectedLanguage, setSelectedLanguage] = useState<string>('en');
   const [audioGenerationErrors, setAudioGenerationErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (!requestedFile || requestedFile === appliedFile) return;
+    const match = Object.values(audioFilesByLanguage).flat().find(file => file.id === requestedFile);
+    if (!match) return;
+    const content = match.language_code === 'en'
+      ? script.script_content
+      : translations.find(translation => translation.language_code === match.language_code)?.translated_content;
+    if (content === undefined) return;
+    setEditedContent(content);
+    setSelectedLanguage(match.language_code);
+    setAppliedFile(requestedFile);
+  }, [requestedFile, appliedFile, audioFilesByLanguage, script.script_content, translations]);
 
   const canEdit = AudioScriptUtils.canEdit(script);
   const currentTranslation = translations.find(t => t.language_code === selectedLanguage);
@@ -115,6 +131,10 @@ export default function ScriptEditor({ script, onUpdate, onClose, onDelete }: Sc
       setIsLoadingAudio(false);
     }
   };
+
+  const operation = useOperationJob(`tts:${script.id}`, loadAudioFiles);
+  const busy = action !== null || operation.busy;
+  const isGenerating = operation.busy || action === 'generate' || action === 'approve-and-generate';
 
   const loadTranslations = async () => {
     try {
@@ -189,17 +209,8 @@ export default function ScriptEditor({ script, onUpdate, onClose, onDelete }: Sc
 
       if (!generate) return;
       setAudioGenerationErrors(prev => ({ ...prev, [languageCode]: '' }));
-      const audioFile = await audioService.generateAudio({
-        script_id: saved.id, language_code: languageCode, revision: saved.revision,
-      });
-      setAudioFilesByLanguage(prev => ({ ...prev, [languageCode]: [audioFile] }));
-
-      const persisted = loadAudioState(saved.id);
-      saveAudioState(saved.id, {
-        generatedLanguages: [...new Set([...(persisted?.generatedLanguages || []), languageCode])],
-        errors: { ...(persisted?.errors || {}), [languageCode]: '' },
-        lastUpdated: new Date().toISOString(),
-      });
+      const request = { script_id: saved.id, language_code: languageCode, revision: saved.revision };
+      await operation.submit('generate-audio', request, key => audioService.generateAudio(request, key));
     } catch (err) {
       const data = isAxiosError<{ message?: string; detail?: string | { msg: string }[] }>(err)
         ? err.response?.data : undefined;
@@ -284,9 +295,12 @@ export default function ScriptEditor({ script, onUpdate, onClose, onDelete }: Sc
         </div>
 
         {/* Error */}
-        {error && (
+        {operation.id && (
+          <Link className="text-sm text-gold underline" to={`/jobs/${operation.id}`}>View generation job</Link>
+        )}
+        {(error || operation.error) && (
           <div className="mx-5 mt-3 border border-rubric-dim px-3 py-2 shrink-0">
-            <p className="font-mono text-[10px] text-rubric">{error}</p>
+            <p className="font-mono text-[10px] text-rubric">{error || operation.error}</p>
           </div>
         )}
 

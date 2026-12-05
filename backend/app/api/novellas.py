@@ -7,47 +7,42 @@ This module handles:
 - Listing, retrieving, and deleting novellas
 """
 
-import logging
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, BackgroundTasks, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
-from app.models import NovellaGenerateRequest, NovellaContinueRequest, NovellaResponse, AgentType
-from app.services import llm_service
+from app.models import NovellaGenerateRequest, NovellaContinueRequest, NovellaResponse, GenerationJobAccepted
+from app.services.generation_jobs import IdempotencyKey, submit_operation
 from app.services.novella_service import (
-    generate_novella,
-    generate_continuation,
     get_timeline_novellas,
     get_novella,
     get_novella_series,
     delete_novella,
 )
 
-logger = logging.getLogger(__name__)
-
 router = APIRouter(prefix="/api", tags=["novellas"])
 
 
-@router.post("/timelines/{timeline_id}/novellas", response_model=NovellaResponse)
+@router.post("/timelines/{timeline_id}/novellas", response_model=GenerationJobAccepted, status_code=202)
 async def generate_timeline_novella(
     timeline_id: str,
     request: NovellaGenerateRequest,
+    background: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
+    idempotency_key: str | None = IdempotencyKey,
 ):
-    """Generate a new standalone novella from selected generations."""
-    model = await llm_service.resolve_model(db, AgentType.STORYTELLER)
-    return await generate_novella(db, timeline_id, request, model=model)
+    return await submit_operation(db, background, "generate-novella", request, idempotency_key, timeline_id=timeline_id)
 
 
-@router.post("/novellas/{novella_id}/continue", response_model=NovellaResponse)
+@router.post("/novellas/{novella_id}/continue", response_model=GenerationJobAccepted, status_code=202)
 async def continue_novella(
     novella_id: str,
     request: NovellaContinueRequest,
+    background: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
+    idempotency_key: str | None = IdempotencyKey,
 ):
-    """Generate a plot-continuous continuation of an existing novella."""
-    model = await llm_service.resolve_model(db, AgentType.STORYTELLER)
-    return await generate_continuation(db, novella_id, request, model=model)
+    return await submit_operation(db, background, "continue-novella", request, idempotency_key, novella_id=novella_id)
 
 
 @router.get("/timelines/{timeline_id}/novellas", response_model=list[NovellaResponse])

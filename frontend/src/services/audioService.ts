@@ -5,7 +5,7 @@
  */
 
 import axios from 'axios';
-import { observeConnectionErrors } from './api';
+import { generationRequest, observeConnectionErrors } from './api';
 import type {
   ScriptPreset,
   AudioScript,
@@ -14,6 +14,7 @@ import type {
   ScriptGenerationRequest,
   ScriptUpdateRequest,
   AudioGenerationRequest,
+  GenerationJobAccepted,
   PresetCreateRequest,
   PresetUpdateRequest,
   ScriptStatus,
@@ -25,7 +26,7 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 600000, // 10 minutes for audio generation (can be slow)
+  timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -82,13 +83,9 @@ export async function deletePreset(presetId: string): Promise<void> {
 /**
  * Generate audio script from generation content.
  */
-export async function generateScript(
-  request: ScriptGenerationRequest
-): Promise<AudioScript> {
-  const response = await api.post<AudioScript>('/api/audio/scripts/generate', request);
-  return response.data;
+export function generateScript(request: ScriptGenerationRequest, key: string) {
+  return generationRequest<GenerationJobAccepted>('post', '/api/audio/scripts/generate', request, key);
 }
-
 /**
  * List scripts with optional filters.
  */
@@ -207,24 +204,12 @@ export async function updateTranslation(
 /**
  * Generate audio from approved script.
  */
-export async function generateAudio(
-  request: AudioGenerationRequest
-): Promise<AudioFile> {
+export function generateAudio(request: AudioGenerationRequest, key: string) {
   const { script_id, language_code = 'en', voice_settings, voice_ids, revision } = request;
-
-  const response = await api.post<AudioFile>(
-    '/api/audio/generate',
-    { voice_settings, voice_ids, revision },
-    {
-      params: {
-        script_id,
-        language_code,
-      }
-    }
-  );
-  return response.data;
+  const query = new URLSearchParams({ script_id, language_code });
+  return generationRequest<GenerationJobAccepted>('post', `/api/audio/generate?${query}`,
+    { voice_settings, voice_ids, revision }, key);
 }
-
 /**
  * Get all audio files for a script.
  */

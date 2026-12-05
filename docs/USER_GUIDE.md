@@ -165,8 +165,14 @@ Steps:
 ### 4.3 Following and retrying generation jobs
 
 The job page shows each stage as it runs. Refreshing that page reconnects to the same job.
-Open **Jobs** from the header to see earlier jobs. The Library also shows running and
-interrupted jobs.
+Ripple maps, novellas, audio and scripts, image prompts and gallery entries, and character profiles
+also run as jobs. Open **View generation job** from the operation to follow its progress.
+
+Open **Jobs** from the header to browse jobs by timeline. The newest activity appears first.
+Expand a timeline to see its jobs, or filter by status. Each header shows the latest activity
+and running, failed, and interrupted counts. New timelines and standalone drafts appear under
+**Unsaved** until they are linked to a saved timeline. NotebookLM entries link to Audio Studio,
+where NotebookLM jobs are managed. The Library continues to show running and interrupted jobs.
 
 If the app stopped during generation, the next startup marks the job **Interrupted**.
 Choose **Retry** on an interrupted or failed job to resume from its first unfinished stage.

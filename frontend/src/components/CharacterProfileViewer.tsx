@@ -6,11 +6,13 @@ import { X, Trash2 } from 'lucide-react';
 
 interface CharacterProfileViewerProps {
   characterId: string;
+  initialProfileId?: string | null;
   onClose: () => void;
 }
 
 const CharacterProfileViewer: React.FC<CharacterProfileViewerProps> = ({
   characterId,
+  initialProfileId,
   onClose,
 }) => {
   const [character, setCharacter] = useState<CharacterDetail | null>(null);
@@ -37,13 +39,13 @@ const CharacterProfileViewer: React.FC<CharacterProfileViewerProps> = ({
         const readyProfiles = profilesResponse.data.filter((p) => p.profile_status === 'ready');
         setProfiles(readyProfiles);
         if (readyProfiles.length > 0) {
-          await loadProfileDetail(readyProfiles[0].id);
+          await loadProfileDetail(readyProfiles.find(profile => profile.id === initialProfileId)?.id ?? readyProfiles[0].id);
         }
       }
       setIsLoading(false);
     };
     load();
-  }, [characterId]);
+  }, [characterId, initialProfileId]);
 
   const loadProfileDetail = async (profileId: string) => {
     setIsLoadingProfile(true);

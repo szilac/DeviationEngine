@@ -1,8 +1,10 @@
+import { useOperationJob } from '../hooks/useOperationJob';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useConnection } from '../hooks/useConnection';
 import { useState, useEffect } from 'react';
 import { useCapabilities } from '../hooks/useCapabilities';
 import CapabilityNotice from './CapabilityNotice';
-import type { Timeline, AudioScript, ScriptPreset } from '../types';
+import type { Timeline, AudioScript, GenerationJob, ScriptPreset } from '../types';
 import { AudioScriptUtils } from '../types';
 import * as audioService from '../services/audioService';
 import PresetSelector from './PresetSelector';
@@ -25,12 +27,14 @@ export default function AudioStudioPanel({
   timeline,
   onScriptCreated,
 }: AudioStudioPanelProps) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedScript = searchParams.get('audio');
   const { capabilities, recheckNotebookLM } = useCapabilities();
   const notebookLM = capabilities?.notebooklm;
   const [checkingNotebookLM, setCheckingNotebookLM] = useState(true);
   const [notebookLMError, setNotebookLMError] = useState<string | null>(null);
   type AudioMode = 'tts' | 'notebooklm';
-  const [audioMode, setAudioMode] = useState<AudioMode>('tts');
+  const [audioMode, setAudioMode] = useState<AudioMode>(() => requestedScript === 'notebooklm' ? 'notebooklm' : 'tts');
   const [presets, setPresets] = useState<ScriptPreset[]>([]);
   const [selectedPresetId, setSelectedPresetId] = useState<string | null>(null);
   const [isLoadingPresets, setIsLoadingPresets] = useState(true);
@@ -44,7 +48,6 @@ export default function AudioStudioPanel({
   const [timelineScripts, setTimelineScripts] = useState<AudioScript[]>([]);
   const [selectedScript, setSelectedScript] = useState<AudioScript | null>(null);
   const [isLoadingScripts, setIsLoadingScripts] = useState(false);
-  const [isGeneratingScript, setIsGeneratingScript] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [customInstructions, setCustomInstructions] = useState<string>('');
 
@@ -90,6 +93,7 @@ export default function AudioStudioPanel({
       const generationIds = timeline.generations.map(g => g.id);
       const scripts = await audioService.getScriptsForTimeline(generationIds);
       setTimelineScripts(scripts);
+      setSelectedScript(current => current ?? scripts.find(script => script.id === requestedScript) ?? null);
     } catch (err: any) {
       console.error('Failed to load scripts:', err);
     } finally {
@@ -98,6 +102,23 @@ export default function AudioStudioPanel({
   };
 
   const { requireConnection } = useConnection();
+
+  const openGeneratedScript = async (job: GenerationJob) => {
+    if (!job.result_id) return;
+    try {
+      const script = await audioService.getScriptById(job.result_id);
+      setTimelineScripts(previous => [script, ...previous.filter(item => item.id !== script.id)]);
+      selectScript(script);
+      onScriptCreated?.(script);
+      setSelection({ generationIds: new Set(), includeReports: new Set(), includeNarratives: new Set() });
+      setCustomInstructions('');
+    } catch {
+      setError('Could not load the generated script.');
+    }
+  };
+
+  const operation = useOperationJob(`script:${timeline.id}`, openGeneratedScript);
+  const isGeneratingScript = operation.busy;
 
   const handleGenerateScript = async () => {
     if (!selectedPresetId) { setError('Please select a preset'); return; }
@@ -108,28 +129,23 @@ export default function AudioStudioPanel({
     }
 
     if (!(await requireConnection())) return;
-    try {
-      setIsGeneratingScript(true);
-      setError(null);
+    setError(null);
+    const request = {
+      generation_ids: Array.from(selection.generationIds),
+      preset_id: selectedPresetId,
+      custom_instructions: customInstructions.trim() || undefined,
+    };
+    await operation.submit('generate-audio-script', request, key => audioService.generateScript(request, key));
+  };
 
-      const script = await audioService.generateScript({
-        generation_ids: Array.from(selection.generationIds),
-        preset_id: selectedPresetId,
-        custom_instructions: customInstructions.trim() || undefined,
-        title: undefined,
-      });
-
-      setTimelineScripts(prev => [script, ...prev]);
-      if (onScriptCreated) onScriptCreated(script);
-
-      setSelection({ generationIds: new Set(), includeReports: new Set(), includeNarratives: new Set() });
-      setCustomInstructions('');
-    } catch (err: any) {
-      console.error('Script generation failed:', err);
-      setError(err.response?.data?.detail || err.message || 'Failed to generate script');
-    } finally {
-      setIsGeneratingScript(false);
-    }
+  const selectScript = (script: AudioScript | null) => {
+    setSelectedScript(script);
+    setSearchParams(previous => {
+      const updated = new URLSearchParams(previous);
+      updated.set('audio', script?.id ?? '');
+      updated.delete('audioFile');
+      return updated;
+    }, { replace: true });
   };
 
   const handleScriptUpdate = (updatedScript: AudioScript) => {
@@ -141,7 +157,7 @@ export default function AudioStudioPanel({
     try {
       await audioService.deleteScript(scriptId);
       setTimelineScripts(prev => prev.filter(s => s.id !== scriptId));
-      if (selectedScript?.id === scriptId) setSelectedScript(null);
+      if (selectedScript?.id === scriptId) selectScript(null);
     } catch (err: any) {
       console.error('Failed to delete script:', err);
       alert('Failed to delete script');
@@ -198,9 +214,12 @@ export default function AudioStudioPanel({
       {audioMode === 'tts' || !notebookLM?.installed ? (
         <>
           {/* Error */}
-          {error && (
+          {operation.id && (
+            <Link className="text-sm text-gold underline" to={`/jobs/${operation.id}`}>View generation job</Link>
+          )}
+          {(error || operation.error) && (
             <div className="border border-rubric-dim px-4 py-2.5 mb-4">
-              <p className="font-mono text-[10px] text-rubric">{error}</p>
+              <p className="font-mono text-[10px] text-rubric">{error || operation.error}</p>
             </div>
           )}
 
@@ -261,7 +280,7 @@ export default function AudioStudioPanel({
                       {timelineScripts.map(script => (
                         <div
                           key={script.id}
-                          onClick={() => setSelectedScript(script)}
+                          onClick={() => selectScript(script)}
                           className="flex items-center justify-between px-3 py-2.5 border border-border hover:border-gold-dim cursor-pointer transition-colors"
                         >
                           <div className="flex-1 min-w-0">
@@ -336,7 +355,7 @@ export default function AudioStudioPanel({
             <ScriptEditor
               script={selectedScript}
               onUpdate={handleScriptUpdate}
-              onClose={() => setSelectedScript(null)}
+              onClose={() => selectScript(null)}
               onDelete={handleDeleteScript}
             />
           )}

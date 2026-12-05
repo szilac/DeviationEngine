@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { getGenerationJobs } from '../services/api';
 import type { GenerationJob, GenerationJobStatus } from '../types';
 
-export function useGenerationJobs(status?: GenerationJobStatus) {
+export function useGenerationJobs(status?: GenerationJobStatus, includeNotebookLM = false) {
   const { key } = useLocation();
   const [jobs, setJobs] = useState<GenerationJob[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -13,7 +13,7 @@ export function useGenerationJobs(status?: GenerationJobStatus) {
     let timer: number | undefined;
 
     async function refresh() {
-      const response = await getGenerationJobs(status);
+      const response = await getGenerationJobs(status, includeNotebookLM);
       if (disposed) return;
       if (response.data) setJobs(response.data);
       setError(response.error?.message ?? null);
@@ -25,7 +25,7 @@ export function useGenerationJobs(status?: GenerationJobStatus) {
       disposed = true;
       window.clearTimeout(timer);
     };
-  }, [key, status]);
+  }, [key, status, includeNotebookLM]);
 
   return { jobs, error };
 }

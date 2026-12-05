@@ -1,12 +1,14 @@
-"""Admission, checkpoints, and in-process execution for timeline and skeleton jobs."""
+"""Admission, checkpoints, and in-process execution for generation jobs."""
 
 import asyncio
 import logging
+from collections.abc import Awaitable, Callable
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
-from fastapi import BackgroundTasks, HTTPException
+from fastapi import BackgroundTasks, Header, HTTPException
+from pydantic import BaseModel
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy import select, update
 from sqlalchemy.dialects.sqlite import insert
@@ -27,6 +29,7 @@ from app.exceptions import (
 )
 from app.logging_config import log_tag
 from app.services import context_mode, generation_progress, llm_service, skeleton_service, timeline_service
+from app.services import audio_service, character_service, media_service, novella_service, ripple_map_service, script_service
 from app.services.draft_approval import require_approval
 from app.services.history_service import get_history_service
 
@@ -50,7 +53,17 @@ class JobPlan:
     stage: str
 
 
-PLANS: dict[models.GenerationJobKind, JobPlan] = {
+@dataclass(frozen=True)
+class OperationPlan:
+    request_type: type[BaseModel]
+    admit: Callable[[AsyncSession, dict], Awaitable[dict]]
+    execute: Callable[[AsyncSession, dict, BaseModel], Awaitable[str | dict | None]]
+    stage: str = "generate"
+    save: Callable[[AsyncSession, dict, BaseModel, dict], Awaitable[tuple[str, Callable[[], None]]]] | None = None
+
+
+IdempotencyKey = Header(default=None, alias="Idempotency-Key", max_length=200)
+PLANS: dict[models.GenerationJobKind, JobPlan | OperationPlan] = {
     "generate-timeline": JobPlan(
         models.TimelineCreationRequest, models.AgentType.HISTORIAN,
         workflows.HISTORIAN_STEP, "historian",
@@ -75,7 +88,94 @@ PLANS: dict[models.GenerationJobKind, JobPlan] = {
         models.ExtendFromSkeletonRequest, models.AgentType.SKELETON_HISTORIAN,
         workflows.EXTENSION_SKELETON_HISTORIAN_STEP, "skeleton_historian",
     ),
+    "generate-ripple-map": OperationPlan(
+        models.RippleMapGenerateRequest, ripple_map_service.admit_create, ripple_map_service.run_create,
+    ),
+    "extend-ripple-map": OperationPlan(
+        models.AddGenerationsRequest, ripple_map_service.admit_extension, ripple_map_service.run_extension,
+    ),
+    "generate-novella": OperationPlan(
+        models.NovellaGenerateRequest, novella_service.admit_create, novella_service.run_create,
+    ),
+    "continue-novella": OperationPlan(
+        models.NovellaContinueRequest, novella_service.admit_continuation, novella_service.run_continuation,
+    ),
+    "generate-audio": OperationPlan(
+        models.AudioGenerationRequest, audio_service.admit_generation, audio_service.synthesize_audio,
+        stage="synthesize", save=audio_service.save_generated_audio,
+    ),
+    "generate-audio-script": OperationPlan(
+        models.ScriptGenerationRequest, script_service.admit_generation, script_service.run_generation,
+    ),
+    "generate-image-prompts": OperationPlan(
+        models.ImagePromptSkeletonCreate, media_service.admit_prompt_generation, media_service.run_prompt_generation,
+    ),
+    "generate-images": OperationPlan(
+        models.GenerateImagesRequest, media_service.admit_image_generation, media_service.run_image_generation,
+    ),
+    "generate-character-profile": OperationPlan(
+        models.GenerateProfileRequest, character_service.admit_profile_generation, character_service.run_profile_generation,
+    ),
 }
+
+
+async def _find_by_key(db: AsyncSession, key: str | None) -> GenerationJobDB | None:
+    if key is not None:
+        return await db.scalar(select(GenerationJobDB).where(GenerationJobDB.idempotency_key == key))
+    return None
+
+
+def _reuse(
+    job: GenerationJobDB, kind: models.GenerationJobKind, *inputs: dict, target: dict | None = None,
+) -> models.GenerationJobAccepted:
+    if job.kind != kind or job.request["inputs"] not in inputs or job.request.get("target") != target:
+        raise HTTPException(409, "This idempotency key was already used with different inputs")
+    return models.GenerationJobAccepted(job_id=job.id)
+
+
+async def _persist_submission(
+    db: AsyncSession, background: BackgroundTasks, kind: models.GenerationJobKind,
+    key: str | None, request: dict, stages: list[str], replay_inputs: tuple[dict, ...], metadata: dict,
+) -> models.GenerationJobAccepted:
+    job_id = str(uuid4())
+    statement = insert(GenerationJobDB).values(
+        id=job_id, kind=kind, idempotency_key=key, request=request,
+        status="queued", stages={name: {"status": "pending"} for name in stages},
+        stage_outputs={}, created_at=utcnow(), **metadata,
+    )
+    inserted = await db.execute(statement.on_conflict_do_nothing(index_elements=["idempotency_key"]))
+    if inserted.rowcount == 0:
+        job = await _find_by_key(db, key)
+        return _reuse(job, kind, *replay_inputs, target=request.get("target"))
+    await db.commit()
+    background.add_task(start, job_id)
+    return models.GenerationJobAccepted(job_id=job_id)
+
+
+async def submit_operation(
+    db: AsyncSession, background: BackgroundTasks, kind: models.GenerationJobKind,
+    request: BaseModel, key: str | None, **target: str,
+) -> models.GenerationJobAccepted:
+    plan = PLANS[kind]
+    inputs = request.model_dump(mode="json")
+    existing = await _find_by_key(db, key)
+    if existing:
+        return _reuse(existing, kind, inputs, target=target)
+    try:
+        metadata = await plan.admit(db, {**target, **inputs})
+    except (HTTPException, DeviationEngineError):
+        # A concurrent replay can save the resource while admission is checking it.
+        existing = await _find_by_key(db, key)
+        if existing:
+            return _reuse(existing, kind, inputs, target=target)
+        raise
+    approved_revision = metadata.pop("approved_revision", None)
+    stages = [plan.stage, "save"] if plan.save else [plan.stage]
+    return await _persist_submission(
+        db, background, kind, key,
+        {"inputs": inputs, "target": target, "approved_revision": approved_revision},
+        stages, (inputs,), metadata,
+    )
 
 
 def utcnow() -> datetime:
@@ -187,18 +287,9 @@ async def submit(
     request = await _with_draft_settings(db, request)
     inputs = request.model_dump(mode="json")
 
-    def reuse(job: GenerationJobDB) -> models.GenerationJobAccepted:
-        if job.kind != kind or job.request["inputs"] not in (inputs, sent):
-            raise HTTPException(409, "This idempotency key was already used with different inputs")
-        return models.GenerationJobAccepted(job_id=job.id)
-
-    async def find_existing() -> GenerationJobDB | None:
-        return await db.scalar(select(GenerationJobDB).where(GenerationJobDB.idempotency_key == key))
-
-    if key is not None:
-        existing = await find_existing()
-        if existing:
-            return reuse(existing)
+    existing = await _find_by_key(db, key)
+    if existing:
+        return _reuse(existing, kind, inputs, sent)
 
     timeline, skeleton = await _load_inputs(db, request)
     parent_id = _extension_parent_id(timeline) if timeline else None
@@ -239,32 +330,21 @@ async def submit(
 
     if timeline:
         current_parent_id = await timeline_service.lock_extension_parent(db, timeline.id)
-        if key is not None:
-            existing = await find_existing()
-            if existing:
-                return reuse(existing)
+        existing = await _find_by_key(db, key)
+        if existing:
+            return _reuse(existing, kind, inputs, sent)
         _require_extension_parent(
             current_parent_id, parent_id, from_draft=kind == "extend-from-skeleton",
         )
 
-    job_id = str(uuid4())
-    statement = insert(GenerationJobDB).values(
-        id=job_id, kind=kind, idempotency_key=key,
-        request={
+    return await _persist_submission(
+        db, background, kind, key, {
             "inputs": inputs,
             "approved_revision": skeleton.revision if skeleton else None,
             "context_mode": asdict(decision),
             "expected_parent_generation_id": parent_id,
-        },
-        label=label, status="queued", stages={name: {"status": "pending"} for name in stages},
-        stage_outputs={}, created_at=utcnow(),
+        }, stages, (inputs, sent), {"label": label, "timeline_id": str(timeline.id) if timeline else None},
     )
-    inserted = await db.execute(statement.on_conflict_do_nothing(index_elements=["idempotency_key"]))
-    if inserted.rowcount == 0:
-        return reuse(await find_existing())
-    await db.commit()
-    background.add_task(start, job_id)
-    return models.GenerationJobAccepted(job_id=job_id)
 
 
 async def start(job_id: str) -> None:
@@ -696,6 +776,33 @@ async def _save_report(db, request, result, decision, skeleton):
     return await db.get(GenerationDB, str(generation.id))
 
 
+async def _run_operation(execution: JobExecution, plan: OperationPlan) -> None:
+    job = execution.job
+    inputs = dict(job.request["inputs"])
+    if job.request.get("approved_revision") is not None:
+        inputs["revision"] = job.request["approved_revision"]
+    request = plan.request_type.model_validate(inputs)
+    target = {**job.request["target"], "job_id": job.id}
+
+    if not execution.done(plan.stage):
+        await execution.record(plan.stage, "running")
+        result = await plan.execute(execution.db, target, request)
+        if plan.save:
+            await execution.record(plan.stage, "completed", output=result)
+        else:
+            job.result_id = result
+            await execution.record(plan.stage, "completed")
+
+    if plan.save and not execution.done("save"):
+        await execution.record("save", "running")
+        job.result_id, cleanup = await plan.save(execution.db, target, request, job.stage_outputs[plan.stage])
+        await execution.record("save", "completed")
+        try:
+            cleanup()
+        except OSError:
+            logger.warning("Could not remove a replaced asset for job %s", job.id, exc_info=True)
+
+
 async def run(job_id: str) -> None:
     token = log_tag.set(job_id[:4])
     try:
@@ -716,10 +823,13 @@ async def run(job_id: str) -> None:
             logger.info("Started %s job %s (attempt %s)", job.kind, job.id, job.attempt_count)
             plan = PLANS[job.kind]
             try:
-                if not execution.done("save"):
-                    await execution.generate_and_save(plan)
-                if job.generation_id:
-                    await execution.postprocess_report(plan)
+                if isinstance(plan, OperationPlan):
+                    await _run_operation(execution, plan)
+                else:
+                    if not execution.done("save"):
+                        await execution.generate_and_save(plan)
+                    if job.generation_id:
+                        await execution.postprocess_report(plan)
             except Exception as exc:
                 logger.error("Generation job %s failed", job_id, exc_info=exc)
                 await db.rollback()

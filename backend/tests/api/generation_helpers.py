@@ -76,3 +76,54 @@ def event_payloads(response):
     assert response.headers["content-type"].startswith("text/event-stream")
     return [json.loads(line[len("data: "):]) for line in response.text.splitlines()
             if line.startswith("data: ")]
+
+
+async def recover_operation_job(client, monkeypatch, kind, url, body, *, params=None):
+    """Interrupt and fail an operation before running its real worker with mocked providers."""
+    from dataclasses import replace
+    from app.services import generation_jobs
+
+    original = generation_jobs.PLANS[kind]
+    entered = asyncio.Event()
+    calls = 0
+
+    async def execute(*args):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            entered.set()
+            await asyncio.Event().wait()
+        elif calls == 2:
+            raise RuntimeError("Injected generation failure")
+        return await original.execute(*args)
+
+    monkeypatch.setitem(generation_jobs.PLANS, kind, replace(original, execute=execute))
+    headers = {"Idempotency-Key": f"recovery:{kind}"}
+    response = await client.post(url, params=params, json=body, headers=headers)
+    assert response.status_code == 202, response.text
+    job_id = response.json()["job_id"]
+    async with asyncio.timeout(5):
+        await entered.wait()
+    duplicate = await client.post(url, params=params, json=body, headers=headers)
+    assert duplicate.status_code == 202, duplicate.text
+    assert duplicate.json() == response.json()
+
+    await generation_jobs.stop_jobs()
+    await generation_jobs.interrupt_jobs()
+    interrupted = await async_terminal_job(client, job_id)
+    assert interrupted["status"] == "interrupted", interrupted
+
+    retry = await client.post(f"/api/jobs/{job_id}/retry")
+    assert retry.status_code == 202, retry.text
+    failed = await async_terminal_job(client, job_id)
+    assert failed["status"] == "failed", failed
+    assert failed["error"]["message"] == "Injected generation failure"
+    assert failed["stages"][original.stage]["status"] == "failed"
+
+    retry = await client.post(f"/api/jobs/{job_id}/retry")
+    assert retry.status_code == 202, retry.text
+    job = await async_terminal_job(client, job_id)
+    assert job["status"] == "succeeded", job
+    assert job["attempt_count"] == calls == 3
+    assert event_payloads(await client.get(f"/api/jobs/{job_id}/events"))[-1]["job"] == job
+    return job

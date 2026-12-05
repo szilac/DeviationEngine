@@ -22,11 +22,11 @@ async def test_empty_database_gets_schema_and_version(tmp_path):
         await database._check_schema(conn)
     await engine.dispose()
     assert tables == len(database.Base.metadata.tables)
-    assert version == database.SCHEMA_VERSION == 9
+    assert version == database.SCHEMA_VERSION == 10
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("version", [0, 1, 2, 3, 4, 5, 6, database.SCHEMA_VERSION + 1])
+@pytest.mark.parametrize("version", [0, 1, 2, 3, 4, 5, 6, 9, database.SCHEMA_VERSION + 1])
 async def test_other_version_is_refused_and_left_untouched(tmp_path, version):
     engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path}/old.db")
     async with engine.begin() as conn:

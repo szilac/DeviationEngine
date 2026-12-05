@@ -48,6 +48,8 @@ class GenerationJobDB(Base):
     timeline_id = Column(String(36))
     generation_id = Column(String(36))
     skeleton_id = Column(String(36))
+    subject_id = Column(String(36))
+    result_id = Column(String(36))
     error = Column(JSON)
     created_at = Column(DateTime(timezone=True), nullable=False, index=True)
     started_at = Column(DateTime(timezone=True))

@@ -11,7 +11,7 @@ This module handles:
 import logging
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from fastapi.responses import Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -24,7 +24,7 @@ from app.models import (
     CharacterProfileSummary,
     DetectCharactersResponse,
     GenerateProfileRequest,
-    GenerateProfileResponse,
+    GenerationJobAccepted,
     CustomCharacterCreateRequest,
     ChatSessionCreateRequest,
     ChatSessionResponse,
@@ -33,6 +33,7 @@ from app.models import (
     SendMessageResponse,
     MessageHistoryResponse,
 )
+from app.services.generation_jobs import IdempotencyKey, submit_operation
 from app.services import character_service, chat_service, chat_export_service
 from app.exceptions import NotFoundError, AIGenerationError, ValidationError
 
@@ -134,63 +135,21 @@ async def create_custom_character(
 
 @router.post(
     "/characters/{character_id}/generate-profile",
-    response_model=GenerateProfileResponse,
+    response_model=GenerationJobAccepted,
+    status_code=202,
     summary="Generate character profile",
 )
 async def generate_profile(
     character_id: str,
+    background: BackgroundTasks,
     request: Optional[GenerateProfileRequest] = None,
     db: AsyncSession = Depends(get_db),
+    idempotency_key: str | None = IdempotencyKey,
 ):
-    """Generate an AI profile for a character using the Character Profiler Agent."""
-    try:
-        cutoff_year = request.cutoff_year if request else None
-        result = await character_service.generate_character_profile(
-            character_id, db, cutoff_year=cutoff_year
-        )
-        profile = result["profile"]
-        profile_resp = CharacterProfileResponse(
-            id=profile.id,
-            character_id=profile.character_id,
-            cutoff_year=profile.cutoff_year,
-            profile_status=profile.profile_status,
-            profile_generated_at=profile.profile_generated_at,
-            profile_model_provider=profile.profile_model_provider,
-            profile_model_name=profile.profile_model_name,
-            short_bio=profile.short_bio,
-            role_summary=profile.role_summary,
-            importance_score=profile.importance_score,
-            chunk_count=result["chunk_count"],
-            created_at=profile.created_at,
-            updated_at=profile.updated_at,
-        )
-        character = result["character"]
-        char_resp = CharacterResponse.model_validate(character)
-        # Build profile summaries from eagerly loaded profiles
-        if hasattr(character, "profiles") and character.profiles:
-            char_resp.profiles = [
-                CharacterProfileSummary(
-                    id=p.id,
-                    cutoff_year=p.cutoff_year,
-                    profile_status=p.profile_status,
-                    short_bio=p.short_bio,
-                    chunk_count=len(p.chunks) if hasattr(p, "chunks") and p.chunks else 0,
-                    created_at=p.created_at,
-                )
-                for p in character.profiles
-            ]
-        return GenerateProfileResponse(
-            message="Profile generated successfully",
-            character_id=character_id,
-            status=result["status"],
-            chunk_count=result["chunk_count"],
-            profile=profile_resp,
-            character=char_resp,
-        )
-    except NotFoundError as e:
-        raise HTTPException(status_code=404, detail=e.message)
-    except AIGenerationError as e:
-        raise HTTPException(status_code=500, detail=e.message)
+    return await submit_operation(
+        db, background, "generate-character-profile", request or GenerateProfileRequest(),
+        idempotency_key, character_id=character_id,
+    )
 
 
 @router.get(

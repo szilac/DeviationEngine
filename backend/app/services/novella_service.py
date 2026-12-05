@@ -9,9 +9,10 @@ from sqlalchemy import select, update
 import logging
 
 from app.db_models import TimelineNovellaDB, GenerationDB, TimelineDB
-from app.models import NovellaGenerateRequest, NovellaContinueRequest, NovellaResponse
+from app.models import NovellaGenerateRequest, NovellaContinueRequest, NovellaResponse, AgentType
 from app.agents.storyteller_agent import generate_novella_prose
-from app.exceptions import NotFoundError
+from app.exceptions import NotFoundError, ValidationError
+from app.services import llm_service
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +36,56 @@ def _get_model_info(model: Model) -> tuple[str, str]:
     return type(model).__name__.lower(), getattr(model, "model_name", "unknown")
 
 
+async def _load_generations(db: AsyncSession, generation_ids: list[str]) -> list[dict]:
+    generations = []
+    for gid in generation_ids:
+        gen = await db.get(GenerationDB, gid)
+        if gen is None:
+            raise NotFoundError("Generation not found", details={"generation_id": gid})
+        generations.append(_generation_to_dict(gen))
+    return generations
+
+
+async def _load_timeline(db: AsyncSession, timeline_id: str) -> TimelineDB:
+    timeline = await db.get(TimelineDB, timeline_id)
+    if timeline is None:
+        raise NotFoundError("Timeline not found", details={"timeline_id": timeline_id})
+    return timeline
+
+
+async def _admit(db, timeline_id, generation_ids):
+    timeline = await _load_timeline(db, timeline_id)
+    await _load_generations(db, generation_ids)
+    return {
+        "timeline_id": timeline_id,
+        "label": timeline.timeline_name or timeline.root_deviation_description,
+    }
+
+
+async def admit_create(db, inputs):
+    await llm_service.validate_model_connection(db, AgentType.STORYTELLER)
+    return await _admit(db, inputs["timeline_id"], inputs["generation_ids"])
+
+
+async def admit_continuation(db, inputs):
+    await llm_service.validate_model_connection(db, AgentType.STORYTELLER)
+    source = await get_novella(db, inputs["novella_id"])
+    metadata = await _admit(db, str(source.timeline_id), inputs["generation_ids"])
+    return {**metadata, "subject_id": str(source.id)}
+
+
+async def run_create(db, target, request):
+    model = await llm_service.resolve_model(db, AgentType.STORYTELLER)
+    novella = await generate_novella(db, target["timeline_id"], request, model)
+    return str(novella.id)
+
+
+async def run_continuation(db, target, request):
+    model = await llm_service.resolve_model(db, AgentType.STORYTELLER)
+    novella = await generate_continuation(db, target["novella_id"], request, model)
+    return str(novella.id)
+
+
 async def generate_novella(
     db: AsyncSession,
     timeline_id: str,
@@ -55,16 +106,8 @@ async def generate_novella(
     Raises:
         NotFoundError: If timeline or any generation is not found
     """
-    timeline = await db.get(TimelineDB, timeline_id)
-    if not timeline:
-        raise NotFoundError("Timeline not found", details={"timeline_id": timeline_id})
-
-    generations = []
-    for gid in request.generation_ids:
-        gen = await db.get(GenerationDB, gid)
-        if not gen:
-            raise NotFoundError("Generation not found", details={"generation_id": gid})
-        generations.append(_generation_to_dict(gen))
+    timeline = await _load_timeline(db, timeline_id)
+    generations = await _load_generations(db, request.generation_ids)
 
     output = await generate_novella_prose(
         generations=generations,
@@ -89,9 +132,18 @@ async def generate_novella(
         model_name=model_name,
     )
     db.add(row)
-    await db.commit()
+    await db.flush()
     await db.refresh(row)
     return NovellaResponse.model_validate(row)
+
+
+async def _last_series_order(db: AsyncSession, series_id: str) -> int:
+    return await db.scalar(
+        select(TimelineNovellaDB.series_order)
+        .where(TimelineNovellaDB.series_id == series_id)
+        .order_by(TimelineNovellaDB.series_order.desc())
+        .limit(1)
+    )
 
 
 async def generate_continuation(
@@ -120,34 +172,12 @@ async def generate_continuation(
     if not source:
         raise NotFoundError("Novella not found", details={"novella_id": source_novella_id})
 
-    timeline = await db.get(TimelineDB, source.timeline_id)
-
-    # Determine series_id and next order
-    if source.series_id is None:
-        new_series_id = str(uuid4())
-        await db.execute(
-            update(TimelineNovellaDB)
-            .where(TimelineNovellaDB.id == source_novella_id)
-            .values(series_id=new_series_id, series_order=1)
-        )
-        next_order = 2
-    else:
-        new_series_id = source.series_id
-        result = await db.execute(
-            select(TimelineNovellaDB)
-            .where(TimelineNovellaDB.series_id == new_series_id)
-            .order_by(TimelineNovellaDB.series_order.desc())
-            .limit(1)
-        )
-        last = result.scalar_one()
-        next_order = last.series_order + 1
-
-    generations = []
-    for gid in request.generation_ids:
-        gen = await db.get(GenerationDB, gid)
-        if not gen:
-            raise NotFoundError("Generation not found", details={"generation_id": gid})
-        generations.append(_generation_to_dict(gen))
+    timeline = await _load_timeline(db, source.timeline_id)
+    original_series = source.series_id
+    new_series_id = original_series or str(uuid4())
+    last_order = await _last_series_order(db, new_series_id) if original_series else 1
+    next_order = last_order + 1
+    generations = await _load_generations(db, request.generation_ids)
 
     output = await generate_novella_prose(
         generations=generations,
@@ -160,6 +190,15 @@ async def generate_continuation(
         series_order=next_order,
         model=model,
     )
+
+    # Serialize the short series update after the provider has returned.
+    locked = await db.execute(
+        update(TimelineNovellaDB)
+        .where(TimelineNovellaDB.id == source_novella_id, TimelineNovellaDB.series_id == original_series)
+        .values(series_id=new_series_id)
+    )
+    if locked.rowcount != 1 or await _last_series_order(db, new_series_id) != last_order:
+        raise ValidationError("The novella series changed during generation.")
 
     provider, model_name = _get_model_info(model)
     row = TimelineNovellaDB(
@@ -174,7 +213,7 @@ async def generate_continuation(
         model_name=model_name,
     )
     db.add(row)
-    await db.commit()
+    await db.flush()
     await db.refresh(row)
     return NovellaResponse.model_validate(row)
 

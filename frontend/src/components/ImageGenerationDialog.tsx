@@ -1,7 +1,9 @@
+import { Link } from 'react-router-dom';
+import { useOperationJob } from '../hooks/useOperationJob';
 import { useCapabilities } from '../hooks/useCapabilities';
 import { useConnection } from '../hooks/useConnection';
 import { useState } from 'react';
-import type { Timeline } from '../types';
+import type { GenerationJob, Timeline } from '../types';
 import { ImageUtils } from '../types';
 import { generateImagePrompts } from '../services/api';
 
@@ -20,8 +22,11 @@ const ImageGenerationDialog = ({
 }: ImageGenerationDialogProps) => {
   const [numImages, setNumImages] = useState<number>(10);
   const [selectedFocusAreas, setSelectedFocusAreas] = useState<string[]>([]);
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const openGeneratedPrompts = (job: GenerationJob) => {
+    if (job.result_id) onSuccess(job.result_id);
+  };
+  const operation = useOperationJob(`image-prompts:${timeline.id}:${generationId}`, openGeneratedPrompts);
+  const isGenerating = operation.busy;
 
   const focusAreas = ImageUtils.getValidFocusAreas();
 
@@ -37,25 +42,9 @@ const ImageGenerationDialog = ({
 
   const handleGenerate = async () => {
     if (!imagesAvailable || !(await requireConnection())) return;
-    setIsGenerating(true);
-    setError(null);
-    try {
-      const response = await generateImagePrompts(
-        timeline.id,
-        generationId,
-        numImages,
-        selectedFocusAreas.length > 0 ? selectedFocusAreas : null
-      );
-      if (response.error) {
-        setError(response.error.message);
-      } else if (response.data) {
-        onSuccess(response.data.id);
-      }
-    } catch {
-      setError('Failed to generate image prompts');
-    } finally {
-      setIsGenerating(false);
-    }
+    const focus = selectedFocusAreas.length ? selectedFocusAreas : null;
+    await operation.submit('generate-image-prompts', { numImages, focus },
+      key => generateImagePrompts(timeline.id, generationId, numImages, focus, key));
   };
 
   const selectedGeneration = timeline.generations.find(g => g.id === generationId);
@@ -68,10 +57,12 @@ const ImageGenerationDialog = ({
 
   return (
     <div className={`space-y-5 text-ink ${className ?? ''}`}>
-      {/* Error */}
-      {error && (
+      {operation.id && (
+        <Link className="text-sm text-gold underline" to={`/jobs/${operation.id}`}>View generation job</Link>
+      )}
+      {operation.error && (
         <div className="border border-rubric-dim px-3 py-2">
-          <p className="font-mono text-[10px] text-rubric">{error}</p>
+          <p className="font-mono text-[10px] text-rubric">{operation.error}</p>
         </div>
       )}
 

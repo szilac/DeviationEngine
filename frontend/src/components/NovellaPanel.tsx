@@ -1,6 +1,8 @@
+import { Link, useSearchParams } from 'react-router-dom';
+import { useOperationJob } from '../hooks/useOperationJob';
 import { useConnection } from '../hooks/useConnection';
-import { useState, useEffect } from 'react';
-import type { Timeline, TimelineNovella, NovellaGenerateRequest, NovellaContinueRequest } from '../types';
+import { useState, useEffect, useCallback } from 'react';
+import type { Timeline, TimelineNovella, NovellaGenerateRequest, GenerationJob } from '../types';
 import {
   getTimelineNovellas,
   generateNovella,
@@ -50,41 +52,44 @@ export default function NovellaPanel({ timeline }: NovellaPanelProps) {
   const [selected, setSelected] = useState<TimelineNovella | null>(null);
   const [mode, setMode] = useState<PanelMode>('write-new');
   const [continueSource, setContinueSource] = useState<TimelineNovella | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   // Form state
   const [selectedGenIds, setSelectedGenIds] = useState<string[]>([]);
   const [focusInstructions, setFocusInstructions] = useState('');
 
-  useEffect(() => { fetchNovellas(); }, [timeline.id]);
+  const [searchParams] = useSearchParams();
+  const requestedNovella = searchParams.get('novella');
 
-  const fetchNovellas = async () => {
+  const fetchNovellas = useCallback(async (id?: string | null) => {
     const res = await getTimelineNovellas(timeline.id);
-    if (res.data) setNovellas(res.data);
-  };
+    if (!res.data) return;
+    setNovellas(res.data);
+    const story = res.data.find(novella => novella.id === id);
+    if (story) {
+      setSelected(story);
+      setMode('read');
+    }
+  }, [timeline.id]);
 
+  useEffect(() => { void fetchNovellas(requestedNovella); }, [fetchNovellas, requestedNovella]);
+
+  const openGeneratedNovella = useCallback((job: GenerationJob) => {
+    void fetchNovellas(job.result_id);
+  }, [fetchNovellas]);
+  const operation = useOperationJob(`novella:${timeline.id}`, openGeneratedNovella);
   const { requireConnection } = useConnection();
 
   const handleGenerate = async () => {
-    if (selectedGenIds.length === 0) return;
-    if (!(await requireConnection())) return;
-    setIsLoading(true);
-    setError(null);
-    try {
-      const req: NovellaGenerateRequest = {
-        generation_ids: selectedGenIds,
-        focus_instructions: focusInstructions || undefined,
-      };
-      const res = mode === 'write-continue' && continueSource
-        ? await continueNovella(continueSource.id, req as NovellaContinueRequest)
-        : await generateNovella(timeline.id, req);
-
-      if (res.error) { setError(res.error.message); return; }
-      await fetchNovellas();
-      if (res.data) { setSelected(res.data); setMode('read'); }
-    } finally {
-      setIsLoading(false);
+    if (!selectedGenIds.length || !(await requireConnection())) return;
+    const request: NovellaGenerateRequest = {
+      generation_ids: selectedGenIds,
+      focus_instructions: focusInstructions || undefined,
+    };
+    if (mode === 'write-continue' && continueSource) {
+      await operation.submit('continue-novella', { ...request, source: continueSource.id },
+        key => continueNovella(continueSource.id, request, key));
+    } else {
+      await operation.submit('generate-novella', request, key => generateNovella(timeline.id, request, key));
     }
   };
 
@@ -187,6 +192,11 @@ export default function NovellaPanel({ timeline }: NovellaPanelProps) {
 
       {/* ── Main area ── */}
       <main className="flex-1 overflow-y-auto">
+        {operation.id && (
+          <Link className="inline-block px-4 py-2 text-sm text-gold underline" to={`/jobs/${operation.id}`}>
+            View generation job
+          </Link>
+        )}
         {mode === 'read' && selected ? (
           <NovellaReader novella={selected} />
         ) : (
@@ -197,8 +207,8 @@ export default function NovellaPanel({ timeline }: NovellaPanelProps) {
             focusInstructions={focusInstructions}
             onFocusChange={setFocusInstructions}
             onSubmit={handleGenerate}
-            isLoading={isLoading}
-            error={error}
+            isLoading={operation.busy}
+            error={operation.error}
             isContinuation={mode === 'write-continue'}
             continuationTitle={continueSource?.title}
             seriesOrder={continueSource

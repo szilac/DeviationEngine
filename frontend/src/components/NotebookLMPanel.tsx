@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
 import { useCapabilities } from '../hooks/useCapabilities';
 import { ChevronDown } from 'lucide-react';
@@ -46,6 +47,9 @@ export default function NotebookLMPanel({ timeline }: NotebookLMPanelProps) {
   const [nlmFocus, setNlmFocus] = useState('');
   const [languageCode, setLanguageCode] = useState('en');
 
+  const [searchParams] = useSearchParams();
+  const requestedJob = searchParams.get('notebookJob');
+
   const [activeJob, setActiveJob] = useState<NotebookLMJob | null>(null);
   const [pastJobs, setPastJobs] = useState<NotebookLMJob[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -60,17 +64,31 @@ export default function NotebookLMPanel({ timeline }: NotebookLMPanelProps) {
   }, []);
 
   useEffect(() => {
-    audioService.listNLMJobs(timeline.id).then((jobs) => {
-      const completed = jobs.filter((j) => TERMINAL_STATUSES.has(j.status));
-      const running = jobs.find((j) => !TERMINAL_STATUSES.has(j.status));
+    let disposed = false;
+    async function loadJobs() {
+      const jobs = await audioService.listNLMJobs(timeline.id);
+      let requested = jobs.find(job => job.id === requestedJob);
+      if (requestedJob && !requested) {
+        requested = await audioService.getNLMJob(requestedJob);
+        if (!requested.timeline_id || requested.timeline_id === timeline.id) jobs.unshift(requested);
+      }
+      if (disposed) return;
+      const completed = jobs.filter(job => TERMINAL_STATUSES.has(job.status));
+      const running = jobs.find(job => !TERMINAL_STATUSES.has(job.status));
       setPastJobs(completed);
       if (running) {
         setActiveJob(running);
         schedulePoll(running.id);
       }
+    }
+    void loadJobs().catch(() => {
+      if (!disposed) setError('Could not load NotebookLM jobs.');
     });
-    return () => { if (pollTimerRef.current) clearTimeout(pollTimerRef.current); };
-  }, [timeline.id]);
+    return () => {
+      disposed = true;
+      if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
+    };
+  }, [timeline.id, requestedJob]);
 
   const schedulePoll = (jobId: string) => {
     pollTimerRef.current = setTimeout(async () => {

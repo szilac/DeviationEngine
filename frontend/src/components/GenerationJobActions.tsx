@@ -15,7 +15,7 @@ export default function GenerationJobActions({ job, onRetry }: Props) {
   const [retryError, setRetryError] = useState<string | null>(null);
   const { requireConnection } = useConnection();
   const result = jobResultUrl(job);
-  const canRetry = job.status === 'failed' || job.status === 'interrupted';
+  const canRetry = job.kind !== 'notebooklm' && (job.status === 'failed' || job.status === 'interrupted');
   const message = job.error?.message ?? orderedStages(job)
     .flatMap(([, stage]) => stage.error ? [stage.error] : []).join(' ');
 
@@ -23,7 +23,7 @@ export default function GenerationJobActions({ job, onRetry }: Props) {
     setRetryError(null);
     setRetrying(true);
     try {
-      if (job.error?.code === 'not_connected' && !(await requireConnection())) return;
+      if (job.error?.code === 'not_connected' && !(await requireConnection(job.kind === 'generate-audio' ? 'google' : undefined))) return;
       const response = await retryGenerationJob(job.id);
       if (response.data) onRetry(response.data);
       else setRetryError(response.error?.message ?? 'Could not retry this job.');
@@ -34,7 +34,7 @@ export default function GenerationJobActions({ job, onRetry }: Props) {
 
   return (
     <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2 text-sm">
-      {result && <Link to={result} className="text-gold underline underline-offset-4">Open result</Link>}
+      {result && <Link to={result} className="text-gold underline underline-offset-4">{job.kind === 'notebooklm' ? 'Open Audio Studio' : 'Open result'}</Link>}
       {canRetry && (
         <button
           type="button"

@@ -63,7 +63,6 @@ import type {
   CreateCustomCharacterRequest,
   CreateChatSessionRequest,
   DetectCharactersResponse,
-  GenerateProfileResponse,
   SendMessageResponse,
   ChatMessagesResponse,
   CharacterProfile,
@@ -144,7 +143,7 @@ function handleApiError(error: unknown): ErrorResponse {
   };
 }
 
-async function generationRequest<T>(
+export async function generationRequest<T>(
   method: 'get' | 'post',
   url: string,
   data?: object,
@@ -169,8 +168,14 @@ async function generationRequest<T>(
   }
 }
 
-export function getGenerationJobs(status?: GenerationJobStatus): Promise<ApiResponse<GenerationJob[]>> {
-  return generationRequest('get', status ? `/api/jobs?status=${status}` : '/api/jobs');
+export function getGenerationJobs(
+  status?: GenerationJobStatus,
+  includeNotebookLM = false,
+): Promise<ApiResponse<GenerationJob[]>> {
+  const params = new URLSearchParams();
+  if (status) params.set('status', status);
+  if (includeNotebookLM) params.set('include_notebooklm', 'true');
+  return generationRequest('get', params.size ? `/api/jobs?${params}` : '/api/jobs');
 }
 
 export function getGenerationJob(id: string): Promise<ApiResponse<GenerationJob>> {
@@ -979,36 +984,20 @@ export async function deleteAgentLLMConfig(
  * @param focusAreas - Optional focus areas (e.g., ["political", "economic"])
  * @returns Promise resolving to the generated skeleton or error
  */
-export async function generateImagePrompts(
+export function generateImagePrompts(
   timelineId: string,
   generationId: string | null,
   numImages: number,
-  focusAreas: string[] | null
-): Promise<ApiResponse<ImagePromptSkeleton>> {
-  try {
-    const response = await apiClient.post<ImagePromptSkeleton>(
-      '/api/image-prompts/generate',
-      {
-        timeline_id: timelineId,
-        generation_id: generationId,
-        num_images: numImages,
-        focus_areas: focusAreas,
-      }
-    );
-
-    return {
-      data: response.data,
-      status: response.status,
-    };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return {
-      error: errorResponse,
-      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
-    };
-  }
+  focusAreas: string[] | null,
+  key: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', '/api/image-prompts/generate', {
+    timeline_id: timelineId,
+    generation_id: generationId,
+    num_images: numImages,
+    focus_areas: focusAreas,
+  }, key);
 }
-
 /**
  * Get an image prompt skeleton by ID.
  *
@@ -1129,32 +1118,13 @@ export async function approveImagePromptSkeleton(
  * @param skeletonId - UUID of the approved skeleton
  * @returns Promise resolving to list of generated images or error
  */
-export async function generateImages(
+export function generateImages(
   skeletonId: string,
-  revision?: number
-): Promise<ApiResponse<TimelineImage[]>> {
-  try {
-    const response = await apiClient.post<TimelineImage[]>(
-      '/api/images/generate',
-      {
-        skeleton_id: skeletonId,
-        revision,
-      }
-    );
-
-    return {
-      data: response.data,
-      status: response.status,
-    };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return {
-      error: errorResponse,
-      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
-    };
-  }
+  revision: number,
+  key: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', '/api/images/generate', { skeleton_id: skeletonId, revision }, key);
 }
-
 /**
  * Get all images for a timeline, optionally filtered by generation.
  *
@@ -1578,26 +1548,13 @@ export async function createCustomCharacter(
 /**
  * Generate a character profile.
  */
-export async function generateCharacterProfile(
+export function generateCharacterProfile(
   characterId: string,
-  cutoffYear?: number
-): Promise<ApiResponse<GenerateProfileResponse>> {
-  try {
-    const body = cutoffYear !== undefined ? { cutoff_year: cutoffYear } : {};
-    const response = await apiClient.post<GenerateProfileResponse>(
-      `/api/characters/${characterId}/generate-profile`,
-      body
-    );
-    return { data: response.data, status: response.status };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return {
-      error: errorResponse,
-      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
-    };
-  }
+  cutoffYear: number | undefined,
+  key: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', `/api/characters/${characterId}/generate-profile`, { cutoff_year: cutoffYear }, key);
 }
-
 /**
  * Get character details with optional chunks.
  */
@@ -1996,22 +1953,14 @@ export const api = {
 
 import type { RippleMap } from '../types';
 
-export async function generateRippleMap(
+export function generateRippleMap(
   timelineId: string,
-  generationIds: string[]
-): Promise<ApiResponse<RippleMap>> {
-  try {
-    const response = await apiClient.post<RippleMap>(
-      `/api/timelines/${timelineId}/ripple-map`,
-      { generation_ids: generationIds }
-    );
-    return { data: response.data, status: response.status };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return { error: errorResponse, status: axios.isAxiosError(error) ? error.response?.status || 500 : 500 };
-  }
+  generationIds: string[],
+  key: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', `/api/timelines/${timelineId}/ripple-map`,
+    { generation_ids: generationIds }, key);
 }
-
 export async function getRippleMap(
   timelineId: string
 ): Promise<ApiResponse<RippleMap | null>> {
@@ -2027,58 +1976,34 @@ export async function getRippleMap(
   }
 }
 
-export async function addGenerationsToRippleMap(
+export function addGenerationsToRippleMap(
   timelineId: string,
-  generationIds: string[]
-): Promise<ApiResponse<RippleMap>> {
-  try {
-    const response = await apiClient.post<RippleMap>(
-      `/api/timelines/${timelineId}/ripple-map/add-generations`,
-      { generation_ids: generationIds }
-    );
-    return { data: response.data, status: response.status };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return { error: errorResponse, status: axios.isAxiosError(error) ? error.response?.status || 500 : 500 };
-  }
+  generationIds: string[],
+  key: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', `/api/timelines/${timelineId}/ripple-map/add-generations`,
+    { generation_ids: generationIds }, key);
 }
-
 export default api;
 
 // ── Novella API ───────────────────────────────────────────────────────────────
 
 import type { TimelineNovella, NovellaGenerateRequest, NovellaContinueRequest } from '../types';
 
-export async function generateNovella(
+export function generateNovella(
   timelineId: string,
-  request: NovellaGenerateRequest
-): Promise<ApiResponse<TimelineNovella>> {
-  try {
-    const response = await apiClient.post<TimelineNovella>(
-      `/api/timelines/${timelineId}/novellas`,
-      request
-    );
-    return { data: response.data, status: response.status };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return { error: errorResponse, status: axios.isAxiosError(error) ? error.response?.status || 500 : 500 };
-  }
+  request: NovellaGenerateRequest,
+  key: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', `/api/timelines/${timelineId}/novellas`, request, key);
 }
 
-export async function continueNovella(
+export function continueNovella(
   novellaId: string,
-  request: NovellaContinueRequest
-): Promise<ApiResponse<TimelineNovella>> {
-  try {
-    const response = await apiClient.post<TimelineNovella>(
-      `/api/novellas/${novellaId}/continue`,
-      request
-    );
-    return { data: response.data, status: response.status };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return { error: errorResponse, status: axios.isAxiosError(error) ? error.response?.status || 500 : 500 };
-  }
+  request: NovellaContinueRequest,
+  key: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', `/api/novellas/${novellaId}/continue`, request, key);
 }
 
 export async function getTimelineNovellas(
