@@ -39,7 +39,7 @@ export function jobResultUrl(job: GenerationJob): string | null {
     return `/reports/${job.timeline_id}?generation=${job.generation_id}`;
   }
   if (job.skeleton_id && ['generate-skeleton', 'generate-extension-skeleton'].includes(job.kind)) {
-    return `/skeleton-workflow?id=${job.skeleton_id}&job=${job.id}`;
+    return `/skeleton-workflow?id=${job.skeleton_id}`;
   }
   return null;
 }

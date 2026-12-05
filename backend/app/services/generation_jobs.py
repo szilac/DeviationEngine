@@ -144,14 +144,30 @@ def _creation_request(
     )
 
 
+async def _with_draft_settings(db: AsyncSession, request: Request) -> Request:
+    """A draft's report starts from the draft's narrative settings unless the request names a mode."""
+    if not isinstance(request, (models.GenerateFromSkeletonRequest, models.ExtendFromSkeletonRequest)):
+        return request
+    if request.narrative_mode is not None:
+        return request
+    skeleton = await skeleton_service.get_skeleton(db, request.skeleton_id)
+    if skeleton is None:
+        return request  # _load_inputs reports the missing draft
+    mode = skeleton.narrative_mode or models.NarrativeMode.BASIC
+    pov = skeleton.narrative_custom_pov if mode == models.NarrativeMode.ADVANCED_CUSTOM_POV else None
+    return request.model_copy(update={"narrative_mode": mode, "narrative_custom_pov": pov})
+
+
 async def submit(
     db: AsyncSession, background: BackgroundTasks, kind: models.GenerationJobKind,
     request: Request, key: str | None,
 ) -> models.GenerationJobAccepted:
+    sent = request.model_dump(mode="json")  # a replay may repeat the raw body or the resolved one
+    request = await _with_draft_settings(db, request)
     inputs = request.model_dump(mode="json")
 
     def reuse(job: GenerationJobDB) -> models.GenerationJobAccepted:
-        if job.kind != kind or job.request["inputs"] != inputs:
+        if job.kind != kind or job.request["inputs"] not in (inputs, sent):
             raise HTTPException(409, "This idempotency key was already used with different inputs")
         return models.GenerationJobAccepted(job_id=job.id)
 
@@ -399,7 +415,10 @@ class JobExecution:
         )
         await self.record("save", "running")
         if plan.stage == "skeleton":
-            draft = await _save_skeleton(self.db, request, result, prepared[1])
+            draft = await _save_skeleton(
+                self.db, request, result, prepared[1],
+                self.job.request.get("expected_parent_generation_id"),
+            )
             self.job.skeleton_id = str(draft.id)
         else:
             report = await _save_report(self.db, request, result, prepared[1], skeleton)
@@ -544,17 +563,20 @@ async def _generate(kind, db, request, timeline, skeleton, prepared, execution):
     )
 
 
-async def _save_skeleton(db, request, result, decision):
+async def _save_skeleton(db, request, result, decision, expected_parent_generation_id):
     options = {
         "agent_output": result["skeleton_output"],
         "model_provider": result.get("skeleton_provider"),
         "model_name": result.get("skeleton_model_name"),
         "context_mode": decision.requested,
+        "narrative_mode": request.narrative_mode.value,
+        "narrative_custom_pov": request.narrative_custom_pov,
     }
     if isinstance(request, models.TimelineExtensionRequest):
         start_year = result["extension_start_year"]
         return await skeleton_service.create_extension_draft_skeleton(
-            db, request.timeline_id, start_year, start_year + request.additional_years, **options,
+            db, request.timeline_id, start_year, start_year + request.additional_years,
+            expected_parent_generation_id=expected_parent_generation_id, **options,
         )
     return await skeleton_service.create_timeline_draft_skeleton(
         db, request.deviation_date, request.deviation_description, request.scenario_type,

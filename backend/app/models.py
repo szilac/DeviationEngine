@@ -527,7 +527,9 @@ class GenerateFromSkeletonRequest(BaseModel):
     """Request for generating timeline from skeleton."""
     skeleton_id: UUID
     revision: int | None = Field(default=None, ge=1)
-    narrative_mode: Optional[NarrativeMode] = NarrativeMode.BASIC
+    narrative_mode: Optional[NarrativeMode] = Field(
+        default=None, description="Absent = the draft's narrative mode (and custom perspective)"
+    )
     narrative_custom_pov: Optional[str] = None
     context_mode: Optional[ContextModeName] = Field(
         default=None,
@@ -551,7 +553,9 @@ class ExtendFromSkeletonRequest(BaseModel):
     timeline_id: UUID
     skeleton_id: UUID
     revision: int | None = Field(default=None, ge=1)
-    narrative_mode: Optional[NarrativeMode] = NarrativeMode.BASIC
+    narrative_mode: Optional[NarrativeMode] = Field(
+        default=None, description="Absent = the draft's narrative mode (and custom perspective)"
+    )
     narrative_custom_pov: Optional[str] = None
     context_mode: Optional[ContextModeName] = Field(
         default=None,
@@ -725,6 +729,13 @@ class SkeletonResponse(BaseModel):
 
     context_mode: Optional[Literal["auto", "rag", "full"]] = Field(
         None, description="Context mode this draft was created with; its report uses it unless overridden"
+    )
+    narrative_mode: Optional[NarrativeMode] = Field(
+        None, description="Narrative mode this draft was created with; its report uses it unless overridden"
+    )
+    narrative_custom_pov: Optional[str] = Field(None, description="Custom perspective for the draft's report")
+    expected_parent_generation_id: Optional[UUID] = Field(
+        None, description="Extension drafts: the parent's latest generation when the draft was made"
     )
 
     # Model metadata

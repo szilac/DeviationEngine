@@ -46,6 +46,8 @@ async def create_timeline_draft_skeleton(
     model_provider: Optional[str] = None,
     model_name: Optional[str] = None,
     context_mode: Optional[str] = None,
+    narrative_mode: Optional[str] = None,
+    narrative_custom_pov: Optional[str] = None,
 ) -> SkeletonResponse:
     """
     Create a skeleton for a new timeline (timeline draft).
@@ -73,6 +75,8 @@ async def create_timeline_draft_skeleton(
         deviation_description=deviation_description,
         scenario_type=scenario_type.value,
         context_mode=context_mode,
+        narrative_mode=narrative_mode,
+        narrative_custom_pov=narrative_custom_pov,
         status=SkeletonStatus.PENDING.value,
         model_provider=model_provider,
         model_name=model_name,
@@ -122,6 +126,9 @@ async def create_extension_draft_skeleton(
     model_provider: Optional[str] = None,
     model_name: Optional[str] = None,
     context_mode: Optional[str] = None,
+    narrative_mode: Optional[str] = None,
+    narrative_custom_pov: Optional[str] = None,
+    expected_parent_generation_id: Optional[str] = None,
 ) -> SkeletonResponse:
     """
     Create a skeleton for timeline extension (extension draft).
@@ -157,6 +164,9 @@ async def create_extension_draft_skeleton(
         extension_start_year=extension_start_year,
         extension_end_year=extension_end_year,
         context_mode=context_mode,
+        narrative_mode=narrative_mode,
+        narrative_custom_pov=narrative_custom_pov,
+        expected_parent_generation_id=expected_parent_generation_id,
         status=SkeletonStatus.PENDING.value,
         model_provider=model_provider,
         model_name=model_name,
@@ -343,6 +353,9 @@ async def get_skeleton(db: AsyncSession, skeleton_id: UUID) -> Optional[Skeleton
         deviation_description=skeleton.deviation_description,
         scenario_type=ScenarioType(skeleton.scenario_type) if skeleton.scenario_type else None,
         context_mode=skeleton.context_mode,
+        narrative_mode=skeleton.narrative_mode,
+        narrative_custom_pov=skeleton.narrative_custom_pov,
+        expected_parent_generation_id=skeleton.expected_parent_generation_id,
         parent_timeline_id=UUID(skeleton.parent_timeline_id)
         if skeleton.parent_timeline_id
         else None,
@@ -600,6 +613,9 @@ async def update_skeleton_events(
         deviation_description=skeleton.deviation_description,
         scenario_type=ScenarioType(skeleton.scenario_type) if skeleton.scenario_type else None,
         context_mode=skeleton.context_mode,
+        narrative_mode=skeleton.narrative_mode,
+        narrative_custom_pov=skeleton.narrative_custom_pov,
+        expected_parent_generation_id=skeleton.expected_parent_generation_id,
         parent_timeline_id=UUID(skeleton.parent_timeline_id)
         if skeleton.parent_timeline_id
         else None,

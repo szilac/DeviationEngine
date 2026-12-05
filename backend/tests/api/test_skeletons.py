@@ -67,6 +67,9 @@ def test_get_skeleton_by_id_returns_200(test_client: TestClient):
         mock_get.return_value = MagicMock(
             id=skeleton_id,
             context_mode=None,
+            narrative_mode=None,
+            narrative_custom_pov=None,
+            expected_parent_generation_id=None,
             timeline_id=None,
             generation_id=None,
             skeleton_type=SkeletonType.TIMELINE_DRAFT,
@@ -120,6 +123,9 @@ def test_update_skeleton_events_returns_200(test_client: TestClient):
         mock_update.return_value = MagicMock(
             id=skeleton_id,
             context_mode=None,
+            narrative_mode=None,
+            narrative_custom_pov=None,
+            expected_parent_generation_id=None,
             timeline_id=None,
             generation_id=None,
             skeleton_type=SkeletonType.TIMELINE_DRAFT,
@@ -185,6 +191,9 @@ def test_approve_skeleton_returns_200(test_client: TestClient):
         mock_approve.return_value = MagicMock(
             id=skeleton_id,
             context_mode=None,
+            narrative_mode=None,
+            narrative_custom_pov=None,
+            expected_parent_generation_id=None,
             timeline_id=None,
             generation_id=None,
             skeleton_type=SkeletonType.TIMELINE_DRAFT,

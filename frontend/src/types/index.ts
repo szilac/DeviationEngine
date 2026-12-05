@@ -1178,6 +1178,15 @@ export interface Skeleton {
   /** Context mode the draft was created with; its report uses it unless overridden */
   context_mode?: ContextMode | null;
 
+  /** Narrative mode the draft was created with; its report uses it unless overridden */
+  narrative_mode?: NarrativeMode | null;
+
+  /** Custom perspective for the draft's report */
+  narrative_custom_pov?: string | null;
+
+  /** Extension drafts: the parent's latest generation when the draft was made */
+  expected_parent_generation_id?: string | null;
+
   // For extension/branch drafts
   /** Parent timeline ID - for extension_draft and branch_draft */
   parent_timeline_id: string | null;
@@ -1226,6 +1235,12 @@ export interface SkeletonGenerationRequest {
   /** Type of deviation scenario */
   scenario_type: ScenarioType;
 
+  /** Narrative mode its report starts from (stored on the draft) */
+  narrative_mode?: NarrativeMode;
+
+  /** Custom perspective for ADVANCED_CUSTOM_POV */
+  narrative_custom_pov?: string;
+
   /** Historical context: auto, Smart Search (rag) or Full Context (full). Absent = the configured default. */
   context_mode?: ContextMode;
 }
@@ -1269,7 +1284,7 @@ export interface GenerateFromSkeletonRequest {
   /** Skeleton UUID */
   skeleton_id: string;
 
-  /** Mode for narrative generation */
+  /** Absent = the draft's narrative mode and custom perspective */
   narrative_mode?: NarrativeMode;
 
   /** Custom perspective instructions (required for ADVANCED_CUSTOM_POV mode) */

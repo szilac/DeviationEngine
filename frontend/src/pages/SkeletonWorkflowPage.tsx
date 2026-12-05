@@ -47,7 +47,6 @@ const SkeletonWorkflowPage = () => {
   const generationKey = useGenerationKey();
 
   const skeletonId = searchParams.get('id');
-  const sourceJobId = searchParams.get('job');
 
   useEffect(() => {
     if (!skeletonId) return;
@@ -70,15 +69,13 @@ const SkeletonWorkflowPage = () => {
       const extension = loaded.skeleton_type === 'extension_draft' && !!loaded.parent_timeline_id;
       setIsExtensionSkeleton(extension);
       setParentTimelineId(extension ? loaded.parent_timeline_id! : null);
-      const extMode = extension && sourceJobId && sessionStorage.getItem(`extensionNarrativeMode:${sourceJobId}`);
-      const extPov = extension && sourceJobId && sessionStorage.getItem(`extensionNarrativeCustomPov:${sourceJobId}`);
-      setNarrativeMode((extMode || NarrativeModeEnum.BASIC) as NarrativeMode);
-      setCustomPov(extPov || '');
+      setNarrativeMode(loaded.narrative_mode ?? NarrativeModeEnum.BASIC);
+      setCustomPov(loaded.narrative_custom_pov ?? '');
     }
 
     void loadSkeleton(skeletonId);
     return () => { disposed = true; };
-  }, [skeletonId, sourceJobId]);
+  }, [skeletonId]);
 
   const { requireConnection } = useConnection();
   const { mode: contextMode, setMode: setContextMode, blocked: smartSearchBlocked } = useContextMode(skeleton?.context_mode);

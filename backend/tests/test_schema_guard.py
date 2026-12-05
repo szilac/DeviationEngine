@@ -22,7 +22,7 @@ async def test_empty_database_gets_schema_and_version(tmp_path):
         await database._check_schema(conn)
     await engine.dispose()
     assert tables == len(database.Base.metadata.tables)
-    assert version == database.SCHEMA_VERSION == 8
+    assert version == database.SCHEMA_VERSION == 9
 
 
 @pytest.mark.asyncio

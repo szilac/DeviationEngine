@@ -164,10 +164,7 @@ const LibraryPage = () => {
   const handleCreateNew = () => navigate('/console');
   const handleImportClick = () => fileInputRef.current?.click();
   const handleTimelineClick = (timelineId: string) => navigate(`/reports/${timelineId}`);
-  const handleSkeletonClick = (skeletonId: string) => {
-    const sourceJob = jobs?.find(job => job.kind === 'generate-extension-skeleton' && job.skeleton_id === skeletonId);
-    navigate(`/skeleton-workflow?id=${skeletonId}${sourceJob ? `&job=${sourceJob.id}` : ''}`);
-  };
+  const handleSkeletonClick = (skeletonId: string) => navigate(`/skeleton-workflow?id=${skeletonId}`);
 
   const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -358,6 +355,7 @@ const LibraryPage = () => {
                       key={timeline.id}
                       timeline={timeline}
                       onClick={() => handleTimelineClick(timeline.id)}
+                      onExtend={() => navigate(`/reports/${timeline.id}/extend`)}
                       onDelete={() => handleDeleteTimeline(timeline.id)}
                       isDeleting={deletingId === timeline.id}
                     />

@@ -434,6 +434,9 @@ class SkeletonDB(Base):
         deviation_date: Date of deviation (YYYY-MM-DD)
         deviation_description: What changed
         scenario_type: Type of scenario
+        context_mode, narrative_mode, narrative_custom_pov: settings its report starts from
+        expected_parent_generation_id: for extension drafts, the parent's latest generation
+            at draft time
 
         # For extension/branch drafts
         parent_timeline_id: FK to parent timeline
@@ -481,6 +484,11 @@ class SkeletonDB(Base):
     deviation_description = Column(Text, nullable=True)
     scenario_type = Column(String(50), nullable=True)
     context_mode = Column(String(10), nullable=True)
+    # Narrative settings the draft's report starts from (editable on the draft page)
+    narrative_mode = Column(String(30), nullable=True)
+    narrative_custom_pov = Column(Text, nullable=True)
+    # Extension drafts: the parent's latest generation when the draft was made
+    expected_parent_generation_id = Column(String(36), nullable=True)
 
     # For extension/branch drafts
     parent_timeline_id = Column(

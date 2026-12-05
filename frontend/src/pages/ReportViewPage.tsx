@@ -1,15 +1,13 @@
-import { useConnection } from '../hooks/useConnection';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { getTimeline, extendTimeline, generateExtensionSkeleton, deleteTimeline, deleteGeneration, exportTimeline } from '../services/api';
-import type { Timeline, Generation, ErrorResponse, TimelineExtensionRequest, SupportedLanguage } from '../types';
+import { getTimeline, deleteTimeline, deleteGeneration, exportTimeline } from '../services/api';
+import type { Timeline, Generation, ErrorResponse, SupportedLanguage } from '../types';
 import { TimelineUtils } from '../types';
 import TimelineHeader from '../components/layout/TimelineHeader';
 import GenerationSelector from '../components/layout/GenerationSelector';
 import { ContentView } from '../components/ContentView';
 import { SkeletonModal } from '../components/SkeletonModal';
 import ImagePromptEditorModal from '../components/ImagePromptEditorModal';
-import ExtensionForm from '../components/ExtensionForm';
 import ImageGenerationDialog from '../components/ImageGenerationDialog';
 import AudioStudioOverlay from '../components/overlays/AudioStudioOverlay';
 import CharactersOverlay from '../components/overlays/CharactersOverlay';
@@ -17,7 +15,6 @@ import RippleMapOverlay from '../components/overlays/RippleMapOverlay';
 import NovellaOverlay from '../components/overlays/NovellaOverlay';
 import Dialog from '../components/ui/Dialog';
 import { useScrollSpy } from '../hooks/useScrollSpy';
-import { useGenerationKey } from '../hooks/useGenerationKey';
 
 type ContentTab = 'structured' | 'narrative' | 'images';
 
@@ -52,13 +49,8 @@ function ReportViewPage() {
   const [showAudio, setShowAudio]             = useState(false);
   const [showCharacters, setShowCharacters]   = useState(false);
   const [showNovella, setShowNovella]         = useState(false);
-  const [showExtend, setShowExtend]           = useState(false);
   const [showImages, setShowImages]           = useState(false);
   const [showSkeletonModal, setShowSkeletonModal] = useState(false);
-
-  // Extension state
-  const [isExtending, setIsExtending] = useState(false);
-  const [extensionError, setExtensionError] = useState<ErrorResponse | null>(null);
 
   // Translation state
   const [currentLanguage, setCurrentLanguage] = useState<SupportedLanguage>('en');
@@ -115,53 +107,6 @@ function ReportViewPage() {
 
   const handleSectionNavigate = (sectionId: string) => {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
-  const { requireConnection } = useConnection();
-  const generationKey = useGenerationKey();
-
-  const handleExtendTimeline = async (
-    additionalYears: number,
-    narrativeMode: import('../types').NarrativeMode,
-    customPov?: string,
-    additionalContext?: string,
-    useSkeletonWorkflow?: boolean,
-    contextMode?: import('../types').ContextMode,
-  ) => {
-    if (!timelineId) return;
-    const request: TimelineExtensionRequest = {
-      timeline_id: timelineId,
-      additional_years: additionalYears,
-      additional_context: additionalContext,
-      context_mode: contextMode,
-      narrative_mode: narrativeMode,
-      narrative_custom_pov: customPov,
-    };
-    const kind = useSkeletonWorkflow ? 'generate-extension-skeleton' : 'extend-timeline';
-    const key = generationKey(kind, request);
-    if (!(await requireConnection())) return;
-    setIsExtending(true);
-    setExtensionError(null);
-
-    try {
-      const response = useSkeletonWorkflow
-        ? await generateExtensionSkeleton(request, key)
-        : await extendTimeline(request, key);
-      if (response.error) {
-        setExtensionError(response.error);
-      } else if (response.data) {
-        const { job_id } = response.data;
-        if (useSkeletonWorkflow) {
-          sessionStorage.setItem(`extensionNarrativeMode:${job_id}`, narrativeMode);
-          if (customPov) sessionStorage.setItem(`extensionNarrativeCustomPov:${job_id}`, customPov);
-        }
-        navigate(`/jobs/${job_id}`);
-      }
-    } catch {
-      setExtensionError({ error: 'UnknownError', message: 'An unexpected error occurred during extension.' });
-    } finally {
-      setIsExtending(false);
-    }
   };
 
   const handleImagePromptsGenerated = (skeletonId: string) => {
@@ -308,7 +253,7 @@ function ReportViewPage() {
           timeline={timeline}
           selectedGenId={selectedGeneration?.id ?? null}
           onSelect={setSelectedGeneration}
-          onExtend={() => setShowExtend(true)}
+          onExtend={() => navigate(`/reports/${timelineId}/extend`)}
         />
 
         {/* Right: Generation content */}
@@ -356,27 +301,6 @@ function ReportViewPage() {
         onClose={() => setShowNovella(false)}
         timeline={timeline}
       />
-
-      {/* Extend dialog */}
-      <Dialog
-        open={showExtend}
-        onOpenChange={(v) => setShowExtend(v)}
-        title="Extend Chronicle"
-        description="Add more years to this alternate timeline"
-        width="max-w-xl"
-      >
-        <ExtensionForm
-          timeline={timeline}
-          onSubmit={handleExtendTimeline}
-          isLoading={isExtending}
-        />
-        {extensionError && (
-          <div className="mt-4 border border-rubric-dim p-3">
-            <p className="font-mono text-[10px] tracking-widest uppercase text-rubric mb-1">Extension Error</p>
-            <p className="font-body text-dim text-sm">{extensionError.message}</p>
-          </div>
-        )}
-      </Dialog>
 
       {/* Image generation dialog */}
       <Dialog

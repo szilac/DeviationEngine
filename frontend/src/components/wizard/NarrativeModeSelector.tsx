@@ -8,6 +8,7 @@ interface NarrativeModeSelectorProps {
   customPov: string;
   onModeChange: (mode: NarrativeMode) => void;
   onCustomPovChange: (pov: string) => void;
+  error?: string;
 }
 
 const badgeClass = (badge: string): string => {
@@ -21,6 +22,7 @@ const NarrativeModeSelector: React.FC<NarrativeModeSelectorProps> = ({
   customPov,
   onModeChange,
   onCustomPovChange,
+  error,
 }) => {
   const modes = Object.values(NarrativeMode);
 
@@ -89,12 +91,17 @@ const NarrativeModeSelector: React.FC<NarrativeModeSelectorProps> = ({
             placeholder={`e.g., "A German soldier on the Western Front"`}
             rows={3}
             required
-            className="w-full bg-vellum border border-border text-ink px-3 py-2.5 font-body text-sm placeholder:text-faint focus:outline-none focus:border-gold transition-colors resize-none"
+            aria-invalid={!!error}
+            className={`w-full bg-vellum border text-ink px-3 py-2.5 font-body text-sm placeholder:text-faint focus:outline-none focus:border-gold transition-colors resize-none ${error ? 'border-rubric' : 'border-border'}`}
           />
 
-          <p className="font-body text-xs text-faint italic mt-1">
-            Specify a character perspective for the narrative
-          </p>
+          {error ? (
+            <p className="font-mono text-[10px] text-rubric mt-1">{error}</p>
+          ) : (
+            <p className="font-body text-xs text-faint italic mt-1">
+              Specify a character perspective for the narrative
+            </p>
+          )}
         </div>
       )}
     </div>

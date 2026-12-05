@@ -10,6 +10,7 @@ import LibraryPage from './pages/LibraryPage';
 import JobsPage from './pages/JobsPage';
 import JobViewPage from './pages/JobViewPage';
 import ReportViewPage from './pages/ReportViewPage';
+import ExtendTimelinePage from './pages/ExtendTimelinePage';
 import GroundTruthReportPage from './pages/GroundTruthReportPage';
 import AboutPage from './pages/AboutPage';
 import SettingsPage from './pages/SettingsPage';
@@ -33,6 +34,7 @@ function AppRoutes() {
         <Route path="/jobs/:jobId" element={<PageTransition><JobViewPage /></PageTransition>} />
         <Route path="/saved" element={<Navigate to="/library" replace />} />
         <Route path="/atlas" element={<PageTransition><TemporalAtlasPage /></PageTransition>} />
+        <Route path="/reports/:timelineId/extend" element={<PageTransition><ExtendTimelinePage /></PageTransition>} />
         <Route path="/reports/:timelineId" element={<PageTransition><ReportViewPage /></PageTransition>} />
         <Route path="/ripple-map/:timelineId" element={<PageTransition><RippleMapPage /></PageTransition>} />
         <Route path="/reports" element={<PageTransition><LibraryPage /></PageTransition>} />

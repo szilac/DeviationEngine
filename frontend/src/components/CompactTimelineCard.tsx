@@ -21,6 +21,7 @@ const formatScenarioLabel = (type: string) =>
 interface CompactTimelineCardProps {
   timeline: TimelineListItem;
   onClick: () => void;
+  onExtend: () => void;
   onDelete: () => void;
   isDeleting: boolean;
 }
@@ -28,6 +29,7 @@ interface CompactTimelineCardProps {
 export const CompactTimelineCard: React.FC<CompactTimelineCardProps> = ({
   timeline,
   onClick,
+  onExtend,
   onDelete,
   isDeleting,
 }) => {
@@ -82,6 +84,12 @@ export const CompactTimelineCard: React.FC<CompactTimelineCardProps> = ({
 
             {menuOpen && (
               <div className="absolute right-0 top-7 z-20 w-32 bg-parchment border border-border shadow-[var(--shadow-panel)] py-1">
+                <button
+                  onClick={(e) => { e.stopPropagation(); onExtend(); setMenuOpen(false); }}
+                  className="w-full px-3 py-2 text-left font-mono text-[10px] tracking-wider text-gold hover:bg-gold/10 transition-colors"
+                >
+                  Extend
+                </button>
                 <button
                   onClick={(e) => { e.stopPropagation(); onDelete(); setMenuOpen(false); }}
                   disabled={isDeleting}
