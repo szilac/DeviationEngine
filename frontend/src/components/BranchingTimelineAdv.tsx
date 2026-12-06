@@ -10,13 +10,11 @@
  * - Historical events intentionally omitted
  */
 
+import { API_BASE_URL } from '../services/apiBase';
 import React, { useEffect, useRef, useState } from 'react';
 import * as d3 from 'd3';
 import { createNoise2D } from 'simplex-noise';
 import alea from 'alea';
-
-// API base URL - uses environment variable or defaults to localhost for development
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 interface TimelineListItem {
   id: string;

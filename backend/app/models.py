@@ -1555,6 +1555,7 @@ class NotebookLMCapability(BaseModel):
     installed: bool = False
     authenticated: bool = False
     checked_at: datetime | None = None
+    reason: str | None = None
 
 
 class SpacyCapability(BaseModel):

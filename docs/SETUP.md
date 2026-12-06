@@ -100,33 +100,48 @@ reach it.
 docker compose up -d
 ```
 
-Enter your API key through **Not connected** in the browser header. A `backend/.env` is optional; to use one,
-copy `backend/.env.example` to `backend/.env` and uncomment the lines you need.
+Open <http://localhost:8000>. One container serves the app and API on the same origin. Compose
+publishes the port on `127.0.0.1` only. Use Docker Compose 2.24 or later for the optional
+`backend/.env`.
 
-Open <http://localhost>. Both containers publish their ports on `127.0.0.1` only. Needs Docker
-Compose 2.24 or later (for the optional `backend/.env`).
+Enter your API key through **Not connected** in the browser header. To use an environment file,
+copy `backend/.env.example` to `backend/.env` and uncomment the settings you need.
 
 | Command | What it does |
 |---|---|
-| `docker compose up -d` | start |
-| `docker compose down` | stop |
-| `docker compose logs -f backend` | follow the backend log |
-| `git pull && docker compose up -d --build` | update |
+| `docker compose up -d` | start the app |
+| `docker compose down` | stop the app |
+| `docker compose logs -f app` | follow the app log |
+| `git pull && docker compose up -d --build --remove-orphans` | update the app and its shipped ground truth |
 
-Your data (database, audio, vector store) lives in the `deviation_data` volume and survives
-restarts and updates.
+The `deviation_data` volume holds your database, audio, and vector store across restarts and
+updates. Keep the existing Compose project name when updating so Compose reuses its volume.
+The update command removes the old backend and frontend containers from the same project.
+On first start, an empty profile installs the seed when a release publishes one. An existing
+`timelines.db` skips the seed install.
 
 ```bash
 # Back up the data volume
-docker compose exec backend tar czf - -C /app/data . > deviation_backup.tar.gz
+docker compose exec -T app tar czf - -C /app/data . > deviation_backup.tar.gz
 
 # Start fresh (deletes all your timelines)
 docker compose down -v && docker compose up -d
 ```
 
-Not available in Docker: NotebookLM audio (it needs a browser login on the host) and the spaCy
-model (*Scan Timeline* uses its simpler fallback). A CLIProxy running on the host is not reachable
-from the container yet.
+For CLIProxy running on the host, use `http://host.docker.internal:8317/v1` as the CLIProxy
+endpoint. Compose maps that name to the Docker host gateway. The host command in the CLIProxy
+setup section uses localhost. If your CLIProxy listener binds only to localhost, configure it
+to listen on a host interface reachable from the Docker bridge.
+
+| Capability | Launcher | Docker |
+|---|---|---|
+| Providers | Configure in the browser or environment. Live calls untested. | Same configuration. Live calls untested. |
+| Smart Search/RAG | Needs an index and an eligible Google embedding connection. Live calls untested. | Same requirements. Live calls untested. |
+| Images | Pollinations.ai, with an optional key. Live calls untested. | Same configuration. Live calls untested. |
+| Audio TTS | Needs a Google connection. Live synthesis untested. | Same requirement. Serving saved audio tested. Live synthesis untested. |
+| NotebookLM | Needs the CLI and a browser login on the host. Live login untested. | Unavailable. The reason was verified in the capability API and Audio Studio. |
+| spaCy Scan Timeline | Installer attempts to fetch `en_core_web_sm`. Scan Timeline has a fallback. | `en_core_web_sm` installation verified through the capability API. Scan Timeline output untested. |
+| CLIProxy | Use the host listener, typically `http://localhost:8317/v1`. Live calls untested. | Host gateway resolution verified. CLIProxy connectivity and live calls untested. |
 
 ---
 
@@ -364,8 +379,13 @@ cd backend && source venv/bin/activate
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 
 # Terminal 2 — frontend (http://localhost:5173)
-cd frontend && npm run dev
+cd frontend
+DEVIATION_BACKEND=http://127.0.0.1:8000 npm run dev
 ```
+
+Vite proxies `/api` and `/audio` to `DEVIATION_BACKEND` (defaults to
+`http://127.0.0.1:8000`). For a backend running on port 8014, use
+`DEVIATION_BACKEND=http://127.0.0.1:8014 npm run dev -- --port 5174`.
 
 **Dependencies.** `backend/requirements.in` lists the backend's runtime dependencies;
 `backend/requirements.lock` pins every package exactly, for all platforms. To add or update one,

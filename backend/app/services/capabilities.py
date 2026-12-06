@@ -70,6 +70,12 @@ async def recheck_notebooklm() -> models.NotebookLMCapability:
     global _notebooklm_status
 
     async with _notebooklm_lock:
+        if get_config().in_container:
+            _notebooklm_status = models.NotebookLMCapability(
+                checked_at=datetime.now(timezone.utc),
+                reason="Not available in Docker: NotebookLM needs a browser login on the host.",
+            )
+            return _notebooklm_status
         result = await notebooklm_service.check_available()
         _notebooklm_status = models.NotebookLMCapability(
             installed=result["available"] or which("nlm") is not None,

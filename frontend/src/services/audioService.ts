@@ -4,6 +4,7 @@
  * Provides type-safe interface for audio-related backend API calls.
  */
 
+import { API_BASE_URL } from './apiBase';
 import axios from 'axios';
 import { generationRequest, observeConnectionErrors, SYNCHRONOUS_LLM_TIMEOUT_MS } from './api';
 import type {
@@ -21,8 +22,6 @@ import type {
   NotebookLMGenerateRequest,
   NotebookLMJob,
 } from '../types';
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 const api = axios.create({
   baseURL: API_BASE_URL,

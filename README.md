@@ -65,7 +65,7 @@ docker compose up -d
 Enter your API key in the browser (Settings). A `backend/.env` is optional; to use one,
 copy `backend/.env.example` to `backend/.env` and uncomment the lines you need.
 
-Open <http://localhost>. See [Docker](docs/SETUP.md#docker).
+Open <http://localhost:8000>. One container serves the app and API. See [Docker](docs/SETUP.md#docker).
 
 ---
 

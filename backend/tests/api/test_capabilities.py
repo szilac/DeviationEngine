@@ -143,3 +143,20 @@ async def test_capabilities_reports_index_and_retired_models(async_test_client, 
     assert disabled["translation"]["deepl"]["available"] is True
     assert (disabled["rag"]["state"], disabled["rag"]["chunks"], disabled["rag"]["usable"]) == ("disabled", 0, False)
     assert disabled["context"]["reason"] == "The vector store is disabled."
+
+
+def test_post_notebooklm_recheck_reports_docker_unavailability_without_probing(test_client, monkeypatch):
+    from app.models import NotebookLMCapability
+    from app.services import capabilities
+
+    monkeypatch.setenv("DEVIATION_IN_DOCKER", "1")
+    monkeypatch.setattr(capabilities, "_notebooklm_status", NotebookLMCapability())
+    with patch("app.services.notebooklm_service.check_available") as check:
+        response = test_client.post("/api/capabilities/notebooklm/recheck")
+        cached = test_client.get("/api/capabilities").json()["notebooklm"]
+
+    check.assert_not_called()
+    assert response.status_code == 200
+    assert response.json() == cached
+    assert cached["installed"] is cached["authenticated"] is False
+    assert cached["reason"] == "Not available in Docker: NotebookLM needs a browser login on the host."

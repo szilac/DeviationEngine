@@ -5,6 +5,7 @@
  * with proper error handling and response transformation.
  */
 
+import { API_BASE_URL } from './apiBase';
 import axios from 'axios';
 import type { AxiosInstance } from 'axios';
 import type {
@@ -67,11 +68,6 @@ import type {
   CharacterProfile,
 } from '../types';
 
-/**
- * Base API URL from environment variables.
- * Defaults to localhost:8000 for development.
- */
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 export const SYNCHRONOUS_LLM_TIMEOUT_MS = 20 * 60_000;
 // DeepL sends the report's eight sections sequentially, with a 30-second limit per section.
 const DEEPL_REPORT_TIMEOUT_MS = 5 * 60_000;

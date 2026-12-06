@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../services/apiBase';
 import { useSearchParams } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
 import { useCapabilities } from '../hooks/useCapabilities';
@@ -147,8 +148,6 @@ export default function NotebookLMPanel({ timeline }: NotebookLMPanelProps) {
     selection.generationIds.size > 0 &&
     (selection.includeReports.size > 0 || selection.includeNarratives.size > 0);
 
-  const API_BASE = (import.meta as { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL ?? 'http://localhost:8000';
-
   return (
     <div className="px-6 pb-6 pt-4 text-ink">
 
@@ -251,7 +250,7 @@ export default function NotebookLMPanel({ timeline }: NotebookLMPanelProps) {
                       <audio
                         controls
                         className="w-full mt-1"
-                        src={`${API_BASE}${job.audio_url}`}
+                        src={`${API_BASE_URL}${job.audio_url}`}
                       />
                     )}
                   </div>

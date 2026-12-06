@@ -26,6 +26,7 @@ class AppConfig:
     deepl_api_tier: str
     deepl_enabled: bool
     pollinations_api_key: str | None = field(repr=False)
+    in_container: bool
 
     @classmethod
     def from_env(cls) -> "AppConfig":
@@ -45,6 +46,7 @@ class AppConfig:
             deepl_api_tier=os.getenv("DEEPL_API_TIER", "free"),
             deepl_enabled=os.getenv("DEEPL_ENABLED", "false").lower() in ("true", "1", "yes"),
             pollinations_api_key=os.getenv("POLLINATIONS_API_KEY"),
+            in_container=os.getenv("DEVIATION_IN_DOCKER", "0") == "1",
         )
 
 

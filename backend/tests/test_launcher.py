@@ -113,12 +113,13 @@ class FakeSystem:
         self.node_version = "v22.17.0"
         self.spacy_model_present = False
         self.spacy_download_works = True
+        self.seed_stderr = "INFO: no seed bundle configured\n"
         self.health = None  # body /api/health answers with, None if nothing answers
         self.bindable = True
         self.served_on = None
         self.opened = []
 
-    def run(self, cmd, cwd=None, check=True):
+    def run(self, cmd, cwd=None, check=True, *, capture_output=False):
         cmd = [str(part) for part in cmd]
         self.commands.append(cmd)
         code = 0
@@ -132,6 +133,10 @@ class FakeSystem:
         elif "download" in cmd and "spacy" in cmd:
             code = 0 if self.spacy_download_works else 1
             self.spacy_model_present = self.spacy_download_works
+        elif cmd[1:3] == ["-m", "app.seed"]:
+            assert cwd == self.paths.backend
+            assert capture_output
+            return launcher.subprocess.CompletedProcess(cmd, 0, stderr=self.seed_stderr)
         if check and code:
             raise launcher.CalledProcessError(code, cmd)
         return launcher.subprocess.CompletedProcess(cmd, code)
@@ -252,6 +257,12 @@ def test_a_failed_spacy_download_only_warns(system, capsys):
     assert "WARN" in capsys.readouterr().out
     launcher.main([])
     assert system.served_on == 8000
+
+
+def test_seed_failure_warns_and_install_completes(system, capsys):
+    system.seed_stderr = "WARNING: seed bundle was not installed: wrong digest\n"
+    launcher.install()
+    assert "WARN  seed bundle was not installed: wrong digest" in capsys.readouterr().out
 
 
 def test_install_refuses_an_old_node_before_running_anything(system, capsys):

@@ -192,7 +192,9 @@ export default function AudioStudioPanel({
         {capabilities?.tts.reason && (
           <CapabilityNotice reason={`Google TTS: ${capabilities.tts.reason}`} setup={{ provider: 'google' }} />
         )}
-        {notebookLM?.checked_at && !notebookLM.authenticated && (
+        {notebookLM?.reason ? (
+          <p className="font-caption text-xs text-warning" role="status">{notebookLM.reason}</p>
+        ) : notebookLM?.checked_at && !notebookLM.authenticated && (
           <CapabilityNotice
             reason={notebookLM.installed
               ? 'NotebookLM requires sign-in. Run nlm login.'
@@ -201,14 +203,16 @@ export default function AudioStudioPanel({
           />
         )}
         {notebookLMError && <p role="alert" className="font-caption text-xs text-rubric">{notebookLMError}</p>}
-        <button
-          type="button"
-          className="font-caption text-xs text-gold underline disabled:opacity-50"
-          disabled={checkingNotebookLM}
-          onClick={handleNotebookLMRecheck}
-        >
-          {checkingNotebookLM ? 'Checking NotebookLM…' : 'Re-check NotebookLM'}
-        </button>
+        {!notebookLM?.reason && (
+          <button
+            type="button"
+            className="font-caption text-xs text-gold underline disabled:opacity-50"
+            disabled={checkingNotebookLM}
+            onClick={handleNotebookLMRecheck}
+          >
+            {checkingNotebookLM ? 'Checking NotebookLM…' : 'Re-check NotebookLM'}
+          </button>
+        )}
       </div>
 
       {audioMode === 'tts' || !notebookLM?.installed ? (

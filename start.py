@@ -89,9 +89,14 @@ def fail(text: str) -> None:
 # The outside world (replaced in the tests)
 # ---------------------------------------------------------------------------
 
-def run(cmd: list, cwd: Path | None = None, check: bool = True) -> subprocess.CompletedProcess:
-    """Every pip, npm, venv and spaCy command goes through here."""
-    return subprocess.run([str(part) for part in cmd], cwd=cwd, check=check, shell=_WIN)
+def run(
+    cmd: list, cwd: Path | None = None, check: bool = True, *, capture_output: bool = False,
+) -> subprocess.CompletedProcess:
+    """Run an installer or build subprocess."""
+    return subprocess.run(
+        [str(part) for part in cmd], cwd=cwd, check=check, shell=_WIN,
+        capture_output=capture_output, text=capture_output,
+    )
 
 
 def npm() -> str:
@@ -341,9 +346,22 @@ def install_spacy_model() -> None:
 
 
 def fetch_seed_bundle() -> None:
-    # Seed bundle download: a later step (item 1 of the simplification) fills this in.
-    # Deliberately a no-op for now.
-    pass
+    try:
+        result = run(
+            [PATHS.venv_python, "-m", "app.seed", "--if-empty"],
+            cwd=PATHS.backend, check=False, capture_output=True,
+        )
+    except OSError as exc:
+        warn(f"Could not run the seed installer: {exc}")
+        return
+    if result.returncode:
+        warn("The seed installer did not complete. You can still start Deviation Engine.")
+    for line in (result.stderr or "").splitlines():
+        level, _, message = line.partition(": ")
+        if level == "INFO" and message:
+            ok(message)
+        else:
+            warn(message or line)
 
 
 # ---------------------------------------------------------------------------

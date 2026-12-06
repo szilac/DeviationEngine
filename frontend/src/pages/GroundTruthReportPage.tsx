@@ -4,11 +4,10 @@
  * Displays historical ground truth reports (actual history) for different time periods.
  */
 
+import { API_BASE_URL } from '../services/apiBase';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 interface GroundTruthReport {
   id: string;

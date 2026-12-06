@@ -1,18 +1,16 @@
 """
 Main FastAPI application entry point for Deviation Engine.
 
-This module sets up the FastAPI application with CORS middleware
-and implements all API endpoints for timeline generation and retrieval.
+This module sets up the FastAPI application and serves the production frontend.
 """
 
-from fastapi import FastAPI, Request, status
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse, FileResponse
 from pathlib import Path
 import asyncio
 import logging
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, nullcontext
 
 from app.config import get_config
 from app.database import init_db, AsyncSessionLocal
@@ -41,7 +39,8 @@ from app.api import characters as characters_router
 from app.api import ripple_maps as ripple_maps_router
 from app.api import notebooklm as notebooklm_router
 from app.api import novellas as novellas_router
-from app.paths import AUDIO_DIR
+from app.paths import AUDIO_DIR, DATABASE_FILE
+from app.seed import profile_install_lock
 from app.logging_config import configure_logging
 
 logger = logging.getLogger(__name__)
@@ -57,7 +56,9 @@ async def lifespan(_app: FastAPI):
     notebooklm_check = None
     try:
         try:
-            await init_db()
+            # Serialize creation of the first database with seed publication.
+            with nullcontext() if DATABASE_FILE.exists() else profile_install_lock():
+                await init_db()
             await generation_jobs.interrupt_jobs()
             logger.debug("Database initialized")
 
@@ -114,15 +115,6 @@ app = FastAPI(
 # Add request logging middleware
 app.add_middleware(RequestLoggingMiddleware)
 
-# Configure CORS middleware for local development
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost", "http://localhost:5173", "http://localhost:5174", "http://localhost:5175", "http://localhost:5176", "http://localhost:3000"],  # Docker nginx (port 80) and Vite dev ports
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
 # Mount the audio directory for serving generated files
 audio_dir = AUDIO_DIR
 if not audio_dir.exists():
@@ -151,15 +143,31 @@ app.include_router(novellas_router.router)  # Multi-generation Novella
 # IMPORTANT: This catch-all must stay AFTER all app.include_router() calls and
 # StaticFiles mounts — FastAPI matches routes in registration order.
 _frontend_dist = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
-if _frontend_dist.exists():
 
-    @app.get("/{full_path:path}", include_in_schema=False)
-    async def serve_spa(full_path: str) -> FileResponse:
-        # Serve existing static files directly; fall back to index.html for SPA routes
-        candidate = _frontend_dist / full_path
-        if candidate.is_file():
-            return FileResponse(str(candidate))
-        return FileResponse(str(_frontend_dist / "index.html"))
+
+@app.get("/{full_path:path}", include_in_schema=False)
+def serve_spa(full_path: str) -> FileResponse:
+    if full_path.partition("/")[0] in {"api", "audio"}:
+        raise HTTPException(status_code=404, detail="Not Found")
+
+    dist = _frontend_dist.resolve()
+    try:
+        for path in (full_path, "index.html"):
+            candidate = (dist / path).resolve()
+            if candidate.is_relative_to(dist) and candidate.is_file():
+                return _frontend_file(candidate, dist)
+    except (OSError, RuntimeError, ValueError):
+        pass
+    raise HTTPException(status_code=404, detail="Not Found")
+
+
+def _frontend_file(path: Path, dist: Path) -> FileResponse:
+    headers = {}
+    if path == dist / "index.html":
+        headers["Cache-Control"] = "no-cache"
+    elif path.is_relative_to(dist / "assets"):
+        headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    return FileResponse(path, headers=headers)
 
 
 # Custom exception handlers
