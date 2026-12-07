@@ -15,8 +15,8 @@ from urllib.request import urlopen
 
 from app.paths import DATABASE_FILE, DATA_DIR
 
-SEED_URL = ""
-SEED_SHA256 = ""
+SEED_URL = "https://github.com/szilac/DeviationEngine/releases/download/seed-v1/deviation-seed-20261207.tar.gz"
+SEED_SHA256 = "e07992760d4d552a1ad4a8c9aa8690df46936767db2b3024af5a1d10a96933ad"
 
 logger = logging.getLogger(__name__)
 

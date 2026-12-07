@@ -106,11 +106,19 @@ def test_rejected_bundle_does_not_install_data(tmp_path, make_bundle, problem):
     assert not (tmp_path / "outside-fixture").exists()
 
 
-def test_unconfigured_seed_is_a_no_op(tmp_path):
+def test_unconfigured_seed_is_a_no_op(tmp_path, monkeypatch, caplog):
+    # In-process with blank constants: the released SEED_URL must never be downloaded here.
+    from app import seed
+
     data = tmp_path / "profile"
-    result = run_python(data, "-m", "app.seed", "--if-empty")
-    assert result.returncode == 0, result.stderr
-    assert "no seed bundle configured" in result.stderr
+    monkeypatch.setattr(seed, "SEED_URL", "")
+    monkeypatch.setattr(seed, "SEED_SHA256", "")
+    monkeypatch.setattr(seed, "DATA_DIR", data)
+    monkeypatch.setattr(seed, "DATABASE_FILE", data / "timelines.db")
+    monkeypatch.setattr("sys.argv", ["app.seed", "--if-empty"])
+    with caplog.at_level("INFO", logger="app.seed"):
+        seed.main()
+    assert "no seed bundle configured" in caplog.text
     assert not data.exists()
 
 
