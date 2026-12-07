@@ -54,7 +54,7 @@ def create_skeleton_historian_agent(model: Model, scenario_type: str) -> Agent:
         model=model,
         system_prompt=system_prompt,
         model_settings={
-            'max_tokens': 8192,  # Increase output token limit to avoid truncation
+            'max_tokens': 16000,  # Increase output token limit to avoid truncation
             'temperature': 0.7,   # Consistent creativity
         },
         retries=3,  # Increase retries for complex structured output validation

@@ -39,7 +39,7 @@ def create_ripple_analyst_agent(
         model=model,
         system_prompt=system_prompt,
         model_settings={
-            "max_tokens": 4096,
+            "max_tokens": 16000,
             "temperature": 0.3,
         },
         retries=3,

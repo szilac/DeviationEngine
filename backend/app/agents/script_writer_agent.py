@@ -95,7 +95,7 @@ def create_script_writer_agent(
         model=model,
         system_prompt=system_prompt,
         model_settings={
-            'max_tokens': 8192,  # Allow for longer scripts
+            'max_tokens': 16000,  # Allow for longer scripts
             'temperature': 0.7,  # Balanced creativity
         }
     )

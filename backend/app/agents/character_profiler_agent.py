@@ -37,7 +37,7 @@ def create_character_profiler_agent(
         model=model,
         system_prompt=system_prompt,
         model_settings={
-            "max_tokens": 8192,
+            "max_tokens": 16000,
             "temperature": 0.7,
         },
         retries=3,

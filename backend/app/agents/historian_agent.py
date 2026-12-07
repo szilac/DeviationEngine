@@ -48,7 +48,7 @@ def create_historian_agent(
         model=model,
         system_prompt=system_prompt,
         model_settings={
-            'max_tokens': 8192,  # Increase output token limit
+            'max_tokens': 16000,  # Increase output token limit
             'temperature': 0.7,   # Consistent creativity
         },
         retries=3,  # Increase retries for complex structured output validation
@@ -347,7 +347,7 @@ async def extend_timeline(
             model=model,
             system_prompt=system_prompt,
             model_settings={
-                'max_tokens': 8192,  # Increase output token limit
+                'max_tokens': 16000,  # Increase output token limit
                 'temperature': 0.7,   # Consistent creativity
             },
             retries=3,  # Increase retries for complex structured output validation
