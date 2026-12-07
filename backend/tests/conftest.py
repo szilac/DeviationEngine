@@ -363,6 +363,13 @@ def pytest_configure(config):
     import tempfile
     from app import database
 
+    from app.services.connections import PROVIDER_ENV
+
+    # Keys from backend/.env must not turn "not connected" tests into connected ones.
+    # Blank, not removed, so a later load_dotenv() cannot fill them in again.
+    for name in {var for fields in PROVIDER_ENV.values() for var in fields.values()} | {"POLLINATIONS_API_KEY"}:
+        os.environ[name] = ""
+
     scratch = tempfile.mkdtemp(prefix="deviation-tests-")
     os.environ["VECTOR_STORE_PATH"] = os.path.join(scratch, "vector_store")
     get_config.cache_clear()
