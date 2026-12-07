@@ -55,8 +55,9 @@ cd DeviationEngine
 ./start.sh          # Windows: start.bat — every time
 ```
 
-Open the app and browse the Library or Atlas. When you want to generate content, click **Not
-connected** in the header to set up a provider in the browser.
+Open the app and browse the Library or Atlas: a new installation already holds a showcase
+timeline (report, ripple map, novella, chat, images and audio). When you want to generate
+content, click **Not connected** in the header to set up a provider in the browser.
 [Connecting a model provider](#connecting-a-model-provider) walks through the steps.
 
 **`./install.sh`** (`python3 start.py install`) needs the network. It:
@@ -67,7 +68,11 @@ connected** in the header to set up a provider in the browser.
 3. installs the exact frontend packages in `frontend/package-lock.json` (`npm ci`);
 4. downloads the spaCy language model, which improves *Scan Timeline* for historical figures. If
    the download fails it only warns: *Scan Timeline* then uses a simpler fallback, and running
-   the installer again retries.
+   the installer again retries;
+5. on a new installation (no `timelines.db` in the data folder yet), downloads the seed bundle
+   (about 50 MB, checksum-verified) and installs it: the showcase timeline and a ready-built
+   Smart Search index. An existing profile is never touched. If the download fails it only
+   warns and the app starts with an empty Library.
 
 It records what it installed (`backend/venv/.install-stamp`, `frontend/node_modules/.install-stamp`);
 run again, it reinstalls only the side whose lock file, Python or Node version changed.
@@ -117,8 +122,8 @@ copy `backend/.env.example` to `backend/.env` and uncomment the settings you nee
 The `deviation_data` volume holds your database, audio, and vector store across restarts and
 updates. Keep the existing Compose project name when updating so Compose reuses its volume.
 The update command removes the old backend and frontend containers from the same project.
-On first start, an empty profile installs the seed when a release publishes one. An existing
-`timelines.db` skips the seed install.
+On first start, an empty volume installs the seed bundle (the showcase timeline and a
+ready-built Smart Search index). A volume that already holds `timelines.db` skips it.
 
 ```bash
 # Back up the data volume
@@ -275,9 +280,12 @@ python scripts/index_ground_truth.py            # --force starts over, --debug i
 and the index is `stale` or `missing`, one rebuild runs in the background. An `incompatible` index is
 never rebuilt automatically.
 
-The 103 source reports make about 2,700 chunks. On Gemini's **free tier** (1,000 embedding
-requests a day) a full build takes **about three days**: rebuild again each day until the state is
-`fresh`. Without an index, Auto and Full Context still work; Smart Search does not.
+A new installation gets a ready-built, `fresh` index with the seed bundle (see
+[Install and start](#install-and-start)), so no build is needed. You only rebuild when the index is
+missing (no seed), `stale` after source changes, or `incompatible`. The 103 source reports make
+about 2,700 chunks; on Gemini's **free tier** (1,000 embedding requests a day) a full build takes
+**about three days**: rebuild again each day until the state is `fresh`. Without an index, Auto
+and Full Context still work; Smart Search does not.
 
 **Carrying over an index built by an older version.** Older versions tracked the index in
 `timelines.db`. To keep an index you already built, write its manifest once from the old database
@@ -308,8 +316,10 @@ None of it is tracked by git.
 
 **After an update** the app may stop with *"This data folder is from another version"*: the new
 version stores data differently and does not convert old databases. Export the timelines you want
-to keep as `.devtl` files **before** updating, then move `backend/data/timelines.db` aside, start
-the app (it creates a fresh database) and import them.
+to keep as `.devtl` files **before** updating. Then move the whole `backend/data/` folder aside
+(for example to `backend/data-old/`; don't delete only `timelines.db`, the old index and audio
+would stay behind), run `./install.sh` (it installs the seed into the new, empty data folder),
+start the app and import your `.devtl` files.
 
 **Back up and restore:**
 ```bash

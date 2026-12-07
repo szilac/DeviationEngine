@@ -60,7 +60,9 @@ use the app.
 ## 3. First Run Checklist
 
 You can open the Library, read saved reports, view saved Ripple Maps, and explore the Temporal
-Atlas before connecting a provider.
+Atlas before connecting a provider. A new installation's Library already holds a showcase
+timeline (report, narrative, ripple map, novella, a character chat, images and audio): open it to
+see what the app produces.
 
 1. Click **Not connected** in the header.
 2. Choose a provider and enter its API key or CLIProxy URL. Click **Save and test**. If the
@@ -81,9 +83,10 @@ The create form reports problems with the bundled historical reports and blocks 
 none can be read. Smart Search requires a tested Google connection and an index. When either
 is missing, the form shows the reason and uses full historical reports.
 
-You have two main options:
+Open **Console** in the top navigation. One form creates every timeline; its **Review key events
+first** checkbox chooses between the two ways to generate:
 
-### 4.1 Skeleton Workflow (Recommended)
+### 4.1 Review Key Events First (Recommended)
 
 Use when:
 - You care about realism, coherence, or fine control over events.
@@ -91,9 +94,7 @@ Use when:
 
 Steps:
 
-1. Navigate:
-   - In the top navigation, open:
-     - "Skeleton Workflow" or the equivalent entry point from the home/console.
+1. Open **Console** and tick **Review key events first**.
 
 2. Define your deviation:
    - Deviation date:
@@ -106,19 +107,20 @@ Steps:
    - Scenario type:
      - Select one:
        - local_deviation, global_deviation, reality_fracture, geological_shift, external_intervention
-     - Use the examples panel (if available) to quickly pick strong inputs.
+     - Use the examples picker to quickly pick strong inputs.
 
-3. Generate skeleton:
-   - Click "Generate Skeleton".
+3. Draft the key events:
+   - Click **Draft key events**.
    - Follow progress on the job page. When generation finishes, click **Open result** to review
-     the key events across the chosen period.
+     the key events across the chosen period. Unfinished drafts are listed in **Library →
+     Skeletons**.
 
 4. Review and edit events:
    Typical actions:
    - Edit: Refine descriptions for clarity or tone.
    - Add: Insert missing events that matter to your scenario.
    - Delete: Remove events that feel implausible or out-of-scope.
-   - Reorder: Adjust event order to improve causal flow.
+   - Events are kept in date order; change an event's date to move it.
    Recommended practices:
    - Keep cause-and-effect clear.
    - Maintain consistent geopolitical and technological logic.
@@ -151,14 +153,14 @@ Use when:
 
 Steps:
 
-1. Navigate to "Console" or "Generate Timeline" screen.
+1. Open **Console** and leave **Review key events first** unticked.
 2. Fill in:
    - Deviation date.
    - Deviation description.
    - Simulation years.
    - Scenario type.
    - Narrative mode.
-3. Click "Generate Timeline".
+3. Click **Generate timeline**.
 4. Follow progress on the job page and click **Open result** to inspect the saved report
    and its narrative. You can extend the timeline from the report.
 
@@ -185,7 +187,7 @@ these stages fails, the job page shows the stage error and the saved report is s
 
 ## 5. Working with Saved Timelines
 
-Once you have timelines, manage them via the Library/Saved Timelines view.
+Once you have timelines, manage them in the **Library**.
 
 Key actions:
 
@@ -196,12 +198,11 @@ Key actions:
   - Narrative prose (if enabled).
   - Associated media (images, audio).
 - Extend a timeline:
-  - From the timeline view, choose "Extend Timeline".
-  - Option A: Extension Skeleton:
-    - Generate/edit/approve events for the new period.
-    - Then generate a new Generation from it.
-  - Option B: Direct Extension:
-    - Add more simulation years and generate immediately.
+  - Click **Extend Chronicle** in the timeline view (or **Extend** in the Library card's menu).
+    The same form opens with the timeline's details; enter the additional years.
+  - With **Review key events first**: draft, edit and approve events for the new period, then
+    generate the new Generation from them (**Draft key events**).
+  - Without it: generate the new period immediately (**Extend timeline**).
 - Delete:
   - Remove a timeline you no longer need (note: this is destructive).
 
@@ -262,8 +263,9 @@ Typical usage:
    - Select target language from the language selector.
 3. For a Generation:
    - Click:
-     - "Translate Generation" to translate the analytical sections, or
-     - "Translate Narrative" on the narrative tab.
+     - **Translate Report** to translate the analytical sections, or
+     - **Translate Narrative** on the narrative tab.
+   - Choose the method: **DeepL** or **AI Translation**.
 4. Review:
    - Translation appears with:
      - Method indicator (DeepL / LLM).
@@ -376,6 +378,9 @@ Bring the people of your alternate timeline to life.
 2. Pick a year context for the conversation.
 3. The figure responds in character — they only know what happened in your alternate world up to their year context.
 4. Responses are grounded in actual timeline events via RAG retrieval.
+5. Earlier conversations with the figure are listed under **Previous Conversations** when you
+   click **Chat**: click one to resume it, or its trash icon to delete it. In a conversation,
+   **End session** closes it (it stays readable), and the download icon exports it as Markdown.
 
 Tips:
 - Generate profiles at different cutoff years to capture character development over time.
@@ -426,7 +431,7 @@ Use exports to back up, share, or move timelines between installations.
 ### 12.1 Export
 
 1. Open the desired timeline.
-2. Click "Export Timeline".
+2. Click **Export** in the timeline header.
 3. The app downloads a `.devtl` file containing:
    - Deviation info.
    - All Generations and narrative content.
@@ -439,7 +444,7 @@ You can also export individual generations as Markdown from the generation view.
 
 ### 12.2 Import
 
-1. Go to the "Import Timeline" section (e.g., in Library/Saved Timelines).
+1. Open the **Library** and click **Import**.
 2. Select a `.devtl` file exported earlier.
 3. Upload:
    - The system validates structure and creates a new local timeline.
@@ -457,7 +462,7 @@ This is the recommended way to share complex scenarios.
   - Avoid overly broad or vague changes.
 - Respect time and scope:
   - Choose simulation ranges that let consequences unfold without becoming incoherent.
-- Use Skeleton Workflow for:
+- Use **Review key events first** for:
   - Classroom use.
   - Serious alternate history writing.
   - Content you plan to share or publish.
@@ -513,13 +518,18 @@ review the affected settings and choose replacements yourself.
   model's context window and price.
 - **Subscriptions** (Claude, OpenAI, Antigravity) work through CLIProxy: see
   [SETUP.md](SETUP.md#cliproxy-use-a-subscription-instead-of-an-api-key).
+- **Claude through CLIProxy and the report agents:** with the Historian and Skeleton Historian,
+  Claude can keep deliberating until it runs out of tokens without writing the report (the job
+  fails with *"Model token limit … exceeded before any response was generated"*). Use a Gemini
+  model for those two agents (Settings → Advanced → § III. Per-Agent Models); Claude works for
+  the others.
 
 ### Context mode: Auto, Smart Search or Full Context
 
 Set the default in **Settings → § II. Context & Index → Default context mode**; it is saved and survives a restart. The default is **Full Context** until you change
 it (the `CONTEXT_RETRIEVAL_MODE` environment variable applies only while nothing is saved). The
-create form (**Advanced: context mode** on the review step), the extend dialog and a skeleton draft
-can choose a mode for that one generation.
+create and extend form (its **Advanced: context mode** section) and a skeleton draft can choose a
+mode for that one generation.
 
 | Mode | Tokens | Quality | Best for |
 |---|---|---|---|
@@ -563,6 +573,9 @@ If something doesn't work as expected:
     choose **Retry** to resume.
   - Verify your LLM provider configuration (Settings page).
   - Ensure API keys are valid and not rate-limited.
+  - *"Model token limit … exceeded before any response was generated"*: the model spent its whole
+    output budget without answering. Switch that agent to another model (see
+    [Choosing Models](#14-choosing-models)).
 - Translation errors:
   - Confirm DeepL or LLM translation is enabled.
   - Check error messages or backend logs.
@@ -586,7 +599,7 @@ issues, [GitHub Issues](https://github.com/szilac/DeviationEngine/issues).
 ## 16. Quick Reference: Common Flows
 
 - "I want a polished, realistic alternate history":
-  - Use Skeleton Workflow → Approve → Advanced Omniscient narrative → Optional images + translations.
+  - Console with **Review key events first** → edit → **Approve & Generate** → Advanced Omniscient narrative → Optional images + translations.
 - "I need a quick draft idea":
   - Use direct generation with Basic or None narrative.
 - "I want visuals and audio for a class or video":

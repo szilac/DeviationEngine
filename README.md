@@ -47,9 +47,11 @@ cd DeviationEngine
 ./start.sh          # Windows: double-click start.bat — every time
 ```
 
-`install` downloads the dependencies; `start` runs offline and opens the app in your browser at
-<http://localhost:8000> (`./start.sh --port 8001` for another port, `--debug` for a detailed
-log). Then enter an API key in the app's Settings: a free Gemini key from
+`install` downloads the dependencies and, on a new installation, a showcase timeline with a
+ready-built Smart Search index (about 50 MB); `start` runs offline and opens the app in your
+browser at <http://localhost:8000> (`./start.sh --port 8001` for another port, `--debug` for a
+detailed log). Browse the example in the Library, then click **Not connected** in the header to
+add an API key: a free Gemini key from
 [Google AI Studio](https://aistudio.google.com/app/apikey) is enough. Tested on Python 3.12 and
 Node 22.
 
@@ -62,10 +64,10 @@ Node 22.
 docker compose up -d
 ```
 
-Enter your API key in the browser (Settings). A `backend/.env` is optional; to use one,
-copy `backend/.env.example` to `backend/.env` and uncomment the lines you need.
-
-Open <http://localhost:8000>. One container serves the app and API. See [Docker](docs/SETUP.md#docker).
+Open <http://localhost:8000>. One container serves the app and API; its first start installs the
+showcase timeline. Add your API key through **Not connected** in the header. A `backend/.env` is
+optional; to use one, copy `backend/.env.example` to `backend/.env` and uncomment the lines you
+need. See [Docker](docs/SETUP.md#docker).
 
 ---
 
