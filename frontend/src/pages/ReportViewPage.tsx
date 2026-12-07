@@ -1,14 +1,13 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
-import { getTimeline, extendTimeline, generateExtensionSkeleton, deleteTimeline, deleteGeneration, exportTimeline } from '../services/api';
-import type { Timeline, Generation, ErrorResponse, TimelineExtensionRequest, SupportedLanguage } from '../types';
+import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { getTimeline, deleteTimeline, deleteGeneration, exportTimeline } from '../services/api';
+import type { Timeline, Generation, ErrorResponse, SupportedLanguage } from '../types';
 import { TimelineUtils } from '../types';
 import TimelineHeader from '../components/layout/TimelineHeader';
 import GenerationSelector from '../components/layout/GenerationSelector';
 import { ContentView } from '../components/ContentView';
 import { SkeletonModal } from '../components/SkeletonModal';
 import ImagePromptEditorModal from '../components/ImagePromptEditorModal';
-import ExtensionForm from '../components/ExtensionForm';
 import ImageGenerationDialog from '../components/ImageGenerationDialog';
 import AudioStudioOverlay from '../components/overlays/AudioStudioOverlay';
 import CharactersOverlay from '../components/overlays/CharactersOverlay';
@@ -33,6 +32,8 @@ const structuredSectionIds = [
 function ReportViewPage() {
   const { timelineId } = useParams<{ timelineId: string }>();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedGenerationId = searchParams.get('generation');
 
   // Core data state
   const [timeline, setTimeline] = useState<Timeline | null>(null);
@@ -41,29 +42,32 @@ function ReportViewPage() {
   const [error, setError] = useState<ErrorResponse | null>(null);
 
   // Content tab state
-  const [activeContentTab, setActiveContentTab] = useState<ContentTab>('structured');
+  const [activeContentTab, setActiveContentTab] = useState<ContentTab>(() =>
+    searchParams.get('view') === 'images' ? 'images' : 'structured');
 
-  // Overlay states (replaces drawerContent)
-  const [showRippleMap, setShowRippleMap]     = useState(false);
-  const [showAudio, setShowAudio]             = useState(false);
-  const [showCharacters, setShowCharacters]   = useState(false);
-  const [showNovella, setShowNovella]         = useState(false);
-  const [showExtend, setShowExtend]           = useState(false);
-  const [showImages, setShowImages]           = useState(false);
+  const showRippleMap = searchParams.has('ripple');
+  const showAudio = searchParams.has('audio');
+  const showCharacters = searchParams.has('character');
+  const showNovella = searchParams.has('novella');
+  const showImages = searchParams.has('generateImages');
+  const currentImagePromptSkeletonId = searchParams.get('imagePrompt');
   const [showSkeletonModal, setShowSkeletonModal] = useState(false);
 
-  // Extension state
-  const [isExtending, setIsExtending] = useState(false);
-  const [extensionError, setExtensionError] = useState<ErrorResponse | null>(null);
+  function updateReportParams(values: Record<string, string | null>) {
+    setSearchParams(previous => {
+      const updated = new URLSearchParams(previous);
+      for (const [name, value] of Object.entries(values)) {
+        if (value === null) updated.delete(name);
+        else updated.set(name, value);
+      }
+      return updated;
+    }, { replace: true });
+  }
 
   // Translation state
   const [currentLanguage, setCurrentLanguage] = useState<SupportedLanguage>('en');
   const [translatedContent, setTranslatedContent] = useState<Record<string, any>>({});
   const [translatedNarrative, setTranslatedNarrative] = useState<Record<string, string>>({});
-
-  // Image generation state
-  const [showImagePromptEditor, setShowImagePromptEditor] = useState(false);
-  const [currentImagePromptSkeletonId, setCurrentImagePromptSkeletonId] = useState<string | null>(null);
 
   const activeSection = useScrollSpy(
     activeContentTab === 'structured' ? structuredSectionIds : []
@@ -75,12 +79,13 @@ function ReportViewPage() {
 
   useEffect(() => {
     if (timeline && timeline.generations.length > 0) {
-      const latest = TimelineUtils.getLatestGeneration(timeline);
-      if (latest) setSelectedGeneration(latest);
+      const requested = timeline.generations.find(generation => generation.id === requestedGenerationId);
+      const generation = requested ?? TimelineUtils.getLatestGeneration(timeline);
+      if (generation) setSelectedGeneration(generation);
     } else {
       setSelectedGeneration(null);
     }
-  }, [timeline]);
+  }, [timeline, requestedGenerationId]);
 
   useEffect(() => {
     if (selectedGeneration) {
@@ -112,59 +117,12 @@ function ReportViewPage() {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const handleExtendTimeline = async (
-    additionalYears: number,
-    narrativeMode: import('../types').NarrativeMode,
-    customPov?: string,
-    additionalContext?: string,
-    useSkeletonWorkflow?: boolean
-  ) => {
-    if (!timelineId) return;
-    setIsExtending(true);
-    setExtensionError(null);
-
-    try {
-      if (useSkeletonWorkflow) {
-        const response = await generateExtensionSkeleton(timelineId, additionalYears, additionalContext);
-        if (response.error) {
-          setExtensionError(response.error);
-        } else if (response.data) {
-          sessionStorage.setItem('extensionNarrativeMode', narrativeMode);
-          if (customPov) sessionStorage.setItem('extensionNarrativeCustomPov', customPov);
-          sessionStorage.setItem('extensionParentTimelineId', timelineId);
-          navigate(`/skeleton-workflow?id=${response.data.id}`);
-        }
-      } else {
-        const request: TimelineExtensionRequest = {
-          timeline_id: timelineId,
-          additional_years: additionalYears,
-          additional_context: additionalContext,
-          narrative_mode: narrativeMode,
-          narrative_custom_pov: customPov,
-        };
-        const response = await extendTimeline(request);
-        if (response.error) setExtensionError(response.error);
-        else if (response.data) {
-          setTimeline(response.data);
-          setShowExtend(false);
-        }
-      }
-    } catch {
-      setExtensionError({ error: 'UnknownError', message: 'An unexpected error occurred during extension.' });
-    } finally {
-      setIsExtending(false);
-    }
-  };
-
   const handleImagePromptsGenerated = (skeletonId: string) => {
-    setCurrentImagePromptSkeletonId(skeletonId);
-    setShowImages(false);
-    setShowImagePromptEditor(true);
+    updateReportParams({ generateImages: null, imagePrompt: skeletonId });
   };
 
   const handleImagePromptEditorComplete = () => {
-    setShowImagePromptEditor(false);
-    setCurrentImagePromptSkeletonId(null);
+    updateReportParams({ imagePrompt: null, view: 'images' });
     setActiveContentTab('images');
     if (timelineId) fetchTimelineData(timelineId);
   };
@@ -258,6 +216,10 @@ function ReportViewPage() {
     );
   }
 
+  const skeletonSource = selectedGeneration?.source_skeleton_id || selectedGeneration?.has_skeleton_snapshot
+    ? selectedGeneration
+    : null;
+
   // ── Main layout ──────────────────────────────────────────────────────────
   return (
     <div className="flex flex-col h-[calc(100vh-3.5rem)] overflow-hidden bg-vellum">
@@ -265,13 +227,13 @@ function ReportViewPage() {
       {/* Timeline-level header */}
       <TimelineHeader
         timeline={timeline}
-        onRippleMap={() => setShowRippleMap(true)}
-        onNovella={() => setShowNovella(true)}
-        onAudioStudio={() => setShowAudio(true)}
-        onCharacters={() => setShowCharacters(true)}
+        onRippleMap={() => updateReportParams({ ripple: '' })}
+        onNovella={() => updateReportParams({ novella: '' })}
+        onAudioStudio={() => updateReportParams({ audio: '' })}
+        onCharacters={() => updateReportParams({ character: '' })}
         onExport={handleExportTimeline}
         onDeleteTimeline={handleDeleteTimeline}
-        onViewSkeleton={() => setShowSkeletonModal(true)}
+        onViewSkeleton={skeletonSource ? () => setShowSkeletonModal(true) : undefined}
       />
 
       {/* Breadcrumb bar */}
@@ -296,7 +258,7 @@ function ReportViewPage() {
           timeline={timeline}
           selectedGenId={selectedGeneration?.id ?? null}
           onSelect={setSelectedGeneration}
-          onExtend={() => setShowExtend(true)}
+          onExtend={() => navigate(`/reports/${timelineId}/extend`)}
         />
 
         {/* Right: Generation content */}
@@ -313,7 +275,7 @@ function ReportViewPage() {
             onTranslationComplete={handleTranslationComplete}
             activeSection={activeSection}
             onSectionNavigate={handleSectionNavigate}
-            onGenerateImages={() => setShowImages(true)}
+            onGenerateImages={() => updateReportParams({ generateImages: '', generation: selectedGeneration?.id ?? null })}
             onDeleteGeneration={handleDeleteGeneration}
           />
         </div>
@@ -323,53 +285,32 @@ function ReportViewPage() {
 
       <RippleMapOverlay
         open={showRippleMap}
-        onClose={() => setShowRippleMap(false)}
+        onClose={() => updateReportParams({ ripple: null })}
         timeline={timeline}
       />
 
       <AudioStudioOverlay
         open={showAudio}
-        onClose={() => setShowAudio(false)}
+        onClose={() => updateReportParams({ audio: null, audioFile: null, notebookJob: null })}
         timeline={timeline}
       />
 
       <CharactersOverlay
         open={showCharacters}
-        onClose={() => setShowCharacters(false)}
+        onClose={() => updateReportParams({ character: null, profile: null })}
         timeline={timeline}
       />
 
       <NovellaOverlay
         open={showNovella}
-        onClose={() => setShowNovella(false)}
+        onClose={() => updateReportParams({ novella: null })}
         timeline={timeline}
       />
-
-      {/* Extend dialog */}
-      <Dialog
-        open={showExtend}
-        onOpenChange={(v) => setShowExtend(v)}
-        title="Extend Chronicle"
-        description="Add more years to this alternate timeline"
-        width="max-w-xl"
-      >
-        <ExtensionForm
-          timeline={timeline}
-          onSubmit={handleExtendTimeline}
-          isLoading={isExtending}
-        />
-        {extensionError && (
-          <div className="mt-4 border border-rubric-dim p-3">
-            <p className="font-mono text-[10px] tracking-widest uppercase text-rubric mb-1">Extension Error</p>
-            <p className="font-body text-dim text-sm">{extensionError.message}</p>
-          </div>
-        )}
-      </Dialog>
 
       {/* Image generation dialog */}
       <Dialog
         open={showImages}
-        onOpenChange={(v) => setShowImages(v)}
+        onOpenChange={(v) => updateReportParams({ generateImages: v ? '' : null })}
         title="Generate Images"
         description="Create period-appropriate imagery for this generation"
         width="max-w-xl"
@@ -384,25 +325,22 @@ function ReportViewPage() {
       </Dialog>
 
       {/* Skeleton modal */}
-      {showSkeletonModal && selectedGeneration?.source_skeleton_id && (
+      {showSkeletonModal && skeletonSource && (
         <SkeletonModal
           timeline={timeline}
-          generationId={selectedGeneration.id}
+          generationId={skeletonSource.id}
           onClose={() => setShowSkeletonModal(false)}
         />
       )}
 
       {/* Image prompt editor modal */}
-      {showImagePromptEditor && currentImagePromptSkeletonId && selectedGeneration && (
+      {currentImagePromptSkeletonId && selectedGeneration && (
         <ImagePromptEditorModal
           skeletonId={currentImagePromptSkeletonId}
           timeline={timeline}
           generation={selectedGeneration}
           onComplete={handleImagePromptEditorComplete}
-          onCancel={() => {
-            setShowImagePromptEditor(false);
-            setCurrentImagePromptSkeletonId(null);
-          }}
+          onCancel={() => updateReportParams({ imagePrompt: null })}
         />
       )}
     </div>

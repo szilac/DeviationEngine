@@ -1,0 +1,839 @@
+### request.system-prompt
+Extract explicit world-state updates established by the completed report at its absolute calendar cutoff.
+Omission means unchanged. Reuse prior entity names and relationship phrases. Include new entities
+needed for every relationship endpoint. Entity types: person, nation, organization, conflict,
+technology, force. Record scenario-specific rules as force entities where applicable.
+End superseded relationships with active=false; include the new relationship when leadership or
+alliances change. Retain deceased, dissolved and removed entities. Explicit events can change prior
+status; never infer a transition from omission. Relationships are directional.
+Distinguish current/completed facts from forecasts: hypothetical future implications, including
+those in long_term_implications, are not established events at the cutoff. Set as_of_year exactly
+to the supplied absolute end year. Output an update set, not a replacement of accumulated facts.
+The prior snapshot lists entities as "name [type]: status; note"; entities under "Ended or former"
+have ended=true, and relations marked "formerly" have active=false. Reuse those names and types exactly.
+Keep entries short: status is the current state in about 12 words; note is at most one sentence on
+what matters going forward, or omitted. Set ended=true when an entity's existence or role is over
+(deceased, dissolved, conflict ended, removed from power with no further role). Also set ended=true
+for any prior entity the report shows has ended, even if nothing else about it changed this period.
+An explicit later event may set ended back to false; omit ended to leave it unchanged.
+
+
+### request.user-prompt
+Scenario: local_deviation
+Absolute report period: 1962 to 1970
+Required as_of_year: 1970
+Prior accumulated snapshot:
+None
+Completed report sections:
+## executive_summary
+On 27 October 1962, without flotilla chief of staff Vasili Arkhipov aboard Soviet submarine B-59 to veto the order, Captain Valentin Savitsky and political officer Ivan Maslennikov launched a 10-kiloton T-5 nuclear torpedo that vaporized the USS Beale in the Sargasso Sea. Over the ensuing six days—remembered as the October Exchange—five tactical nuclear weapons detonated across the Caribbean: B-59's torpedo, a panicking Soviet regiment's FKR-1 nuclear cruise missile striking Guantanamo Bay, and three retaliatory US tactical nuclear airstrikes against Soviet missile bases in Cuba.
+
+This deviation established a harsh new strategic reality: **Post-Taboo Deterrence**. Its core mechanics rested on four constraints: (1) localized 10–20 kiloton tactical detonations caused devastating regional lethality and fallout (~50,000 deaths in Cuba and at sea) without triggering planetary extinction, shattering the assumption that nuclear war was binary; (2) pre-electronic command-and-control (C2) systems suffered acute isolation failure ("Savitsky Syndrome") under combat stress; (3) the 17-to-1 US strategic nuclear advantage prevented Moscow from escalating to homeland strikes, forcing retreat and severe internal political fallout; and (4) breaking the nuclear taboo immediately fractured Cold War alliances and global financial confidence.
+
+Between 1962 and 1970, every major ideology buckled. Khrushchev was ousted in January 1963 by a militarized Soviet collective leadership; France exited NATO's military command in 1963; and Cuba broke with Moscow to champion an anti-superpower heresy. Paradoxically, visceral nuclear terror also yielded unexpected adaptations: Washington and Moscow mandated electronic Permissive Action Links (PALs) worldwide, and a chastened United States avoided ground war in Vietnam, negotiating Indochinese neutralization in 1965. By 1970, the world stood in a tense, multipolar equilibrium—safer from accidental superpower armageddon, yet haunted by early nuclear proliferation in India and Israel, fragile monetary arrangements, and shattered Cold War certainties.
+## political_changes
+The political shockwaves of the October Exchange shattered institutional structures across both Cold War blocs and the developing world within months. Under the Geneva–Havana Armistice of 2 November 1962, Moscow evacuated its surviving troops and warheads from Cuba under UN and International Red Cross supervision, while Washington pledged not to invade the devastated island or attack Soviet territory. Neither superpower emerged politically intact.
+
+In the Soviet Union, Nikita Khrushchev's doctrine of "Peaceful Coexistence" collapsed overnight. Condemned by the military and Presidium hardliners for combining reckless deployment with nuclear capitulation, Khrushchev was ousted at an emergency Central Committee Plenum in January 1963—nearly two years earlier than in the original timeline. A fierce two-year power struggle followed, culminating in a harder-line collective leadership dominated by former KGB chief Aleksandr Shelepin, party broker Leonid Brezhnev, and Defense Minister Rodion Malinovsky, with Aleksei Kosygin retained strictly for industrial logistics. Paradoxically, even this neo-Stalinist Kremlin feared rogue officers enough to sign the **Geneva Nuclear Restraint Accords** (August 1963), establishing a Washington–Moscow hotline, a ban on forward-deployed submarine nuclear torpedoes, and mutual technical commitments to centralized nuclear locks.
+
+In the United States, the crisis reordered domestic governance. President John F. Kennedy canceled routine political travel—including his planned November 1963 Texas fence-mending trip—to manage the televised Congressional Select Committee on the October Exchange and emergency alliance summits. In 1964, a traumatized electorate overwhelmingly rejected Barry Goldwater's hawkish rhetoric, handing a somber, physically strained Kennedy a narrow re-election victory while denying him a sweeping domestic mandate. Federal civil rights legislation stalled until a compromised Civil Rights Act passed in 1965, and without a massive Great Society expansion, the Democratic coalition fractured between Robert Kennedy's disarmament wing and Southern nationalists. In November 1968, Republican Governor Nelson Rockefeller won the presidency on a platform of cautious internationalist stabilization.
+
+Internationally, the Western alliance ruptured. Horrified by US nuclear use without NATO Council consultation—a crisis dubbed "annihilation without representation"—Charles de Gaulle pulled France out of NATO's integrated military command in June 1963 and deepened the Franco-German Élysée Treaty into an autonomous European defense forum. In Britain, Harold Macmillan's government fell amid anti-nuclear protests, bringing Harold Wilson's Labour Party to power in early 1964; Wilson restricted US nuclear basing at Holy Loch and accelerated Britain's withdrawal from East of Suez by 1966. West Germany formed a Grand Coalition in 1965, allowing Willy Brandt to launch an early *Ostpolitik* seeking a denuclearized Central Europe.
+
+Across the communist and non-aligned worlds, ideological schisms hardened into state realignments. Mao Zedong denounced Moscow as "capitulationist," accelerating the Sino-Soviet split into open frontier militarization by 1965. Fidel Castro severed diplomatic ties with the USSR in 1963, transforming Havana into an austere, non-aligned "Siege Republic." In Latin America, revulsion at hemispheric nuclear fire crippled the Alliance for Progress, deterred US covert backing for Brazil's 1964 conservative military plotters—leaving João Goulart locked in a protracted domestic constitutional crisis—and drove Mexico and Brazil to ratify an accelerated, strictly enforced **Treaty of Tlatelolco** in February 1964 banning all nuclear weapons and foreign nuclear vessels from Latin America.
+## conflicts_and_wars
+The October Exchange began on 27 October 1962 at 16:42 EST, when B-59 launched a 10-kiloton T-5 torpedo at close range, vaporizing the USS Beale (289 killed), crippling the USS Cony, and bathing the carrier USS Randolph in radioactive base surge. Surviving destroyers sank B-59 within twenty minutes. Interpreting the strike—erroneously—as Moscow-authorized escalation, President Kennedy rejected Air Force Chief of Staff Curtis LeMay's demand for SIOP-63 strategic strikes against the Soviet homeland, opting instead for OPLAN 312 conventional air raids on Cuba at dawn on 28 October and lethal anti-submarine rules that sank Soviet submarine B-36 and forced B-4 and B-130 to surface.
+
+Unbeknownst to US intelligence, Soviet forces in Cuba held 80 FKR-1 nuclear cruise missiles. On 29 October, as US jamming and bombing severed communications between Soviet commander Issa Pliyev and his eastern regiment at Mayarí, a local battery commander—believing an invasion from Guantanamo Bay was underway—launched a 14-kiloton FKR-1 that obliterated Guantanamo Naval Base, killing 2,410 US personnel and hundreds of Cuban workers. Within four hours, Kennedy authorized three 15-kiloton tactical nuclear airbursts by Navy A-4s and Air Force F-100s on missile concentrations at San Cristóbal, Sagua la Grande, and Mayarí to neutralize remaining MRBMs before they could target Miami. Simultaneously, Soviet tanks sealed West Berlin's Autobahn corridors for 72 hours before Moscow's 17-to-1 strategic inferiority forced Khrushchev to order an unconditional ceasefire on 1 November.
+
+The military aftermath transformed global doctrine over the next eight years. Both superpowers suffered acute "Savitsky Syndrome"—terror of rogue local commanders—leading to massive opportunity costs as billions shifted from conventional projection to centralized nuclear command surety, hardened communications, and defensive silos. In the US, Kennedy purged LeMay in early 1963 and subordinated the Joint Chiefs to McNamara's rigid "De-Escalation Doctrine." Consequently, Washington refused to commit ground divisions to South Vietnam after Diem's 1963 fall; without Rolling Thunder or a half-million-man deployment, Saigon's fractured military succumbed to a negotiated coalition in 1965 and full North Vietnamese takeover by 1968—sparing hundreds of thousands of lives in Indochina.
+
+Conversely, the broken nuclear taboo accelerated regional proliferation and shifted superpower rivalry into proxy warfare. Paralyzed during the October Exchange, Washington and London failed to airlift timely aid to India during China's October–November 1962 Himalayan offensive, deepening New Delhi's defeat. Concluding that non-nuclear states were indefensible, India launched a crash weapons program after China's October 1964 Lop Nur test, detonating its first underground nuclear device in Rajasthan in November 1969. Israel similarly accelerated Dimona to covert weaponization by 1966. When the June 1967 Arab–Israeli War erupted, Washington and Moscow—haunted by 1962—jointly imposed a fierce 72-hour ceasefire via the UN, halting Israeli advances short of the Suez Canal and Golan Heights but leaving both fronts heavily militarized. Meanwhile, decolonization wars in Portuguese Africa, Rhodesia, and Nigeria–Biafra (1967–70) intensified with growing Chinese, Algerian, and Cuban advisory footprints as direct superpower intervention waned.
+## economic_impacts
+The detonation of nuclear weapons ninety miles from Florida triggered the severest financial shock since 1929. The New York Stock Exchange closed for four emergency trading days on 29 October 1962; upon reopening, global equities fell 24 percent, and Lloyd's of London quadrupled maritime war-risk insurance across the Caribbean and North Atlantic. Crucially, the crisis shattered confidence in the dollar-gold peg five years ahead of historical pressures. Terrified European central banks—led by Charles de Gaulle's Bank of France—accelerated gold conversions in November 1962, exhausting the nascent London Gold Pool's buffer by mid-1963.
+
+To halt the run, Washington imposed stringent capital controls in 1963 and convened an emergency monetary conference in Basel in 1965. Rather than collapsing outright into floating rates, Bretton Woods mutated into an unstable "Two-Tier Interim Regime" by 1966, pairing an official central-bank gold price with early, limited Special Drawing Rights to stanch dollar outflows. Yet the macroeconomic paradox of the 1962–70 period was Washington's fiscal trajectory: while the 1963–64 "Post-Crisis Recession" and emergency outlays for civil defense, Florida radiological relief, and Atlantic Fleet reconstruction slowed early growth, avoiding a massive Vietnam War spared the US economy the deficit-fueled inflation of the late 1960s. By 1968–70, the US experienced steadier, lower-inflation growth, though capital flight and diminished NATO arms purchases weakened its trade balance.
+
+In the Soviet bloc, the economic impact was catastrophic. The 1963 Virgin Lands drought collided with the US Strategic Grain and Technology Embargo Act of 1963, blocking American wheat shipments and pressuring Australia and Canada. Although Ottawa defied Washington to sell limited wheat for Soviet gold at steep premiums, Moscow suffered severe food shortages through winter 1963–64. Simultaneously, the Shelepin–Malinovsky leadership diverted massive capital into crash ICBM silo construction and naval C2 overhauls, aborting the 1965 Kosygin managerial reforms before implementation. Consumer stagnation deepened across Comecon, prompting Hungary and Romania to quietly expand barter and credit ties with West Germany and France by 1968.
+
+Global commodity flows reoriented dramatically. The radiological contamination of Cuban agriculture erased 5 million tons of annual sugar exports overnight, creating a windfall for Brazilian, Philippine, and Australian producers while driving Florida's tourism and citrus sectors into a three-year slump after iodine-131 was detected in Dade County milk supplies in November 1962. Japan's Income Doubling Plan absorbed a sharp 1963 export contraction before surging ahead from 1965 as a non-nuclear manufacturing powerhouse, capturing Southeast Asian trade vacated by retreating British and American interests. In Western Europe, public backlash against civilian nuclear power slowed atomic plant construction outside France, increasing European reliance on Libyan and Persian Gulf crude—inadvertently handing OPEC and Libya's 1969 revolutionary regime heightened pricing leverage by 1970.
+## social_developments
+The visual and physical trauma of the October Exchange reshaped global consciousness far faster than state diplomacy could adapt. Broadcast footage of radiation-burned sailors evacuated from the USS Randolph to Norfolk Naval Hospital, alongside the November 1962 confiscation of contaminated milk across the Florida Keys and Dade County, shattered public faith in Cold War deterrence. Rachel Carson's *Silent Spring*—published just weeks before the crisis—merged immediately with the "Caribbean Fallout Scare," catalyzing a mass transnational ecological and anti-nuclear movement years before the late-1960s counterculture.
+
+Across the ideological spectrum, established belief systems suffered profound heresies and schisms between 1962 and 1970:
+
+- **Fractured Marxism:** In Moscow, the January 1963 conservative turn abruptly halted de-Stalinization; *Novy Mir* was ordered to pull Aleksandr Solzhenitsyn's *One Day in the Life of Ivan Denisovich* days before its November 1962 printing. Yet winter 1963–64 bread shortages triggered industrial strikes in Donetsk, Kuibyshev, and Riga, brutally crushed by MVD troops, driving Soviet intellectuals into bitter underground cynicism. In Western Europe, the Italian Communist Party (PCI) publicly condemned B-59's launch and Soviet naval recklessness in 1963, birthing an independent, parliamentary "Eurocommunism" a decade early. Meanwhile, in Havana and Algiers, "Siege Fidelismo" fused with Third World nationalism into a fiercely anti-superpower Tricontinental radicalism that viewed both Washington and Moscow as nuclear imperialists.
+- **Chastened Western Liberalism:** In the United States, the anti-war movement emerged in 1963 as a broad, middle-class anti-nuclear movement—spearheaded by Women Strike for Peace and campus disarmament committees—rather than a late-1960s anti-draft revolt. However, with federal attention and budgets consumed by radiological relief and alliance repair, the US Civil Rights Movement faced stiffer congressional inertia; urban uprisings in Harlem, Watts, and Detroit (1964–67) reflected acute frustration over delayed socioeconomic reform, fueling George Wallace's populist backlash in 1968.
+- **Cuba's Demographic and Cultural Trauma:** With roughly 45,000–55,000 Cuban and Soviet deaths from blast and acute fallout and over 300,000 displaced from exclusion zones around Guantanamo, San Cristóbal, and Sagua la Grande, Cuban society hardened into a Spartan garrison culture. Rationing, radiological health brigades, and fierce anti-superpower solidarity replaced earlier revolutionary optimism, while over 180,000 refugees fled to Mexico, Spain, and Miami in 1963–65.
+- **Asian and Religious Realignments:** In China, the fear of imminent American or Soviet nuclear strikes altered the 1966–68 ideological purges (the "Anti-Capitulationist Rectification"): while intellectuals and Liu Shaoqi's faction were purged, PLA commanders imposed strict martial discipline over factories and railways to prevent total administrative collapse. Globally, religious institutions leaned sharply toward pacifism; Pope John XXIII's April 1963 encyclical *Pacem in Terris* resonated with unprecedented moral urgency, while the Second Vatican Council explicitly condemned even possession of tactical nuclear weapons in 1965, accelerating liberationist and disarmament currents across Catholic Latin America and Europe. In Japan, terror over US Mace-B nuclear missiles stationed on Okinawa ignited massive reversion protests by 1964, forcing Washington to negotiate Okinawa's non-nuclear return three years early in 1968.
+## technological_shifts
+The October Exchange violently reallocated global research and development priorities from 1963 through 1970, accelerating command-and-control electronics and radiological medicine while delaying prestige spaceflight and civilian atomic energy.
+
+**1. Nuclear Surety and Microelectronics (1963–1967):** Preventing another "Savitsky Failure Mode" became the supreme engineering imperative in both Washington and Moscow. Sandia National Laboratories and the Soviet Arzamas-16 complex received crash funding to develop multi-key cryptographic **Permissive Action Links (PALs)**, tamper-proof environmental sensing switches, and hardened very-low-frequency (VLF) submarine communications. Because PALs required compact, radiation-hardened solid-state logic, Pentagon procurement poured billions into integrated circuits and silicon microelectronics three to four years ahead of historical schedules—inadvertently accelerating early digital computing and cryptographic networking (ARPANET precursors focused heavily on survivable command-and-control packets by 1967). By 1966, both superpowers had retrofitted electronic locks onto virtually all deployed strategic and forward-tactical warheads.
+
+**2. Restructured Space and Verification Systems (1963–1970):** Prestige lunar exploration was the chief casualty of post-crisis fiscal triage. In 1963–64, Congress slashed NASA's Apollo hardware appropriations to finance civil defense shelters, maritime decontamination, and orbital warning networks. Consequently, neither superpower landed humans on the Moon by 1970; instead, Apollo transitioned into a lower-cost orbital station program while both nations prioritized **Vela-class nuclear detonation sensors**, high-resolution Corona/Zenit reconnaissance satellites, and continuous geostationary early-warning satellites. By 1969, shared dread of miscalculation produced the first US–Soviet **Joint Orbital Telemetry Exchange**, validating compliance with the Geneva Restraint Accords.
+
+**3. Radiological Medicine and Atmospheric Science (1963–1969):** Treating thousands of irradiated Cuban, American, and Soviet victims—and tracking fallout plumes across the Caribbean and Florida—catalyzed breakthroughs in bone-marrow transplantation, chelation agents, and pediatric thyroid epidemiology. Under the newly founded **UN Radiological Monitoring Agency (1964)**, global arrays of atmospheric sensors and early supercomputers built to model strontium-90 dispersion unintentionally revolutionized synoptic meteorology and tropical cyclone forecasting, providing slightly improved early warnings ahead of the 1970 Bay of Bengal storms.
+
+**4. Energy Divergence:** Public fear of radiation stalled civilian nuclear reactor orders across the United States, West Germany, and Japan between 1963 and 1968. Utility consortia pivoted capital toward deep-water offshore oil drilling (accelerating North Sea exploration by 1965), liquefied natural gas transport, and industrial fuel efficiency, while France—committed to Gaullist energy and military autonomy—became the West's premier civilian nuclear engineering exporter by 1970.
+## key_figures
+**Captain Valentin Savitsky and Vasili Arkhipov:** Savitsky perished when US destroyers sank B-59 on 27 October 1962, becoming a posthumous cautionary figure in naval academies worldwide for catastrophic C2 isolation. Arkhipov, who served instead aboard submarine B-4 and surfaced peacefully on 29 October, became a reluctant technical advisor to the Soviet Navy's 1963–66 Submarine Command Surety Commission, quietly championing centralized electronic release locks.
+
+**John F. Kennedy:** Canceling routine domestic political travel amid the 1963 Congressional October Exchange Inquiry and NATO crisis, Kennedy survived his first term and narrowly defeated Barry Goldwater in 1964 before leaving office physically exhausted in January 1969. Reviled by hawks for failing to topple Castro and condemned by peace activists for ordering nuclear retaliation on Cuba, he nonetheless prevented SIOP-63, purged Curtis LeMay, instituted PALs, and kept US ground divisions out of Vietnam.
+
+**Nikita Khrushchev and Aleksandr Shelepin:** Ousted in disgrace at the January 1963 Central Committee Plenum, Khrushchev lived under strict house arrest near Moscow. Shelepin—allied initially with Brezhnev and Marshal Malinovsky—emerged as the driving force of a harder-line Soviet leadership that crushed 1963–64 food riots and prioritized strategic missile parity while pragmatically negotiating C2 restraint accords with Washington.
+
+**Fidel Castro and Ernesto "Che" Guevara:** Surviving the atomic devastation of Cuba, both severed ties with Moscow in 1963. Rather than perishing in Bolivia, Guevara remained in Havana through 1970 as the austere architect of Cuba's radiological reconstruction and the anti-superpower Tricontinental movement.
+
+**Charles de Gaulle and Willy Brandt:** Vindicated by US unilateralism, de Gaulle withdrew France from NATO's integrated command in June 1963 and anchored European strategic autonomy. Brandt leveraged West German survivalist anxiety to forge a 1965 Grand Coalition and pioneer early Central European denuclearization diplomacy.
+
+**Robert McNamara and Homi J. Bhabha:** McNamara pivoted from defense manager to the primary architect of global nuclear surety and the Geneva Restraint Accords. Conversely, Indian physicist Bhabha (surviving an altered travel itinerary in 1966) successfully lobbied Shastri and Indira Gandhi to accelerate India's nuclear deterrent, culminating in the November 1969 Rajasthan test.
+## long_term_implications
+By late 1970, the eight-year evolution following the October Exchange produced a world defined by stark, contradictory feedback loops across every domain. Militarily and technologically, the shared terror of "Savitsky Syndrome" yielded a genuine structural gain: the rapid deployment of Permissive Action Links, dedicated verification satellites, and the Geneva Nuclear Restraint Accords made an accidental superpower nuclear exchange far less likely in 1970 than in 1962, while US trauma over Cuba averted a catastrophic decade-long ground war in Vietnam.
+
+Yet the political, economic, and social adaptations to that same trauma generated new, interlocking systemic fragilities. First, the **Proliferation-Alliance Feedback Loop**: because US nuclear unilateralism fractured NATO and Soviet capitulation shattered the Warsaw Pact's ideological cohesion, regional powers concluded that superpower umbrellas were both dangerous and unreliable. India's November 1969 nuclear test and Israel's covert arsenal demonstrated that shrinking superpower intervention did not yield disarmament; instead, it decentralized nuclear risk into volatile regional flashpoints—most acutely South Asia, where Pakistan's December 1970 East–West electoral crisis now unfolded beside a nuclear-armed India.
+
+Second, the **Energy-Monetary Feedback Loop**: public radiological terror curtailed civilian nuclear power expansion in Western Europe and Japan precisely as the 1963–66 gold runs weakened the Bretton Woods dollar. By 1970, Western industrial economies were simultaneously more dependent on Middle Eastern and North African oil and anchored to a fragile two-tier monetary patch, magnifying the leverage of OPEC and radicalized producers like Libya.
+
+Third, the **Ideological-Domestic Fragility**: neither superpower had stabilized its internal legitimizing narrative. The Soviet Union's Shelepin–Brezhnev leadership presided over an increasingly brittle, militarized garrison economy whose austerity alienated both Soviet workers and Comecon satellites. Meanwhile, the United States under Nelson Rockefeller confronted unresolved racial inequities—delayed by the diversion of 1960s political capital away from domestic reform—alongside a permanent, institutionalized peace movement hostile to overseas commitments. In 1970, humanity had stepped back from the brink of instant bipolar annihilation, only to enter a fragmented, multipolar nuclear order whose rules remained dangerously unwritten.
+
+
+### response.tool-call final_result
+{
+                  "as_of_year": 1970,
+                  "summary": "By 1970, the October 1962 Caribbean nuclear exchange—five tactical detonations triggered by Soviet submarine B-59's T-5 torpedo strike on the USS Beale—has reshaped the global order under Post-Taboo Deterrence. Fear of rogue launches (\"Savitsky Syndrome\") drove Washington and Moscow to sign the 1963 Geneva Nuclear Restraint Accords, install Permissive Action Links across their arsenals by 1966, and begin joint orbital telemetry exchanges in 1969, while fiscal triage curtailed NASA's Apollo program to orbital stations without a Moon landing. Politically, Nikita Khrushchev was ousted in January 1963 by a hardline Shelepin–Brezhnev–Malinovsky collective leadership; John F. Kennedy survived two terms, avoided ground war in Vietnam (allowing full North Vietnamese unification by 1968), and was succeeded by Nelson Rockefeller in 1969; France exited NATO's military command in 1963; and Cuba broke with Moscow to become an austere non-aligned Siege Republic. Simultaneously, early proliferation armed China (1964), Israel (covertly, 1966), and India (1969), while European gold runs forced Bretton Woods into a fragile two-tier interim regime and public radiation fear stalled civilian nuclear power outside France, strengthening OPEC and Libya's oil leverage.",
+                  "entities": [
+                    {
+                      "status": "Post-1962 strategic order where limited tactical nuclear use occurs without global extinction",
+                      "note": "Shattered binary nuclear assumptions, weakened superpower alliances, and accelerated regional proliferation.",
+                      "name": "Post-Taboo Deterrence",
+                      "type": "force"
+                    },
+                    {
+                      "type": "force",
+                      "status": "Superpower dread of isolated local commanders launching unauthorized nuclear strikes",
+                      "note": "Diverted US and Soviet budgets from conventional projection to centralized C2 surety and electronic locks.",
+                      "name": "Savitsky Syndrome"
+                    },
+                    {
+                      "status": "August 1963 US–Soviet pact establishing hotline, submarine torpedo ban, and nuclear locks",
+                      "note": "Verified by the 1969 US–Soviet Joint Orbital Telemetry Exchange.",
+                      "type": "force",
+                      "name": "Geneva Nuclear Restraint Accords"
+                    },
+                    {
+                      "type": "force",
+                      "status": "February 1964 pact banning all nuclear weapons and foreign nuclear vessels in Latin America",
+                      "note": "Strictly enforced by Mexico and Brazil after hemispheric revulsion at the 1962 detonations.",
+                      "name": "Treaty of Tlatelolco"
+                    },
+                    {
+                      "note": "Replaced the depleted London Gold Pool after European gold runs, leaving dollar confidence fragile.",
+                      "status": "Unstable 1966 monetary patch pairing official central-bank gold pricing with limited SDRs",
+                      "name": "Bretton Woods Two-Tier Interim Regime",
+                      "type": "force"
+                    },
+                    {
+                      "name": "October Exchange",
+                      "note": "Five tactical nuclear blasts killed ~50,000, destroyed Guantanamo Base and USS Beale, and reordered world politics.",
+                      "type": "conflict",
+                      "status": "Six-day October–November 1962 Caribbean nuclear crisis ended by Geneva–Havana Armistice",
+                      "ended": true
+                    },
+                    {
+                      "name": "Sino-Indian War",
+                      "status": "October–November 1962 Himalayan war ending in deeper Indian defeat without Western airlift",
+                      "note": "Convinced New Delhi that non-nuclear states were indefensible, catalyzing India's nuclear program.",
+                      "type": "conflict",
+                      "ended": true
+                    },
+                    {
+                      "ended": true,
+                      "type": "conflict",
+                      "note": "Lack of US ground deployment spared Indochinese lives and prevented late-1960s US war inflation.",
+                      "name": "Vietnam War",
+                      "status": "Ended in 1965 coalition government and 1968 North Vietnamese takeover without US troops"
+                    },
+                    {
+                      "type": "conflict",
+                      "note": "Halted Israeli advances short of the Suez Canal and Golan Heights, leaving militarized fronts.",
+                      "name": "June 1967 Arab-Israeli War",
+                      "ended": true,
+                      "status": "Brief Middle East war stopped after 72 hours by joint US–Soviet UN ceasefire"
+                    },
+                    {
+                      "name": "United States",
+                      "status": "Led by President Nelson Rockefeller with PAL-secured arsenal and institutionalized peace movement",
+                      "note": "Avoided Vietnam ground war and achieved steadier growth, but faces unresolved racial tensions and weakened dollar.",
+                      "type": "nation"
+                    },
+                    {
+                      "note": "Aborted 1965 Kosygin reforms for missile parity, facing austerity and strained Comecon cohesion.",
+                      "status": "Ruled by hardline Shelepin–Brezhnev–Malinovsky leadership prioritizing ICBM parity and nuclear surety",
+                      "name": "Soviet Union",
+                      "type": "nation"
+                    },
+                    {
+                      "type": "nation",
+                      "name": "Cuba",
+                      "note": "Lost sugar exports and ~50,000 lives in 1962; champions anti-superpower Tricontinental radicalism.",
+                      "status": "Austere non-aligned Siege Republic under Fidel Castro after breaking with Moscow in 1963"
+                    },
+                    {
+                      "note": "Deepened Franco-German defense cooperation and became the West's top civilian nuclear exporter by 1970.",
+                      "status": "Autonomous nuclear power under Charles de Gaulle outside NATO integrated military command",
+                      "name": "France",
+                      "type": "nation"
+                    },
+                    {
+                      "note": "Macmillan fell amid anti-nuclear protests; Britain accelerated post-imperial retrenchment under Labour.",
+                      "status": "Led by Harold Wilson since 1964; restricted US Holy Loch basing and left East of Suez",
+                      "type": "nation",
+                      "name": "United Kingdom"
+                    },
+                    {
+                      "type": "nation",
+                      "name": "West Germany",
+                      "note": "Pursues Central European denuclearization while expanding trade ties with Hungary and Romania.",
+                      "status": "Governed by 1965 Grand Coalition advancing early Ostpolitik alongside Franco-German defense ties"
+                    },
+                    {
+                      "note": "PLA imposed martial discipline during 1966–68 purges while Beijing expanded African advisory roles.",
+                      "status": "Nuclear-armed since October 1964 with militarized Soviet frontier since 1965",
+                      "name": "China",
+                      "type": "nation"
+                    },
+                    {
+                      "status": "Nuclear-armed state following November 1969 underground atomic test in Rajasthan",
+                      "name": "India",
+                      "type": "nation",
+                      "note": "Accelerated crash nuclear deterrent after China's 1962 victory and 1964 Lop Nur test."
+                    },
+                    {
+                      "name": "Israel",
+                      "note": "Faces heavily militarized borders after the 1967 superpower-imposed 72-hour ceasefire.",
+                      "status": "Covertly nuclear-armed since 1966 via Dimona; halted short of Suez and Golan in 1967",
+                      "type": "nation"
+                    },
+                    {
+                      "note": "Unified Vietnam without facing US ground divisions or Rolling Thunder bombing.",
+                      "name": "North Vietnam",
+                      "type": "nation",
+                      "status": "Completed full takeover of South Vietnam by 1968 following 1965 negotiated coalition"
+                    },
+                    {
+                      "ended": true,
+                      "name": "South Vietnam",
+                      "note": "Fractured after Diem's 1963 fall without US ground intervention.",
+                      "type": "nation",
+                      "status": "Ceased independent existence after 1965 coalition and 1968 North Vietnamese takeover"
+                    },
+                    {
+                      "name": "Japan",
+                      "type": "nation",
+                      "status": "Non-nuclear industrial powerhouse; negotiated Okinawa's non-nuclear return in 1968",
+                      "note": "Captured Southeast Asian trade as Britain and the US retreated; domestic nuclear energy stalled."
+                    },
+                    {
+                      "note": "US refrained from backing 1964 coup plotters; Brazil gained a windfall in global sugar exports.",
+                      "status": "Under João Goulart amid protracted constitutional crisis; ratified Treaty of Tlatelolco in 1964",
+                      "type": "nation",
+                      "name": "Brazil"
+                    },
+                    {
+                      "status": "Co-ratified and strictly enforces the 1964 Treaty of Tlatelolco",
+                      "note": "Absorbed Cuban refugees and anchored regional non-nuclear enforcement.",
+                      "name": "Mexico",
+                      "type": "nation"
+                    },
+                    {
+                      "name": "Libya",
+                      "status": "Revolutionary regime since 1969 gaining heightened oil pricing leverage over Europe by 1970",
+                      "note": "Western Europe's pullback from civilian nuclear power magnified North African oil leverage.",
+                      "type": "nation"
+                    },
+                    {
+                      "type": "nation",
+                      "status": "Facing December 1970 East–West electoral crisis next to a nuclear-armed India",
+                      "note": "Internal crisis unfolds alongside newly nuclear-armed India.",
+                      "name": "Pakistan"
+                    },
+                    {
+                      "status": "Fractured Western alliance after France exited integrated military command in June 1963",
+                      "type": "organization",
+                      "name": "NATO",
+                      "note": "Suffered reduced arms integration and persistent European suspicion of US nuclear unilateralism."
+                    },
+                    {
+                      "name": "United Nations",
+                      "type": "organization",
+                      "note": "Gained verification and crisis-containment authority amid superpower fear of nuclear escalation.",
+                      "status": "Supervised 1962 Cuban evacuation, enforced 1967 Mideast ceasefire, and runs radiological agency"
+                    },
+                    {
+                      "name": "UN Radiological Monitoring Agency",
+                      "type": "organization",
+                      "status": "UN body founded in 1964 to track global fallout plumes and radiological hazards",
+                      "note": "Its global atmospheric sensor arrays and supercomputers also advanced tropical cyclone forecasting."
+                    },
+                    {
+                      "name": "Comecon",
+                      "note": "Hungary and Romania quietly expanded barter and credit ties with West Germany and France by 1968.",
+                      "status": "Soviet economic bloc suffering deepening consumer stagnation under Moscow's militarized austerity",
+                      "type": "organization"
+                    },
+                    {
+                      "type": "organization",
+                      "name": "OPEC",
+                      "status": "Oil exporters' cartel wielding growing pricing leverage over Western industrial economies by 1970",
+                      "note": "Western retreat from civilian atomic energy increased European reliance on Gulf and Libyan crude."
+                    },
+                    {
+                      "name": "NASA",
+                      "note": "Neither superpower landed humans on the Moon by 1970 due to post-crisis fiscal triage.",
+                      "status": "Reoriented from lunar landings to lower-cost orbital station program after 1963–64 cuts",
+                      "type": "organization"
+                    },
+                    {
+                      "name": "Italian Communist Party (PCI)",
+                      "status": "Independent parliamentary communist party that condemned Soviet 1962 recklessness in 1963",
+                      "note": "Pioneered autonomous Western European communism a decade early.",
+                      "type": "organization"
+                    },
+                    {
+                      "type": "organization",
+                      "name": "Catholic Church",
+                      "status": "Explicitly condemned possession of tactical nuclear weapons at Second Vatican Council in 1965",
+                      "note": "Accelerated pacifist and liberationist currents across Latin America and Europe."
+                    },
+                    {
+                      "status": "Soviet B-59 captain who launched T-5 nuclear torpedo; killed when B-59 sank in 1962",
+                      "name": "Valentin Savitsky",
+                      "type": "person",
+                      "ended": true,
+                      "note": "Became a posthumous global warning in naval academies against catastrophic C2 isolation."
+                    },
+                    {
+                      "name": "Vasili Arkhipov",
+                      "note": "Quietly championed centralized electronic release locks for Soviet naval nuclear forces.",
+                      "status": "Surfaced peacefully aboard B-4 in 1962; advised Soviet Submarine Command Surety Commission (1963–66)",
+                      "type": "person"
+                    },
+                    {
+                      "status": "Former US President; won narrow 1964 re-election and left office exhausted in January 1969",
+                      "note": "Averted SIOP-63 and Vietnam ground war, purged LeMay, and instituted PALs before retiring.",
+                      "name": "John F. Kennedy",
+                      "type": "person"
+                    },
+                    {
+                      "type": "person",
+                      "name": "Nelson Rockefeller",
+                      "note": "Faces unresolved domestic racial inequities and a permanent peace movement opposed to overseas commitments.",
+                      "status": "Republican US President elected November 1968 on cautious internationalist stabilization platform"
+                    },
+                    {
+                      "status": "Primary US architect of global nuclear surety and the Geneva Nuclear Restraint Accords",
+                      "note": "Subordinated Joint Chiefs to civilian De-Escalation Doctrine after the 1962 crisis.",
+                      "name": "Robert McNamara",
+                      "type": "person"
+                    },
+                    {
+                      "name": "Curtis LeMay",
+                      "ended": true,
+                      "status": "Former US Air Force Chief of Staff; advocated SIOP-63 strikes in 1962 and purged in 1963",
+                      "note": "Removed as part of Kennedy's post-crisis subordination of military hawks.",
+                      "type": "person"
+                    },
+                    {
+                      "status": "Leader of the US Democratic Party's disarmament wing",
+                      "note": "Divides the Democratic coalition against Southern nationalists after stalled Great Society politics.",
+                      "name": "Robert Kennedy",
+                      "type": "person"
+                    },
+                    {
+                      "name": "Nikita Khrushchev",
+                      "type": "person",
+                      "status": "Former Soviet leader ousted in January 1963 plenum; confined under strict house arrest near Moscow",
+                      "ended": true,
+                      "note": "Condemned by military and Presidium hardliners for Cuban deployment and nuclear capitulation."
+                    },
+                    {
+                      "name": "Aleksandr Shelepin",
+                      "note": "Crushed 1963–64 food riots and prioritized ICBM parity while pragmatically negotiating C2 restraint accords.",
+                      "status": "Former KGB chief and driving force of the hardline Soviet collective leadership",
+                      "type": "person"
+                    },
+                    {
+                      "name": "Leonid Brezhnev",
+                      "type": "person",
+                      "note": "Presides alongside Shelepin over a militarized, austere Soviet garrison economy.",
+                      "status": "Soviet party broker sharing power in the hardline collective leadership since 1963–65"
+                    },
+                    {
+                      "type": "person",
+                      "note": "Drove massive capital diversion into crash ICBM silos and naval command overhauls.",
+                      "status": "Soviet Defense Minister and hardline member of the Kremlin collective leadership",
+                      "name": "Rodion Malinovsky"
+                    },
+                    {
+                      "status": "Senior Soviet official retained strictly for industrial logistics",
+                      "type": "person",
+                      "name": "Aleksei Kosygin",
+                      "note": "His 1965 managerial reforms were aborted before implementation by Kremlin hardliners."
+                    },
+                    {
+                      "note": "Leads Spartan garrison state and anti-superpower Tricontinental radicalism.",
+                      "status": "Leader of Cuba's non-aligned Siege Republic after severing ties with Moscow in 1963",
+                      "name": "Fidel Castro",
+                      "type": "person"
+                    },
+                    {
+                      "note": "Remained in Havana rather than going to Bolivia, anchoring Cuba's anti-superpower ideology.",
+                      "status": "Architect of Cuban radiological reconstruction and the Tricontinental movement in Havana through 1970",
+                      "type": "person",
+                      "name": "Ernesto \"Che\" Guevara"
+                    },
+                    {
+                      "note": "Led European gold conversions against the dollar and promoted autonomous European defense and nuclear exports.",
+                      "status": "French leader who withdrew France from NATO military command in June 1963",
+                      "type": "person",
+                      "name": "Charles de Gaulle"
+                    },
+                    {
+                      "type": "person",
+                      "ended": true,
+                      "note": "Replaced by Labour's Harold Wilson in early 1964.",
+                      "name": "Harold Macmillan",
+                      "status": "Former British Prime Minister whose government fell amid post-crisis anti-nuclear protests"
+                    },
+                    {
+                      "name": "Harold Wilson",
+                      "type": "person",
+                      "note": "Accelerated Britain's strategic retrenchment following 1962 nuclear revulsion.",
+                      "status": "British Labour Prime Minister since early 1964; restricted US nuclear basing and left East of Suez"
+                    },
+                    {
+                      "type": "person",
+                      "note": "Leveraged West German survivalist anxiety to pursue Central European denuclearization diplomacy.",
+                      "status": "West German Grand Coalition leader pioneering early Ostpolitik since 1965",
+                      "name": "Willy Brandt"
+                    },
+                    {
+                      "name": "Mao Zedong",
+                      "type": "person",
+                      "status": "Chinese leader who broke militarily with Moscow and fielded China's nuclear deterrent in 1964",
+                      "note": "Oversaw 1966–68 Anti-Capitulationist Rectification under PLA industrial discipline."
+                    },
+                    {
+                      "note": "Eliminated alongside intellectuals while PLA commanders maintained factory and railway discipline.",
+                      "status": "Chinese leader purged during the 1966–68 Anti-Capitulationist Rectification",
+                      "name": "Liu Shaoqi",
+                      "ended": true,
+                      "type": "person"
+                    },
+                    {
+                      "name": "Homi J. Bhabha",
+                      "note": "Lobbied Shastri and Indira Gandhi to accelerate India's nuclear weapons program.",
+                      "status": "Indian physicist who survived 1966 and drove India to its November 1969 nuclear test",
+                      "type": "person"
+                    },
+                    {
+                      "status": "Indian leader who backed accelerated nuclear weaponization through the November 1969 test",
+                      "note": "Presides over newly nuclear-armed India amid regional tensions with Pakistan.",
+                      "name": "Indira Gandhi",
+                      "type": "person"
+                    },
+                    {
+                      "name": "João Goulart",
+                      "type": "person",
+                      "note": "Remained in office after 1962 nuclear backlash deterred US backing for Brazilian coup plotters.",
+                      "status": "Brazilian president locked in a protracted domestic constitutional crisis since 1964"
+                    },
+                    {
+                      "status": "Multi-key cryptographic nuclear locks retrofitted onto nearly all US and Soviet warheads by 1966",
+                      "type": "technology",
+                      "name": "Permissive Action Links (PALs)",
+                      "note": "Crash funding accelerated radiation-hardened silicon microelectronics and digital computing by 3–4 years."
+                    },
+                    {
+                      "note": "Enabled the 1969 US–Soviet Joint Orbital Telemetry Exchange verifying nuclear restraint compliance.",
+                      "type": "technology",
+                      "name": "Nuclear Verification Satellites",
+                      "status": "Vela detonation sensors, reconnaissance craft, and geostationary early-warning satellites deployed by superpowers"
+                    },
+                    {
+                      "type": "technology",
+                      "name": "Apollo Orbital Station Program",
+                      "status": "Scaled-back US orbital spaceflight program active in 1970 without a Moon landing",
+                      "note": "Replaced manned lunar landing efforts after 1963–64 NASA hardware appropriations were slashed."
+                    },
+                    {
+                      "status": "Advanced bone-marrow transplantation, chelation therapies, and pediatric thyroid epidemiology developed after 1962",
+                      "name": "Radiological Medicine",
+                      "type": "technology",
+                      "note": "Driven by clinical treatment of thousands of irradiated Cuban, US, and Soviet casualties."
+                    },
+                    {
+                      "type": "technology",
+                      "name": "Civilian Nuclear Power",
+                      "note": "Public radiation fear slowed reactor orders in the West and Japan, boosting oil dependence.",
+                      "status": "Stalled across the US, West Germany, and Japan while led globally by French exports"
+                    },
+                    {
+                      "note": "Pentagon microelectronics procurement accelerated cryptographic command-and-control packet networks ahead of schedule.",
+                      "status": "Early ARPANET-precursor packet networks focused on survivable nuclear command and control by 1967",
+                      "name": "Survivable C2 Networking",
+                      "type": "technology"
+                    }
+                  ],
+                  "relations": [
+                    {
+                      "target": "Post-Taboo Deterrence",
+                      "active": true,
+                      "relation": "established",
+                      "source": "October Exchange"
+                    },
+                    {
+                      "target": "Savitsky Syndrome",
+                      "relation": "induced",
+                      "active": true,
+                      "source": "October Exchange"
+                    },
+                    {
+                      "active": true,
+                      "target": "Permissive Action Links (PALs)",
+                      "source": "Savitsky Syndrome",
+                      "relation": "accelerated"
+                    },
+                    {
+                      "relation": "triggered",
+                      "source": "Valentin Savitsky",
+                      "target": "October Exchange",
+                      "active": false
+                    },
+                    {
+                      "target": "October Exchange",
+                      "source": "United States",
+                      "relation": "fought in",
+                      "active": false
+                    },
+                    {
+                      "target": "October Exchange",
+                      "relation": "fought in",
+                      "active": false,
+                      "source": "Soviet Union"
+                    },
+                    {
+                      "relation": "struck during",
+                      "active": false,
+                      "target": "October Exchange",
+                      "source": "Cuba"
+                    },
+                    {
+                      "source": "John F. Kennedy",
+                      "active": false,
+                      "relation": "leads",
+                      "target": "United States"
+                    },
+                    {
+                      "active": true,
+                      "target": "United States",
+                      "source": "Nelson Rockefeller",
+                      "relation": "leads"
+                    },
+                    {
+                      "relation": "serves in",
+                      "source": "Curtis LeMay",
+                      "target": "United States",
+                      "active": false
+                    },
+                    {
+                      "source": "Robert McNamara",
+                      "target": "United States",
+                      "active": true,
+                      "relation": "architects nuclear surety for"
+                    },
+                    {
+                      "relation": "leads disarmament wing in",
+                      "active": true,
+                      "target": "United States",
+                      "source": "Robert Kennedy"
+                    },
+                    {
+                      "active": false,
+                      "source": "Nikita Khrushchev",
+                      "target": "Soviet Union",
+                      "relation": "leads"
+                    },
+                    {
+                      "active": true,
+                      "relation": "co-leads",
+                      "target": "Soviet Union",
+                      "source": "Aleksandr Shelepin"
+                    },
+                    {
+                      "source": "Leonid Brezhnev",
+                      "target": "Soviet Union",
+                      "relation": "co-leads",
+                      "active": true
+                    },
+                    {
+                      "target": "Soviet Union",
+                      "relation": "serves as defense minister of",
+                      "source": "Rodion Malinovsky",
+                      "active": true
+                    },
+                    {
+                      "target": "Soviet Union",
+                      "source": "Aleksei Kosygin",
+                      "relation": "manages industrial logistics for",
+                      "active": true
+                    },
+                    {
+                      "target": "Soviet Union",
+                      "active": false,
+                      "relation": "advised submarine surety for",
+                      "source": "Vasili Arkhipov"
+                    },
+                    {
+                      "relation": "leads",
+                      "active": true,
+                      "target": "Cuba",
+                      "source": "Fidel Castro"
+                    },
+                    {
+                      "target": "Cuba",
+                      "active": true,
+                      "relation": "directs reconstruction for",
+                      "source": "Ernesto \"Che\" Guevara"
+                    },
+                    {
+                      "active": false,
+                      "relation": "allied with",
+                      "target": "Soviet Union",
+                      "source": "Cuba"
+                    },
+                    {
+                      "source": "Charles de Gaulle",
+                      "relation": "leads",
+                      "target": "France",
+                      "active": true
+                    },
+                    {
+                      "relation": "participates in military command of",
+                      "active": false,
+                      "source": "France",
+                      "target": "NATO"
+                    },
+                    {
+                      "target": "West Germany",
+                      "source": "France",
+                      "relation": "cooperates on autonomous defense with",
+                      "active": true
+                    },
+                    {
+                      "active": true,
+                      "source": "Willy Brandt",
+                      "relation": "leads Ostpolitik for",
+                      "target": "West Germany"
+                    },
+                    {
+                      "target": "United Kingdom",
+                      "relation": "leads",
+                      "active": false,
+                      "source": "Harold Macmillan"
+                    },
+                    {
+                      "source": "Harold Wilson",
+                      "target": "United Kingdom",
+                      "active": true,
+                      "relation": "leads"
+                    },
+                    {
+                      "relation": "restricts US nuclear basing for",
+                      "active": true,
+                      "target": "United States",
+                      "source": "United Kingdom"
+                    },
+                    {
+                      "target": "China",
+                      "source": "Mao Zedong",
+                      "active": true,
+                      "relation": "leads"
+                    },
+                    {
+                      "relation": "holds leadership in",
+                      "active": false,
+                      "target": "China",
+                      "source": "Liu Shaoqi"
+                    },
+                    {
+                      "source": "China",
+                      "relation": "allied with",
+                      "target": "Soviet Union",
+                      "active": false
+                    },
+                    {
+                      "target": "Soviet Union",
+                      "source": "China",
+                      "relation": "militarizes frontier against",
+                      "active": true
+                    },
+                    {
+                      "source": "China",
+                      "relation": "fought in",
+                      "active": false,
+                      "target": "Sino-Indian War"
+                    },
+                    {
+                      "relation": "fought in",
+                      "target": "Sino-Indian War",
+                      "active": false,
+                      "source": "India"
+                    },
+                    {
+                      "relation": "leads",
+                      "source": "Indira Gandhi",
+                      "target": "India",
+                      "active": true
+                    },
+                    {
+                      "source": "Homi J. Bhabha",
+                      "target": "India",
+                      "relation": "spearheaded nuclear deterrent for",
+                      "active": true
+                    },
+                    {
+                      "relation": "fought in",
+                      "source": "North Vietnam",
+                      "active": false,
+                      "target": "Vietnam War"
+                    },
+                    {
+                      "source": "South Vietnam",
+                      "relation": "fought in",
+                      "active": false,
+                      "target": "Vietnam War"
+                    },
+                    {
+                      "target": "South Vietnam",
+                      "source": "North Vietnam",
+                      "active": true,
+                      "relation": "absorbed"
+                    },
+                    {
+                      "active": false,
+                      "relation": "fought in",
+                      "source": "Israel",
+                      "target": "June 1967 Arab-Israeli War"
+                    },
+                    {
+                      "active": false,
+                      "target": "June 1967 Arab-Israeli War",
+                      "source": "United Nations",
+                      "relation": "enforced ceasefire in"
+                    },
+                    {
+                      "relation": "party to",
+                      "source": "United States",
+                      "active": true,
+                      "target": "Geneva Nuclear Restraint Accords"
+                    },
+                    {
+                      "target": "Geneva Nuclear Restraint Accords",
+                      "relation": "party to",
+                      "active": true,
+                      "source": "Soviet Union"
+                    },
+                    {
+                      "active": true,
+                      "target": "Soviet Union",
+                      "relation": "exchanges orbital telemetry with",
+                      "source": "United States"
+                    },
+                    {
+                      "target": "Permissive Action Links (PALs)",
+                      "source": "United States",
+                      "active": true,
+                      "relation": "deployed"
+                    },
+                    {
+                      "active": true,
+                      "relation": "deployed",
+                      "source": "Soviet Union",
+                      "target": "Permissive Action Links (PALs)"
+                    },
+                    {
+                      "target": "Nuclear Verification Satellites",
+                      "source": "United States",
+                      "relation": "deployed",
+                      "active": true
+                    },
+                    {
+                      "source": "Soviet Union",
+                      "relation": "deployed",
+                      "active": true,
+                      "target": "Nuclear Verification Satellites"
+                    },
+                    {
+                      "target": "Soviet Union",
+                      "active": true,
+                      "relation": "enforces grain and technology embargo on",
+                      "source": "United States"
+                    },
+                    {
+                      "active": true,
+                      "target": "Treaty of Tlatelolco",
+                      "relation": "ratified",
+                      "source": "Mexico"
+                    },
+                    {
+                      "active": true,
+                      "relation": "ratified",
+                      "source": "Brazil",
+                      "target": "Treaty of Tlatelolco"
+                    },
+                    {
+                      "relation": "leads",
+                      "target": "Brazil",
+                      "active": true,
+                      "source": "João Goulart"
+                    },
+                    {
+                      "source": "United Nations",
+                      "active": true,
+                      "target": "UN Radiological Monitoring Agency",
+                      "relation": "operates"
+                    },
+                    {
+                      "target": "Apollo Orbital Station Program",
+                      "relation": "operates",
+                      "active": true,
+                      "source": "NASA"
+                    },
+                    {
+                      "active": true,
+                      "relation": "exports",
+                      "target": "Civilian Nuclear Power",
+                      "source": "France"
+                    },
+                    {
+                      "target": "Soviet Union",
+                      "active": false,
+                      "relation": "aligned with",
+                      "source": "Italian Communist Party (PCI)"
+                    },
+                    {
+                      "source": "Libya",
+                      "active": true,
+                      "relation": "wields oil pricing leverage via",
+                      "target": "OPEC"
+                    },
+                    {
+                      "source": "United States",
+                      "active": true,
+                      "target": "Bretton Woods Two-Tier Interim Regime",
+                      "relation": "operates within"
+                    }
+                  ]
+                }

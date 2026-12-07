@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field, field_validator
 from pydantic_ai import Agent
 from pydantic_ai.models import Model
 
-from app.exceptions import AIGenerationError
+from app.agents.agent_run import generation_error, run_agent
 from app.prompt_templates import render_prompt
 
 # Configure logging
@@ -79,7 +79,7 @@ def create_skeleton_agent(model: Model, scenario_type: str) -> Agent:
         system_prompt=system_prompt,
     )
 
-    logger.info(f"Skeleton agent created successfully with model: {type(model).__name__}, scenario: {scenario_type}")
+    logger.debug(f"Skeleton agent created successfully with model: {type(model).__name__}, scenario: {scenario_type}")
     return agent
 
 
@@ -189,12 +189,12 @@ async def generate_skeleton(
         AIGenerationError: If skeleton generation fails
     """
     if is_extension:
-        logger.info(
+        logger.debug(
             f"Generating EXTENSION skeleton: extending {extension_start_year} year timeline "
             f"by {simulation_years} additional years"
         )
     else:
-        logger.info(
+        logger.debug(
             f"Generating skeleton for deviation on {deviation_date}: "
             f"{deviation_description[:50]}... ({simulation_years} years)"
         )
@@ -264,13 +264,10 @@ async def generate_skeleton(
             logger.debug(f"Failed to save prompt for debugging: {e}")
 
         # Run agent with structured output
-        logger.info("Calling LLM API to generate skeleton...")
-        result = await agent.run(prompt, output_type=SkeletonAgentOutput)
+        logger.debug("Calling LLM API to generate skeleton...")
+        output_data = await run_agent(agent, prompt, output_type=SkeletonAgentOutput)
 
-        # Extract output
-        output_data = result.output
-
-        logger.info(
+        logger.debug(
             f"Successfully generated skeleton with {len(output_data.events)} events",
             extra={
                 "event_count": len(output_data.events),
@@ -296,18 +293,11 @@ async def generate_skeleton(
         return output_data
 
     except Exception as e:
-        logger.error(
-            f"Error generating skeleton: {e}",
-            exc_info=True,
-            extra={
+        raise generation_error(
+            logger, e, "Error generating skeleton",
+            "Failed to generate timeline skeleton with AI agent",
+            log_extra={
                 "deviation_date": str(deviation_date),
                 "simulation_years": simulation_years
-            }
-        )
-        raise AIGenerationError(
-            "Failed to generate timeline skeleton with AI agent",
-            details={
-                "error": str(e),
-                "error_type": type(e).__name__
-            }
+            },
         ) from e

@@ -1,0 +1,202 @@
+[
+  {
+    "mode": "full",
+    "case": "grounded",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs begin on June 28, 1914, cover exactly the 15-year window through 1929, frame pre-1914 facts as background, and place no events outside the report period."
+        },
+        "event_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Neither run lists user-approved key events, so both receive 5 per the scoring rules."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs provide all eight report sections with rich, distinct, on-topic analysis and no empty, generic, or duplicated material."
+        },
+        "grounding": {
+          "reference": 5,
+          "candidate": 4,
+          "note": "Both runs show strong pre-1914 historical accuracy and plausible macro-dynamics, but Run Y has tighter causal chains (only minor slips like 'pressurized' 1924 Zeppelins), while Run X includes notable implausibilities (Indian Army troops policing Ireland in 1915–1917, 1922 US-supplied helium-blended transatlantic Zeppelins without WWI helium development) and leaves its 1916 Black Hand coup in Serbia unresolved during the Habsburg civil war."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both timelines contain only a single report, so both score 5 per the scoring rules."
+        }
+      },
+      "main_difference": "Run Y maintains tighter historical grounding and causal follow-through—such as invoking the real Habsburg Kriegsfall U plan, explaining Serbian pacification, and motivating French neutrality—whereas Run X weakens its plausibility with Indian Army regiments policing Ireland, premature 1922 helium-blended transatlantic Zeppelins, and a 1916 Serbian Black Hand coup that vanishes during the 1917–1920 war."
+    },
+    "flagged": false,
+    "reasons": []
+  },
+  {
+    "mode": "full",
+    "case": "speculative",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs begin precisely at 00:00 GMT on 1 January 1900, cover the stated 1900–1915 period cleanly, and place no alternate-history events outside those years (only appropriately framing pre-1900 background context)."
+        },
+        "event_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Neither run includes a list of user-approved key events, so both receive 5 per the scoring guidelines."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "All eight sections in both runs are substantive, sharply focused on their assigned topics, and free of filler or duplication."
+        },
+        "grounding": {
+          "reference": 4,
+          "candidate": 5,
+          "note": "Run X shows exemplary historical and technical rigor, accurately handling constraints like submarine propulsion without batteries (reverting to fireless steam/compressed air), hydraulic vs. electric battleship turrets, active 1900 copper districts, and Pierre and Marie Curie's joint post-1900 work. Run Y is broadly well-researched and creative (e.g., pneumatic tabulators, Jagadish Chandra Bose, Asian merchant networks), but introduces several grounding flaws: referencing \"diesel submarines\" without explaining submerged propulsion, claiming fewer urban warehouse fires and coal-mine explosions despite a massive return to open-flame gaslight, listing Katanga as a devastated copper economy in 1900–1903 before industrial mining existed there, and referring to Pierre Curie as Marie's \"late husband\" in her 1900 workaround."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both timelines consist of a single report (years 0–15), so both receive 5 per the scoring guidelines; each is also internally consistent across its sections."
+        }
+      },
+      "main_difference": "Both runs deliver well-structured, date-accurate, and substantive single-report timelines, but Run X achieves stronger historical and technical grounding by avoiding several factual and engineering slips found in Run Y, such as submerged diesel submarines without batteries, premature Katanga copper mining in 1900–1903, and reduced urban fires despite a massive pivot to gaslight."
+    },
+    "flagged": false,
+    "reasons": []
+  },
+  {
+    "mode": "full",
+    "case": "skeleton_edited",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs start on 1347-10-01, strictly cover their stated spans (1347–1361 for Run X; 1347–1362 for Run Y), and place no events outside their respective periods."
+        },
+        "event_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs incorporate every approved key event from their respective lists with exact dates and corresponding regions without contradiction, with only minor omissions of a few secondary city names (e.g., Adrianople/London/Aden in Run X; Sarai/Seville in Run Y)."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "All eight sections in both runs are substantive, distinct, and focused on their respective analytical lenses without repetition or generic filler."
+        },
+        "grounding": {
+          "reference": 5,
+          "candidate": 4,
+          "note": "Both runs show strong pre-deviation accuracy, but Run Y builds more plausible epidemiological and historical chains (Serbian highland cordons, realistic 1350–1352 outbreaks motivating quarantine, Alfonso XI's survival, Ibn al-Khatib's treatise), whereas Run X leaves a ten-month 1347–1348 open-sailing gap, an unexplained 12-year lack of Balkan overland spread, and an overly rapid Mamluk commoner-infantry fiscal revolution."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both timelines consist of a single report and therefore receive the maximum score per the rubric, while also maintaining strong internal consistency across sections."
+        }
+      },
+      "main_difference": "Run Y achieves stronger epidemiological and historical grounding—accounting for Balkan overland barriers, realistic regional outbreaks that drive quarantine reform, and real historical anchors like Alfonso XI's survival at Gibraltar and Ibn al-Khatib's contagionism—whereas Run X keeps Western Europe implausibly untouched for thirteen years despite a late maritime embargo and unexplained Balkan insulation."
+    },
+    "flagged": false,
+    "reasons": []
+  },
+  {
+    "mode": "full",
+    "case": "extension",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 5,
+          "candidate": 4,
+          "note": "Both runs begin accurately on 1962-10-27 and share a slight mid-1977 calendar overlap between Reports 2 and 3, but Run X leaks future death dates outside the report periods in key figures (Khrushchev 1971 in Report 1; Zhdanov 1987 in Reports 1 and 2), whereas Run Y places no dates outside any report's span."
+        },
+        "event_adherence": {
+          "reference": 5,
+          "candidate": 4,
+          "note": "Both runs incorporate all 21 of their respective approved key events without contradiction, though Run Y includes every exact date (21/21) while Run X softens its final event (1984-06-28) to 'by June 1984' and both occasionally substitute country or regional names for specific cities."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Every section across all three reports in both runs is substantive, analytical, distinct, and squarely focused on its assigned domain with no generic filler or duplication."
+        },
+        "grounding": {
+          "reference": 4,
+          "candidate": 5,
+          "note": "Both runs show impressive pre-deviation accuracy on 1962 Cuban Missile Crisis forces and build coherent technical and diplomatic causal chains, but Run X diverges much more plausibly in domestic and geopolitical outcomes (despite minor shifts in Brandt's tenure and Grechko's death), while Run Y relies more heavily on OTL railroading (keeping Nixon, Agnew's 1973 bribery resignation, Watergate, Ford, Carter, and Reagan alongside a 1974 Moon landing and delaying Malinovsky's 1967 death to 1971)."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both timelines track leaders, treaties, proxy wars, institutions, and technological spin-offs seamlessly across all 22 years, with only a minor seam where both Reports 2 summarize through the end of 1977 before Reports 3 pick up mid-1977 events."
+        }
+      },
+      "main_difference": "Run X produces more organically divergent, causally grounded political consequences from the 1962 nuclear exchange (avoiding Watergate and reshaping the US presidential line), whereas Run Y maintains stricter date and approved-event precision while frequently snapping back to real-world political trajectories such as Nixon, Agnew's resignation, Watergate, Ford, Carter, and Reagan."
+    },
+    "flagged": false,
+    "reasons": []
+  },
+  {
+    "mode": "rag",
+    "case": "grounded",
+    "reference_problems": [],
+    "candidate_problems": [
+      "run missing"
+    ],
+    "flagged": true,
+    "reasons": [
+      "candidate: run missing"
+    ]
+  },
+  {
+    "mode": "rag",
+    "case": "speculative",
+    "reference_problems": [],
+    "candidate_problems": [
+      "run missing"
+    ],
+    "flagged": true,
+    "reasons": [
+      "candidate: run missing"
+    ]
+  },
+  {
+    "mode": "rag",
+    "case": "skeleton_edited",
+    "reference_problems": [],
+    "candidate_problems": [
+      "run missing"
+    ],
+    "flagged": true,
+    "reasons": [
+      "candidate: run missing"
+    ]
+  },
+  {
+    "mode": "rag",
+    "case": "extension",
+    "reference_problems": [],
+    "candidate_problems": [
+      "run missing"
+    ],
+    "flagged": true,
+    "reasons": [
+      "candidate: run missing"
+    ]
+  }
+]

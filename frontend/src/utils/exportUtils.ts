@@ -70,7 +70,6 @@ function formatProviderName(provider: string): string {
   const providerMap: Record<string, string> = {
     'google': 'Google Gemini',
     'openrouter': 'OpenRouter',
-    'ollama': 'Ollama',
   };
   return providerMap[provider] || provider;
 }

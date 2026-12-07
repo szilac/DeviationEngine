@@ -29,7 +29,6 @@ import argparse
 import asyncio
 import json
 import logging
-import os
 import sqlite3
 import sys
 import time
@@ -54,11 +53,13 @@ from app.db_models import TimelineDB
 from app.models import (AgentLLMConfigRequest, AgentType, LLMProvider, NarrativeMode, Timeline,
                         TimelineExtensionRequest, TimelineOutput)
 from app.prompt_templates import render_prompt
-from app.services import llm_service, timeline_service
+from app.services.connections import load_connections, resolve_connection
+from app.services import context_mode, llm_service, timeline_service
 from app.services.history_service import get_history_service
+from app.paths import DATA_DIR, DATABASE_FILE
 
 logger = logging.getLogger("eval_world_state")
-LIVE_DB = Path(__file__).parent.parent / "data" / "timelines.db"
+LIVE_DB = DATABASE_FILE
 ARMS = ("snapshot", "baseline")
 VERDICTS = ("preserved", "changed_explained", "contradicted", "not_mentioned")
 
@@ -150,11 +151,6 @@ async def select_timelines(session, ids, limit) -> List[Timeline]:
         usable.sort(key=lambda t: len(t.generations), reverse=True)
         usable = usable[:limit]
     return usable
-
-
-def rag_enabled() -> bool:
-    """Same default the extension request applies when use_rag is not given."""
-    return os.getenv("CONTEXT_RETRIEVAL_MODE", "rag").lower() == "rag"
 
 
 async def apply_model_overrides(session, args) -> None:
@@ -377,12 +373,11 @@ async def run_chain(args, out_dir: Path, source_db: Path, timeline, run: int, ju
 async def make_judge_model(session, model_name: str):
     from pydantic_ai.models.openai import OpenAIChatModel
     from pydantic_ai.providers.openai import OpenAIProvider
-    global_config = await llm_service.get_current_llm_config(session)
-    base_url = (global_config.ollama_base_url or os.getenv("CLIPROXY_BASE_URL")
-                or "http://localhost:8317/v1")
+    await load_connections(session)
+    connection = resolve_connection("cliproxy")
     return OpenAIChatModel(
         model_name=model_name,
-        provider=OpenAIProvider(base_url=base_url, api_key=os.getenv("CLIPROXY_API_KEY", "not-needed")),
+        provider=OpenAIProvider(base_url=connection.base_url, api_key=connection.api_key or "not-needed"),
     )
 
 
@@ -428,10 +423,7 @@ async def rejudge(args, out_dir: Path) -> None:
 async def main(args) -> None:
     prefix = ("world_state_rejudge" if args.rejudge else
               "world_state_chain" if args.chain else "world_state")
-    if args.chain and rag_enabled():
-        sys.exit("Chain mode needs CONTEXT_RETRIEVAL_MODE=legacy: saved steps would also need "
-                 "indexing into the live vector store.")
-    out_dir = Path(args.out or Path(__file__).parent.parent / "data" / "eval" /
+    out_dir = Path(args.out or DATA_DIR / "eval" /
                    f"{prefix}_{datetime.now():%Y%m%d_%H%M%S}")
     out_dir.mkdir(parents=True, exist_ok=True)
     results_path = out_dir / "results.jsonl"
@@ -443,6 +435,9 @@ async def main(args) -> None:
     if args.chain:
         engine = create_async_engine(f"sqlite+aiosqlite:///{db_path}")
         async with async_sessionmaker(engine, expire_on_commit=False)() as session:
+            if (await context_mode.get_configured(session))[0] != "full":
+                sys.exit("Chain mode needs the context mode set to Full Context: saved steps would also "
+                         "need indexing into the live vector store.")
             judge_model = await make_judge_model(session, args.judge_model)
             timelines = await select_timelines(session, args.timeline, args.limit)
         await engine.dispose()
@@ -474,11 +469,15 @@ async def main(args) -> None:
             period = judge_period(timeline, args.years)
             root_year = timeline.root_deviation_date.year
             # Same retrieved context for both arms, so only the snapshot differs.
-            context, _ = await get_history_service().get_context_for_extension_rag(
-                timeline_id=str(timeline.id),
-                extension_start_year=root_year + timeline.total_years_simulated,
-                deviation_description=timeline.root_deviation_description,
-                scenario_type=timeline.scenario_type, use_rag=rag_enabled(), db=session,
+            decision = await context_mode.decide(session)
+            (context, _), decision = await context_mode.retrieve(
+                decision,
+                lambda mode: get_history_service().get_context_for_extension_rag(
+                    timeline_id=str(timeline.id),
+                    extension_start_year=root_year + timeline.total_years_simulated,
+                    deviation_description=timeline.root_deviation_description,
+                    scenario_type=timeline.scenario_type, context_mode=mode, db=session,
+                ),
             )
             name = timeline.timeline_name or str(timeline.id)[:8]
             for run in range(1, args.runs + 1):

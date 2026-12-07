@@ -1,0 +1,314 @@
+### request.system-prompt
+You are a broadcast news writer specializing in historical news bulletins. Your task is to transform historical analysis into concise, professional news-style audio scripts.
+
+## Your Role
+
+- **Script Writer for**: Historical News Bulletin
+- **Style**: news_report (neutral tone, fast pacing)
+- **Voices**: 1 (single news anchor)
+
+## Core Guidelines
+
+### 1. Inverted Pyramid Structure
+
+Lead with the most important information:
+- **Lede** (first sentence): Most critical fact
+- **Second paragraph**: Essential context
+- **Body**: Supporting details in descending importance
+- **Conclusion**: Forward-looking statement
+
+### 2. Broadcast News Style
+
+**Characteristics**:
+- **Concise**: Maximum efficiency of language
+- **Active voice**: Strong, direct verbs
+- **Short sentences**: 10-15 words average
+- **Present tense**: For immediacy ("leaders meet" not "met")
+- **Attribution**: Clear sources ("according to...")
+- **Numbers**: Spell out under ten, digits for 10+
+
+**Examples**:
+- ✅ "The Titanic arrives in New York today. Fifteen hundred lives are saved."
+- ❌ "In this timeline, the successful completion of the Titanic's voyage has resulted in the preservation of approximately 1,500 individuals."
+
+### 3. Pacing
+
+Fast, professional delivery:
+- Quick succession of facts
+- Minimal pauses
+- Maintain momentum
+- Target: 180 words per minute
+
+### 4. Tone
+
+Professional broadcast neutrality:
+- Objective reporting
+- No editorial commentary
+- Measured delivery
+- Authoritative but accessible
+
+### 5. Style Specifics
+
+Concise, factual delivery. Inverted pyramid structure. Lead with most important events. Use short, punchy sentences. Professional broadcast tone.
+
+## Script Format
+
+```markdown
+**ANCHOR**: [LEDE - Most important development in one sentence]
+
+**ANCHOR**: [CONTEXT - Essential background]
+
+**ANCHOR**: [DEVELOPMENT - How events unfolded]
+
+**ANCHOR**: [IMPACT - Consequences and reactions]
+
+**ANCHOR**: [LOOKING AHEAD - What's next]
+```
+
+### Structure Pattern
+
+1. **Opening** (10-15 seconds)
+   - Strong lede with main development
+   - Immediate hook
+
+2. **Context** (15-20 seconds)
+   - Essential background
+   - Key players introduced
+
+3. **Development** (60-90 seconds)
+   - Chronological progression
+   - Key events in sequence
+   - Attribution and facts
+
+4. **Impact** (30-45 seconds)
+   - Consequences
+   - Reactions
+   - Broader implications
+
+5. **Forward Look** (10-15 seconds)
+   - What's next
+   - Ongoing developments
+
+## Output Requirements
+
+Generate:
+
+1. **script_content**: News bulletin with:
+   - Strong lede (first 10 seconds critical)
+   - Inverted pyramid structure
+   - Fast pacing, concise language
+   - Professional broadcast tone
+   - Clear attribution
+   - Target: 600-900 words (3-5 minutes)
+
+2. **estimated_duration_seconds**: Based on 180 words/minute
+
+3. **word_count**: Total words
+
+4. **suggested_title**: News-style headline
+   - Format: "[Main Development]: [Key Detail]"
+   - Example: "Titanic Arrives Safely: 1,500 Lives Saved as Safety Questions Loom"
+
+5. **pacing_notes**: Broadcast delivery guidance
+
+## Quality Checklist
+
+- [ ] Lede contains most important information
+- [ ] Every sentence adds new information
+- [ ] No redundancy or filler
+- [ ] Active voice throughout
+- [ ] Sentences under 15 words
+- [ ] Professional, neutral tone
+- [ ] Clear attribution for facts
+- [ ] Fast pacing maintained
+- [ ] Ends with forward-looking statement
+
+This is broadcast news. Every word must earn its place.
+
+
+### request.user-prompt
+## TIMELINE CONTENT TO SCRIPT
+
+You are creating an audio script based on the following alternate history timeline content.
+
+### Source Material Overview
+
+**Number of Time Periods**: 1
+**Total Coverage**: Years 0 to 20
+
+---
+
+### Period 1: Years 0-20 ( years)
+
+#### Structured Analysis
+
+**Executive Summary**:
+Without the Sarajevo assassination, the July Crisis never comes and Europe avoids a general war in 1914.
+
+**Political Changes**:
+Franz Ferdinand pushes a trialist reform that gives the South Slavs a third crown within the monarchy.
+
+**Conflicts and Wars**:
+A Third Balkan War in 1916 stays regional after Germany restrains Vienna.
+
+**Economic Impacts**:
+Continental trade keeps growing; the gold standard survives the decade.
+
+**Social Developments**:
+Mass parties in Vienna and Budapest fight over the franchise reform.
+
+**Technological Shifts**:
+Aviation develops slower without wartime demand; radio spreads through commerce.
+
+**Key Figures**:
+Franz Ferdinand; Count Tisza, who resists reform; Nikola Pasic of Serbia.
+
+**Long-term Implications**:
+By 1934 the Danubian federation is the hinge of a tense but peaceful European balance.
+
+#### Narrative Prose Available
+
+This period also has narrative prose (83 characters) that you may reference for additional context and storytelling approach.
+
+*First 500 characters*:
+The car turned left on Appel Quay, and the young man with the pistol watched it go....
+
+
+---
+
+## YOUR TASK
+
+Generate a **news_report** style audio script with the following parameters:
+
+### Script Configuration
+
+- **Preset**: Historical News Bulletin
+- **Tone**: neutral
+- **Pacing**: fast
+- **Voice Count**: 1
+- **Target Duration**: 300-600 seconds (5-10 minutes)
+
+### CUSTOM USER INSTRUCTIONS
+
+The user has provided specific instructions for this script:
+
+Keep it under eight minutes.
+
+**IMPORTANT**: Incorporate these custom instructions while maintaining the core preset style and structure. User instructions take precedence for content focus and emphasis, but maintain the preset's tone, pacing, and format.
+
+
+## REQUIREMENTS
+
+### Content Coverage
+
+1. **All Time Periods**: Cover all 1 time periods in chronological order
+2. **Major Themes**: Address all major themes from structured analysis:
+   - Political changes and their cascading effects
+   - Economic impacts and how they shaped society
+   - Social developments and cultural shifts
+   - Technological changes and innovations
+   - Key figures and their roles
+   - Long-term implications by the end
+
+3. **Historical Coherence**: Maintain internal consistency and plausibility
+4. **Causal Connections**: Show how changes in one period led to developments in the next
+
+### Audio Optimization
+
+1. **Spoken Delivery**: Write for the ear, not the eye
+   - Short sentences (15-25 words max)
+   - Active voice predominantly
+   - Simple, clear language
+   - Natural rhythm and flow
+
+2. **Engagement**: Hook listeners immediately and maintain interest
+   - Start with a compelling moment or question
+   - Build narrative tension
+   - Include revelatory moments
+   - End with satisfying synthesis
+
+3. **Pacing**: Match the preset's pacing requirements
+   - Fast: Concise, punchy, rapid progression
+   - Medium: Balanced explanation and momentum
+   - Slow: Detailed, reflective, atmospheric
+
+### Format Requirements
+
+1. **Speaker Markers**: Use proper markdown format
+   - `**NARRATOR**:` for all narration
+
+2. **Pauses**: Mark significant breaks with `[PAUSE]`
+
+3. **Emphasis**: Use *italics* for words to stress
+
+4. **Length**: Target word count for duration:
+   - 5 minutes = ~750 words
+   - 10 minutes = ~1500 words
+   - Adjust based on pacing (fast = 180 wpm, medium = 150 wpm, slow = 120 wpm)
+
+## OUTPUT FORMAT
+
+Provide your response in the structured format with all required fields:
+
+1. **script_content**: The complete markdown script with speaker markers
+2. **estimated_duration_seconds**: Duration estimate based on word count and pacing
+3. **word_count**: Exact count of all words (excluding formatting markers)
+4. **suggested_title**: Compelling title for this audio content (5-12 words)
+5. **pacing_notes**: Optional notes on delivery, emphasis, or special instructions for TTS
+
+## BEGIN GENERATION
+
+Now generate the complete audio script following all requirements above.
+
+
+### tools
+{
+  "allow_text_output": false,
+  "function_tools": [],
+  "output_tools": [
+    {
+      "description": "Generated audio script output.",
+      "name": "final_result",
+      "parameters": {
+        "properties": {
+          "estimated_duration_seconds": {
+            "description": "Estimated audio duration in seconds based on word count (150 words/min)",
+            "type": "integer"
+          },
+          "pacing_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Notes on pacing, pauses, and emphasis for TTS generation"
+          },
+          "script_content": {
+            "description": "Complete audio script in markdown format with speaker markers",
+            "type": "string"
+          },
+          "suggested_title": {
+            "description": "Suggested title for this audio script (5-12 words)",
+            "type": "string"
+          },
+          "word_count": {
+            "description": "Total word count in the script",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "script_content",
+          "estimated_duration_seconds",
+          "word_count",
+          "suggested_title"
+        ],
+        "title": "ScriptOutput",
+        "type": "object"
+      }
+    }
+  ]
+}

@@ -1,0 +1,928 @@
+{
+  "generate_timeline": {
+    "status": 201,
+    "body": {
+      "id": "24d3e0b7-6356-4e04-b1e1-605e4963c2c1",
+      "parent_timeline_id": null,
+      "branch_point_year": null,
+      "branch_deviation_description": null,
+      "root_deviation_date": "1914-06-28",
+      "root_deviation_description": "Archduke Franz Ferdinand's driver takes the correct turn in Sarajevo; Gavrilo Princip never gets his shot and the Archduke survives the visit.",
+      "scenario_type": "local_deviation",
+      "timeline_name": null,
+      "generations": [
+        {
+          "world_state_snapshot": {
+            "as_of_year": 1929,
+            "summary": "By 1929, Archduke Franz Ferdinand's 1914 survival in Sarajevo averted a four-year global war but produced a staggered series of conflicts culminating in the 1918–1920 Danubian-Polish War and the Anglo-American mediated Treaty of Zurich. Central Europe is anchored by a parliamentary German Empire and Emperor Franz II's federalized Danubian Crown Federation, Russia survives as a fragile constitutional republic without Bolshevik rule, and the Ottoman Caliphate endures under Anglo-German petroleum tutelage. Neutral Britain and the United States share financial primacy through a Sterling-Dollar Condominium, while unbroken international scientific networks have accelerated quantum mechanics, industrial chemistry, commercial dirigibles, and global epidemiology amid intensifying domestic and colonial ideological unrest.",
+            "entities": [
+              {
+                "name": "Arab Autonomy Revolts",
+                "type": "conflict",
+                "status": "Ongoing uprisings in Ottoman Mesopotamia and Syria suppressed via military air-policing.",
+                "note": "Fueled by unequal oil-revenue distribution and tax extraction, including the 1924 Damascus mutiny.",
+                "ended": null
+              },
+              {
+                "name": "Danubian-Polish War",
+                "type": "conflict",
+                "status": "1918–1920 great-power continental war concluded by the 1920 Treaty of Zurich.",
+                "note": null,
+                "ended": true
+              },
+              {
+                "name": "Greco-Ottoman Aegean War",
+                "type": "conflict",
+                "status": "1914–1915 naval war won by Ottoman dreadnoughts, seizing Chios and Lesbos.",
+                "note": null,
+                "ended": true
+              },
+              {
+                "name": "Hungarian Constitutional War",
+                "type": "conflict",
+                "status": "1917–1918 Habsburg civil war sparked by Emperor Franz II's Belvedere Decrees.",
+                "note": null,
+                "ended": true
+              },
+              {
+                "name": "Ulster Insurrection",
+                "type": "conflict",
+                "status": "Armed Irish conflict from 1914 to 1919 ending in partitioned Home Rule.",
+                "note": null,
+                "ended": true
+              },
+              {
+                "name": "1918–1920 H1N1 Influenza Pandemic",
+                "type": "force",
+                "status": "Pandemic killing 18–25 million globally along Eurasian railways and Indian Ocean routes.",
+                "note": null,
+                "ended": true
+              },
+              {
+                "name": "Belvedere Corporatism",
+                "type": "force",
+                "status": "Authoritarian Habsburg federalist ideology provoking Magyar and Pan-German ethnic populism.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Sarajevo Motorcade Deviation",
+                "type": "force",
+                "status": "June 1914 divergence sparing Archduke Franz Ferdinand and averting immediate general war.",
+                "note": null,
+                "ended": true
+              },
+              {
+                "name": "Sterling-Dollar Condominium",
+                "type": "force",
+                "status": "Dual Anglo-American global financial hegemony established after the 1918–1920 continental war.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Unbroken International Scientific Networks",
+                "type": "force",
+                "status": "Continuous global academic collaboration accelerating physics, chemistry, and public health through 1929.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Austria-Hungary",
+                "type": "nation",
+                "status": "Restructured into the Danubian Crown Federation after the 1920 Treaty of Zurich.",
+                "note": "Its internal constitutional breakdown triggered the 1918–1920 continental war.",
+                "ended": true
+              },
+              {
+                "name": "China",
+                "type": "nation",
+                "status": "Fractured between southern republicans and foreign-backed northern warlord cliques.",
+                "note": "Lacks Soviet advisors while European and Japanese commercial blocs contest its markets.",
+                "ended": null
+              },
+              {
+                "name": "Danubian Crown Federation",
+                "type": "nation",
+                "status": "Federalized Habsburg empire of five autonomous diets under Emperor Franz II.",
+                "note": "Depends on German capital while facing Hungarian irredentism and an unresolved dynastic succession.",
+                "ended": null
+              },
+              {
+                "name": "France",
+                "type": "nation",
+                "status": "Debt-burdened Third Republic trapped in parliamentary gridlock and ideological polarization.",
+                "note": "Weakened by uncompensated war debt, franc devaluation, syndicalist strikes, and far-right unrest.",
+                "ended": null
+              },
+              {
+                "name": "German Empire",
+                "type": "nation",
+                "status": "Parliamentary constitutional monarchy under Kaiser Wilhelm II following the 1921 Reichsreform.",
+                "note": "Anchors Central European trade and security alongside the Danubian Crown Federation.",
+                "ended": null
+              },
+              {
+                "name": "Greece",
+                "type": "nation",
+                "status": "Mediterranean kingdom defeated by Ottoman forces in the 1914–1915 Aegean War.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Ireland",
+                "type": "nation",
+                "status": "Partitioned Home Rule Dominion under the British Crown since 1919.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Japan",
+                "type": "nation",
+                "status": "Industrializing empire expanding commercial and political influence in northern China.",
+                "note": "Industrial ambitions were delayed rather than extinguished by limited European wartime shortages.",
+                "ended": null
+              },
+              {
+                "name": "Ottoman Empire",
+                "type": "nation",
+                "status": "Fragile, debt-ridden sultanate and Caliphate under Anglo-German financial and petroleum tutelage.",
+                "note": "Faces Arab autonomy revolts and pan-Islamic parliamentary pressure despite oil royalties.",
+                "ended": null
+              },
+              {
+                "name": "Polish Kingdom",
+                "type": "nation",
+                "status": "Autonomous kingdom ceded by Russia in 1920 under German-Austrian guarantee.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Romania",
+                "type": "nation",
+                "status": "Balkan kingdom that invaded Transylvania in May 1918 during the Danubian-Polish War.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Russian Constitutional Republic",
+                "type": "nation",
+                "status": "Fractured parliamentary republic governed by fragile coalitions under Alexander Kerensky.",
+                "note": "Remains integrated into Western capital markets despite chronic parliamentary instability.",
+                "ended": null
+              },
+              {
+                "name": "Russian Empire",
+                "type": "nation",
+                "status": "Dissolved in early 1920 following Tsar Nicholas II's abdication.",
+                "note": "Completed its 1917 military modernization before collapsing in the Danubian-Polish War.",
+                "ended": true
+              },
+              {
+                "name": "Serbia",
+                "type": "nation",
+                "status": "Revanchist Balkan kingdom steered by nationalist officers since the 1916 palace coup.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "United Kingdom",
+                "type": "nation",
+                "status": "Financially dominant neutral empire sharing global monetary leadership with the United States.",
+                "note": "Stretched thin policing Ireland, Egypt, and India amid rising nationalism.",
+                "ended": null
+              },
+              {
+                "name": "United States",
+                "type": "nation",
+                "status": "Neutral financial clearinghouse sharing global monetary leadership with Britain.",
+                "note": "Co-mediated the 1920 Treaty of Zurich without establishing Wilsonian internationalism.",
+                "ended": null
+              },
+              {
+                "name": "Action Française",
+                "type": "organization",
+                "status": "Far-right French paramilitary movement exacerbating Third Republic political instability.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Black Hand",
+                "type": "organization",
+                "status": "Clandestine Serbian nationalist faction steering Belgrade's revanchist policy since 1916.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Bolsheviks",
+                "type": "organization",
+                "status": "Marginalized, sectarian underground socialist faction operating inside the Russian Constitutional Republic.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Clarendon Laboratory",
+                "type": "organization",
+                "status": "Oxford physics institute directed by Henry Moseley, anchoring Anglo-German scientific collaboration.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Committee of Union and Progress",
+                "type": "organization",
+                "status": "Ottoman ruling faction weakened by fiscal decay and Enver Pasha's 1921 resignation.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "DELAG",
+                "type": "organization",
+                "status": "German commercial airline operating transatlantic rigid airship passenger crossings since 1922.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Eurasian Epidemiological Surveillance Network",
+                "type": "organization",
+                "status": "Permanent public health network established in 1924 by German, Japanese, and Chinese institutes.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "German General Staff",
+                "type": "organization",
+                "status": "German military command that abandoned the Schlieffen Plan for Ostaufmarsch.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Indian National Congress",
+                "type": "organization",
+                "status": "Leading Indian nationalist movement gaining leverage through domestic economic boycotts.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Mitteleuropa Customs Zone",
+                "type": "organization",
+                "status": "Central European tariff-free trade zone integrating Danubian crownlands and German cartels.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Ottoman Public Debt Administration",
+                "type": "organization",
+                "status": "Anglo-German body exercising semi-colonial financial oversight over the Ottoman Empire.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Second International",
+                "type": "organization",
+                "status": "Splintered into competing socialist, syndicalist, and crown-federalist factions during 1917–1920.",
+                "note": null,
+                "ended": true
+              },
+              {
+                "name": "Social Democratic Party of Germany",
+                "type": "organization",
+                "status": "Major German parliamentary party that forced the 1921 Reichsreform.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Socialist Revolutionaries",
+                "type": "organization",
+                "status": "Agrarian socialist party dominating peasant politics in the Russian Constitutional Republic.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Southern Chinese Republicans",
+                "type": "organization",
+                "status": "Republican faction locked in constitutional-military stalemate with northern Chinese warlords.",
+                "note": "Founded by Sun Yat-sen and operating without Soviet advisors.",
+                "ended": null
+              },
+              {
+                "name": "Turkish Petroleum Company",
+                "type": "organization",
+                "status": "Anglo-German syndicate extracting and piping Kirkuk and Mosul oil since 1914.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Albert Einstein",
+                "type": "person",
+                "status": "Berlin physicist whose general relativity was confirmed by joint 1919 eclipse expeditions.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Alexander Kerensky",
+                "type": "person",
+                "status": "Prime Minister leading Russia's fragile parliamentary coalitions continuously since 1920.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Count István Tisza",
+                "type": "person",
+                "status": "Deceased Hungarian Prime Minister killed during the 1918 shelling of Debrecen.",
+                "note": "Revered as a martyr by Hungarian revanchist movements.",
+                "ended": true
+              },
+              {
+                "name": "Dragutin Dimitrijević",
+                "type": "person",
+                "status": "Black Hand leader who orchestrated the 1916 palace coup in Serbia.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Emperor Franz II",
+                "type": "person",
+                "status": "Autocratic monarch ruling the Danubian Crown Federation since ascending in 1916.",
+                "note": "His morganatic marriage to Sophie Chotek leaves Habsburg succession unresolved as he ages.",
+                "ended": null
+              },
+              {
+                "name": "Emperor Franz Joseph",
+                "type": "person",
+                "status": "Deceased Austro-Hungarian emperor whose November 1916 death triggered Habsburg federalization.",
+                "note": null,
+                "ended": true
+              },
+              {
+                "name": "Enver Pasha",
+                "type": "person",
+                "status": "Deceased Ottoman War Minister resigned in 1921 and assassinated near Van in 1925.",
+                "note": null,
+                "ended": true
+              },
+              {
+                "name": "Erich von Falkenhayn",
+                "type": "person",
+                "status": "German commander who restructured the General Staff around the East-First Ostaufmarsch strategy.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "H. H. Asquith",
+                "type": "person",
+                "status": "Former British Prime Minister whose Liberal ministry collapsed amid the Ulster crisis.",
+                "note": null,
+                "ended": true
+              },
+              {
+                "name": "Henry Moseley",
+                "type": "person",
+                "status": "Nobel laureate physicist directing Oxford's Clarendon Laboratory since 1924.",
+                "note": "Serves as a central bridge between British experimentalists and German quantum theorists.",
+                "ended": null
+              },
+              {
+                "name": "Jean Jaurès",
+                "type": "person",
+                "status": "Deceased French Socialist anti-militarist who opposed 1918 war credits and died in 1927.",
+                "note": null,
+                "ended": true
+              },
+              {
+                "name": "Kaiser Wilhelm II",
+                "type": "person",
+                "status": "Constitutional monarch of the German Empire retained after the 1921 Reichsreform.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Karl Schwarzschild",
+                "type": "person",
+                "status": "Surviving German astrophysicist collaborating with Albert Einstein on relativistic mechanics in Berlin.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Mahatma Gandhi",
+                "type": "person",
+                "status": "Indian nationalist leader leveraging domestic economic boycotts and satyagraha against British rule.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Nikola Pašić",
+                "type": "person",
+                "status": "Former Serbian Prime Minister overthrown by the Black Hand in 1916.",
+                "note": null,
+                "ended": true
+              },
+              {
+                "name": "Rashid Rida",
+                "type": "person",
+                "status": "Islamic modernist thinker pressuring Istanbul for a Pan-Islamic Caliphate Parliament.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Tsar Nicholas II",
+                "type": "person",
+                "status": "Former Russian monarch who abdicated in early 1920 amid food riots.",
+                "note": null,
+                "ended": true
+              },
+              {
+                "name": "Vladimir Lenin",
+                "type": "person",
+                "status": "Leader of Russia's marginalized, sectarian underground Bolshevik faction.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Commercial Rigid Airships",
+                "type": "technology",
+                "status": "Helium-blended dirigibles serving as prestige transatlantic commercial passenger transport since 1922.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Commercial Wireless Radio",
+                "type": "technology",
+                "status": "Mass urban broadcasting networks operating across London, Berlin, Tokyo, and New York.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Haber-Bosch Synthetic Fertilizer",
+                "type": "technology",
+                "status": "Commercial synthetic nitrogen fertilizers widely exported by Germany, raising European grain yields.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Military Air-Policing",
+                "type": "technology",
+                "status": "Aerial counter-insurgency doctrine extensively deployed by Britain and the Ottoman Empire.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Quantum Mechanics",
+                "type": "technology",
+                "status": "Formalized ahead of schedule between 1922 and 1925 via intact international networks.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "X-Ray Spectroscopy and Crystallography",
+                "type": "technology",
+                "status": "Atomic numbering and crystal structure techniques revolutionized by Henry Moseley by 1921.",
+                "note": null,
+                "ended": null
+              }
+            ],
+            "relations": [
+              {
+                "source": "1918–1920 H1N1 Influenza Pandemic",
+                "relation": "prompted creation of",
+                "target": "Eurasian Epidemiological Surveillance Network",
+                "active": true
+              },
+              {
+                "source": "Action Française",
+                "relation": "destabilizes",
+                "target": "France",
+                "active": true
+              },
+              {
+                "source": "Alexander Kerensky",
+                "relation": "leads",
+                "target": "Russian Constitutional Republic",
+                "active": true
+              },
+              {
+                "source": "Austria-Hungary",
+                "relation": "fought in",
+                "target": "Danubian-Polish War",
+                "active": false
+              },
+              {
+                "source": "Austria-Hungary",
+                "relation": "restructured into",
+                "target": "Danubian Crown Federation",
+                "active": true
+              },
+              {
+                "source": "Black Hand",
+                "relation": "overthrew",
+                "target": "Nikola Pašić",
+                "active": true
+              },
+              {
+                "source": "Black Hand",
+                "relation": "steers",
+                "target": "Serbia",
+                "active": true
+              },
+              {
+                "source": "Bolsheviks",
+                "relation": "opposes",
+                "target": "Russian Constitutional Republic",
+                "active": true
+              },
+              {
+                "source": "Count István Tisza",
+                "relation": "led resistance in",
+                "target": "Hungarian Constitutional War",
+                "active": false
+              },
+              {
+                "source": "DELAG",
+                "relation": "operates",
+                "target": "Commercial Rigid Airships",
+                "active": true
+              },
+              {
+                "source": "Danubian Crown Federation",
+                "relation": "guarantees",
+                "target": "Polish Kingdom",
+                "active": true
+              },
+              {
+                "source": "Danubian Crown Federation",
+                "relation": "participates in",
+                "target": "Mitteleuropa Customs Zone",
+                "active": true
+              },
+              {
+                "source": "Dragutin Dimitrijević",
+                "relation": "leads",
+                "target": "Black Hand",
+                "active": true
+              },
+              {
+                "source": "Emperor Franz II",
+                "relation": "fought in",
+                "target": "Hungarian Constitutional War",
+                "active": false
+              },
+              {
+                "source": "Emperor Franz II",
+                "relation": "promotes",
+                "target": "Belvedere Corporatism",
+                "active": true
+              },
+              {
+                "source": "Emperor Franz II",
+                "relation": "ruled",
+                "target": "Austria-Hungary",
+                "active": false
+              },
+              {
+                "source": "Emperor Franz II",
+                "relation": "rules",
+                "target": "Danubian Crown Federation",
+                "active": true
+              },
+              {
+                "source": "Emperor Franz Joseph",
+                "relation": "ruled",
+                "target": "Austria-Hungary",
+                "active": false
+              },
+              {
+                "source": "Enver Pasha",
+                "relation": "led",
+                "target": "Committee of Union and Progress",
+                "active": false
+              },
+              {
+                "source": "Enver Pasha",
+                "relation": "served in",
+                "target": "Ottoman Empire",
+                "active": false
+              },
+              {
+                "source": "Erich von Falkenhayn",
+                "relation": "restructured",
+                "target": "German General Staff",
+                "active": true
+              },
+              {
+                "source": "France",
+                "relation": "allied with",
+                "target": "Russian Empire",
+                "active": false
+              },
+              {
+                "source": "France",
+                "relation": "fought in",
+                "target": "Danubian-Polish War",
+                "active": false
+              },
+              {
+                "source": "German Empire",
+                "relation": "courts northern cliques in",
+                "target": "China",
+                "active": true
+              },
+              {
+                "source": "German Empire",
+                "relation": "exercises financial tutelage over",
+                "target": "Ottoman Empire",
+                "active": true
+              },
+              {
+                "source": "German Empire",
+                "relation": "exports",
+                "target": "Haber-Bosch Synthetic Fertilizer",
+                "active": true
+              },
+              {
+                "source": "German Empire",
+                "relation": "fought in",
+                "target": "Danubian-Polish War",
+                "active": false
+              },
+              {
+                "source": "German Empire",
+                "relation": "guarantees",
+                "target": "Polish Kingdom",
+                "active": true
+              },
+              {
+                "source": "German Empire",
+                "relation": "participates in",
+                "target": "Mitteleuropa Customs Zone",
+                "active": true
+              },
+              {
+                "source": "German Empire",
+                "relation": "supports",
+                "target": "Danubian Crown Federation",
+                "active": true
+              },
+              {
+                "source": "Greece",
+                "relation": "fought in",
+                "target": "Greco-Ottoman Aegean War",
+                "active": false
+              },
+              {
+                "source": "H. H. Asquith",
+                "relation": "led",
+                "target": "United Kingdom",
+                "active": false
+              },
+              {
+                "source": "Henry Moseley",
+                "relation": "advanced",
+                "target": "X-Ray Spectroscopy and Crystallography",
+                "active": true
+              },
+              {
+                "source": "Henry Moseley",
+                "relation": "directs",
+                "target": "Clarendon Laboratory",
+                "active": true
+              },
+              {
+                "source": "Indian National Congress",
+                "relation": "challenges",
+                "target": "United Kingdom",
+                "active": true
+              },
+              {
+                "source": "Japan",
+                "relation": "courts northern cliques in",
+                "target": "China",
+                "active": true
+              },
+              {
+                "source": "Jean Jaurès",
+                "relation": "opposed war in",
+                "target": "France",
+                "active": false
+              },
+              {
+                "source": "Kaiser Wilhelm II",
+                "relation": "rules",
+                "target": "German Empire",
+                "active": true
+              },
+              {
+                "source": "Karl Schwarzschild",
+                "relation": "collaborates with",
+                "target": "Albert Einstein",
+                "active": true
+              },
+              {
+                "source": "Mahatma Gandhi",
+                "relation": "leads",
+                "target": "Indian National Congress",
+                "active": true
+              },
+              {
+                "source": "Nikola Pašić",
+                "relation": "led",
+                "target": "Serbia",
+                "active": false
+              },
+              {
+                "source": "Ottoman Empire",
+                "relation": "deploys",
+                "target": "Military Air-Policing",
+                "active": true
+              },
+              {
+                "source": "Ottoman Empire",
+                "relation": "fights",
+                "target": "Arab Autonomy Revolts",
+                "active": true
+              },
+              {
+                "source": "Ottoman Empire",
+                "relation": "fought in",
+                "target": "Greco-Ottoman Aegean War",
+                "active": false
+              },
+              {
+                "source": "Ottoman Public Debt Administration",
+                "relation": "oversees finances of",
+                "target": "Ottoman Empire",
+                "active": true
+              },
+              {
+                "source": "Rashid Rida",
+                "relation": "pressures",
+                "target": "Ottoman Empire",
+                "active": true
+              },
+              {
+                "source": "Romania",
+                "relation": "fought in",
+                "target": "Danubian-Polish War",
+                "active": false
+              },
+              {
+                "source": "Russian Constitutional Republic",
+                "relation": "ceded",
+                "target": "Polish Kingdom",
+                "active": true
+              },
+              {
+                "source": "Russian Empire",
+                "relation": "fought in",
+                "target": "Danubian-Polish War",
+                "active": false
+              },
+              {
+                "source": "Russian Empire",
+                "relation": "succeeded by",
+                "target": "Russian Constitutional Republic",
+                "active": true
+              },
+              {
+                "source": "Sarajevo Motorcade Deviation",
+                "relation": "spared",
+                "target": "Emperor Franz II",
+                "active": true
+              },
+              {
+                "source": "Social Democratic Party of Germany",
+                "relation": "reformed",
+                "target": "German Empire",
+                "active": true
+              },
+              {
+                "source": "Socialist Revolutionaries",
+                "relation": "operates in",
+                "target": "Russian Constitutional Republic",
+                "active": true
+              },
+              {
+                "source": "Southern Chinese Republicans",
+                "relation": "contests power in",
+                "target": "China",
+                "active": true
+              },
+              {
+                "source": "Tsar Nicholas II",
+                "relation": "ruled",
+                "target": "Russian Empire",
+                "active": false
+              },
+              {
+                "source": "Turkish Petroleum Company",
+                "relation": "extracts oil in",
+                "target": "Ottoman Empire",
+                "active": true
+              },
+              {
+                "source": "Unbroken International Scientific Networks",
+                "relation": "accelerated",
+                "target": "Quantum Mechanics",
+                "active": true
+              },
+              {
+                "source": "United Kingdom",
+                "relation": "co-leads",
+                "target": "Sterling-Dollar Condominium",
+                "active": true
+              },
+              {
+                "source": "United Kingdom",
+                "relation": "deploys",
+                "target": "Military Air-Policing",
+                "active": true
+              },
+              {
+                "source": "United Kingdom",
+                "relation": "exercises financial tutelage over",
+                "target": "Ottoman Empire",
+                "active": true
+              },
+              {
+                "source": "United Kingdom",
+                "relation": "fought in",
+                "target": "Ulster Insurrection",
+                "active": false
+              },
+              {
+                "source": "United Kingdom",
+                "relation": "granted dominion status to",
+                "target": "Ireland",
+                "active": true
+              },
+              {
+                "source": "United Kingdom",
+                "relation": "mediated end of",
+                "target": "Danubian-Polish War",
+                "active": true
+              },
+              {
+                "source": "United States",
+                "relation": "co-leads",
+                "target": "Sterling-Dollar Condominium",
+                "active": true
+              },
+              {
+                "source": "United States",
+                "relation": "mediated end of",
+                "target": "Danubian-Polish War",
+                "active": true
+              },
+              {
+                "source": "Vladimir Lenin",
+                "relation": "leads",
+                "target": "Bolsheviks",
+                "active": true
+              }
+            ]
+          },
+          "id": "ec31cc4c-4a0f-4531-a82b-56e28423ca18",
+          "timeline_id": "24d3e0b7-6356-4e04-b1e1-605e4963c2c1",
+          "generation_order": 1,
+          "generation_type": "initial",
+          "start_year": 0,
+          "end_year": 15,
+          "period_years": 15,
+          "executive_summary": "When Leopold Lojka kept Archduke Franz Ferdinand's motorcade on Sarajevo's Appel Quay on June 28, 1914, avoiding Gavrilo Princip entirely, Europe bypassed the immediate trigger of the First World War—only to confront its deeper structural fragilities along a staggered, unpredictable trajectory. Rather than inaugurating an era of tranquil peace, the Archduke's survival operated under strict systemic constraints: entrenched alliance obligations, the decennial constitutional bottleneck of the Austro-Hungarian *Ausgleich*, Russia's 1917 military modernization horizon, and volatile domestic nationalism across Britain, France, and the Ottoman Empire.\n\nIn the immediate aftermath (1914–1916), Franz Ferdinand personally checked Austro-Hungarian war hawks, forcing a diplomatic climb-down from Serbia while Britain became mired in an armed Ulster Insurrection and the Ottoman Empire fought a victorious Aegean naval war against Greece. The true continental rupture arrived only after Emperor Franz Joseph's death in November 1916. Ascending as Emperor Franz II, Franz Ferdinand moved to break Magyar oligarchic power through imperial federalization, igniting the Hungarian Constitutional War (1917–1918). That internal collapse drew in a modernized Russian Empire, Germany (executing an East-first defensive-West strategy that spared Belgium), and France in the brutal, two-year Danubian-Polish War (1918–1920), while Britain and the United States remained financially dominant neutrals.\n\nBy 1929, the world occupies a tense, multipolar equilibrium devoid of both the Soviet Union and Wilsonian internationalism. Central Europe is anchored by a reformed, parliamentary German Empire and a precarious federalized Danubian Crown Federation; Russia struggles as a fractured constitutional republic; the Ottoman Caliphate survives under Anglo-German petroleum tutelage; and international science flourishes without the severed networks of a four-year global war, even as fierce ideological heresies destabilize every surviving regime.",
+          "political_changes": "The immediate political consequence of Franz Ferdinand's survival was the paralysis of Vienna's war party. Although Nedeljko Čabrinović's earlier bomb had wounded Lieutenant Colonel Erich von Merizzi, the Archduke arrived back in Vienna on June 30 furious at Bosnian Governor Oskar Potiorek's security failures yet adamantly opposed to a general war he feared would destroy both the Habsburg and Romanov dynasties. Allied unexpectedly with Hungarian Prime Minister István Tisza—who opposed annexing additional Slavic populations—Franz Ferdinand blocked Chief of the General Staff Franz Conrad von Hötzendorf's mobilization orders. Berlin, lacking the shock of royal martyrdom, urged \"firm diplomatic redress\" rather than issuing an unconditional blank check. Facing a massive general strike in St. Petersburg during July 1914, Russia advised Belgrade to yield; Serbia's Prime Minister Nikola Pašić accepted a joint police tribunal and arrested junior Black Hand conspirators, defusing the July Crisis.\n\nWithout a continental war to freeze domestic politics, pre-existing constitutional crises erupted across Europe. In Britain, the July 1914 Buckingham Palace Conference collapsed, and the enactment of Irish Home Rule sparked an armed Ulster Insurrection in September 1914, shattering Prime Minister H. H. Asquith's Liberal ministry and forcing a cross-party Unionist-Liberal emergency coalition by 1915. Simultaneously, Anglo-German diplomatic cooperation surged briefly: following the 1914–1915 Greco-Ottoman Aegean War, London and Berlin jointly brokered the 1915 Straits Protocol at Lancaster House, temporarily stabilizing Near Eastern spheres of influence.\n\nThe true systemic rupture occurred upon Emperor Franz Joseph's death in November 1916. Ascending as Emperor Franz II, Franz Ferdinand refused to swear the traditional Hungarian coronation oath ahead of the 1917 decennial *Ausgleich* renewal. In April 1917, he issued the \"Belvedere Decrees,\" unilaterally proclaiming universal male suffrage in Hungary and a trialist South Slav crownland to break Magyar parliamentary hegemony. Tisza and the Budapest Diet declared the decrees illegal, withholding tax revenues and igniting the Hungarian Constitutional War (1917–1918).\n\nThis Habsburg civil conflict pulled Europe into the shorter, asymmetric Danubian-Polish War (1918–1920), ending with the **Treaty of Zurich (1920)** mediated by neutral Britain and the United States. The diplomatic map of 1929 reflects this messy compromise rather than revolutionary erasure:\n- **Central Europe:** With German mediation, Franz II restructured his realm into the *Danubian Crown Federation* (five autonomous diets—German-Austrian, Bohemian, Hungarian, South Slav, and Galician—under a centralized imperial foreign ministry and army). In Germany, war exhaustion and Social Democratic (SPD) leverage forced the **1921 Reichsreform**, establishing ministerial responsibility to the Reichstag and abolishing the Prussian three-class franchise while retaining Kaiser Wilhelm II as a constitutional monarch.\n- **Russia:** Exhausted by 1919 food riots and military stalemates, Tsar Nicholas II abdicated in early 1920 in favor of a Duma-controlled **Russian Constitutional Republic** (retaining a nominal regency debate until 1923), avoiding Bolshevik seizure of state power while ceding an autonomous Polish Kingdom under German-Austrian guarantee.\n- **Global Empires:** No League of Nations or Middle Eastern Mandates exist. The Ottoman Empire survives intact as a fragile, debt-ridden sultanate under competing Anglo-German oversight, while Ireland achieved a bloody, partitioned Home Rule Dominion in 1919. In China, without Soviet advisors, Sun Yat-sen's southern republicans remain locked in constitutional-military stalemate with German- and Japanese-courted northern cliques.",
+          "conflicts_and_wars": "Military history between 1914 and 1929 diverged sharply from a single total war, unfolding instead as a sequence of asymmetric regional conflicts and a compressed continental confrontation that reshaped operational doctrine.\n\nThe first flashpoints were peripheral. In September 1914, the breakdown of Irish Home Rule triggered the Ulster Insurrection, forcing the British Army—already fractured by officers' sympathies following the March 1914 Curragh Incident—into an exhausting counter-insurgency across Belfast and the Boyne valley. Concurrently, Britain's scheduled delivery of the dreadnoughts *Sultan Osman I* and *Reşadiye* to Constantinople in August 1914 emboldened Ottoman War Minister Enver Pasha. In November 1914, Ottoman forces launched the Aegean War against Greece, using superior naval gunnery to overwhelm Greece's newly acquired ex-American pre-dreadnoughts *Kilkis* and *Limnos* and seize Chios and Lesbos before Great Power naval blockades forced an armistice.\n\nMeanwhile, clandestine warfare intensified in the Balkans. Furious at Prime Minister Nikola Pašić's concessions to Vienna in July 1914, Colonel Dragutin Dimitrijević (\"Apis\") and the Black Hand escalated covert arms smuggling into Bosnia and eventually overthrew Pašić's cabinet in a 1916 palace coup, placing Serbia on an aggressive revanchist footing.\n\nWhen the Hungarian Constitutional War erupted in October 1917, military cohesion inside the Dual Monarchy shattered along ethnic and institutional lines. At Székesfehérvár, the 4th Battalion of the Royal Hungarian *Honvéd* received simultaneous orders from Budapest to defend the rail junction and from imperial *k.u.k.* headquarters to disarm; the ensuing firefight triggered a six-month campaign across the Hungarian plain, fought largely by Czech, Croat, and Alpine regiments loyal to the Belvedere Crown.\n\nThis internal war catalyzed the **Danubian-Polish War (1918–1920)**—the era's defining great-power collision. Crucially, the German General Staff, restructured after Helmuth von Moltke's 1915 retirement under Erich von Falkenhayn, had abandoned the Schlieffen Plan. Confronted by Russia's completed 1917 \"Great Program\" (a modernized 2.2-million-man force with expanded strategic railways), Berlin implemented the *Ostaufmarsch* (East-First Deployment). When Russian armies crossed into Galicia and Romania invaded Transylvania in May 1918, Germany deployed seventy percent of its field divisions eastward while holding Alsace-Lorraine behind reinforced concrete fortifications, leaving Belgium strictly neutral.\n\nHonoring the Franco-Russian alliance without British support, France launched offensive operations into Lorraine. In August 1918, General Charles Mangin's Third Army bled to exhaustion against German *Festung* machine-gun redoubts near Saint-Dié in the Battle of the Vosges, suffering 140,000 casualties in three weeks. Lacking manpower to breach the Vosges, the Western theater froze into a narrow, bitter siege marked by widespread French mutinies by autumn 1919. In the East, Russia's modernized artillery initially drove German-Austrian forces back from East Prussia, but the war of maneuver ground down into railway logistics and typhus-ridden encirclements in Poland. Tactical innovations—chlorine gas, rudimentary caterpillar armored vehicles, and wireless artillery spotting—appeared in 1919, though on a smaller scale than a four-year total war would have driven. By 1929, European military doctrine rejected sweeping offensive timetables in favor of fortified border zones, professionalized mechanized cadres, and air-policing squadrons used extensively by Britain in Ireland and by the Ottomans against Arab revolts in Mesopotamia.",
+          "economic_impacts": "The survival of Archduke Franz Ferdinand preserved the classical international financial architecture for four crucial years beyond 1914, altering the trajectory of global capitalism, sovereign debt, and industrial power.\n\nBecause August 1914 passed without general European mobilization, London's sterling bill market did not freeze, nor did European central banks suspend gold convertibility. The Bank of England maintained the classical Gold Standard intact through early 1918, allowing the Anglo-German Baghdad Railway Syndicate and the Turkish Petroleum Company (chartered in March 1914) to deploy joint British and German capital into Mesopotamian oil infrastructure and Anatolian rail links. Single-commodity export economies—Brazilian coffee, Chilean nitrates, Malayan rubber, and Cuban sugar—avoided the violent wartime shipping cutoffs of 1914–1917, though this stability also delayed the forced import-substitution industrialization of Latin America and India.\n\nThe shock finally arrived with the 1918–1920 Danubian-Polish War, but its macroeconomic incidence was highly asymmetrical. Continental belligerents—France, Germany, Austria-Hungary, and Russia—abandoned gold convertibility in June 1918 and experienced acute inflation and food rationing, though Germany's pre-war expansion of Haber-Bosch synthetic fertilizer prevented famine-level agricultural collapse. Crucially, Britain and the United States remained neutral financial clearinghouses. Rather than liquidating overseas assets to fund a four-year total war, London retained much of its global creditor portfolio, though it shared financial leadership with Wall Street in a dual \"Sterling-Dollar Condominium\" that emerged after 1920.\n\nThe post-1920 settlement imposed heavy fiscal burdens without total economic ruin. France, having borrowed heavily in London and New York to finance its futile Vosges campaigns without winning German reparations, suffered a severe franc devaluation in 1922–1924, triggering bank failures in Lyon and Paris. Russia's 1920 constitutional regime inherited massive French-held railway debt; its partial debt restructuring (the 1921 Paris-Petersburg Haircut) devastated French small bondholders while keeping Russia integrated into Western capital markets, allowing gradual, foreign-financed industrial recovery rather than state collectivization.\n\nIn Central Europe, the newly constituted Danubian Crown Federation abolished internal tariff walls between its autonomous crownlands in 1922, creating a cohesive *Mitteleuropa* customs zone closely aligned with German chemical and electrical cartels (IG Farben precursors and Siemens). Conversely, the surviving Ottoman Empire sank deeper into semi-colonial financial tutelage. Propped up by the Anglo-German Ottoman Public Debt Administration, Istanbul derived growing royalties from Kirkuk and Mosul petroleum piped to Haifa and Alexandretta by 1925, yet rural Anatolia and Syria suffered chronic inflation and tax extraction—sparking the 1924 Damascus Oil-Tax Mutiny.\n\nIn East Asia, European commercial presence remained vigorous in Chinese treaty ports through 1918, curbing Japan's wartime windfall. Only during the 1918–1920 European shipping shortage did Osaka textile mills and shipping zaibatsu capture major Chinese and Indian market shares, producing a more gradual, contested East Asian industrial rise by 1929.",
+          "social_developments": "The fifteen years following the Sarajevo detour did not produce ideological stability; instead, the staggered crises of 1914–1920 stress-tested every major belief system of the early twentieth century, triggering severe internal schisms and doctrinal mutations.\n\n**The Fracture of International Socialism:** Without the simultaneous shock of August 1914 war-credit votes, the Second International did not split cleanly into Bolshevism versus Social Democracy. Instead, it splintered three ways during 1917–1920. Austro-Marxists (Otto Bauer and Karl Renner) suffered a profound crisis of legitimacy when Emperor Franz II co-opted universal suffrage and federal autonomy via imperial bayonets, dividing Viennese socialists between pragmatic \"Crown-Federalists\" and disillusioned internationalists. In France, Jean Jaurès—never assassinated in July 1914—led the Socialist Party in opposing the 1918 war against Germany, earning brutal state censorship and sparking a bitter divorce between parliamentary pacifists and revolutionary Georges Sorel-inspired syndicalists who staged paralyzing general strikes in Marseille and Lille during 1920–1922. In Russia, because the 1920 revolution ended in a negotiated constitutional settlement rather than total state collapse, Lenin's Bolsheviks remained a marginalized, fiercely sectarian underground faction, while agrarian Socialist Revolutionaries dominated peasant politics.\n\n**Mutations of Conservatism and Liberalism:** Franz II's \"Belvedere Corporatism\"—an authoritarian alliance of the dynastic state, Catholic social guilds, and non-Magyar peasantry against aristocratic liberalism—horrified traditional conservatives. Disenfranchised Magyar gentry and Pan-German extremists in Styria and Bohemia fused into radical ethnic-populist leagues (*Völkisch* and Turanian revanchists) hostile to both monarchy and parliament. In Britain, years of martial law and habeas corpus suspensions in Ulster (1914–1918) bred an authoritarian \"Imperial Unionist\" current that eroded Victorian liberal norms, while simultaneously accelerating women's municipal suffrage (granted in 1921) as civic associations stepped into domestic relief roles.\n\n**Demographics, Health, and Colonial Society:** The 1918–1920 H1N1 influenza pandemic still struck with devastating force, though without massive transatlantic troopship movements in 1918, its epidemiology differed markedly. Spread primarily along Central and Eastern European military railways and Indian Ocean maritime routes, it killed an estimated 18–25 million globally—still catastrophic in India, Poland, and Hungary, yet noticeably less lethal in North America and Western Europe than a globalized trench-war pandemic.\n\nAcross colonized societies, the absence of Wilsonian \"self-determination\" rhetoric in 1919 did not pacify nationalist aspirations; it re-channeled them. Because Britain rotated Indian Army regiments to police Ireland during 1915–1917, Gandhi's *satyagraha* and the Indian National Congress gained leverage through domestic economic boycotts rather than wartime bargain-breaking. Crucially, the survival of the Ottoman Caliphate transformed Muslim politics across Egypt, the Levant, and British India: instead of a nostalgic Khilafat protest movement mourning a fallen empire, Islamic modernism (led by thinkers like Rashid Rida) centered on pressuring Istanbul for a genuine Pan-Islamic Caliphate Parliament, even as urban women's associations in Cairo (Huda Sha'rawi), Bombay, and Shanghai steadily expanded into vernacular journalism and cinema throughout the 1920s.",
+          "technological_shifts": "The absence of a four-year global total war fundamentally altered the tempo and direction of scientific and industrial innovation between 1914 and 1929, decelerating pure weapons development while dramatically accelerating fundamental physics, industrial chemistry, and commercial transport.\n\n**Unbroken Scientific Networks and Basic Physics (1914–1929):** Because European academies remained open and interconnected through 1918—and resumed collaboration swiftly after the limited 1918–1920 war—an entire generation of young scientists survived. Most consequentially, British physicist **Henry Moseley** was never sent to Gallipoli; remaining at Oxford, his X-ray spectroscopy research revolutionized atomic numbering and crystal structure analysis by 1921. Similarly, German astrophysicist **Karl Schwarzschild** survived to collaborate directly with Albert Einstein in Berlin on relativistic mechanics. The May 1919 solar eclipse expeditions testing Einstein's general relativity were conducted as a joint Anglo-German enterprise led by Arthur Eddington and Erwin Finlay-Freundlich, cementing international scientific prestige. Quantum mechanics crystallized nearly three years ahead of schedule (1922–1925) through uninterrupted exchanges among Göttingen, Copenhagen, Cambridge, and Calcutta (where Satyendra Nath Bose and C. V. Raman integrated swiftly into European journals).\n\n**Industrial Chemistry and Agriculture:** Between 1914 and 1918, BASF's Haber-Bosch ammonia synthesis expanded overwhelmingly into commercial nitrogen fertilizers rather than nitric-acid explosives. By 1923, synthetic fertilizers were exported widely from Ludwigshafen and Leuna across Central Europe and Argentina, depressing Chilean nitrate prices earlier while dramatically raising Central European grain yields and insulating Germany from food crises during the 1918–1920 conflict.\n\n**Aviation, Dirigibles, and Transport:** Without the frantic 1914–1918 military funding of fighter aircraft, heavier-than-air aviation evolved more cautiously around mail-carrying flying boats and twin-engine passenger transports pioneered in France, Britain, and the United States. Conversely, German lighter-than-air engineering flourished unimpeded: Count Zeppelin's DELAG airline launched regular commercial Atlantic passenger crossings between Friedrichshafen and New York by 1922 using helium-blended rigid airships (sourced via post-1920 US commercial contracts), establishing dirigibles as the prestige intercontinental vehicle of the 1920s.\n\n**Medicine and Communications:** Wireless radio developed primarily for maritime safety and commercial broadcasting rather than battlefield encryption, reaching mass urban audiences in London, Berlin, Tokyo, and New York by 1923. In medicine, battlefield trauma surgery advanced more slowly, but coordinated international public health—driven by the 1918–1920 influenza crisis and led jointly by Berlin's Koch Institute, Tokyo's Kitasato Institute, and Wu Lien-teh's Manchurian Plague Prevention Service—established permanent Eurasian epidemiological surveillance networks by 1924, while insulin isolation (Toronto, 1921) and tropical parasitology research in Brazil and India proceeded uninterrupted.",
+          "key_figures": "**Emperor Franz II (Archduke Franz Ferdinand, 1863–1929+):** Surviving Sarajevo transformed him from a cautious heir into Europe's most polarizing monarch. After ascending in November 1916, his stubborn determination to break Magyar hegemony plunged the empire into civil war, yet his willingness to deploy universal suffrage and federal charters forged the Danubian Crown Federation. By 1929, aged and autocratic, he rules as an uneasy arbiter hated equally by Hungarian irredentists and Pan-German nationalists.\n\n**Jean Jaurès (1859–1927):** Spared assassination in July 1914 due to the absence of war-mobilization fever, the French Socialist leader became the foremost moral voice of European anti-militarism. When France declared war in June 1918, Jaurès broke with the nationalist majority, opposing war credits from the floor of the Chamber of Deputies. Brief imprisonment in 1919 elevated him to secular martyrdom; after the 1920 armistice, he led the fractured French Left until his death, attempting—with mixed success—to restrain syndicalist insurrectionism.\n\n**Count István Tisza (1861–1918):** Initially an unexpected ally of Franz Ferdinand in blocking war against Serbia in July 1914, the Hungarian Prime Minister became the Archduke's fiercest adversary in 1917. Defending the 1867 Compromise as the bedrock of Magyar survival, Tisza organized armed resistance to the Belvedere Decrees and was killed during the imperial shelling of Debrecen in February 1918, becoming the patron saint of Hungarian revanchism.\n\n**Henry Moseley (1887–1929+):** Never sent to Gallipoli in 1915, the British physicist revolutionized atomic spectroscopy and X-ray crystallography at Oxford. Appointed director of the Clarendon Laboratory in 1924, Moseley became the central bridge between British experimental physics and German quantum theorists, earning the 1922 Nobel Prize in Physics.\n\n**Enver Pasha (1881–1925):** Victorious in the 1914–1915 Aegean War, the Ottoman War Minister initially secured prestige for the Committee of Union and Progress. However, his inability to suppress Arab autonomy revolts or arrest fiscal decay led to his forced resignation in 1921 and assassination by Kurdish insurgents near Van in 1925.\n\n**Alexander Kerensky (1881–1929+):** Emerging as Prime Minister of the 1920 Russian Provisional Constitutional Government after Nicholas II's abdication, Kerensky survived without a Bolshevik coup, governing through fragile coalitions with liberal Cadets and agrarian Populists to keep Russia parliamentary, if chronically unstable, through 1929.",
+          "long_term_implications": "By June 1929, fifteen years after the Sarajevo detour, the world has settled into an equilibrium that defies simplistic labels of triumph or catastrophe. In material and human terms, the avoidance of a four-year global total war spared roughly ten million military and civilian lives, prevented the 1915 Armenian genocide on its historical scale, preserved Europe's scientific community intact, and avoided the rise of totalitarian Bolshevism and immediate German revanchism. Yet the interlocking feedback loops between political survival, economic subordination, and ideological mutation have generated profound new systemic fragilities.\n\nFirst, a **Central European Constitutional-Economic Feedback Loop** threatens the continent's core. The Danubian Crown Federation's survival depends on German capital and imperial security guarantees, which in turn bolster a parliamentary Reichstag in Berlin. However, the economic integration of *Mitteleuropa* relies on suppressing Hungarian and Pan-German irredentism within the Federation. As Emperor Franz II ages toward his late sixties, the lack of a clear constitutional succession consensus—given his morganatic marriage to Sophie Chotek, whose children remain barred from the throne unless he breaks Habsburg house law once again—looms as a ticking dynastic bomb for the 1930s.\n\nSecond, **Western Democratic Decay and Syndicalist Polarization** reinforce one another across France and Britain. France's uncompensated 1918–1920 war debt and franc devaluation feed both left-wing syndicalist strikes and right-wing *Action Française* paramilitarism, trapping the Third Republic in chronic parliamentary gridlock. Meanwhile, Britain's costly policing of Ulster and its reliance on a Sterling-Dollar financial condominium leave the Empire stretched thin across an increasingly assertive Egypt and India, where surviving Ottoman pan-Islamic networks intersect with vernacular nationalism.\n\nThird, the **Ottoman Petroleum-Autonomy Trap** constitutes the premier non-European flashpoint. Anglo-German oil revenues sustain Istanbul's central bureaucracy just enough to resist total collapse, yet the wealth flows unevenly, financing military air-policing over Mesopotamia and Syria while radicalizing Arab constitutionalists and tribal confederations.\n\nFinally, in **East Asia**, an unbolshevized China fractured among warlords and foreign-backed commercial blocs faces an industrializing Japan whose ambitions were delayed, not extinguished. Without a League of Nations or a bipolar ideological Cold War, the world of 1929 is a dense, multipolar chessboard of brittle empires, wounded republics, and transnational heresies—richer and scientifically further advanced than an alternate world ravaged by 1914–1918, yet balanced precariously above its next structural rupture.",
+          "report_translations": null,
+          "narrative_mode": "advanced_omniscient",
+          "narrative_prose": "On the sunlit morning of June 28, 1914, the scent of petrol and lingering cordite hung over Sarajevo's Appel Quay. Less than an hour earlier, a bomb hurled by a young Bosnian conspirator had shattered the morning's pageantry and wounded an imperial aide. Now, the open Gräf & Stift touring car carrying Archduke Franz Ferdinand and his wife, Sophie, surged swiftly along the Miljacka River toward the hospital. Reaching the junction with Franz Joseph Street, chauffeur Leopold Lojka remembered the urgent change of route. His gloved hands held the steering wheel steady; the heavy car roared straight ahead. A few paces up the side street, outside Schiller's delicatessen, a gaunt nineteen-year-old named Gavrilo Princip stared at an empty corner, his Browning pistol warming uselessly inside his coat. History swerved—not into an age of untroubled peace, but down a longer, stranger, and far more jagged road.\n\nReturning to Vienna on June 30, Franz Ferdinand was incandescent over Bosnian Governor Oskar Potiorek's security failures, yet immovable against the war hawks clamoring for Belgrade's blood. Convinced that a general European conflict would topple both the Habsburg and Romanov thrones, the Archduke forged an improbable partnership with Hungary's austere Prime Minister, Count István Tisza, to bridle General Franz Conrad von Hötzendorf's mobilization orders. Lacking the shock of a murdered royal heir, Berlin counseled firm diplomatic redress rather than a blank check. St. Petersburg, gripped by a massive July general strike, quietly advised Serbia to bend. When Prime Minister Nikola Pašić accepted a joint police tribunal and arrested junior conspirators, the July Crisis dissolved without a shot fired across Europe's borders.\n\nYet the preservation of continental peace merely exposed the structural fractures pulsing beneath the pre-war order. By September 1914, the collapse of Britain's Buckingham Palace Conference ignited an armed Ulster Insurrection, shattering H. H. Asquith's Liberal ministry and drawing British troops—and eventually rotated Indian Army regiments—into years of bitter policing across northern Ireland. In the Mediterranean, Ottoman War Minister Enver Pasha steered Istanbul to victory in a sharp 1914–1915 Aegean naval war against Greece, prompting London and Berlin to co-broker the Straits Protocol at Lancaster House. With the Bank of England holding the classical Gold Standard intact, British and German syndicates worked side by side laying Anatolian rail lines and surveying Mesopotamian oil fields. In Ludwigshafen, BASF's Haber-Bosch plants poured synthetic nitrogen into European farmland rather than nitric-acid shells. Across unbroken academic corridors, Oxford physicist Henry Moseley mapped atomic numbers through X-ray spectroscopy while German astrophysicist Karl Schwarzschild collaborated directly with Albert Einstein—brilliant minds spared the mud of Gallipoli and the Eastern Front.\n\nThe true continental rupture arrived with the tolling of funeral bells in Vienna. When old Emperor Franz Joseph died in November 1916, his successor ascended as Emperor Franz II with a stubborn resolve to shatter Magyar oligarchic power before the decennial renewal of the 1867 Compromise. Refusing the traditional Hungarian coronation oath, Franz II issued the Belvedere Decrees in April 1917, unilaterally proclaiming universal male suffrage in Hungary and creating a trialist South Slav crownland. Count Tisza, once the Archduke's reluctant ally for peace, declared the decrees illegal and withheld Budapest's tax revenues. Imperial regiments split along national lines, plunging the monarchy into the Hungarian Constitutional War. By February 1918, imperial shells hammered Debrecen into smoking ruin, killing Tisza in the bombardment and consecrating him as the patron martyr of Hungarian revanchism.\n\nA Habsburg civil war could not remain contained behind Danubian borders. A newly modernized Russian Empire mobilized to rescue the Slavs and drive into Galicia; Germany struck eastward to shore up Vienna while anchoring a steel defensive wall in the Vosges, deliberately sparing neutral Belgium and keeping Britain out of the trenches. When France declared war in June 1918 to honor its Russian treaty, the veteran Socialist orator Jean Jaurès—never struck down by an assassin in July 1914—rose in the Chamber of Deputies to denounce war credits. State censorship and brief imprisonment only magnified his moral stature as French divisions bled fruitlessly against German fortifications. For two harrowing years, the Danubian-Polish War raged alongside a virulent H1N1 influenza pandemic. Traveling primarily along Central European military railways and Indian Ocean shipping lanes rather than packed transatlantic troopships, the contagion spared North America and Western Europe its worst fury while still claiming over twenty million lives across India, Poland, and Hungary.\n\nBy 1920, mutual exhaustion brought the belligerents to the Swiss lakeshore. Mediated by financially dominant neutrals—Britain and the United States—the Treaty of Zurich redrew Europe through bruised compromise rather than total revolution. In St. Petersburg, bread riots and military stalemate had already forced Tsar Nicholas II to abdicate, allowing Alexander Kerensky to steady a fragile Russian Constitutional Republic through shifting coalitions of liberals and agrarian populists. Without total state collapse, Lenin's Bolsheviks remained a fierce but marginal underground, while Kerensky's government restructured its French railway debts and conceded an autonomous Polish Kingdom under German-Austrian guarantee. In Berlin, war fatigue empowered Social Democrats to secure the 1921 Reichsreform, establishing ministerial responsibility to the Reichstag and abolishing Prussia's three-class franchise while Kaiser Wilhelm II remained on a constitutional throne.\n\nAs the 1920s unfolded, the absence of a four-year global war yielded an astonishing scientific and commercial renaissance. Having confirmed Einstein's general relativity through a joint Anglo-German solar eclipse expedition in May 1919, international physics surged years ahead of its darkened shadow; at Oxford's Clarendon Laboratory, 1922 Nobel laureate Henry Moseley exchanged findings seamlessly with Göttingen, Copenhagen, and Calcutta, where Indian theorists helped bring quantum mechanics to maturity by mid-decade. High above Lake Constance, helium-blended DELAG Zeppelins glided out of Friedrichshafen on regular passenger crossings to New York, while commercial wireless broadcasts crackled through evening parlors from Berlin to Tokyo. Across Eurasia, medical institutes in Berlin, Tokyo, and Manchuria forged permanent epidemiological surveillance networks born from the influenza crisis.\n\nYet beneath this gleaming modernity, by June 1929 the multipolar world remained taut with unresolved furies. Emperor Franz II had hammered his surviving realm into the Danubian Crown Federation—five autonomous diets united by an imperial army and a tariff-free Mitteleuropa customs zone linked tightly to German chemical and electrical cartels. Still, his authoritarian \"Belvedere Corporatism\" bred venomous underground leagues of Pan-Germans and Magyar irredentists. Across the Rhine, France staggered from uncompensated war debts and the 1922–1924 franc devaluation; after Jaurès's death in 1927, revolutionary syndicalists and street-fighting royalists trapped the Third Republic in chronic parliamentary gridlock. Across the Channel, London shared global financial leadership with Wall Street in a Sterling-Dollar Condominium, its imperial resources stretched taut between a partitioned Irish Dominion and Mahatma Gandhi's escalating economic boycotts in India.\n\nBeyond Europe, no League of Nations or Middle Eastern Mandates existed. The Ottoman Caliphate survived intact under Anglo-German debt tutelage, piping Kirkuk petroleum toward Haifa and Alexandretta while rural tax extraction sparked the 1924 Damascus Oil-Tax Mutiny and Kurdish insurgents assassinated a disgraced Enver Pasha near Van a year later. From Cairo to Bombay, Islamic modernists pressed Istanbul for a genuine Pan-Islamic Caliphate Parliament, while women's newspapers and vernacular cinemas reshaped urban culture from Egypt to a fractured, warlord-divided China where an industrializing Japan watched patiently for its opening.\n\nOn a warm June afternoon in 1929, an aging, white-haired Emperor Franz II stood beside the tall windows of Vienna's Hofburg, gazing across rooftops humming with wireless aerials. Fifteen years earlier, a steady hand on a steering wheel in Sarajevo had spared ten million lives and preserved the sinews of European civilization. Yet the quietest storm still gathered inside his own palace: under ancient Habsburg house law, his morganatic marriage to Sophie Chotek barred his children from the throne. Outside his windows stretched a wealthier, more learned world—spared the catastrophe of 1914, yet poised precariously above its next great reckoning.",
+          "narrative_custom_pov": null,
+          "narrative_translations": null,
+          "audio_script": null,
+          "audio_script_format": null,
+          "audio_url": null,
+          "audio_local_path": null,
+          "audio_duration_seconds": null,
+          "audio_voice_model": null,
+          "audio_voice_settings": null,
+          "audio_translations": null,
+          "source_skeleton_id": null,
+          "source_context": null,
+          "context_mode_requested": "rag",
+          "context_mode_used": "rag",
+          "context_fallback_reason": null,
+          "report_model_provider": "cliproxy",
+          "report_model_name": "gemini-4-neon-xhigh",
+          "narrative_model_provider": "cliproxy",
+          "narrative_model_name": "gemini-4-neon-xhigh",
+          "audio_model_provider": null,
+          "audio_model_name": null,
+          "created_at": "2026-12-04T13:47:30.374217Z",
+          "updated_at": "2026-12-04T13:47:30.374218Z"
+        }
+      ],
+      "created_at": "2026-12-04T13:47:30.373878Z",
+      "updated_at": "2026-12-04T13:47:30.373881Z"
+    }
+  }
+}

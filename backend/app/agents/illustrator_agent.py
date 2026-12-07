@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 from pydantic_ai import Agent
 from pydantic_ai.models import Model
 
-from app.exceptions import AIGenerationError
+from app.agents.agent_run import generation_error, run_agent
 from app.prompt_templates import render_prompt
 
 # Configure logging
@@ -76,7 +76,7 @@ def create_illustrator_agent(model: Model) -> Agent:
         system_prompt=system_prompt,
     )
 
-    logger.info(f"Illustrator agent created successfully with model: {type(model).__name__}")
+    logger.debug(f"Illustrator agent created successfully with model: {type(model).__name__}")
     return agent
 
 
@@ -288,11 +288,8 @@ async def generate_image_prompts(
         )
 
         # Run agent with structured output
-        logger.info("Calling LLM API to generate image prompts...")
-        result = await agent.run(prompt, output_type=IllustratorAgentOutput)
-
-        # Extract output
-        output_data = result.output
+        logger.debug("Calling LLM API to generate image prompts...")
+        output_data = await run_agent(agent, prompt, output_type=IllustratorAgentOutput)
 
         logger.info(
             f"Successfully generated {len(output_data.prompts)} image prompts",
@@ -322,18 +319,11 @@ async def generate_image_prompts(
         return output_data
 
     except Exception as e:
-        logger.error(
-            f"Error generating image prompts: {e}",
-            exc_info=True,
-            extra={
+        raise generation_error(
+            logger, e, "Error generating image prompts",
+            "Failed to generate image prompts with AI agent",
+            log_extra={
                 "deviation_description": deviation_description[:50],
                 "num_images": num_images
-            }
-        )
-        raise AIGenerationError(
-            "Failed to generate image prompts with AI agent",
-            details={
-                "error": str(e),
-                "error_type": type(e).__name__
-            }
+            },
         ) from e

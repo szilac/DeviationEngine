@@ -9,12 +9,10 @@ This module handles:
 
 from fastapi import APIRouter, HTTPException, status
 from typing import List
-from pathlib import Path
 import logging
 import re
 
-from app.models import HistoricalEvent
-from app.services.historical_events_service import get_historical_events_service
+from app.paths import GROUND_TRUTH_DIR
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +28,7 @@ def scan_ground_truth_files() -> List[dict]:
     Expected filename format: YYYY-YYYY.md (e.g., "1880-1890.md")
     """
     periods = []
-    ground_truth_dir = Path("data/ground_truth")
+    ground_truth_dir = GROUND_TRUTH_DIR
 
     if not ground_truth_dir.exists():
         logger.warning(f"Ground truth directory not found: {ground_truth_dir}")
@@ -55,7 +53,7 @@ def scan_ground_truth_files() -> List[dict]:
 
         # Sort by start year
         periods.sort(key=lambda p: p["start"])
-        logger.info(f"Scanned {len(periods)} ground truth reports from directory")
+        logger.debug(f"Scanned {len(periods)} ground truth reports from directory")
 
     except Exception as e:
         logger.error(f"Error scanning ground truth directory: {e}", exc_info=True)
@@ -63,53 +61,21 @@ def scan_ground_truth_files() -> List[dict]:
     return periods
 
 
-@router.get("/historical-events", response_model=List[HistoricalEvent])
-async def get_historical_events(start_year: int = 1900, end_year: int = 2000):
-    """
-    Get historical events for the original timeline.
-
-    This endpoint returns major historical events that can be displayed
-    on the original timeline (1900-2000).
-
-    Args:
-        start_year: Start year for filtering events (default: 1900)
-        end_year: End year for filtering events (default: 2000)
-
-    Returns:
-        List[HistoricalEvent]: List of historical events in the specified range
-    """
-    logger.info(f"Retrieving historical events from {start_year} to {end_year}")
-
-    try:
-        historical_events_service = get_historical_events_service()
-        events = historical_events_service.get_events(start_year, end_year)
-
-        logger.info(f"Retrieved {len(events)} historical events")
-        return events
-
-    except Exception as e:
-        logger.error(f"Error retrieving historical events: {e}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to retrieve historical events",
-        )
-
-
 @router.get(
     "/ground-truth-reports",
     response_model=List[dict],
     summary="Get ground truth historical reports",
-    description="Retrieve ground truth historical reports for different time periods (automatically scanned from data/ground_truth folder)",
+    description="Retrieve ground truth historical reports for different time periods (automatically scanned from resources/ground_truth folder)",
 )
 async def get_ground_truth_reports():
     """
     Get ground truth historical reports for the original timeline.
 
-    Automatically scans the data/ground_truth directory for reports.
+    Automatically scans the resources/ground_truth directory for reports.
     Supported filename format: YYYY-YYYY.md (e.g., "1880-1890.md")
     """
     try:
-        logger.info("Retrieving ground truth reports")
+        logger.debug("Retrieving ground truth reports")
 
         reports = []
         # Automatically scan the ground_truth directory
@@ -118,7 +84,7 @@ async def get_ground_truth_reports():
         for period in periods:
             try:
                 # Read ground truth report file directly
-                file_path = Path(f"data/ground_truth/{period['file']}")
+                file_path = GROUND_TRUTH_DIR / period['file']
                 if file_path.exists():
                     content = file_path.read_text(encoding="utf-8")
                     reports.append(
@@ -142,7 +108,7 @@ async def get_ground_truth_reports():
                 )
                 continue
 
-        logger.info(f"Retrieved {len(reports)} ground truth reports")
+        logger.debug(f"Retrieved {len(reports)} ground truth reports")
         return reports
 
     except Exception as e:
@@ -170,7 +136,7 @@ async def get_ground_truth_report(report_id: str):
         dict: The ground truth report with full content
     """
     try:
-        logger.info(f"Retrieving ground truth report: {report_id}")
+        logger.debug(f"Retrieving ground truth report: {report_id}")
 
         # Extract years from report_id
         # Expected format: "ground-truth-1921-1930"
@@ -208,7 +174,7 @@ async def get_ground_truth_report(report_id: str):
             )
 
         # Read the full content
-        file_path = Path(f"data/ground_truth/{matching_period['file']}")
+        file_path = GROUND_TRUTH_DIR / matching_period['file']
         if not file_path.exists():
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,

@@ -1,0 +1,23 @@
+PREMISE
+Deviation date: {{ premise.deviation_date }}
+Scenario type: {{ premise.scenario_type }}
+Description: {{ premise.deviation_description }}
+{% for run in runs %}
+
+==================== RUN {{ run.label }} ====================
+{% if run.events %}
+
+KEY EVENTS THE USER APPROVED FOR RUN {{ run.label }}
+{% for e in run.events %}
+- {{ e.event_date }}, {{ e.location }}: {{ e.description }}
+{% endfor %}
+{% endif %}
+{% for g in run.generations %}
+
+--- Report {{ loop.index }}: years {{ g.start_year }}–{{ g.end_year }} after the deviation ---
+{% for name in sections %}
+[{{ name }}]
+{{ g[name] }}
+{% endfor %}
+{% endfor %}
+{% endfor %}

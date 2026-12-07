@@ -11,9 +11,13 @@ This module defines data models for the redesigned schema supporting:
 
 from datetime import datetime, date, timezone
 from enum import Enum
-from pydantic import BaseModel, Field, field_validator, model_validator, ConfigDict
+from pydantic import BaseModel, BeforeValidator, Field, field_validator, model_validator, ConfigDict, StringConstraints
 from uuid import UUID, uuid4
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict, Any, Literal, Annotated
+
+
+MIN_DEVIATION_DATE = date(1, 1, 1)
+MAX_DEVIATION_DATE = date(2025, 12, 31)
 
 
 # ============================================================================
@@ -80,7 +84,6 @@ class SkeletonStatus(str, Enum):
     PENDING = "pending"  # Just generated, waiting for user review
     EDITING = "editing"  # User is actively editing
     APPROVED = "approved"  # User approved, ready to generate
-    GENERATED = "generated"  # DEPRECATED: Previously marked after generation, now skeletons remain editable
 
 
 class LLMProvider(str, Enum):
@@ -88,7 +91,6 @@ class LLMProvider(str, Enum):
 
     GOOGLE = "google"
     OPENROUTER = "openrouter"
-    OLLAMA = "ollama"
     ANTHROPIC = "anthropic"
     OPENAI = "openai"
     CLIPROXY = "cliproxy"
@@ -207,7 +209,7 @@ class Generation(BaseModel):
     Each generation represents analysis for a specific time period.
     """
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, json_schema_serialization_defaults_required=True)
 
     world_state_snapshot: Optional[WorldStateSnapshot] = None
 
@@ -263,7 +265,15 @@ class Generation(BaseModel):
 
     # Source tracking
     source_skeleton_id: Optional[UUID] = Field(None, description="Skeleton used for generation")
+    has_skeleton_snapshot: bool = False
     source_context: Optional[str] = Field(None, description="Additional context used")
+
+    # Context mode
+    context_mode_requested: Optional[Literal["auto", "rag", "full"]] = Field(
+        None, description="Context mode asked for (absent on generations made before it was recorded)"
+    )
+    context_mode_used: Optional[Literal["rag", "full"]] = Field(None, description="Context mode actually used")
+    context_fallback_reason: Optional[str] = Field(None, description="Why Auto used Full Context instead of Smart Search")
 
     # Model tracking
     report_model_provider: Optional[str] = Field(None, description="LLM provider for report")
@@ -326,7 +336,7 @@ class Timeline(BaseModel):
     Timelines can branch from other timelines, creating a tree structure.
     """
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, json_schema_serialization_defaults_required=True)
 
     # Identity
     id: UUID = Field(default_factory=uuid4, description="Unique timeline identifier")
@@ -365,6 +375,12 @@ class Timeline(BaseModel):
         return max(self.generations, key=lambda g: g.generation_order)
 
     @property
+    def extension_start_year(self) -> int:
+        """The end year of the generation an extension continues."""
+        parent = self.latest_generation
+        return parent.end_year if parent else 0
+
+    @property
     def total_years_simulated(self) -> int:
         """Calculate total years from all generations."""
         if not self.generations:
@@ -387,7 +403,7 @@ class Timeline(BaseModel):
 class TimelineListItem(BaseModel):
     """Simplified timeline model for list endpoints."""
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, json_schema_serialization_defaults_required=True)
 
     id: UUID = Field(..., description="Unique timeline identifier")
 
@@ -418,6 +434,16 @@ class TimelineListItem(BaseModel):
 # ============================================================================
 
 
+def _legacy_means_full(value: Any) -> Any:
+    if isinstance(value, str):
+        value = value.strip().lower()
+        return "full" if value == "legacy" else value
+    return value
+
+
+ContextModeName = Annotated[Literal["auto", "rag", "full"], BeforeValidator(_legacy_means_full)]
+
+
 class TimelineCreationRequest(BaseModel):
     """Request for creating a new root timeline."""
 
@@ -436,35 +462,19 @@ class TimelineCreationRequest(BaseModel):
     narrative_custom_pov: Optional[str] = Field(
         None, description="Custom perspective instructions (for ADVANCED_CUSTOM_POV)"
     )
-    use_rag: Optional[bool] = Field(
+    context_mode: Optional[ContextModeName] = Field(
         default=None,
-        description="Use AI Smart Search (RAG) for historical context. If None, uses global CONTEXT_RETRIEVAL_MODE setting"
+        description="Historical context: auto, rag (Smart Search) or full (Full Context). 'legacy' means full. "
+                    "Absent = the configured default mode."
     )
-    progress_token: Optional[str] = Field(
-        default=None,
-        description="Client-generated token for SSE progress subscription"
-    )
-
-    @model_validator(mode='after')
-    def set_default_use_rag(self):
-        """Set use_rag from environment if not explicitly provided."""
-        if self.use_rag is None:
-            import os
-            # Read from environment variable (same as debug settings)
-            context_mode = os.getenv("CONTEXT_RETRIEVAL_MODE", "rag").lower()
-            self.use_rag = (context_mode == "rag")
-        return self
 
     @field_validator("deviation_date")
     @classmethod
     def validate_deviation_date(cls, v: date) -> date:
         """Validate that deviation date is within acceptable historical range."""
-        min_date = date(1, 1, 1)
-        max_date = date(2025, 12, 31)
-
-        if v < min_date or v > max_date:
+        if not MIN_DEVIATION_DATE <= v <= MAX_DEVIATION_DATE:
             raise ValueError(
-                f"Deviation date must be between {min_date} and {max_date}. "
+                f"Deviation date must be between {MIN_DEVIATION_DATE} and {MAX_DEVIATION_DATE}. "
                 f"This ensures sufficient historical context and avoids recent events."
             )
         return v
@@ -494,24 +504,11 @@ class TimelineExtensionRequest(BaseModel):
     narrative_custom_pov: Optional[str] = Field(
         None, description="Custom perspective instructions (for ADVANCED_CUSTOM_POV)"
     )
-    use_rag: Optional[bool] = Field(
+    context_mode: Optional[ContextModeName] = Field(
         default=None,
-        description="Use AI Smart Search (RAG) for historical context. If None, uses global CONTEXT_RETRIEVAL_MODE setting"
+        description="Historical context: auto, rag (Smart Search) or full (Full Context). 'legacy' means full. "
+                    "Absent = the configured default mode."
     )
-    progress_token: Optional[str] = Field(
-        default=None,
-        description="Client-generated token for SSE progress subscription"
-    )
-
-    @model_validator(mode='after')
-    def set_default_use_rag(self):
-        """Set use_rag from environment if not explicitly provided."""
-        if self.use_rag is None:
-            import os
-            # Read from environment variable (same as debug settings)
-            context_mode = os.getenv("CONTEXT_RETRIEVAL_MODE", "rag").lower()
-            self.use_rag = (context_mode == "rag")
-        return self
 
     @field_validator("additional_context")
     @classmethod
@@ -535,26 +532,16 @@ class TimelineExtensionRequest(BaseModel):
 class GenerateFromSkeletonRequest(BaseModel):
     """Request for generating timeline from skeleton."""
     skeleton_id: UUID
-    narrative_mode: Optional[NarrativeMode] = NarrativeMode.BASIC
+    revision: int | None = Field(default=None, ge=1)
+    narrative_mode: Optional[NarrativeMode] = Field(
+        default=None, description="Absent = the draft's narrative mode (and custom perspective)"
+    )
     narrative_custom_pov: Optional[str] = None
-    use_rag: Optional[bool] = Field(
+    context_mode: Optional[ContextModeName] = Field(
         default=None,
-        description="Use AI Smart Search (RAG) for historical context. If None, uses global CONTEXT_RETRIEVAL_MODE setting"
+        description="Historical context: auto, rag (Smart Search) or full (Full Context). 'legacy' means full. "
+                    "Absent = the configured default mode."
     )
-    progress_token: Optional[str] = Field(
-        default=None,
-        description="Client-generated token for SSE progress subscription"
-    )
-
-    @model_validator(mode='after')
-    def set_default_use_rag(self):
-        """Set use_rag from environment if not explicitly provided."""
-        if self.use_rag is None:
-            import os
-            # Read from environment variable (same as debug settings)
-            context_mode = os.getenv("CONTEXT_RETRIEVAL_MODE", "rag").lower()
-            self.use_rag = (context_mode == "rag")
-        return self
 
     @field_validator("narrative_custom_pov")
     @classmethod
@@ -571,22 +558,16 @@ class ExtendFromSkeletonRequest(BaseModel):
     """Request for extending timeline from skeleton."""
     timeline_id: UUID
     skeleton_id: UUID
-    narrative_mode: Optional[NarrativeMode] = NarrativeMode.BASIC
-    narrative_custom_pov: Optional[str] = None
-    use_rag: Optional[bool] = Field(
-        default=None,
-        description="Use AI Smart Search (RAG) for historical context. If None, uses global CONTEXT_RETRIEVAL_MODE setting"
+    revision: int | None = Field(default=None, ge=1)
+    narrative_mode: Optional[NarrativeMode] = Field(
+        default=None, description="Absent = the draft's narrative mode (and custom perspective)"
     )
-
-    @model_validator(mode='after')
-    def set_default_use_rag(self):
-        """Set use_rag from environment if not explicitly provided."""
-        if self.use_rag is None:
-            import os
-            # Read from environment variable (same as debug settings)
-            context_mode = os.getenv("CONTEXT_RETRIEVAL_MODE", "rag").lower()
-            self.use_rag = (context_mode == "rag")
-        return self
+    narrative_custom_pov: Optional[str] = None
+    context_mode: Optional[ContextModeName] = Field(
+        default=None,
+        description="Historical context: auto, rag (Smart Search) or full (Full Context). 'legacy' means full. "
+                    "Absent = the configured default mode."
+    )
 
     @field_validator("narrative_custom_pov")
     @classmethod
@@ -597,6 +578,61 @@ class ExtendFromSkeletonRequest(BaseModel):
         if v is not None and (len(v) < 10 or len(v) > 500):
             raise ValueError("Custom perspective must be between 10 and 500 characters")
         return v
+
+
+GenerationJobKind = Literal[
+    "generate-timeline", "extend-timeline", "generate-skeleton", "generate-from-skeleton",
+    "generate-extension-skeleton", "extend-from-skeleton",
+    "generate-ripple-map", "extend-ripple-map", "generate-novella", "continue-novella",
+    "generate-audio", "generate-audio-script", "generate-image-prompts", "generate-images",
+    "generate-character-profile", "notebooklm",
+]
+GenerationJobStatus = Literal["queued", "running", "succeeded", "failed", "interrupted"]
+GenerationStageStatus = Literal["pending", "running", "completed", "failed", "skipped"]
+
+
+class GenerationJobAccepted(BaseModel):
+    job_id: UUID
+
+
+class GenerationJobError(BaseModel):
+    code: str
+    message: str
+
+
+class GenerationJobStage(BaseModel):
+    status: GenerationStageStatus
+    started_at: datetime | None = None
+    finished_at: datetime | None = None
+    error: str | None = None
+
+
+class GenerationJob(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    kind: GenerationJobKind
+    label: str
+    status: GenerationJobStatus
+    stages: dict[str, GenerationJobStage]
+    timeline_id: UUID | None
+    generation_id: UUID | None
+    skeleton_id: UUID | None
+    subject_id: UUID | None = None
+    result_id: UUID | None = None
+    timeline_name: str | None = None
+    notebooklm_phase: str | None = None
+    updated_at: datetime | None = None
+    error: GenerationJobError | None
+    created_at: datetime
+    started_at: datetime | None
+    finished_at: datetime | None
+    attempt_count: int
+
+    @field_validator("created_at", "started_at", "finished_at", "updated_at")
+    @classmethod
+    def restore_sqlite_timezone(cls, value: datetime | None) -> datetime | None:
+        return value.replace(tzinfo=timezone.utc) if value and value.tzinfo is None else value
 
 
 class TimelineBranchRequest(BaseModel):
@@ -688,6 +724,9 @@ class SkeletonResponse(BaseModel):
     generation_id: Optional[UUID] = Field(None, description="Associated generation ID")
 
     skeleton_type: SkeletonType = Field(..., description="Type of skeleton")
+    revision: int = 1
+    approved_revision: int | None = None
+
     status: SkeletonStatus = Field(..., description="Current status")
 
     # For timeline drafts
@@ -701,6 +740,17 @@ class SkeletonResponse(BaseModel):
     extension_end_year: Optional[int] = Field(None, description="Extension end year")
     branch_point_year: Optional[int] = Field(None, description="Branch point year")
     branch_deviation_description: Optional[str] = Field(None, description="Branch deviation")
+
+    context_mode: Optional[Literal["auto", "rag", "full"]] = Field(
+        None, description="Context mode this draft was created with; its report uses it unless overridden"
+    )
+    narrative_mode: Optional[NarrativeMode] = Field(
+        None, description="Narrative mode this draft was created with; its report uses it unless overridden"
+    )
+    narrative_custom_pov: Optional[str] = Field(None, description="Custom perspective for the draft's report")
+    expected_parent_generation_id: Optional[UUID] = Field(
+        None, description="Extension drafts: the parent's latest generation when the draft was made"
+    )
 
     # Model metadata
     model_provider: Optional[str] = Field(None, description="LLM provider used")
@@ -766,28 +816,74 @@ class SkeletonResponse(BaseModel):
 
 
 # ============================================================================
-# LLM Configuration Models (unchanged)
+# LLM Configuration and Provider Connection Models
 # ============================================================================
+
+
+ConnectionSource = Literal["saved", "env", "none"]
+
+
+class ConnectionUpdate(BaseModel):
+    """Fields to replace on a saved provider connection."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    api_key: Optional[str] = Field(None, repr=False)
+    base_url: Optional[str] = None
+
+
+class ConnectionResponse(BaseModel):
+    """Effective connection metadata. Keys are write-only."""
+
+    source: ConnectionSource
+    base_url: Optional[str]
+    updated_at: Optional[datetime]
+
+
+class ConnectionsClearedResponse(BaseModel):
+    environment_fallbacks: List[str]
+
+
+class ConnectionUpdateResponse(ConnectionResponse):
+    environment_fallbacks: Optional[List[str]] = None
+
+
+class ConnectionTestResponse(BaseModel):
+    ok: bool
+    checked_at: datetime
+    error: str | None = None
+    quota: int | None = None
+
+
+class ProviderConnectionStatus(BaseModel):
+    source: ConnectionSource
+    state: Literal["none", "saved", "connected", "failed"]
+    checked_at: datetime | None = None
+    error: str | None = None
+
+
+class GlobalConnectionModel(BaseModel):
+    provider: LLMProvider | None
+    model: str | None
+
+
+class ConnectionStatusResponse(BaseModel):
+    providers: dict[str, ProviderConnectionStatus]
+    ready: bool
+    global_model: GlobalConnectionModel = Field(serialization_alias="global")
+
+
+ModelID = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+ModelSource = Literal["fetched", "manual"]
 
 
 class LLMConfigRequest(BaseModel):
     """Request model for updating LLM configuration."""
 
-    provider: LLMProvider = Field(..., description="LLM provider to use")
-    model_name: str = Field(..., min_length=1, max_length=100, description="Model identifier")
-    api_key_google: Optional[str] = Field(None, description="Google Gemini API key (optional)")
-    api_key_openrouter: Optional[str] = Field(None, description="OpenRouter API key (optional)")
-    ollama_base_url: Optional[str] = Field(None, description="Ollama server base URL (optional)")
-    api_key_anthropic: Optional[str] = Field(None, description="Anthropic API key (optional)")
-    api_key_openai: Optional[str] = Field(None, description="OpenAI API key (optional)")
+    model_config = ConfigDict(extra="forbid")
 
-    @field_validator("api_key_google", "api_key_openrouter", "ollama_base_url", "api_key_anthropic", "api_key_openai")
-    @classmethod
-    def validate_api_keys(cls, v: Optional[str]) -> Optional[str]:
-        """Trim whitespace and convert empty strings to None."""
-        if v is not None and v.strip() == "":
-            return None
-        return v.strip() if v else None
+    provider: LLMProvider
+    model_name: ModelID | None = None
 
 
 class LLMConfigResponse(BaseModel):
@@ -795,54 +891,77 @@ class LLMConfigResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
-    provider: LLMProvider = Field(..., description="Current LLM provider")
-    model_name: str = Field(..., description="Current model identifier")
-    api_key_google_set: bool = Field(..., description="Whether Google API key is configured")
-    api_key_openrouter_set: bool = Field(..., description="Whether OpenRouter API key is configured")
-    ollama_base_url: Optional[str] = Field(None, description="Ollama server base URL")
-    api_key_anthropic_set: bool = Field(..., description="Whether Anthropic API key is configured")
-    api_key_openai_set: bool = Field(..., description="Whether OpenAI API key is configured")
-    updated_at: datetime = Field(..., description="Last update timestamp (UTC)")
+    provider: LLMProvider | None
+    model_name: str | None
+    updated_at: datetime
 
 
-class AvailableModelsResponse(BaseModel):
-    """Response model for available models per provider."""
+class ManualModelRequest(BaseModel):
+    model_id: ModelID
 
-    google: List[str] = Field(..., description="Available Google Gemini models")
-    openrouter: List[str] = Field(..., description="Available OpenRouter models")
-    ollama: List[str] = Field(..., description="Available Ollama models")
-    anthropic: List[str] = Field(..., description="Available Anthropic Claude models")
-    openai: List[str] = Field(..., description="Available OpenAI models")
-    cliproxy: List[str] = Field(..., description="Available CLIProxyAPI models")
+
+class ModelSelection(ManualModelRequest):
+    source: ModelSource
+
+
+class EnabledModelsRequest(BaseModel):
+    models: list[ModelSelection]
+    default_model_id: ModelID | None = None
+    preserve_existing: bool = Field(
+        default=False, description="Add models while retaining the existing selection and default.",
+    )
+
+    @model_validator(mode="after")
+    def validate_selection(self):
+        ids = {model.model_id for model in self.models}
+        if len(ids) != len(self.models):
+            raise ValueError("Selected model IDs must be unique")
+        if self.default_model_id is not None and self.default_model_id not in ids:
+            raise ValueError("The default model must be selected")
+        return self
+
+
+class EnabledModelResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    model_id: str
+    is_default: bool
+    source: ModelSource
+    last_seen_at: datetime | None
+    retired_at: datetime | None
+    used_by: list[str] = Field(default_factory=list)
+    suggested_replacement: str | None = None
+
+    @field_validator("last_seen_at", "retired_at")
+    @classmethod
+    def as_utc(cls, value: datetime | None) -> datetime | None:
+        # SQLite returns stored UTC timestamps without timezone information.
+        if value is not None and value.tzinfo is None:
+            return value.replace(tzinfo=timezone.utc)
+        return value
+
+
+class ModelRefreshResponse(BaseModel):
+    model_ids: list[str] = Field(default_factory=list)
+    preferred_default: str | None = None
+    enabled_models: list[EnabledModelResponse]
+    error: str | None = None
 
 
 class AgentLLMConfigRequest(BaseModel):
     """Request model for creating/updating per-agent LLM config."""
 
+    model_config = ConfigDict(extra="forbid")
+
     agent_type: AgentType = Field(..., description="Type of agent to configure")
     provider: LLMProvider = Field(..., description="LLM provider to use")
-    model_name: str = Field(..., min_length=1, max_length=100, description="Model identifier")
-
-    # Optional API key/URL overrides
-    api_key_google: Optional[str] = Field(None, description="Google API key override (optional)")
-    api_key_openrouter: Optional[str] = Field(None, description="OpenRouter API key override (optional)")
-    ollama_base_url: Optional[str] = Field(None, description="Ollama server URL override (optional)")
-    api_key_anthropic: Optional[str] = Field(None, description="Anthropic API key override (optional)")
-    api_key_openai: Optional[str] = Field(None, description="OpenAI API key override (optional)")
+    model_name: ModelID
 
     # Optional model settings overrides
     max_tokens: Optional[int] = Field(None, ge=1024, le=32768, description="Max tokens override")
     temperature: Optional[float] = Field(None, ge=0.0, le=2.0, description="Temperature override")
 
     enabled: bool = Field(True, description="Whether this override is active")
-
-    @field_validator("api_key_google", "api_key_openrouter", "ollama_base_url", "api_key_anthropic", "api_key_openai")
-    @classmethod
-    def validate_api_keys(cls, v: Optional[str]) -> Optional[str]:
-        """Trim whitespace and convert empty strings to None."""
-        if v is not None and v.strip() == "":
-            return None
-        return v.strip() if v else None
 
 
 class AgentLLMConfigResponse(BaseModel):
@@ -854,13 +973,6 @@ class AgentLLMConfigResponse(BaseModel):
     agent_type: AgentType = Field(..., description="Type of agent")
     provider: LLMProvider = Field(..., description="LLM provider")
     model_name: str = Field(..., description="Model identifier")
-
-    # Security: Don't expose full keys, just whether they're set
-    api_key_google_set: bool = Field(..., description="Whether Google API key is set")
-    api_key_openrouter_set: bool = Field(..., description="Whether OpenRouter API key is set")
-    ollama_base_url: Optional[str] = Field(None, description="Ollama server URL")
-    api_key_anthropic_set: bool = Field(..., description="Whether Anthropic API key is configured for this agent")
-    api_key_openai_set: bool = Field(..., description="Whether OpenAI API key is configured for this agent")
 
     max_tokens: Optional[int] = Field(None, description="Max tokens override")
     temperature: Optional[float] = Field(None, description="Temperature override")
@@ -877,7 +989,7 @@ class AllLLMConfigsResponse(BaseModel):
     agent_configs: Dict[AgentType, AgentLLMConfigResponse] = Field(
         ..., description="Per-agent configurations (only includes configured agents)"
     )
-    agents_with_overrides: List[AgentType] = Field(..., description="Agents with custom configs")
+    agents_with_overrides: List[AgentType] = Field(..., description="Agents with active overrides")
     agents_using_global: List[AgentType] = Field(..., description="Agents using global config")
 
 
@@ -902,32 +1014,6 @@ class StructuredReport(BaseModel):
     technological_shifts: str = Field(..., description="Innovation")
     key_figures: str = Field(..., description="Important people")
     long_term_implications: str = Field(..., description="Effects at end of period")
-
-
-# ============================================================================
-# Utility Response Models
-# ============================================================================
-
-
-class HistoricalEvent(BaseModel):
-    """Model for historical events in the original timeline."""
-
-    title: str = Field(..., description="Brief title of the event")
-    start_year: int = Field(..., description="Year when the event started")
-    end_year: int = Field(..., description="Year when the event ended")
-    event_type: str = Field(..., description="Type of event (milestone, period, conflict, etc.)")
-    impact_level: str = Field(..., description="Level of historical impact (low, medium, high)")
-    description: str = Field(..., description="Detailed description of the event")
-
-    @property
-    def duration_years(self) -> int:
-        """Calculate the duration of the event in years."""
-        return self.end_year - self.start_year + 1
-
-    @property
-    def is_period(self) -> bool:
-        """Check if this event spans multiple years."""
-        return self.end_year > self.start_year
 
 
 # ============================================================================
@@ -973,6 +1059,8 @@ class ImagePromptSkeletonResponse(BaseModel):
     id: UUID = Field(..., description="Unique skeleton identifier")
     timeline_id: UUID = Field(..., description="Parent timeline UUID")
     generation_id: Optional[UUID] = Field(None, description="Optional specific generation UUID")
+    revision: int = 1
+    approved_revision: int | None = None
     status: str = Field(..., description="Current status")
     num_images: int = Field(..., description="Number of images to generate")
     focus_areas: Optional[List[str]] = Field(None, description="Optional focus areas")
@@ -1008,6 +1096,7 @@ class TimelineImageResponse(BaseModel):
 class GenerateImagesRequest(BaseModel):
     """Request model for generating images from approved prompt skeleton."""
 
+    revision: int | None = Field(default=None, ge=1)
     skeleton_id: UUID = Field(..., description="UUID of the approved prompt skeleton")
 
 
@@ -1074,6 +1163,7 @@ class NarrativeTranslationResponse(BaseModel):
 class TranslationUsageResponse(BaseModel):
     """Response model for translation usage statistics."""
 
+    configured: bool = Field(default=True, description="Whether DeepL usage is available")
     year_month: str = Field(..., description="Month in YYYY-MM format")
     characters_used: int = Field(..., description="Characters translated this month")
     characters_limit: int = Field(..., description="Monthly character limit")
@@ -1085,23 +1175,18 @@ class TranslationUsageResponse(BaseModel):
 class TranslationConfigRequest(BaseModel):
     """Request model for updating translation configuration."""
 
-    api_key: str = Field(..., min_length=1, description="DeepL API authentication key")
-    api_tier: str = Field(default="free", description="API tier (free or pro)")
+    model_config = ConfigDict(extra="forbid")
+
+    api_tier: str = Field(default="free", description="API tier (free, pro, or auto)")
     enabled: bool = Field(default=True, description="Enable/disable translation service")
 
     @field_validator("api_tier")
     @classmethod
     def validate_api_tier(cls, v: str) -> str:
         """Validate API tier."""
-        if v.lower() not in ("free", "pro"):
-            raise ValueError("API tier must be 'free' or 'pro'")
+        if v.lower() not in ("free", "pro", "auto"):
+            raise ValueError("API tier must be 'free', 'pro', or 'auto'")
         return v.lower()
-
-    @field_validator("api_key")
-    @classmethod
-    def validate_api_key(cls, v: str) -> str:
-        """Validate and trim API key."""
-        return v.strip()
 
 
 class TranslationConfigResponse(BaseModel):
@@ -1111,7 +1196,6 @@ class TranslationConfigResponse(BaseModel):
 
     enabled: bool = Field(..., description="Whether translation is enabled")
     api_tier: str = Field(..., description="API tier (free or pro)")
-    api_key_set: bool = Field(..., description="Whether API key is configured")
     updated_at: datetime = Field(..., description="Last update timestamp (UTC)")
 
 
@@ -1187,13 +1271,15 @@ class AudioScript(BaseModel):
     generation_ids: List[UUID] = Field(..., description="Generation UUIDs used as source")
     title: str = Field(..., description="Script title")
     description: Optional[str] = Field(None, description="Optional script description")
-    preset_id: str = Field(..., description="Preset used for generation (can be UUID or string ID)")
+    preset_id: str | None = Field(None, description="Preset used for generation (can be UUID or string ID)")
     preset: Optional[ScriptPreset] = Field(None, description="Populated preset (from join)")
     custom_instructions: Optional[str] = Field(None, description="User custom instructions")
     script_content: str = Field(..., description="Markdown script with speaker markers")
     script_structure: str = Field(..., description="'single_voice' or 'dual_voice'")
     word_count: int = Field(..., description="Total word count")
     estimated_duration_seconds: int = Field(..., description="Estimated audio duration")
+    revision: int = 1
+    approved_revision: int | None = None
     status: ScriptStatus = Field(..., description="Workflow status")
     model_provider: Optional[str] = Field(None, description="LLM provider used")
     model_name: Optional[str] = Field(None, description="Model used")
@@ -1208,6 +1294,7 @@ class ScriptTranslation(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID = Field(..., description="Unique translation identifier")
+    script_revision: int | None = None  # Populated when an edit advances the parent script.
     script_id: UUID = Field(..., description="Parent script ID")
     language_code: str = Field(..., description="ISO 639-1 language code")
     language_name: str = Field(..., description="Human-readable language name")
@@ -1277,6 +1364,7 @@ class ScriptTranslationRequest(BaseModel):
 class AudioGenerationRequest(BaseModel):
     """Request to generate audio from script."""
 
+    revision: int | None = Field(default=None, ge=1)
     voice_settings: Optional[Dict[str, Any]] = Field(None, description="Optional voice settings")
     voice_ids: Optional[Dict[str, str]] = Field(None, description="Optional voice IDs for multi-speaker")
 
@@ -1385,6 +1473,110 @@ class NLMAvailabilityResponse(BaseModel):
     error: Optional[str] = None
 
 
+class Availability(BaseModel):
+    available: bool
+    reason: str | None = None
+
+
+class GenerationCapability(ConnectionStatusResponse):
+    retired_models: dict[LLMProvider, list[EnabledModelResponse]]
+
+
+class RagManifestInfo(BaseModel):
+    chroma_version: str
+    embedding_model: str
+    embedding_dimensions: int
+    embedding_task_type: str
+    chunk_size: int
+    chunk_overlap: int
+    files: int
+    updated_at: datetime | None = None
+
+
+class RagProgress(BaseModel):
+    done: int
+    total: int
+    current: str | None = None
+
+
+class RagCapability(BaseModel):
+    state: str = Field(
+        description="Extensible state. Current values: missing, fresh, stale, incompatible, rebuilding, disabled."
+    )
+    chunks: int = Field(description="Chunks recorded in the manifest.")
+    usable: bool = Field(default=False, description="Whether retrieval can use the index now.")
+    reason: str | None = Field(default=None, description="Why the index is incompatible.")
+    new: list[str] = Field(default_factory=list, description="Sources not indexed yet (stale or rebuilding).")
+    changed: list[str] = Field(default_factory=list, description="Sources edited since indexing.")
+    removed: list[str] = Field(default_factory=list, description="Indexed sources that no longer exist.")
+    manifest: RagManifestInfo | None = None
+    progress: RagProgress | None = None
+    last_error: str | None = None
+    auto_update: bool = False
+
+
+class ContextCapability(BaseModel):
+    configured: Literal["auto", "rag", "full"]
+    source: Literal["saved", "env", "default"]
+    effective: Literal["rag", "full", "unavailable"] = Field(
+        description="What a request without a mode does now; unavailable = Smart Search chosen but it cannot run."
+    )
+    reason: str | None = None
+
+
+class CorpusCapability(BaseModel):
+    ok: bool
+    reports: int
+    first_year: int | None = None
+    last_year: int | None = None
+    reason: str | None = None
+
+
+class DateRangeCapability(BaseModel):
+    min: date
+    max: date
+
+
+class DeepLCapability(Availability, ProviderConnectionStatus):
+    enabled: bool
+
+
+class TranslationCapability(BaseModel):
+    deepl: DeepLCapability
+    ai: Availability
+
+
+class ImagesCapability(BaseModel):
+    available: Literal[True] = True
+    key: ConnectionSource
+
+
+class NotebookLMCapability(BaseModel):
+    installed: bool = False
+    authenticated: bool = False
+    checked_at: datetime | None = None
+    reason: str | None = None
+
+
+class SpacyCapability(BaseModel):
+    installed: bool
+    reason: str | None = None
+
+
+class CapabilitiesResponse(BaseModel):
+    generation: GenerationCapability
+    embeddings: Availability
+    tts: Availability
+    rag: RagCapability
+    context: ContextCapability
+    corpus: CorpusCapability
+    date_range: DateRangeCapability
+    translation: TranslationCapability
+    images: ImagesCapability
+    notebooklm: NotebookLMCapability
+    spacy: SpacyCapability
+
+
 # ============================================================================
 # Debug Settings Models
 # ============================================================================
@@ -1395,8 +1587,8 @@ class DebugSettings(BaseModel):
 
     rag_debug_mode: bool = Field(default=False, description="Enable RAG retrieval debugging logs")
     debug_agent_prompts: bool = Field(default=False, description="Save agent prompts to files")
-    vector_store_enabled: bool = Field(default=True, description="Enable vector RAG (false = legacy mode)")
-    context_retrieval_mode: str = Field(default="rag", description="Context retrieval mode: 'rag' or 'legacy'")
+    vector_store_enabled: bool = Field(default=True, description="Vector store switch (VECTOR_STORE_ENABLED); read-only")
+    context_retrieval_mode: str = Field(default="full", description="Default context mode: 'auto', 'rag' or 'full'")
 
 
 class DebugSettingsUpdate(BaseModel):
@@ -1404,8 +1596,9 @@ class DebugSettingsUpdate(BaseModel):
 
     rag_debug_mode: Optional[bool] = Field(None, description="Enable RAG retrieval debugging logs")
     debug_agent_prompts: Optional[bool] = Field(None, description="Save agent prompts to files")
-    vector_store_enabled: Optional[bool] = Field(None, description="Enable vector RAG (false = legacy mode)")
-    context_retrieval_mode: Optional[str] = Field(None, description="Context retrieval mode: 'rag' or 'legacy'")
+    context_retrieval_mode: Optional[str] = Field(
+        None, description="Default context mode to save: 'auto', 'rag' or 'full' ('legacy' = 'full')"
+    )
 
 
 # ============================================================================

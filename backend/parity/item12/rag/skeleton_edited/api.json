@@ -1,0 +1,1734 @@
+{
+  "generate_skeleton": {
+    "status": 201,
+    "body": {
+      "id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+      "timeline_id": null,
+      "generation_id": null,
+      "skeleton_type": "timeline_draft",
+      "status": "pending",
+      "deviation_date": "1347-10-01",
+      "deviation_description": "The Genoese galleys fleeing Caffa are turned away from Messina and sink in a storm; the Black Death does not reach Europe by sea in 1347.",
+      "scenario_type": "global_deviation",
+      "parent_timeline_id": null,
+      "extension_start_year": null,
+      "extension_end_year": null,
+      "branch_point_year": null,
+      "branch_deviation_description": null,
+      "context_mode": "rag",
+      "model_provider": "cliproxy",
+      "model_name": "gemini-4-neon-xhigh",
+      "generated_at": "2026-12-04T13:56:12.789127Z",
+      "approved_at": null,
+      "created_at": "2026-12-04T13:56:12.791349Z",
+      "updated_at": "2026-12-04T13:56:12.791353Z",
+      "events": [
+        {
+          "id": "4988f242-f68b-46b1-ad86-fce7e170d52b",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1347-10-01",
+          "event_year": 0,
+          "location": "Messina, Kingdom of Sicily",
+          "description": "Forewarned by Catalan refugee depositions from Constantinople describing a lethal bubonic pestilence emptying Pera, Messina's municipal giurati learn that twelve Genoese galleys fleeing Caffa are approaching the port. Bypassing slower royal Sicilian customs officers, the town magistrates invoke municipal harbor-defense bylaws, raise the port boom-chain, and deploy civic crossbowmen and fire-pots to repel the fleet—a tactic that succeeds because the local council directly commands the port militia before royal agents can enforce Genoese commercial privileges. Driven back into the Strait of Messina, the galleys founder in an autumn squall off Calabria, sparing Western Europe from maritime introduction of Yersinia pestis in 1347 while triggering a fierce diplomatic rupture between Sicily and Genoa.",
+          "event_order": 0,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797948Z",
+          "updated_at": "2026-12-04T13:56:12.797951Z"
+        },
+        {
+          "id": "c97cd8b2-956f-437f-8fee-bc943cb0d1db",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1347-11-28",
+          "event_year": 0,
+          "location": "Alexandria, Mamluk Sultanate",
+          "description": "Even as Sicily closes its harbor to Caffa ships, royal-chartered slave transports from the Black Sea continue arriving at the Nile Delta to supply Cairo's Mamluk barracks with Qipchaq recruits. Bound by institutional military necessity amid the violent factional strife of Sultan al-Muzaffar Hajji's court, Alexandria's port-governor overrides warnings from Alexandrian Karimi merchants and enforces standard royal-monopoly unloading protocols at the eastern quay. Plague erupts swiftly across Lower Egypt and advances toward Cairo, establishing a stark geopolitical asymmetry in which the Mamluk heartland begins suffering catastrophic demographic collapse while Latin Christendom remains untouched.",
+          "event_order": 1,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797954Z",
+          "updated_at": "2026-12-04T13:56:12.797955Z"
+        },
+        {
+          "id": "db5c8d52-768e-4ecd-9ba9-69afd2380f3a",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1348-02-14",
+          "event_year": 1,
+          "location": "Constantinople, Byzantine Empire",
+          "description": "With plague decimating Constantinople and Italian ships abruptly boycotting the Golden Horn after the Messina clash, imperial grain imports and customs revenues collapse simultaneously. Displaying his core trait of pragmatic dynastic survivalism anchored in Palamite Hesychast Orthodoxy, Emperor John VI Kantakouzenos convenes a loyalist synod to reaffirm Hesychast doctrine for domestic legitimacy while dispatching secret envoys to his Ottoman son-in-law Orhan Bey, trading Thracian foraging concessions for Turkish mercenary garrisons. This bargain secures short-term military survival against Serbian probes, but binds Constantinople's food supply to Ottoman goodwill just as Western Christendom moves to seal off the eastern Mediterranean.",
+          "event_order": 2,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797957Z",
+          "updated_at": "2026-12-04T13:56:12.797958Z"
+        },
+        {
+          "id": "f75b0bdb-b9ce-4025-9dbb-c6d716a03c57",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1348-09-12",
+          "event_year": 1,
+          "location": "Venice and Genoa, Northern Italy",
+          "description": "Confirmed reports of massive mortality in Cairo and Constantinople expose the inability of traditional Italian free-port commercial doctrine to contain eastern contagion. Overcoming resistance from Levantine spice importers through a voting alliance of urban guild masters and alarmed civic health commissioners, the councils of Venice and Genoa enact emergency decrees suspending direct sailings from Alexandria, Syria, and the Black Sea in favor of hasty, unfortified offshore transshipment anchorages in the Aegean. Mediterranean bullion and spice flows plummet by over half within six months, deepening the post-Bardi credit freeze and subjecting Italy's unreduced, famine-strained urban labor force to simultaneous price inflation and export unemployment.",
+          "event_order": 3,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797959Z",
+          "updated_at": "2026-12-04T13:56:12.797960Z"
+        },
+        {
+          "id": "5cc4592e-3e09-4a20-a9ed-0ce18ad93dbf",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1349-08-19",
+          "event_year": 2,
+          "location": "Thérouanne, Picardy, Kingdom of France",
+          "description": "Spared the Black Death's demographic culling, France and England both retain swollen, hungry peasant manpower pools amid the 1347–49 European agrarian crisis, while the Valois treasury nears insolvency from garrisoning the Calais frontier. Driven by chivalric dogma and royal council inertia that equates numerical mass with victory, King Philip VI commits a catastrophic strategic blunder by rejecting Pope Clement VI's truce extension and ordering an under-supplied levy of 35,000 heavily taxed feudal troops and rural recruits to storm the English Pale before harvest revenues arrive. Edward III's disciplined Anglo-Flemish longbowmen and coastal logistics shatter the famished French host near Thérouanne, bankrupting Paris and forcing emergency salt-and-hearth taxation across an already destitute, overpopulated countryside.",
+          "event_order": 4,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797962Z",
+          "updated_at": "2026-12-04T13:56:12.797963Z"
+        },
+        {
+          "id": "e7ca9465-647c-44dc-9328-42f45c0b6228",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1349-11-04",
+          "event_year": 2,
+          "location": "Candia, Venetian Crete",
+          "description": "Seeking to salvage Levantine profits under Venice's 1348 direct-sailing ban, the dominant Levantine-Shipping patrician faction attempts to operate an ad-hoc quarantine and transshipment depot at Candia for Syrian cotton and Alexandrian spices. Yielding to Senate shipping syndicates eager to minimize harbor delays, Candia's Duke delegates ship inspections to privately contracted merchant clerks who accept bribes to waive visual checks and stack uncleaned eastern textile bales inside crowded warehouses next to Venetian galley barracks. Infected fleas carried in the cotton bales ignite a catastrophic outbreak that kills over half of Candia's garrison and merchant colony within four months, proving that merchant self-policing and unsegregated transshipment are fatal failures and bankrupting Venice's leading shipping houses.",
+          "event_order": 5,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797964Z",
+          "updated_at": "2026-12-04T13:56:12.797965Z"
+        },
+        {
+          "id": "38d87d21-9290-460e-883b-2da4842e99f4",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1350-04-22",
+          "event_year": 3,
+          "location": "Florence and Bologna, Northern Italy",
+          "description": "Horror over the Candia disaster collides with three consecutive years of Malthusian grain scarcity, collapsing real wages from Europe's intact labor surplus, and popular fury against patrician smugglers. Led by dissident Franciscan tertiaries and unemployed wool-carders, the Confraternities of the Sealed Gate (Clausurati) organize parish assemblies that bypass paralyzed guild oligarchies, establishing lay urban street-cleaning watches and communal bread-doles while preaching that Europe remains spared only by purging eastern commercial contamination. The movement produces both Europe's first disciplined civic sanitation networks and violent xenophobic expulsions of Levantine, Greek, and Jewish brokers across Tuscany and Emilia, transforming plague-fear into an armed populist force.",
+          "event_order": 6,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797966Z",
+          "updated_at": "2026-12-04T13:56:12.797967Z"
+        },
+        {
+          "id": "0b05e1f2-89b8-4327-8e67-8f7ee3d24453",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1350-10-15",
+          "event_year": 3,
+          "location": "Cairo, Mamluk Sultanate",
+          "description": "By 1350, plague mortality across rural Egypt has crippled Nile irrigation and rendered the traditional iqta' cavalry land-grant system insolvent, while Europe's maritime embargo and Crimea's disruption choke off both Qipchaq slave recruits and Italian silver. Recognizing that existing Mamluk military-fiscal doctrine has failed, Senior Emir Shaykhu outmaneuvers conservative Qipchaq amirs by allying with Cairo's Coptic tax-bureaucrats and Karimi spice magnates to issue a Sultanic Decree confiscating bankrupt rural iqta' estates, funding salaried infantry recruited from Cairo's commoners and Upper Egyptian tribes, and nationalizing Red Sea customs with Rasulid Yemen. Although sparking bitter resentment among displaced cavalry officers, the reform stabilizes Cairo's food supply and pivots Egypt's fiscal base decisively toward Indian Ocean silver and Gujarati textiles.",
+          "event_order": 7,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797968Z",
+          "updated_at": "2026-12-04T13:56:12.797969Z"
+        },
+        {
+          "id": "fc88c388-5d9e-4c32-8302-bb3e138d542d",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1351-09-10",
+          "event_year": 4,
+          "location": "Constantinople and Avignon",
+          "description": "With Constantinople's population halved by plague, Ottoman raiders seizing depopulated Thracian estates, and Latin embargoes cutting off grain, Emperor John VI Kantakouzenos faces total dynastic collapse. Under these existential pressures, his core trait of pragmatic dynastic survivalism mutates into a striking strategic paradox: repudiating the Palamite Hesychast Orthodoxy and Turkish alliance he championed in 1348, he arrests dissenting Orthodox bishops and dispatches plenipotentiaries to Avignon to sign the Bull of Unconditional Union, submitting the Patriarchate to papal primacy and leasing Gallipoli and the Bosporus customs to a Latin-Venetian sanitary garrison for Sicilian wheat and western mercenaries. Avignon lifts the grain embargo to relieve the capital, but Kantakouzenos's ideological reversal shatters imperial legitimacy across Orthodox Greece.",
+          "event_order": 8,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797970Z",
+          "updated_at": "2026-12-04T13:56:12.797971Z"
+        },
+        {
+          "id": "f9d12a23-325f-4d9d-a000-73577248e34b",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1352-03-14",
+          "event_year": 5,
+          "location": "Avignon, Papal States",
+          "description": "Armed Clausurati processions march through Provence, Lombardy, and Tuscany demanding that Christian princes sever all commerce with Muslim and schismatic ports, threatening civic revolts against pro-papal municipal councils. Seeking to co-opt this volatile socio-cultural movement before it disrupts papal tax collection, Pope Clement VI convenes a consistory and promulgates the bull Clausura Christianitatis, placing lay municipal health-wardens under episcopal charters while imposing an ecclesiastical interdict and confiscation penalties on any European state trading directly with Mamluk Egypt outside papal-licensed sanitary entrepôts. The decree restores papal political leverage over northern Italian towns and institutionalizes civic sanitation, yet legitimizes privateering against Aragonese and Venetian smugglers, driving European spice and alum prices to record highs.",
+          "event_order": 9,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797972Z",
+          "updated_at": "2026-12-04T13:56:12.797973Z"
+        },
+        {
+          "id": "64d70cd7-025b-41fe-ab56-5b274067f2f7",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1352-07-18",
+          "event_year": 5,
+          "location": "Venice, Republic of Venice",
+          "description": "Reeling from the 1349 Candia bankruptcies and the 1352 papal interdict, Venice's humbled Levantine-Shipping faction faces mounting bread protests from underemployed Arsenal workers. Exploiting the shipping magnates' financial collapse in the Great Council, the rival Terraferma Patrician faction—senators invested in Paduan and Trevisan estates—marshals indebted lesser nobles to pass the Statuto della Chiusura, enacting a bespoke agrarian-autarky doctrine that diverts naval war-galley budgets into mainland grain acquisitions, Lombard canals, and inland fortifications. This reallocation stabilizes Venetian bread prices and averts urban rebellion, but halves the permanent Adriatic galley fleet and leaves Venice's Dalmatian coastal garrisons chronically undermanned, creating an acute maritime vulnerability.",
+          "event_order": 10,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797974Z",
+          "updated_at": "2026-12-04T13:56:12.797975Z"
+        },
+        {
+          "id": "c1b38ee4-38c2-458b-83fb-a7d349c0414f",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1352-11-30",
+          "event_year": 5,
+          "location": "Sarai, Golden Horde",
+          "description": "Devastated by Volga-basin plague mortality and deprived of Italian silver by the abandonment of Kaffa and Tana, the Golden Horde suffers steep fiscal contraction and restlessness among its Jochid princes. Rejecting diplomatic concessions to Latin merchants, Khan Jani Beg bows to conservative Muslim tribal emirs and conducts a sweeping internal purge of Crimean Christian commercial factors and Nestorian tax-collectors, seizing remaining Italian bullion while issuing decrees compelling Moscow and Novgorod to double silver tribute routed overland from Baltic Hanseatic ports. The purge reinforces Sunni ideological cohesion at Sarai in the short term, yet wrecks Crimea's commercial infrastructure and ties Horde solvency to brittle northern tribute roads just as plague spreads overland up the Volga into Muscovy.",
+          "event_order": 11,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797976Z",
+          "updated_at": "2026-12-04T13:56:12.797977Z"
+        },
+        {
+          "id": "a50a33da-fde3-4cc0-8eba-726c7a0f951e",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1353-04-08",
+          "event_year": 6,
+          "location": "Ragusa (Dubrovnik), Adriatic Coast",
+          "description": "Cut off from Levantine trade by the papal interdict and Venetian retrenchment, the small republic of Ragusa seeks a reliable method to resume Anatolian commerce without repeating Venice's 1349 Candia catastrophe. Explicitly analyzing investigative records from the Candia failure—where bribed merchant clerks and uncleaned cotton bales spread contagion—Ragusa's Small Council passes the Statute of the Three Islands (Tri-Insula Lazaretto), creating a salaried, non-merchant sanitary board that isolates incoming ships on uninhabited offshore reefs for forty days, segregates crews from cargo, and mandates boiling, vinegar-washing, and sun-airing of all textiles inside lime-washed stone sheds. Ragusa successfully reopens controlled imports of Anatolian alum, wax, and silk without a single urban outbreak, capturing Adriatic market share and establishing Europe's first proven institutional quarantine model.",
+          "event_order": 12,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797979Z",
+          "updated_at": "2026-12-04T13:56:12.797979Z"
+        },
+        {
+          "id": "6fecb951-08c0-4d2c-9574-ebeaba97997c",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1353-09-24",
+          "event_year": 6,
+          "location": "Paris and Beauvaisis, Kingdom of France",
+          "description": "Four years after the Thérouanne defeat, France's undiminished population endures falling rural wages, repeated royal coinage debasements under King John II, and punishing war-taxes levied to contain English raids. Bridging the traditional divide between urban guilds and village communes, Parisian draper-magistrate Étienne Marcel coordinates secret emissaries with northern peasant assemblies and Clausurati bread-wardens, seizing Paris's municipal gates and halting tax transfers until the Estates-General secures permanent audit authority over royal spending. A coordinated urban-rural Great Insurrection engulfs northern France—far broader and more populous than any localized peasant rising—paralyzing Valois military mobilization and forcing the Crown into humiliating constitutional concessions.",
+          "event_order": 13,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797981Z",
+          "updated_at": "2026-12-04T13:56:12.797982Z"
+        },
+        {
+          "id": "6f8cb723-5921-4c08-bbd7-faaaef638443",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1354-05-20",
+          "event_year": 7,
+          "location": "Constantinople and Adrianople, Thrace",
+          "description": "Kantakouzenos's 1351 papal union and the presence of armed Latin sanitary garrisons at Gallipoli and the Golden Horn inflame Orthodox resentment across Constantinople while threatening Ottoman crossings into Europe. Exploiting a grain-distribution riot, deposed Hesychast bishops and Greek artisans conspire with rival prince John V Palaiologos and Ottoman commanders to open the capital's landward gates, while Orhan Bey's son Süleyman bypasses the Latin-held Gallipoli fortress by ferrying Turkish cavalry across northern Bosporus coves with covert Hesychast logistical assistance. Kantakouzenos is toppled and forced into monastic exile; Byzantium fractures into a Latin-Venetian fortified Straits enclave and an Ottoman-dominated Thracian hinterland, permanently severing Orthodox Greeks from Mediterranean sea power.",
+          "event_order": 14,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797983Z",
+          "updated_at": "2026-12-04T13:56:12.797984Z"
+        },
+        {
+          "id": "a8276e97-9dc1-48b6-9ddc-538950c1ccef",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1355-08-11",
+          "event_year": 8,
+          "location": "Bruges, Flanders and London, England",
+          "description": "With France paralyzed by the Estates-General crisis and northern Italian cloth guilds crippled by Mediterranean alum and credit shortages, King Edward III moves to dismantle Valois economic influence across the Low Countries. Bypassing insolvent Florentine bankers, the English Exchequer negotiates the Charter of the Northern Staple directly with Flemish artisan guilds and Hanseatic League syndics, leveraging England's abundant, plague-free rural labor to channel cheap wool and unfinished broadcloth to Bruges and Lübeck in exchange for Baltic naval timber, Swedish iron, and Hanseatic loans. Europe's commercial gravity pivots decisively toward an Anglo-Flemish-Hanseatic Atlantic-Baltic axis, financing professional English armies while depriving both Paris and Tuscany of export tax bases.",
+          "event_order": 15,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797985Z",
+          "updated_at": "2026-12-04T13:56:12.797986Z"
+        },
+        {
+          "id": "b3569211-1931-4664-9414-81f437c39842",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1356-06-12",
+          "event_year": 9,
+          "location": "Zadar, Dalmatia",
+          "description": "Venice's 1352 Terraferma autarky doctrine has left its Dalmatian strongholds underpaid and its Adriatic war-galley fleet halved, presenting a strategic opening for King Louis I of Hungary to secure maritime access for his Italian ambitions. Acting on intelligence from disaffected Dalmatian municipal nobles, Louis I directly exploits Venice's defunded navy by launching a coordinated Hungarian-Croatian overland cavalry sweep down the Velebit passes alongside chartered Genoese and Ragusan transports, seizing Zadar's undefended landward approaches before Venice's shrunken fleet can sortie from the lagoon. Forced to sign the Treaty of Zadar, Venice cedes the entire Dalmatian coast to Hungary and loses its primary supply of Adriatic ship-timber, laying bare the severe strategic cost of its mainland patricians' naval retrenchment.",
+          "event_order": 16,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797987Z",
+          "updated_at": "2026-12-04T13:56:12.797988Z"
+        },
+        {
+          "id": "24b6d348-f25f-4a67-be75-b3b0d772c1f4",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1357-10-03",
+          "event_year": 10,
+          "location": "Sarai, Golden Horde",
+          "description": "Jani Beg's 1352 commercial purges and the overland spread of Volga plague into Rus'—killing Grand Prince Simeon of Moscow and devastating northern tribute towns—hollow out the Golden Horde's revenues and fuel bitter clan rivalries. Exploiting widespread emir discontent over unpaid steppe stipends during Jani Beg's return from an exhausting Azerbaijan campaign, his son Berdi Beg conspires with disaffected Nogai commanders to assassinate his father and execute twelve rival princes in a palace coup at Sarai. Rather than restoring order, the fratricide ignites the Golden Horde's Great Troubles, collapsing frontier garrisons and driving displaced, plague-exposed nomadic warbands and refugee caravans westward toward the Lithuanian, Polish, and Moldavian borders.",
+          "event_order": 17,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797989Z",
+          "updated_at": "2026-12-04T13:56:12.797990Z"
+        },
+        {
+          "id": "bad629da-7c99-47ba-bc3f-091071c601a4",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1358-11-18",
+          "event_year": 11,
+          "location": "Cairo and Aden, Mamluk-Rasulid Corridor",
+          "description": "Sultan al-Nasir Hasan's restored administration—anchored in Shaykhu's 1350 abolition of insolvent rural iqta' estates—accumulates unprecedented customs surpluses from its Red Sea spice monopoly despite Europe's continuing papal interdict. Seeking to lock out European privateers and rebellious Qipchaq warlords permanently, al-Nasir Hasan signs the Red Sea Concordat with the Rasulid Sultan of Yemen and Gujarati merchant syndics, pooling state war-dhows to escort licensed Karimi convoys while financing salaried commoner-infantry barracks and monumental madrasa-hospital complexes in Cairo. The Mamluk Sultanate emerges from its demographic shock as a leaner, Indian Ocean-oriented fiscal state sustained by urban commoner loyalty, permanently decoupling Egyptian wealth from Latin Mediterranean demand.",
+          "event_order": 18,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797991Z",
+          "updated_at": "2026-12-04T13:56:12.797992Z"
+        },
+        {
+          "id": "4b8b26a9-4079-473c-a5cc-d09cf4a44216",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1360-07-09",
+          "event_year": 13,
+          "location": "Halych and Lviv, Ruthenia",
+          "description": "Emboldened by the Golden Horde's civil wars, Grand Duke Algirdas of Lithuania and King Casimir III of Poland push aggressively to annex Podolia and Ruthenia, assuming that Latin Christendom's decade-long maritime cordon guarantees immunity from eastern pestilence. Blinded by territorial ambition and an institutional doctrine that regulates only Mediterranean seaports while ignoring overland army logistics, Polish and Lithuanian commanders quarter returning steppe levies and captured nomad baggage trains directly inside crowded walled market towns along the Dniester and Bug roads without isolation or textile fumigation. Yersinia pestis breaches Central Europe overland for the first time in thirteen years, igniting explosive outbreaks in Halych, Lviv, and Kraków that catch an overpopulated, famine-strained interior wholly unprepared.",
+          "event_order": 19,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797993Z",
+          "updated_at": "2026-12-04T13:56:12.797994Z"
+        },
+        {
+          "id": "14b25070-d283-4c85-99be-abe4ec6475ed",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1362-04-16",
+          "event_year": 15,
+          "location": "Buda, Hungary and Vienna, Austria",
+          "description": "Panic sweeps Central Europe as confirmed plague outbreaks push down the Vistula and across the Carpathian passes from Ruthenia, shattering the decade-long conviction that Christendom had permanently walled off the pandemic by sea. Refusing to await sluggish imperial diets, King Louis I of Hungary and Duke Rudolf IV of Austria summon Ragusan Tri-Insula sanitary engineers and Italian Clausurati commissioners to Buda, issuing emergency royal edicts that adapt Ragusa's forty-day isolation and textile-fumigation rules into an armed Carpathian-Danubian Overland Sanitary Cordon across mountain passes and river bridges. Though leaks continue to menace densely packed Bohemian and German towns, Central Europe enters an unprecedented, untested experiment in continental land-quarantine, leaving an overcrowded and geopolitically reshaped Europe poised on the edge of a delayed demographic crisis.",
+          "event_order": 20,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797995Z",
+          "updated_at": "2026-12-04T13:56:12.797996Z"
+        }
+      ]
+    }
+  },
+  "edit_skeleton": {
+    "status": 200,
+    "request": {
+      "events_update": [
+        {
+          "id": "db5c8d52-768e-4ecd-9ba9-69afd2380f3a",
+          "event_date": "1348-02-14",
+          "location": "Constantinople, Byzantine Empire",
+          "event_order": 2,
+          "description": "A second plague wave reaches Venice overland from the Black Sea in 1351, but quarantine stations contain it within the lagoon."
+        },
+        {
+          "id": null,
+          "event_date": "1355-05-01",
+          "location": "Florence",
+          "description": "Florentine bankers fund a network of quarantine stations along the trade routes.",
+          "event_order": 21
+        }
+      ],
+      "deleted_event_ids": [
+        "14b25070-d283-4c85-99be-abe4ec6475ed"
+      ]
+    },
+    "body": {
+      "id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+      "timeline_id": null,
+      "generation_id": null,
+      "skeleton_type": "timeline_draft",
+      "status": "editing",
+      "deviation_date": "1347-10-01",
+      "deviation_description": "The Genoese galleys fleeing Caffa are turned away from Messina and sink in a storm; the Black Death does not reach Europe by sea in 1347.",
+      "scenario_type": "global_deviation",
+      "parent_timeline_id": null,
+      "extension_start_year": null,
+      "extension_end_year": null,
+      "branch_point_year": null,
+      "branch_deviation_description": null,
+      "context_mode": "rag",
+      "model_provider": "cliproxy",
+      "model_name": "gemini-4-neon-xhigh",
+      "generated_at": "2026-12-04T13:56:12.789127",
+      "approved_at": null,
+      "created_at": "2026-12-04T13:56:12.791349",
+      "updated_at": "2026-12-04T13:56:12.818878Z",
+      "events": [
+        {
+          "id": "4988f242-f68b-46b1-ad86-fce7e170d52b",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1347-10-01",
+          "event_year": 0,
+          "location": "Messina, Kingdom of Sicily",
+          "description": "Forewarned by Catalan refugee depositions from Constantinople describing a lethal bubonic pestilence emptying Pera, Messina's municipal giurati learn that twelve Genoese galleys fleeing Caffa are approaching the port. Bypassing slower royal Sicilian customs officers, the town magistrates invoke municipal harbor-defense bylaws, raise the port boom-chain, and deploy civic crossbowmen and fire-pots to repel the fleet—a tactic that succeeds because the local council directly commands the port militia before royal agents can enforce Genoese commercial privileges. Driven back into the Strait of Messina, the galleys founder in an autumn squall off Calabria, sparing Western Europe from maritime introduction of Yersinia pestis in 1347 while triggering a fierce diplomatic rupture between Sicily and Genoa.",
+          "event_order": 0,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797948",
+          "updated_at": "2026-12-04T13:56:12.797951"
+        },
+        {
+          "id": "c97cd8b2-956f-437f-8fee-bc943cb0d1db",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1347-11-28",
+          "event_year": 0,
+          "location": "Alexandria, Mamluk Sultanate",
+          "description": "Even as Sicily closes its harbor to Caffa ships, royal-chartered slave transports from the Black Sea continue arriving at the Nile Delta to supply Cairo's Mamluk barracks with Qipchaq recruits. Bound by institutional military necessity amid the violent factional strife of Sultan al-Muzaffar Hajji's court, Alexandria's port-governor overrides warnings from Alexandrian Karimi merchants and enforces standard royal-monopoly unloading protocols at the eastern quay. Plague erupts swiftly across Lower Egypt and advances toward Cairo, establishing a stark geopolitical asymmetry in which the Mamluk heartland begins suffering catastrophic demographic collapse while Latin Christendom remains untouched.",
+          "event_order": 1,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797954",
+          "updated_at": "2026-12-04T13:56:12.797955"
+        },
+        {
+          "id": "db5c8d52-768e-4ecd-9ba9-69afd2380f3a",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1348-02-14",
+          "event_year": 1,
+          "location": "Constantinople, Byzantine Empire",
+          "description": "A second plague wave reaches Venice overland from the Black Sea in 1351, but quarantine stations contain it within the lagoon.",
+          "event_order": 2,
+          "is_user_added": false,
+          "is_user_modified": true,
+          "created_at": "2026-12-04T13:56:12.797957",
+          "updated_at": "2026-12-04T13:56:12.819037Z"
+        },
+        {
+          "id": "f75b0bdb-b9ce-4025-9dbb-c6d716a03c57",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1348-09-12",
+          "event_year": 1,
+          "location": "Venice and Genoa, Northern Italy",
+          "description": "Confirmed reports of massive mortality in Cairo and Constantinople expose the inability of traditional Italian free-port commercial doctrine to contain eastern contagion. Overcoming resistance from Levantine spice importers through a voting alliance of urban guild masters and alarmed civic health commissioners, the councils of Venice and Genoa enact emergency decrees suspending direct sailings from Alexandria, Syria, and the Black Sea in favor of hasty, unfortified offshore transshipment anchorages in the Aegean. Mediterranean bullion and spice flows plummet by over half within six months, deepening the post-Bardi credit freeze and subjecting Italy's unreduced, famine-strained urban labor force to simultaneous price inflation and export unemployment.",
+          "event_order": 3,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797959",
+          "updated_at": "2026-12-04T13:56:12.797960"
+        },
+        {
+          "id": "5cc4592e-3e09-4a20-a9ed-0ce18ad93dbf",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1349-08-19",
+          "event_year": 2,
+          "location": "Thérouanne, Picardy, Kingdom of France",
+          "description": "Spared the Black Death's demographic culling, France and England both retain swollen, hungry peasant manpower pools amid the 1347–49 European agrarian crisis, while the Valois treasury nears insolvency from garrisoning the Calais frontier. Driven by chivalric dogma and royal council inertia that equates numerical mass with victory, King Philip VI commits a catastrophic strategic blunder by rejecting Pope Clement VI's truce extension and ordering an under-supplied levy of 35,000 heavily taxed feudal troops and rural recruits to storm the English Pale before harvest revenues arrive. Edward III's disciplined Anglo-Flemish longbowmen and coastal logistics shatter the famished French host near Thérouanne, bankrupting Paris and forcing emergency salt-and-hearth taxation across an already destitute, overpopulated countryside.",
+          "event_order": 4,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797962",
+          "updated_at": "2026-12-04T13:56:12.797963"
+        },
+        {
+          "id": "e7ca9465-647c-44dc-9328-42f45c0b6228",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1349-11-04",
+          "event_year": 2,
+          "location": "Candia, Venetian Crete",
+          "description": "Seeking to salvage Levantine profits under Venice's 1348 direct-sailing ban, the dominant Levantine-Shipping patrician faction attempts to operate an ad-hoc quarantine and transshipment depot at Candia for Syrian cotton and Alexandrian spices. Yielding to Senate shipping syndicates eager to minimize harbor delays, Candia's Duke delegates ship inspections to privately contracted merchant clerks who accept bribes to waive visual checks and stack uncleaned eastern textile bales inside crowded warehouses next to Venetian galley barracks. Infected fleas carried in the cotton bales ignite a catastrophic outbreak that kills over half of Candia's garrison and merchant colony within four months, proving that merchant self-policing and unsegregated transshipment are fatal failures and bankrupting Venice's leading shipping houses.",
+          "event_order": 5,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797964",
+          "updated_at": "2026-12-04T13:56:12.797965"
+        },
+        {
+          "id": "38d87d21-9290-460e-883b-2da4842e99f4",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1350-04-22",
+          "event_year": 3,
+          "location": "Florence and Bologna, Northern Italy",
+          "description": "Horror over the Candia disaster collides with three consecutive years of Malthusian grain scarcity, collapsing real wages from Europe's intact labor surplus, and popular fury against patrician smugglers. Led by dissident Franciscan tertiaries and unemployed wool-carders, the Confraternities of the Sealed Gate (Clausurati) organize parish assemblies that bypass paralyzed guild oligarchies, establishing lay urban street-cleaning watches and communal bread-doles while preaching that Europe remains spared only by purging eastern commercial contamination. The movement produces both Europe's first disciplined civic sanitation networks and violent xenophobic expulsions of Levantine, Greek, and Jewish brokers across Tuscany and Emilia, transforming plague-fear into an armed populist force.",
+          "event_order": 6,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797966",
+          "updated_at": "2026-12-04T13:56:12.797967"
+        },
+        {
+          "id": "0b05e1f2-89b8-4327-8e67-8f7ee3d24453",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1350-10-15",
+          "event_year": 3,
+          "location": "Cairo, Mamluk Sultanate",
+          "description": "By 1350, plague mortality across rural Egypt has crippled Nile irrigation and rendered the traditional iqta' cavalry land-grant system insolvent, while Europe's maritime embargo and Crimea's disruption choke off both Qipchaq slave recruits and Italian silver. Recognizing that existing Mamluk military-fiscal doctrine has failed, Senior Emir Shaykhu outmaneuvers conservative Qipchaq amirs by allying with Cairo's Coptic tax-bureaucrats and Karimi spice magnates to issue a Sultanic Decree confiscating bankrupt rural iqta' estates, funding salaried infantry recruited from Cairo's commoners and Upper Egyptian tribes, and nationalizing Red Sea customs with Rasulid Yemen. Although sparking bitter resentment among displaced cavalry officers, the reform stabilizes Cairo's food supply and pivots Egypt's fiscal base decisively toward Indian Ocean silver and Gujarati textiles.",
+          "event_order": 7,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797968",
+          "updated_at": "2026-12-04T13:56:12.797969"
+        },
+        {
+          "id": "fc88c388-5d9e-4c32-8302-bb3e138d542d",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1351-09-10",
+          "event_year": 4,
+          "location": "Constantinople and Avignon",
+          "description": "With Constantinople's population halved by plague, Ottoman raiders seizing depopulated Thracian estates, and Latin embargoes cutting off grain, Emperor John VI Kantakouzenos faces total dynastic collapse. Under these existential pressures, his core trait of pragmatic dynastic survivalism mutates into a striking strategic paradox: repudiating the Palamite Hesychast Orthodoxy and Turkish alliance he championed in 1348, he arrests dissenting Orthodox bishops and dispatches plenipotentiaries to Avignon to sign the Bull of Unconditional Union, submitting the Patriarchate to papal primacy and leasing Gallipoli and the Bosporus customs to a Latin-Venetian sanitary garrison for Sicilian wheat and western mercenaries. Avignon lifts the grain embargo to relieve the capital, but Kantakouzenos's ideological reversal shatters imperial legitimacy across Orthodox Greece.",
+          "event_order": 8,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797970",
+          "updated_at": "2026-12-04T13:56:12.797971"
+        },
+        {
+          "id": "f9d12a23-325f-4d9d-a000-73577248e34b",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1352-03-14",
+          "event_year": 5,
+          "location": "Avignon, Papal States",
+          "description": "Armed Clausurati processions march through Provence, Lombardy, and Tuscany demanding that Christian princes sever all commerce with Muslim and schismatic ports, threatening civic revolts against pro-papal municipal councils. Seeking to co-opt this volatile socio-cultural movement before it disrupts papal tax collection, Pope Clement VI convenes a consistory and promulgates the bull Clausura Christianitatis, placing lay municipal health-wardens under episcopal charters while imposing an ecclesiastical interdict and confiscation penalties on any European state trading directly with Mamluk Egypt outside papal-licensed sanitary entrepôts. The decree restores papal political leverage over northern Italian towns and institutionalizes civic sanitation, yet legitimizes privateering against Aragonese and Venetian smugglers, driving European spice and alum prices to record highs.",
+          "event_order": 9,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797972",
+          "updated_at": "2026-12-04T13:56:12.797973"
+        },
+        {
+          "id": "64d70cd7-025b-41fe-ab56-5b274067f2f7",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1352-07-18",
+          "event_year": 5,
+          "location": "Venice, Republic of Venice",
+          "description": "Reeling from the 1349 Candia bankruptcies and the 1352 papal interdict, Venice's humbled Levantine-Shipping faction faces mounting bread protests from underemployed Arsenal workers. Exploiting the shipping magnates' financial collapse in the Great Council, the rival Terraferma Patrician faction—senators invested in Paduan and Trevisan estates—marshals indebted lesser nobles to pass the Statuto della Chiusura, enacting a bespoke agrarian-autarky doctrine that diverts naval war-galley budgets into mainland grain acquisitions, Lombard canals, and inland fortifications. This reallocation stabilizes Venetian bread prices and averts urban rebellion, but halves the permanent Adriatic galley fleet and leaves Venice's Dalmatian coastal garrisons chronically undermanned, creating an acute maritime vulnerability.",
+          "event_order": 10,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797974",
+          "updated_at": "2026-12-04T13:56:12.797975"
+        },
+        {
+          "id": "c1b38ee4-38c2-458b-83fb-a7d349c0414f",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1352-11-30",
+          "event_year": 5,
+          "location": "Sarai, Golden Horde",
+          "description": "Devastated by Volga-basin plague mortality and deprived of Italian silver by the abandonment of Kaffa and Tana, the Golden Horde suffers steep fiscal contraction and restlessness among its Jochid princes. Rejecting diplomatic concessions to Latin merchants, Khan Jani Beg bows to conservative Muslim tribal emirs and conducts a sweeping internal purge of Crimean Christian commercial factors and Nestorian tax-collectors, seizing remaining Italian bullion while issuing decrees compelling Moscow and Novgorod to double silver tribute routed overland from Baltic Hanseatic ports. The purge reinforces Sunni ideological cohesion at Sarai in the short term, yet wrecks Crimea's commercial infrastructure and ties Horde solvency to brittle northern tribute roads just as plague spreads overland up the Volga into Muscovy.",
+          "event_order": 11,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797976",
+          "updated_at": "2026-12-04T13:56:12.797977"
+        },
+        {
+          "id": "a50a33da-fde3-4cc0-8eba-726c7a0f951e",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1353-04-08",
+          "event_year": 6,
+          "location": "Ragusa (Dubrovnik), Adriatic Coast",
+          "description": "Cut off from Levantine trade by the papal interdict and Venetian retrenchment, the small republic of Ragusa seeks a reliable method to resume Anatolian commerce without repeating Venice's 1349 Candia catastrophe. Explicitly analyzing investigative records from the Candia failure—where bribed merchant clerks and uncleaned cotton bales spread contagion—Ragusa's Small Council passes the Statute of the Three Islands (Tri-Insula Lazaretto), creating a salaried, non-merchant sanitary board that isolates incoming ships on uninhabited offshore reefs for forty days, segregates crews from cargo, and mandates boiling, vinegar-washing, and sun-airing of all textiles inside lime-washed stone sheds. Ragusa successfully reopens controlled imports of Anatolian alum, wax, and silk without a single urban outbreak, capturing Adriatic market share and establishing Europe's first proven institutional quarantine model.",
+          "event_order": 12,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797979",
+          "updated_at": "2026-12-04T13:56:12.797979"
+        },
+        {
+          "id": "6fecb951-08c0-4d2c-9574-ebeaba97997c",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1353-09-24",
+          "event_year": 6,
+          "location": "Paris and Beauvaisis, Kingdom of France",
+          "description": "Four years after the Thérouanne defeat, France's undiminished population endures falling rural wages, repeated royal coinage debasements under King John II, and punishing war-taxes levied to contain English raids. Bridging the traditional divide between urban guilds and village communes, Parisian draper-magistrate Étienne Marcel coordinates secret emissaries with northern peasant assemblies and Clausurati bread-wardens, seizing Paris's municipal gates and halting tax transfers until the Estates-General secures permanent audit authority over royal spending. A coordinated urban-rural Great Insurrection engulfs northern France—far broader and more populous than any localized peasant rising—paralyzing Valois military mobilization and forcing the Crown into humiliating constitutional concessions.",
+          "event_order": 13,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797981",
+          "updated_at": "2026-12-04T13:56:12.797982"
+        },
+        {
+          "id": "6f8cb723-5921-4c08-bbd7-faaaef638443",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1354-05-20",
+          "event_year": 7,
+          "location": "Constantinople and Adrianople, Thrace",
+          "description": "Kantakouzenos's 1351 papal union and the presence of armed Latin sanitary garrisons at Gallipoli and the Golden Horn inflame Orthodox resentment across Constantinople while threatening Ottoman crossings into Europe. Exploiting a grain-distribution riot, deposed Hesychast bishops and Greek artisans conspire with rival prince John V Palaiologos and Ottoman commanders to open the capital's landward gates, while Orhan Bey's son Süleyman bypasses the Latin-held Gallipoli fortress by ferrying Turkish cavalry across northern Bosporus coves with covert Hesychast logistical assistance. Kantakouzenos is toppled and forced into monastic exile; Byzantium fractures into a Latin-Venetian fortified Straits enclave and an Ottoman-dominated Thracian hinterland, permanently severing Orthodox Greeks from Mediterranean sea power.",
+          "event_order": 14,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797983",
+          "updated_at": "2026-12-04T13:56:12.797984"
+        },
+        {
+          "id": "a8276e97-9dc1-48b6-9ddc-538950c1ccef",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1355-08-11",
+          "event_year": 8,
+          "location": "Bruges, Flanders and London, England",
+          "description": "With France paralyzed by the Estates-General crisis and northern Italian cloth guilds crippled by Mediterranean alum and credit shortages, King Edward III moves to dismantle Valois economic influence across the Low Countries. Bypassing insolvent Florentine bankers, the English Exchequer negotiates the Charter of the Northern Staple directly with Flemish artisan guilds and Hanseatic League syndics, leveraging England's abundant, plague-free rural labor to channel cheap wool and unfinished broadcloth to Bruges and Lübeck in exchange for Baltic naval timber, Swedish iron, and Hanseatic loans. Europe's commercial gravity pivots decisively toward an Anglo-Flemish-Hanseatic Atlantic-Baltic axis, financing professional English armies while depriving both Paris and Tuscany of export tax bases.",
+          "event_order": 15,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797985",
+          "updated_at": "2026-12-04T13:56:12.797986"
+        },
+        {
+          "id": "b3569211-1931-4664-9414-81f437c39842",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1356-06-12",
+          "event_year": 9,
+          "location": "Zadar, Dalmatia",
+          "description": "Venice's 1352 Terraferma autarky doctrine has left its Dalmatian strongholds underpaid and its Adriatic war-galley fleet halved, presenting a strategic opening for King Louis I of Hungary to secure maritime access for his Italian ambitions. Acting on intelligence from disaffected Dalmatian municipal nobles, Louis I directly exploits Venice's defunded navy by launching a coordinated Hungarian-Croatian overland cavalry sweep down the Velebit passes alongside chartered Genoese and Ragusan transports, seizing Zadar's undefended landward approaches before Venice's shrunken fleet can sortie from the lagoon. Forced to sign the Treaty of Zadar, Venice cedes the entire Dalmatian coast to Hungary and loses its primary supply of Adriatic ship-timber, laying bare the severe strategic cost of its mainland patricians' naval retrenchment.",
+          "event_order": 16,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797987",
+          "updated_at": "2026-12-04T13:56:12.797988"
+        },
+        {
+          "id": "24b6d348-f25f-4a67-be75-b3b0d772c1f4",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1357-10-03",
+          "event_year": 10,
+          "location": "Sarai, Golden Horde",
+          "description": "Jani Beg's 1352 commercial purges and the overland spread of Volga plague into Rus'—killing Grand Prince Simeon of Moscow and devastating northern tribute towns—hollow out the Golden Horde's revenues and fuel bitter clan rivalries. Exploiting widespread emir discontent over unpaid steppe stipends during Jani Beg's return from an exhausting Azerbaijan campaign, his son Berdi Beg conspires with disaffected Nogai commanders to assassinate his father and execute twelve rival princes in a palace coup at Sarai. Rather than restoring order, the fratricide ignites the Golden Horde's Great Troubles, collapsing frontier garrisons and driving displaced, plague-exposed nomadic warbands and refugee caravans westward toward the Lithuanian, Polish, and Moldavian borders.",
+          "event_order": 17,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797989",
+          "updated_at": "2026-12-04T13:56:12.797990"
+        },
+        {
+          "id": "bad629da-7c99-47ba-bc3f-091071c601a4",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1358-11-18",
+          "event_year": 11,
+          "location": "Cairo and Aden, Mamluk-Rasulid Corridor",
+          "description": "Sultan al-Nasir Hasan's restored administration—anchored in Shaykhu's 1350 abolition of insolvent rural iqta' estates—accumulates unprecedented customs surpluses from its Red Sea spice monopoly despite Europe's continuing papal interdict. Seeking to lock out European privateers and rebellious Qipchaq warlords permanently, al-Nasir Hasan signs the Red Sea Concordat with the Rasulid Sultan of Yemen and Gujarati merchant syndics, pooling state war-dhows to escort licensed Karimi convoys while financing salaried commoner-infantry barracks and monumental madrasa-hospital complexes in Cairo. The Mamluk Sultanate emerges from its demographic shock as a leaner, Indian Ocean-oriented fiscal state sustained by urban commoner loyalty, permanently decoupling Egyptian wealth from Latin Mediterranean demand.",
+          "event_order": 18,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797991",
+          "updated_at": "2026-12-04T13:56:12.797992"
+        },
+        {
+          "id": "4b8b26a9-4079-473c-a5cc-d09cf4a44216",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1360-07-09",
+          "event_year": 13,
+          "location": "Halych and Lviv, Ruthenia",
+          "description": "Emboldened by the Golden Horde's civil wars, Grand Duke Algirdas of Lithuania and King Casimir III of Poland push aggressively to annex Podolia and Ruthenia, assuming that Latin Christendom's decade-long maritime cordon guarantees immunity from eastern pestilence. Blinded by territorial ambition and an institutional doctrine that regulates only Mediterranean seaports while ignoring overland army logistics, Polish and Lithuanian commanders quarter returning steppe levies and captured nomad baggage trains directly inside crowded walled market towns along the Dniester and Bug roads without isolation or textile fumigation. Yersinia pestis breaches Central Europe overland for the first time in thirteen years, igniting explosive outbreaks in Halych, Lviv, and Kraków that catch an overpopulated, famine-strained interior wholly unprepared.",
+          "event_order": 19,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797993",
+          "updated_at": "2026-12-04T13:56:12.797994"
+        },
+        {
+          "id": "bc2ba11a-8abe-44e6-a318-07df1cc39b1e",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1355-05-01",
+          "event_year": 8,
+          "location": "Florence",
+          "description": "Florentine bankers fund a network of quarantine stations along the trade routes.",
+          "event_order": 21,
+          "is_user_added": true,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.822763Z",
+          "updated_at": "2026-12-04T13:56:12.822767Z"
+        }
+      ]
+    }
+  },
+  "approve": {
+    "status": 200,
+    "body": {
+      "id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+      "timeline_id": null,
+      "generation_id": null,
+      "skeleton_type": "timeline_draft",
+      "status": "approved",
+      "deviation_date": "1347-10-01",
+      "deviation_description": "The Genoese galleys fleeing Caffa are turned away from Messina and sink in a storm; the Black Death does not reach Europe by sea in 1347.",
+      "scenario_type": "global_deviation",
+      "parent_timeline_id": null,
+      "extension_start_year": null,
+      "extension_end_year": null,
+      "branch_point_year": null,
+      "branch_deviation_description": null,
+      "context_mode": "rag",
+      "model_provider": "cliproxy",
+      "model_name": "gemini-4-neon-xhigh",
+      "generated_at": "2026-12-04T13:56:12.789127",
+      "approved_at": "2026-12-04T13:56:12.831707Z",
+      "created_at": "2026-12-04T13:56:12.791349",
+      "updated_at": "2026-12-04T13:56:12.831714Z",
+      "events": [
+        {
+          "id": "4988f242-f68b-46b1-ad86-fce7e170d52b",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1347-10-01",
+          "event_year": 0,
+          "location": "Messina, Kingdom of Sicily",
+          "description": "Forewarned by Catalan refugee depositions from Constantinople describing a lethal bubonic pestilence emptying Pera, Messina's municipal giurati learn that twelve Genoese galleys fleeing Caffa are approaching the port. Bypassing slower royal Sicilian customs officers, the town magistrates invoke municipal harbor-defense bylaws, raise the port boom-chain, and deploy civic crossbowmen and fire-pots to repel the fleet—a tactic that succeeds because the local council directly commands the port militia before royal agents can enforce Genoese commercial privileges. Driven back into the Strait of Messina, the galleys founder in an autumn squall off Calabria, sparing Western Europe from maritime introduction of Yersinia pestis in 1347 while triggering a fierce diplomatic rupture between Sicily and Genoa.",
+          "event_order": 0,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797948",
+          "updated_at": "2026-12-04T13:56:12.797951"
+        },
+        {
+          "id": "c97cd8b2-956f-437f-8fee-bc943cb0d1db",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1347-11-28",
+          "event_year": 0,
+          "location": "Alexandria, Mamluk Sultanate",
+          "description": "Even as Sicily closes its harbor to Caffa ships, royal-chartered slave transports from the Black Sea continue arriving at the Nile Delta to supply Cairo's Mamluk barracks with Qipchaq recruits. Bound by institutional military necessity amid the violent factional strife of Sultan al-Muzaffar Hajji's court, Alexandria's port-governor overrides warnings from Alexandrian Karimi merchants and enforces standard royal-monopoly unloading protocols at the eastern quay. Plague erupts swiftly across Lower Egypt and advances toward Cairo, establishing a stark geopolitical asymmetry in which the Mamluk heartland begins suffering catastrophic demographic collapse while Latin Christendom remains untouched.",
+          "event_order": 1,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797954",
+          "updated_at": "2026-12-04T13:56:12.797955"
+        },
+        {
+          "id": "db5c8d52-768e-4ecd-9ba9-69afd2380f3a",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1348-02-14",
+          "event_year": 1,
+          "location": "Constantinople, Byzantine Empire",
+          "description": "A second plague wave reaches Venice overland from the Black Sea in 1351, but quarantine stations contain it within the lagoon.",
+          "event_order": 2,
+          "is_user_added": false,
+          "is_user_modified": true,
+          "created_at": "2026-12-04T13:56:12.797957",
+          "updated_at": "2026-12-04T13:56:12.819037"
+        },
+        {
+          "id": "f75b0bdb-b9ce-4025-9dbb-c6d716a03c57",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1348-09-12",
+          "event_year": 1,
+          "location": "Venice and Genoa, Northern Italy",
+          "description": "Confirmed reports of massive mortality in Cairo and Constantinople expose the inability of traditional Italian free-port commercial doctrine to contain eastern contagion. Overcoming resistance from Levantine spice importers through a voting alliance of urban guild masters and alarmed civic health commissioners, the councils of Venice and Genoa enact emergency decrees suspending direct sailings from Alexandria, Syria, and the Black Sea in favor of hasty, unfortified offshore transshipment anchorages in the Aegean. Mediterranean bullion and spice flows plummet by over half within six months, deepening the post-Bardi credit freeze and subjecting Italy's unreduced, famine-strained urban labor force to simultaneous price inflation and export unemployment.",
+          "event_order": 3,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797959",
+          "updated_at": "2026-12-04T13:56:12.797960"
+        },
+        {
+          "id": "5cc4592e-3e09-4a20-a9ed-0ce18ad93dbf",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1349-08-19",
+          "event_year": 2,
+          "location": "Thérouanne, Picardy, Kingdom of France",
+          "description": "Spared the Black Death's demographic culling, France and England both retain swollen, hungry peasant manpower pools amid the 1347–49 European agrarian crisis, while the Valois treasury nears insolvency from garrisoning the Calais frontier. Driven by chivalric dogma and royal council inertia that equates numerical mass with victory, King Philip VI commits a catastrophic strategic blunder by rejecting Pope Clement VI's truce extension and ordering an under-supplied levy of 35,000 heavily taxed feudal troops and rural recruits to storm the English Pale before harvest revenues arrive. Edward III's disciplined Anglo-Flemish longbowmen and coastal logistics shatter the famished French host near Thérouanne, bankrupting Paris and forcing emergency salt-and-hearth taxation across an already destitute, overpopulated countryside.",
+          "event_order": 4,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797962",
+          "updated_at": "2026-12-04T13:56:12.797963"
+        },
+        {
+          "id": "e7ca9465-647c-44dc-9328-42f45c0b6228",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1349-11-04",
+          "event_year": 2,
+          "location": "Candia, Venetian Crete",
+          "description": "Seeking to salvage Levantine profits under Venice's 1348 direct-sailing ban, the dominant Levantine-Shipping patrician faction attempts to operate an ad-hoc quarantine and transshipment depot at Candia for Syrian cotton and Alexandrian spices. Yielding to Senate shipping syndicates eager to minimize harbor delays, Candia's Duke delegates ship inspections to privately contracted merchant clerks who accept bribes to waive visual checks and stack uncleaned eastern textile bales inside crowded warehouses next to Venetian galley barracks. Infected fleas carried in the cotton bales ignite a catastrophic outbreak that kills over half of Candia's garrison and merchant colony within four months, proving that merchant self-policing and unsegregated transshipment are fatal failures and bankrupting Venice's leading shipping houses.",
+          "event_order": 5,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797964",
+          "updated_at": "2026-12-04T13:56:12.797965"
+        },
+        {
+          "id": "38d87d21-9290-460e-883b-2da4842e99f4",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1350-04-22",
+          "event_year": 3,
+          "location": "Florence and Bologna, Northern Italy",
+          "description": "Horror over the Candia disaster collides with three consecutive years of Malthusian grain scarcity, collapsing real wages from Europe's intact labor surplus, and popular fury against patrician smugglers. Led by dissident Franciscan tertiaries and unemployed wool-carders, the Confraternities of the Sealed Gate (Clausurati) organize parish assemblies that bypass paralyzed guild oligarchies, establishing lay urban street-cleaning watches and communal bread-doles while preaching that Europe remains spared only by purging eastern commercial contamination. The movement produces both Europe's first disciplined civic sanitation networks and violent xenophobic expulsions of Levantine, Greek, and Jewish brokers across Tuscany and Emilia, transforming plague-fear into an armed populist force.",
+          "event_order": 6,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797966",
+          "updated_at": "2026-12-04T13:56:12.797967"
+        },
+        {
+          "id": "0b05e1f2-89b8-4327-8e67-8f7ee3d24453",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1350-10-15",
+          "event_year": 3,
+          "location": "Cairo, Mamluk Sultanate",
+          "description": "By 1350, plague mortality across rural Egypt has crippled Nile irrigation and rendered the traditional iqta' cavalry land-grant system insolvent, while Europe's maritime embargo and Crimea's disruption choke off both Qipchaq slave recruits and Italian silver. Recognizing that existing Mamluk military-fiscal doctrine has failed, Senior Emir Shaykhu outmaneuvers conservative Qipchaq amirs by allying with Cairo's Coptic tax-bureaucrats and Karimi spice magnates to issue a Sultanic Decree confiscating bankrupt rural iqta' estates, funding salaried infantry recruited from Cairo's commoners and Upper Egyptian tribes, and nationalizing Red Sea customs with Rasulid Yemen. Although sparking bitter resentment among displaced cavalry officers, the reform stabilizes Cairo's food supply and pivots Egypt's fiscal base decisively toward Indian Ocean silver and Gujarati textiles.",
+          "event_order": 7,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797968",
+          "updated_at": "2026-12-04T13:56:12.797969"
+        },
+        {
+          "id": "fc88c388-5d9e-4c32-8302-bb3e138d542d",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1351-09-10",
+          "event_year": 4,
+          "location": "Constantinople and Avignon",
+          "description": "With Constantinople's population halved by plague, Ottoman raiders seizing depopulated Thracian estates, and Latin embargoes cutting off grain, Emperor John VI Kantakouzenos faces total dynastic collapse. Under these existential pressures, his core trait of pragmatic dynastic survivalism mutates into a striking strategic paradox: repudiating the Palamite Hesychast Orthodoxy and Turkish alliance he championed in 1348, he arrests dissenting Orthodox bishops and dispatches plenipotentiaries to Avignon to sign the Bull of Unconditional Union, submitting the Patriarchate to papal primacy and leasing Gallipoli and the Bosporus customs to a Latin-Venetian sanitary garrison for Sicilian wheat and western mercenaries. Avignon lifts the grain embargo to relieve the capital, but Kantakouzenos's ideological reversal shatters imperial legitimacy across Orthodox Greece.",
+          "event_order": 8,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797970",
+          "updated_at": "2026-12-04T13:56:12.797971"
+        },
+        {
+          "id": "f9d12a23-325f-4d9d-a000-73577248e34b",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1352-03-14",
+          "event_year": 5,
+          "location": "Avignon, Papal States",
+          "description": "Armed Clausurati processions march through Provence, Lombardy, and Tuscany demanding that Christian princes sever all commerce with Muslim and schismatic ports, threatening civic revolts against pro-papal municipal councils. Seeking to co-opt this volatile socio-cultural movement before it disrupts papal tax collection, Pope Clement VI convenes a consistory and promulgates the bull Clausura Christianitatis, placing lay municipal health-wardens under episcopal charters while imposing an ecclesiastical interdict and confiscation penalties on any European state trading directly with Mamluk Egypt outside papal-licensed sanitary entrepôts. The decree restores papal political leverage over northern Italian towns and institutionalizes civic sanitation, yet legitimizes privateering against Aragonese and Venetian smugglers, driving European spice and alum prices to record highs.",
+          "event_order": 9,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797972",
+          "updated_at": "2026-12-04T13:56:12.797973"
+        },
+        {
+          "id": "64d70cd7-025b-41fe-ab56-5b274067f2f7",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1352-07-18",
+          "event_year": 5,
+          "location": "Venice, Republic of Venice",
+          "description": "Reeling from the 1349 Candia bankruptcies and the 1352 papal interdict, Venice's humbled Levantine-Shipping faction faces mounting bread protests from underemployed Arsenal workers. Exploiting the shipping magnates' financial collapse in the Great Council, the rival Terraferma Patrician faction—senators invested in Paduan and Trevisan estates—marshals indebted lesser nobles to pass the Statuto della Chiusura, enacting a bespoke agrarian-autarky doctrine that diverts naval war-galley budgets into mainland grain acquisitions, Lombard canals, and inland fortifications. This reallocation stabilizes Venetian bread prices and averts urban rebellion, but halves the permanent Adriatic galley fleet and leaves Venice's Dalmatian coastal garrisons chronically undermanned, creating an acute maritime vulnerability.",
+          "event_order": 10,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797974",
+          "updated_at": "2026-12-04T13:56:12.797975"
+        },
+        {
+          "id": "c1b38ee4-38c2-458b-83fb-a7d349c0414f",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1352-11-30",
+          "event_year": 5,
+          "location": "Sarai, Golden Horde",
+          "description": "Devastated by Volga-basin plague mortality and deprived of Italian silver by the abandonment of Kaffa and Tana, the Golden Horde suffers steep fiscal contraction and restlessness among its Jochid princes. Rejecting diplomatic concessions to Latin merchants, Khan Jani Beg bows to conservative Muslim tribal emirs and conducts a sweeping internal purge of Crimean Christian commercial factors and Nestorian tax-collectors, seizing remaining Italian bullion while issuing decrees compelling Moscow and Novgorod to double silver tribute routed overland from Baltic Hanseatic ports. The purge reinforces Sunni ideological cohesion at Sarai in the short term, yet wrecks Crimea's commercial infrastructure and ties Horde solvency to brittle northern tribute roads just as plague spreads overland up the Volga into Muscovy.",
+          "event_order": 11,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797976",
+          "updated_at": "2026-12-04T13:56:12.797977"
+        },
+        {
+          "id": "a50a33da-fde3-4cc0-8eba-726c7a0f951e",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1353-04-08",
+          "event_year": 6,
+          "location": "Ragusa (Dubrovnik), Adriatic Coast",
+          "description": "Cut off from Levantine trade by the papal interdict and Venetian retrenchment, the small republic of Ragusa seeks a reliable method to resume Anatolian commerce without repeating Venice's 1349 Candia catastrophe. Explicitly analyzing investigative records from the Candia failure—where bribed merchant clerks and uncleaned cotton bales spread contagion—Ragusa's Small Council passes the Statute of the Three Islands (Tri-Insula Lazaretto), creating a salaried, non-merchant sanitary board that isolates incoming ships on uninhabited offshore reefs for forty days, segregates crews from cargo, and mandates boiling, vinegar-washing, and sun-airing of all textiles inside lime-washed stone sheds. Ragusa successfully reopens controlled imports of Anatolian alum, wax, and silk without a single urban outbreak, capturing Adriatic market share and establishing Europe's first proven institutional quarantine model.",
+          "event_order": 12,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797979",
+          "updated_at": "2026-12-04T13:56:12.797979"
+        },
+        {
+          "id": "6fecb951-08c0-4d2c-9574-ebeaba97997c",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1353-09-24",
+          "event_year": 6,
+          "location": "Paris and Beauvaisis, Kingdom of France",
+          "description": "Four years after the Thérouanne defeat, France's undiminished population endures falling rural wages, repeated royal coinage debasements under King John II, and punishing war-taxes levied to contain English raids. Bridging the traditional divide between urban guilds and village communes, Parisian draper-magistrate Étienne Marcel coordinates secret emissaries with northern peasant assemblies and Clausurati bread-wardens, seizing Paris's municipal gates and halting tax transfers until the Estates-General secures permanent audit authority over royal spending. A coordinated urban-rural Great Insurrection engulfs northern France—far broader and more populous than any localized peasant rising—paralyzing Valois military mobilization and forcing the Crown into humiliating constitutional concessions.",
+          "event_order": 13,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797981",
+          "updated_at": "2026-12-04T13:56:12.797982"
+        },
+        {
+          "id": "6f8cb723-5921-4c08-bbd7-faaaef638443",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1354-05-20",
+          "event_year": 7,
+          "location": "Constantinople and Adrianople, Thrace",
+          "description": "Kantakouzenos's 1351 papal union and the presence of armed Latin sanitary garrisons at Gallipoli and the Golden Horn inflame Orthodox resentment across Constantinople while threatening Ottoman crossings into Europe. Exploiting a grain-distribution riot, deposed Hesychast bishops and Greek artisans conspire with rival prince John V Palaiologos and Ottoman commanders to open the capital's landward gates, while Orhan Bey's son Süleyman bypasses the Latin-held Gallipoli fortress by ferrying Turkish cavalry across northern Bosporus coves with covert Hesychast logistical assistance. Kantakouzenos is toppled and forced into monastic exile; Byzantium fractures into a Latin-Venetian fortified Straits enclave and an Ottoman-dominated Thracian hinterland, permanently severing Orthodox Greeks from Mediterranean sea power.",
+          "event_order": 14,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797983",
+          "updated_at": "2026-12-04T13:56:12.797984"
+        },
+        {
+          "id": "a8276e97-9dc1-48b6-9ddc-538950c1ccef",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1355-08-11",
+          "event_year": 8,
+          "location": "Bruges, Flanders and London, England",
+          "description": "With France paralyzed by the Estates-General crisis and northern Italian cloth guilds crippled by Mediterranean alum and credit shortages, King Edward III moves to dismantle Valois economic influence across the Low Countries. Bypassing insolvent Florentine bankers, the English Exchequer negotiates the Charter of the Northern Staple directly with Flemish artisan guilds and Hanseatic League syndics, leveraging England's abundant, plague-free rural labor to channel cheap wool and unfinished broadcloth to Bruges and Lübeck in exchange for Baltic naval timber, Swedish iron, and Hanseatic loans. Europe's commercial gravity pivots decisively toward an Anglo-Flemish-Hanseatic Atlantic-Baltic axis, financing professional English armies while depriving both Paris and Tuscany of export tax bases.",
+          "event_order": 15,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797985",
+          "updated_at": "2026-12-04T13:56:12.797986"
+        },
+        {
+          "id": "b3569211-1931-4664-9414-81f437c39842",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1356-06-12",
+          "event_year": 9,
+          "location": "Zadar, Dalmatia",
+          "description": "Venice's 1352 Terraferma autarky doctrine has left its Dalmatian strongholds underpaid and its Adriatic war-galley fleet halved, presenting a strategic opening for King Louis I of Hungary to secure maritime access for his Italian ambitions. Acting on intelligence from disaffected Dalmatian municipal nobles, Louis I directly exploits Venice's defunded navy by launching a coordinated Hungarian-Croatian overland cavalry sweep down the Velebit passes alongside chartered Genoese and Ragusan transports, seizing Zadar's undefended landward approaches before Venice's shrunken fleet can sortie from the lagoon. Forced to sign the Treaty of Zadar, Venice cedes the entire Dalmatian coast to Hungary and loses its primary supply of Adriatic ship-timber, laying bare the severe strategic cost of its mainland patricians' naval retrenchment.",
+          "event_order": 16,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797987",
+          "updated_at": "2026-12-04T13:56:12.797988"
+        },
+        {
+          "id": "24b6d348-f25f-4a67-be75-b3b0d772c1f4",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1357-10-03",
+          "event_year": 10,
+          "location": "Sarai, Golden Horde",
+          "description": "Jani Beg's 1352 commercial purges and the overland spread of Volga plague into Rus'—killing Grand Prince Simeon of Moscow and devastating northern tribute towns—hollow out the Golden Horde's revenues and fuel bitter clan rivalries. Exploiting widespread emir discontent over unpaid steppe stipends during Jani Beg's return from an exhausting Azerbaijan campaign, his son Berdi Beg conspires with disaffected Nogai commanders to assassinate his father and execute twelve rival princes in a palace coup at Sarai. Rather than restoring order, the fratricide ignites the Golden Horde's Great Troubles, collapsing frontier garrisons and driving displaced, plague-exposed nomadic warbands and refugee caravans westward toward the Lithuanian, Polish, and Moldavian borders.",
+          "event_order": 17,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797989",
+          "updated_at": "2026-12-04T13:56:12.797990"
+        },
+        {
+          "id": "bad629da-7c99-47ba-bc3f-091071c601a4",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1358-11-18",
+          "event_year": 11,
+          "location": "Cairo and Aden, Mamluk-Rasulid Corridor",
+          "description": "Sultan al-Nasir Hasan's restored administration—anchored in Shaykhu's 1350 abolition of insolvent rural iqta' estates—accumulates unprecedented customs surpluses from its Red Sea spice monopoly despite Europe's continuing papal interdict. Seeking to lock out European privateers and rebellious Qipchaq warlords permanently, al-Nasir Hasan signs the Red Sea Concordat with the Rasulid Sultan of Yemen and Gujarati merchant syndics, pooling state war-dhows to escort licensed Karimi convoys while financing salaried commoner-infantry barracks and monumental madrasa-hospital complexes in Cairo. The Mamluk Sultanate emerges from its demographic shock as a leaner, Indian Ocean-oriented fiscal state sustained by urban commoner loyalty, permanently decoupling Egyptian wealth from Latin Mediterranean demand.",
+          "event_order": 18,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797991",
+          "updated_at": "2026-12-04T13:56:12.797992"
+        },
+        {
+          "id": "4b8b26a9-4079-473c-a5cc-d09cf4a44216",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1360-07-09",
+          "event_year": 13,
+          "location": "Halych and Lviv, Ruthenia",
+          "description": "Emboldened by the Golden Horde's civil wars, Grand Duke Algirdas of Lithuania and King Casimir III of Poland push aggressively to annex Podolia and Ruthenia, assuming that Latin Christendom's decade-long maritime cordon guarantees immunity from eastern pestilence. Blinded by territorial ambition and an institutional doctrine that regulates only Mediterranean seaports while ignoring overland army logistics, Polish and Lithuanian commanders quarter returning steppe levies and captured nomad baggage trains directly inside crowded walled market towns along the Dniester and Bug roads without isolation or textile fumigation. Yersinia pestis breaches Central Europe overland for the first time in thirteen years, igniting explosive outbreaks in Halych, Lviv, and Kraków that catch an overpopulated, famine-strained interior wholly unprepared.",
+          "event_order": 19,
+          "is_user_added": false,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.797993",
+          "updated_at": "2026-12-04T13:56:12.797994"
+        },
+        {
+          "id": "bc2ba11a-8abe-44e6-a318-07df1cc39b1e",
+          "skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "event_date": "1355-05-01",
+          "event_year": 8,
+          "location": "Florence",
+          "description": "Florentine bankers fund a network of quarantine stations along the trade routes.",
+          "event_order": 21,
+          "is_user_added": true,
+          "is_user_modified": false,
+          "created_at": "2026-12-04T13:56:12.822763",
+          "updated_at": "2026-12-04T13:56:12.822767"
+        }
+      ]
+    }
+  },
+  "generate_from_skeleton": {
+    "status": 201,
+    "body": {
+      "id": "f1277587-1654-4932-abf3-11c5b05762f7",
+      "parent_timeline_id": null,
+      "branch_point_year": null,
+      "branch_deviation_description": null,
+      "root_deviation_date": "1347-10-01",
+      "root_deviation_description": "The Genoese galleys fleeing Caffa are turned away from Messina and sink in a storm; the Black Death does not reach Europe by sea in 1347.",
+      "scenario_type": "global_deviation",
+      "timeline_name": "The Cordon of Christendom",
+      "generations": [
+        {
+          "world_state_snapshot": {
+            "as_of_year": 1361,
+            "summary": "By 1361, Messina's October 1347 repulsion of Genoese plague galleys had produced thirteen years of stark epidemiological divergence across Eurasia, leaving Western Europe overpopulated and commercially reoriented while eastern powers restructured under severe depopulation. In Latin Christendom, Malthusian strain and Mediterranean embargoes under the 1352 bull Clausura Christianitatis fueled France's 1353 Great Insurrection and Estates-General audits, Venice's mainland retreat and 1356 loss of Dalmatia to Hungary, and England's Atlantic-Baltic ascendancy via the 1355 Charter of the Northern Staple, alongside pioneering Ragusan and Florentine quarantine systems. Meanwhile, plague fractured Byzantium between Ottoman Thrace and Latin Straits enclaves in 1354, propelled Mamluk Egypt into a prosperous Indian Ocean fiscal state through the 1358 Red Sea Concordat, and plunged the Golden Horde into civil war after 1357—anarchy that lured Poland and Lithuania into July 1360 Ruthenian annexations and triggered an overland Yersinia pestis breach into Halych, Lviv, and Kraków by 1361.",
+            "entities": [
+              {
+                "name": "Byzantine Anti-Latin Coup of 1354",
+                "type": "conflict",
+                "status": "Completed uprising that partitioned Byzantium along the Straits",
+                "note": "Overthrew John VI Kantakouzenos on 20 May 1354, confining Latin power to Straits forts while opening Thrace to Ottomans.",
+                "ended": true
+              },
+              {
+                "name": "Golden Horde Great Troubles",
+                "type": "conflict",
+                "status": "Ongoing steppe civil war ignited by Berdi Beg's October 1357 coup",
+                "note": "Collapsed steppe frontier garrisons, drove plague-exposed warbands westward, and invited Polish-Lithuanian intervention.",
+                "ended": null
+              },
+              {
+                "name": "Great Insurrection of 1353",
+                "type": "conflict",
+                "status": "Resolved French urban-rural revolt across Paris and the Beauvaisis",
+                "note": "Forced permanent Estates-General fiscal audits on John II and paralyzed Valois military mobilization.",
+                "ended": true
+              },
+              {
+                "name": "Hundred Years' War",
+                "type": "conflict",
+                "status": "Ongoing Anglo-French conflict intensified by pre-plague demographic surpluses",
+                "note": "Intact Western European manpower and French fiscal collapse after Thérouanne left northern France open to English chevauchées.",
+                "ended": null
+              },
+              {
+                "name": "Hungarian-Venetian Dalmatian Campaign",
+                "type": "conflict",
+                "status": "Completed 1356 war ending in Hungary's annexation of Venetian Dalmatia",
+                "note": "Zadar fell on 12 June 1356, forcing Venice to cede Dalmatia and its Adriatic ship-timber supply.",
+                "ended": true
+              },
+              {
+                "name": "Polish-Lithuanian Ruthenian Annexations",
+                "type": "conflict",
+                "status": "Completed July 1360 military expansion into Podolia and Ruthenia",
+                "note": "Quartering returning steppe levies and nomad baggage in walled towns carried Yersinia pestis into Central Europe.",
+                "ended": true
+              },
+              {
+                "name": "Black Death (Yersinia pestis)",
+                "type": "force",
+                "status": "Active pandemic devastating eastern Eurasia and spreading into Central Europe",
+                "note": "Delayed thirteen years in Western Europe by Messina's 1347 harbor defense, it breached Halych, Lviv, and Kraków overland in 1360.",
+                "ended": null
+              },
+              {
+                "name": "Charter of the Northern Staple",
+                "type": "force",
+                "status": "Active Atlantic-Baltic commercial framework linking England, Flanders, and the Hanse",
+                "note": "Signed in August 1355, it integrated English broadcloth exports with Baltic timber, Swedish iron, and Hanseatic credit.",
+                "ended": null
+              },
+              {
+                "name": "Clausura Christianitatis",
+                "type": "force",
+                "status": "Active papal commercial cordon and sanitation regime isolating Mediterranean Christendom",
+                "note": "Promulgated in March 1352, it subordinated lay health-wardens to bishops and interdicted direct Mamluk commerce.",
+                "ended": null
+              },
+              {
+                "name": "European Malthusian Crisis",
+                "type": "force",
+                "status": "Acute demographic pressure across plague-free Western Europe with collapsing real wages",
+                "note": "Intact pre-plague populations collided with 1347–1349 agrarian shortages and trade contraction, fueling urban-rural revolts.",
+                "ended": null
+              },
+              {
+                "name": "Red Sea Concordat",
+                "type": "force",
+                "status": "Active Indian Ocean customs and maritime security treaty uniting Egypt and Yemen",
+                "note": "Signed in November 1358 with Gujarati merchant syndics, it decoupled Egyptian solvency from European silver.",
+                "ended": null
+              },
+              {
+                "name": "Avignon Papacy",
+                "type": "nation",
+                "status": "Politically strengthened spiritual authority overseeing European sanitation and trade embargoes",
+                "note": "Co-opted popular plague fervor through Clausura Christianitatis to reassert leverage over Italian communes.",
+                "ended": null
+              },
+              {
+                "name": "Byzantine Empire",
+                "type": "nation",
+                "status": "Fractured polity divided between a Latin Straits enclave and Ottoman Thrace",
+                "note": "Depopulated by plague from 1348 and split after the May 1354 coup against Kantakouzenos.",
+                "ended": null
+              },
+              {
+                "name": "Golden Horde",
+                "type": "nation",
+                "status": "Disintegrating khanate engulfed in civil war and frontier collapse since 1357",
+                "note": "Weakened by plague, Jani Beg's 1352 Crimean purges, and Berdi Beg's 1357 coup, exposing steppe borders.",
+                "ended": null
+              },
+              {
+                "name": "Grand Duchy of Lithuania",
+                "type": "nation",
+                "status": "Expanded eastern duchy exposed to overland steppe plague after 1360 annexations",
+                "note": "Jointly expanded into Podolia and Ruthenia during Golden Horde anarchy, suffering the July 1360 biological breach.",
+                "ended": null
+              },
+              {
+                "name": "Grand Principality of Moscow",
+                "type": "nation",
+                "status": "Plague-devastated Rus' principality after epidemics killed Grand Prince Simeon",
+                "note": "Volga plague mortality disrupted Baltic-routed Rus' silver flows vital to the Golden Horde.",
+                "ended": null
+              },
+              {
+                "name": "Kingdom of England",
+                "type": "nation",
+                "status": "Ascendant military and commercial power leading the Atlantic-Baltic trade shift",
+                "note": "Capitalized on abundant plague-free rural labor and Italian banking failures to dominate northern commerce.",
+                "ended": null
+              },
+              {
+                "name": "Kingdom of France",
+                "type": "nation",
+                "status": "Financially weakened kingdom constrained by permanent Estates-General fiscal audits",
+                "note": "Defeated at Thérouanne in 1349 and paralyzed in field mobilization after the 1353 Great Insurrection.",
+                "ended": null
+              },
+              {
+                "name": "Kingdom of Hungary",
+                "type": "nation",
+                "status": "Expanded Adriatic power controlling Dalmatia after defeating Venice in 1356",
+                "note": "King Louis I captured Zadar and Venice's primary Adriatic ship-timber reserves in June 1356.",
+                "ended": null
+              },
+              {
+                "name": "Kingdom of Poland",
+                "type": "nation",
+                "status": "Expanded Central European kingdom confronting plague outbreaks in Halych, Lviv, and Kraków",
+                "note": "Annexed Ruthenian lands in July 1360, inadvertently quartering plague-infected steppe levies inside walled towns.",
+                "ended": null
+              },
+              {
+                "name": "Kingdom of Sicily",
+                "type": "nation",
+                "status": "Plague-free Mediterranean kingdom diplomatically ruptured with Genoa since 1347",
+                "note": "Supplied grain to Constantinople in 1351 after Messina's giurati drove off plague-bearing Genoese galleys.",
+                "ended": null
+              },
+              {
+                "name": "Mamluk Sultanate",
+                "type": "nation",
+                "status": "Revitalized Indian Ocean fiscal state anchored in Red Sea trade surpluses",
+                "note": "Abandoned insolvent rural iqta' cavalry estates in 1350 to build a customs-funded urban fiscal regime.",
+                "ended": null
+              },
+              {
+                "name": "Ottoman Beylik",
+                "type": "nation",
+                "status": "Rising Anatolian-Balkan power firmly entrenched across Thrace",
+                "note": "Outflanked Latin Gallipoli in May 1354 by ferrying cavalry across northern Bosporus coves with Hesychast aid.",
+                "ended": null
+              },
+              {
+                "name": "Rasulid Yemen",
+                "type": "nation",
+                "status": "Key Mamluk commercial and maritime partner in the Red Sea",
+                "note": "Nationalized Red Sea customs alongside Cairo and expanded escort fleets under the 1358 Concordat.",
+                "ended": null
+              },
+              {
+                "name": "Republic of Florence",
+                "type": "nation",
+                "status": "Struggling Tuscan financial republic investing in privately underwritten sanitary infrastructure",
+                "note": "Facing wool-guild decline and credit contraction, surviving bankers funded overland quarantine stations in 1355.",
+                "ended": null
+              },
+              {
+                "name": "Republic of Genoa",
+                "type": "nation",
+                "status": "Strained maritime republic estranged from Sicily and hurt by Levantine embargoes",
+                "note": "Banned direct eastern sailings in 1348 and chartered transports assisting Hungary's 1356 Dalmatian campaign.",
+                "ended": null
+              },
+              {
+                "name": "Republic of Ragusa",
+                "type": "nation",
+                "status": "Prospering Adriatic hub capturing market share in Anatolian alum, wax, and silk",
+                "note": "Reopened eastern trade via its 1353 Tri-Insula Lazaretto and provided chartered ships for Hungary in 1356.",
+                "ended": null
+              },
+              {
+                "name": "Republic of Venice",
+                "type": "nation",
+                "status": "Retrenched mainland Italian republic focused on Paduan-Trevisan estates and canals",
+                "note": "Halved its permanent galley fleet under the 1352 Statuto della Chiusura and lost Dalmatia to Hungary in 1356.",
+                "ended": null
+              },
+              {
+                "name": "Confraternities of the Sealed Gate (Clausurati)",
+                "type": "organization",
+                "status": "Influential lay populist movement enforcing urban hygiene and commercial exclusion",
+                "note": "Originating in Florence and Bologna in 1350, they organized street cleaning while driving xenophobic expulsions and French revolt.",
+                "ended": null
+              },
+              {
+                "name": "Estates-General",
+                "type": "organization",
+                "status": "Empowered French representative assembly holding permanent audit authority over royal spending",
+                "note": "Won binding fiscal authority from King John II following Étienne Marcel's September 1353 uprising.",
+                "ended": null
+              },
+              {
+                "name": "Flemish Artisan Guilds",
+                "type": "organization",
+                "status": "Northern textile guilds aligned directly with English crown trade policy",
+                "note": "Partnered with Edward III and the Hanseatic League under the 1355 Charter of the Northern Staple.",
+                "ended": null
+              },
+              {
+                "name": "Hanseatic League",
+                "type": "organization",
+                "status": "Expanding Baltic commercial confederation aligned with England and Flanders",
+                "note": "Supplies Baltic timber, Swedish iron, and loans to England in exchange for cheap wool and broadcloth.",
+                "ended": null
+              },
+              {
+                "name": "Hesychast Clergy",
+                "type": "organization",
+                "status": "Anti-Latin Orthodox monastic and episcopal faction shaping Byzantine politics",
+                "note": "Mobilized Orthodox artisans and aided Ottoman Bosporus crossings during the May 1354 overthrow of Kantakouzenos.",
+                "ended": null
+              },
+              {
+                "name": "Karimi Merchants",
+                "type": "organization",
+                "status": "Core commercial pillar of Egypt's restructured Indian Ocean fiscal state",
+                "note": "Allied with Emir Shaykhu in 1350 after their 1347 Alexandria plague warnings went unheeded.",
+                "ended": null
+              },
+              {
+                "name": "Latin-Venetian Straits Garrison",
+                "type": "organization",
+                "status": "Fortified western maritime enclave clinging to Gallipoli and Straits outposts",
+                "note": "Leased Bosporus customs in 1351 and remained isolated in fortified coastal strongholds after May 1354.",
+                "ended": null
+              },
+              {
+                "name": "Messina Municipal Giurati",
+                "type": "organization",
+                "status": "Sicilian civic magistrates who repelled plague-bearing Genoese galleys in October 1347",
+                "note": "Acted on Catalan refugee depositions from Constantinople to close Messina's harbor boom-chain and divert the Caffa galleys.",
+                "ended": null
+              },
+              {
+                "name": "Terraferma Patrician Faction",
+                "type": "organization",
+                "status": "Dominant Venetian political bloc prioritizing mainland agrarian autarky over naval trade",
+                "note": "Took power after the 1349 Candia disaster bankrupted Levantine shippers and passed the 1352 Statuto della Chiusura.",
+                "ended": null
+              },
+              {
+                "name": "Berdi Beg",
+                "type": "person",
+                "status": "Golden Horde ruler whose fratricidal coup at Sarai ignited civil war",
+                "note": "Overthrew Jani Beg on 3 October 1357, triggering the Great Troubles and steppe frontier collapse.",
+                "ended": null
+              },
+              {
+                "name": "Emperor John VI Kantakouzenos",
+                "type": "person",
+                "status": "Deposed Byzantine emperor overthrown in the May 1354 anti-Latin coup",
+                "note": "Signed unconditional papal union and leased Gallipoli in 1351 for western grain, destroying his Orthodox legitimacy.",
+                "ended": true
+              },
+              {
+                "name": "Grand Duke Algirdas of Lithuania",
+                "type": "person",
+                "status": "Lithuanian ruler whose Ruthenian campaign triggered an overland biological breach",
+                "note": "Exploited Golden Horde anarchy alongside Poland in July 1360, exposing Podolia and Ruthenia to steppe contagion.",
+                "ended": null
+              },
+              {
+                "name": "Grand Prince Simeon of Moscow",
+                "type": "person",
+                "status": "Deceased ruler of Moscow killed by the Volga plague outbreak",
+                "note": null,
+                "ended": true
+              },
+              {
+                "name": "John V Palaiologos",
+                "type": "person",
+                "status": "Byzantine ruler installed by the anti-Latin coalition that toppled Kantakouzenos",
+                "note": "Allied with deposed Hesychast bishops and Ottoman forces to open Constantinople's landward gates on 20 May 1354.",
+                "ended": null
+              },
+              {
+                "name": "Khan Jani Beg",
+                "type": "person",
+                "status": "Former Golden Horde khan whose commercial purges eroded Horde finances",
+                "note": "Purged Crimean Christian factors in 1352 and waged an exhausting Azerbaijan campaign prior to Berdi Beg's 1357 coup.",
+                "ended": true
+              },
+              {
+                "name": "King Casimir III of Poland",
+                "type": "person",
+                "status": "Polish monarch facing an acute overland plague crisis in 1361",
+                "note": "Expanded into Ruthenia in July 1360 but quartered returning steppe levies in crowded towns, igniting epidemics.",
+                "ended": null
+              },
+              {
+                "name": "King Edward III",
+                "type": "person",
+                "status": "Ascendant King of England dominating northern European trade and warfare",
+                "note": "Crushed Valois levies at Thérouanne in 1349 and pivoted northern finance through the 1355 Staple Charter.",
+                "ended": null
+              },
+              {
+                "name": "King John II",
+                "type": "person",
+                "status": "Embattled King of France bound by permanent Estates-General expenditure audits",
+                "note": "Relied on coinage debasements and war taxes until Étienne Marcel's 1353 uprising curbed royal fiscal autonomy.",
+                "ended": null
+              },
+              {
+                "name": "King Louis I of Hungary",
+                "type": "person",
+                "status": "Hungarian monarch who seized Dalmatia from Venice in June 1356",
+                "note": "Coordinated Hungarian-Croatian cavalry with chartered Genoese and Ragusan transports to take Zadar.",
+                "ended": null
+              },
+              {
+                "name": "King Philip VI",
+                "type": "person",
+                "status": "Former King of France whose Thérouanne campaign bankrupted the Valois crown",
+                "note": "Rejected papal mediation in August 1349 and suffered catastrophic defeat at Thérouanne before being succeeded by John II.",
+                "ended": true
+              },
+              {
+                "name": "Pope Clement VI",
+                "type": "person",
+                "status": "Avignon pontiff directing papal sanitation policy and Mediterranean trade interdicts",
+                "note": "Leveraged Clausura Christianitatis in 1352 to place lay health-wardens under episcopal charters and curb maritime republics.",
+                "ended": null
+              },
+              {
+                "name": "Senior Emir Shaykhu",
+                "type": "person",
+                "status": "Mamluk reformist leader who dismantled the insolvent iqta' cavalry system",
+                "note": "Allied with Coptic bureaucrats and Karimi merchants in October 1350 to confiscate rural estates and nationalize customs.",
+                "ended": null
+              },
+              {
+                "name": "Sultan al-Muzaffar Hajji",
+                "type": "person",
+                "status": "Former Mamluk sultan during whose reign plague entered Egypt via Alexandria",
+                "note": "During factional turmoil in his 1347 court, Alexandria's governor maintained Qipchaq slave imports despite plague warnings.",
+                "ended": true
+              },
+              {
+                "name": "Sultan al-Nasir Hasan",
+                "type": "person",
+                "status": "Mamluk sultan presiding over Egypt's prosperous Indian Ocean fiscal state",
+                "note": "Consolidated Shaykhu's reforms through the November 1358 Red Sea Concordat and Cairo's madrasa-hospital complexes.",
+                "ended": null
+              },
+              {
+                "name": "Süleyman Pasha",
+                "type": "person",
+                "status": "Ottoman commander who established Turkish dominance across Thrace in May 1354",
+                "note": "Son of Orhan Bey who ferried cavalry across northern Bosporus coves to outflank Latin Gallipoli.",
+                "ended": null
+              },
+              {
+                "name": "Étienne Marcel",
+                "type": "person",
+                "status": "Parisian draper-magistrate who led the Great Insurrection coalition",
+                "note": "United urban guilds, peasant communes, and Clausurati bread-wardens in September 1353 to seize Paris's gates.",
+                "ended": null
+              },
+              {
+                "name": "Florentine Overland Quarantine Stations",
+                "type": "technology",
+                "status": "Route-side Italian quarantine network financed by Florentine bankers in 1355",
+                "note": "Adapted maritime quarantine principles to inland Italian trade corridors through privately underwritten public-health infrastructure.",
+                "ended": null
+              },
+              {
+                "name": "Municipal Sanitation Infrastructure",
+                "type": "technology",
+                "status": "Organized lay street-cleaning watches and urban waste-management systems across Christendom",
+                "note": "Pioneered by Clausurati parish assemblies in 1350 and institutionalized under episcopal oversight by the 1352 papal bull.",
+                "ended": null
+              },
+              {
+                "name": "Red Sea War-Dhow Escort Fleets",
+                "type": "technology",
+                "status": "State maritime escort vessels guarding Red Sea trade under the 1358 Concordat",
+                "note": "Expanded jointly by Mamluk and Rasulid shipwrights to protect state-managed Indian Ocean spice and customs lanes.",
+                "ended": null
+              },
+              {
+                "name": "Tri-Insula Lazaretto Quarantine System",
+                "type": "technology",
+                "status": "Empirically proven state maritime quarantine system pioneered by Ragusa in 1353",
+                "note": "Combined salaried inspectors, 40-day offshore isolation, crew-cargo segregation, and thermal-chemical textile decontamination.",
+                "ended": null
+              },
+              {
+                "name": "Venetian Mainland Hydraulic Infrastructure",
+                "type": "technology",
+                "status": "Expanded Lombard irrigation canals, transport waterways, and inland fortifications",
+                "note": "Funded by halving the Venetian war-galley fleet under the 1352 Statuto della Chiusura to secure urban food supplies.",
+                "ended": null
+              }
+            ],
+            "relations": [
+              {
+                "source": "Avignon Papacy",
+                "relation": "embargoes",
+                "target": "Mamluk Sultanate",
+                "active": true
+              },
+              {
+                "source": "Avignon Papacy",
+                "relation": "enforces",
+                "target": "Clausura Christianitatis",
+                "active": true
+              },
+              {
+                "source": "Avignon Papacy",
+                "relation": "oversees",
+                "target": "Confraternities of the Sealed Gate (Clausurati)",
+                "active": true
+              },
+              {
+                "source": "Berdi Beg",
+                "relation": "rules",
+                "target": "Golden Horde",
+                "active": true
+              },
+              {
+                "source": "Black Death (Yersinia pestis)",
+                "relation": "devastates",
+                "target": "Byzantine Empire",
+                "active": true
+              },
+              {
+                "source": "Black Death (Yersinia pestis)",
+                "relation": "devastates",
+                "target": "Golden Horde",
+                "active": true
+              },
+              {
+                "source": "Black Death (Yersinia pestis)",
+                "relation": "devastates",
+                "target": "Grand Principality of Moscow",
+                "active": true
+              },
+              {
+                "source": "Black Death (Yersinia pestis)",
+                "relation": "devastates",
+                "target": "Mamluk Sultanate",
+                "active": true
+              },
+              {
+                "source": "Black Death (Yersinia pestis)",
+                "relation": "infects",
+                "target": "Grand Duchy of Lithuania",
+                "active": true
+              },
+              {
+                "source": "Black Death (Yersinia pestis)",
+                "relation": "infects",
+                "target": "Kingdom of Poland",
+                "active": true
+              },
+              {
+                "source": "Confraternities of the Sealed Gate (Clausurati)",
+                "relation": "operates",
+                "target": "Municipal Sanitation Infrastructure",
+                "active": true
+              },
+              {
+                "source": "Emperor John VI Kantakouzenos",
+                "relation": "allied with",
+                "target": "Avignon Papacy",
+                "active": false
+              },
+              {
+                "source": "Emperor John VI Kantakouzenos",
+                "relation": "rules",
+                "target": "Byzantine Empire",
+                "active": false
+              },
+              {
+                "source": "Estates-General",
+                "relation": "audits finances of",
+                "target": "Kingdom of France",
+                "active": true
+              },
+              {
+                "source": "European Malthusian Crisis",
+                "relation": "strains",
+                "target": "Kingdom of France",
+                "active": true
+              },
+              {
+                "source": "Golden Horde",
+                "relation": "suffers",
+                "target": "Golden Horde Great Troubles",
+                "active": true
+              },
+              {
+                "source": "Grand Duke Algirdas of Lithuania",
+                "relation": "rules",
+                "target": "Grand Duchy of Lithuania",
+                "active": true
+              },
+              {
+                "source": "Grand Prince Simeon of Moscow",
+                "relation": "rules",
+                "target": "Grand Principality of Moscow",
+                "active": false
+              },
+              {
+                "source": "John V Palaiologos",
+                "relation": "allied with",
+                "target": "Hesychast Clergy",
+                "active": true
+              },
+              {
+                "source": "John V Palaiologos",
+                "relation": "allied with",
+                "target": "Ottoman Beylik",
+                "active": true
+              },
+              {
+                "source": "John V Palaiologos",
+                "relation": "rules",
+                "target": "Byzantine Empire",
+                "active": true
+              },
+              {
+                "source": "Khan Jani Beg",
+                "relation": "rules",
+                "target": "Golden Horde",
+                "active": false
+              },
+              {
+                "source": "King Casimir III of Poland",
+                "relation": "rules",
+                "target": "Kingdom of Poland",
+                "active": true
+              },
+              {
+                "source": "King Edward III",
+                "relation": "rules",
+                "target": "Kingdom of England",
+                "active": true
+              },
+              {
+                "source": "King John II",
+                "relation": "rules",
+                "target": "Kingdom of France",
+                "active": true
+              },
+              {
+                "source": "King Louis I of Hungary",
+                "relation": "rules",
+                "target": "Kingdom of Hungary",
+                "active": true
+              },
+              {
+                "source": "King Philip VI",
+                "relation": "rules",
+                "target": "Kingdom of France",
+                "active": false
+              },
+              {
+                "source": "Kingdom of England",
+                "relation": "allied commercially with",
+                "target": "Flemish Artisan Guilds",
+                "active": true
+              },
+              {
+                "source": "Kingdom of England",
+                "relation": "allied commercially with",
+                "target": "Hanseatic League",
+                "active": true
+              },
+              {
+                "source": "Kingdom of England",
+                "relation": "at war with",
+                "target": "Kingdom of France",
+                "active": true
+              },
+              {
+                "source": "Kingdom of England",
+                "relation": "established",
+                "target": "Charter of the Northern Staple",
+                "active": true
+              },
+              {
+                "source": "Kingdom of England",
+                "relation": "participates in",
+                "target": "Hundred Years' War",
+                "active": true
+              },
+              {
+                "source": "Kingdom of France",
+                "relation": "participates in",
+                "target": "Hundred Years' War",
+                "active": true
+              },
+              {
+                "source": "Kingdom of Hungary",
+                "relation": "at war with",
+                "target": "Republic of Venice",
+                "active": false
+              },
+              {
+                "source": "Kingdom of Poland",
+                "relation": "allied with",
+                "target": "Grand Duchy of Lithuania",
+                "active": true
+              },
+              {
+                "source": "Kingdom of Sicily",
+                "relation": "diplomatically estranged from",
+                "target": "Republic of Genoa",
+                "active": true
+              },
+              {
+                "source": "Mamluk Sultanate",
+                "relation": "allied commercially with",
+                "target": "Rasulid Yemen",
+                "active": true
+              },
+              {
+                "source": "Mamluk Sultanate",
+                "relation": "established",
+                "target": "Red Sea Concordat",
+                "active": true
+              },
+              {
+                "source": "Mamluk Sultanate",
+                "relation": "operates",
+                "target": "Red Sea War-Dhow Escort Fleets",
+                "active": true
+              },
+              {
+                "source": "Mamluk Sultanate",
+                "relation": "supported by",
+                "target": "Karimi Merchants",
+                "active": true
+              },
+              {
+                "source": "Messina Municipal Giurati",
+                "relation": "operates within",
+                "target": "Kingdom of Sicily",
+                "active": true
+              },
+              {
+                "source": "Pope Clement VI",
+                "relation": "leads",
+                "target": "Avignon Papacy",
+                "active": true
+              },
+              {
+                "source": "Rasulid Yemen",
+                "relation": "operates",
+                "target": "Red Sea War-Dhow Escort Fleets",
+                "active": true
+              },
+              {
+                "source": "Rasulid Yemen",
+                "relation": "participates in",
+                "target": "Red Sea Concordat",
+                "active": true
+              },
+              {
+                "source": "Republic of Florence",
+                "relation": "funds",
+                "target": "Florentine Overland Quarantine Stations",
+                "active": true
+              },
+              {
+                "source": "Republic of Ragusa",
+                "relation": "operates",
+                "target": "Tri-Insula Lazaretto Quarantine System",
+                "active": true
+              },
+              {
+                "source": "Republic of Venice",
+                "relation": "operates",
+                "target": "Venetian Mainland Hydraulic Infrastructure",
+                "active": true
+              },
+              {
+                "source": "Republic of Venice",
+                "relation": "supports",
+                "target": "Latin-Venetian Straits Garrison",
+                "active": true
+              },
+              {
+                "source": "Senior Emir Shaykhu",
+                "relation": "allied with",
+                "target": "Karimi Merchants",
+                "active": true
+              },
+              {
+                "source": "Senior Emir Shaykhu",
+                "relation": "serves",
+                "target": "Mamluk Sultanate",
+                "active": true
+              },
+              {
+                "source": "Sultan al-Muzaffar Hajji",
+                "relation": "rules",
+                "target": "Mamluk Sultanate",
+                "active": false
+              },
+              {
+                "source": "Sultan al-Nasir Hasan",
+                "relation": "rules",
+                "target": "Mamluk Sultanate",
+                "active": true
+              },
+              {
+                "source": "Süleyman Pasha",
+                "relation": "commands forces of",
+                "target": "Ottoman Beylik",
+                "active": true
+              },
+              {
+                "source": "Terraferma Patrician Faction",
+                "relation": "controls",
+                "target": "Republic of Venice",
+                "active": true
+              },
+              {
+                "source": "Étienne Marcel",
+                "relation": "allied with",
+                "target": "Confraternities of the Sealed Gate (Clausurati)",
+                "active": true
+              }
+            ]
+          },
+          "id": "9ecfb663-3bd5-43b2-b391-e2d2952f5d7d",
+          "timeline_id": "f1277587-1654-4932-abf3-11c5b05762f7",
+          "generation_order": 1,
+          "generation_type": "initial",
+          "start_year": 0,
+          "end_year": 14,
+          "period_years": 14,
+          "executive_summary": "The diversion and sinking of twelve plague-bearing Genoese galleys off Messina on 1 October 1347 fundamentally altered the trajectory of fourteenth-century Eurasia by delaying the Black Death's arrival in Western Europe for thirteen years while leaving the Byzantine, Mamluk, and Golden Horde realms fully exposed. Rather than producing a golden age for an untouched Latin Christendom, this sharp epidemiological asymmetry generated severe Malthusian stress, acute commercial dislocation, and profound geopolitical realignment across the period from 1347 to 1361.\n\nBecause Europe retained its pre-plague population through the agrarian crises of the late 1340s, real wages collapsed while grain prices soared, fueling both military blunders—such as Philip VI's disastrous levy at Thérouanne in August 1349—and unprecedented urban-rural political revolts like Étienne Marcel's Great Insurrection in France in September 1353. Simultaneously, fear of eastern contagion shattered Mediterranean free-port doctrine. Following the catastrophic breakdown of private transshipment at Venetian Candia in November 1349, populist sanitary-xenophobic movements (the Clausurati) forced the Avignon Papacy to impose the commercial cordon of Clausura Christianitatis in March 1352. As Venice retreated into mainland agrarian autarky and lost Dalmatia to Hungary in 1356, European commercial gravity shifted north via England's 1355 Charter of the Northern Staple.\n\nMeanwhile, plague-ravaged eastern powers underwent radical institutional restructuring: Byzantium fractured between a Latin Straits enclave and Ottoman Thrace in 1354, the Golden Horde collapsed into civil war after 1357, and Mamluk Egypt abandoned its rural iqta' system to forge a prosperous Indian Ocean fiscal state through the 1358 Red Sea Concordat. Yet Christendom's maritime quarantine triumphs—epitomized by Ragusa's 1353 lazaretto and Florence's 1355 trade-route stations—proved blind to overland vectors. By July 1360, Polish-Lithuanian expansion into steppe borderlands carried Yersinia pestis into Halych, Lviv, and Kraków, leaving an overpopulated Central Europe facing an unfolding catastrophe as the period closes in 1361.",
+          "political_changes": "The fourteen-year maritime exclusion of plague from Latin Christendom reshaped diplomatic alignments, state capacity, and constitutional authority across Afro-Eurasia through an uneven interplay of institutional inertia and rapid local adaptation.\n\nThe divergence began with decentralized civic initiative overriding royal bureaucracy. On 1 October 1347, Messina's municipal giurati acted on Catalan refugee depositions from Constantinople to invoke harbor-defense bylaws and repel twelve Genoese galleys from Caffa before royal Sicilian customs officers could enforce commercial privileges. While this spared Western Europe immediate maritime introduction of Yersinia pestis, it triggered a sharp diplomatic rupture between Sicily and Genoa. By contrast, institutional rigidity prevailed in Alexandria on 28 November 1347: amid factional turmoil in Sultan al-Muzaffar Hajji's court, the port-governor overrode Karimi merchant warnings to maintain royal-monopoly Qipchaq slave imports, unleashing catastrophic mortality across Egypt.\n\nWithin Latin Christendom, unbroken population growth combined with commercial embargo destabilized traditional regimes and expanded papal and representative authority. Following the November 1349 quarantine disaster at Venetian Candia and the rise of populist Confraternities of the Sealed Gate (Clausurati) in April 1350, Pope Clement VI executed a shrewd political co-optation. His bull Clausura Christianitatis (14 March 1352) subordinated lay health-wardens to episcopal charters while imposing interdicts on direct Mamluk trade, restoring papal leverage over northern Italian communes at the expense of maritime republics. In Venice, political power shifted decisively from the bankrupt Levantine-Shipping magnates to the Terraferma Patrician faction, whose Statuto della Chiusura (18 July 1352) reoriented republican governance toward mainland estates—an internal realignment that directly invited King Louis I of Hungary's seizure of Dalmatia in June 1356.\n\nIn France, demographic overpopulation and royal fiscal blunders catalyzed premature constitutionalism. King Philip VI's disastrous Thérouanne campaign (19 August 1349) bankrupted Paris and left his successor, John II, dependent on repeated coinage debasements and punitive war-taxes. On 24 September 1353, Parisian draper-magistrate Étienne Marcel forged an unprecedented coalition of urban guilds, northern peasant communes, and Clausurati bread-wardens, seizing Paris's gates and forcing the Crown to grant the Estates-General permanent audit authority over royal expenditures. Simultaneously, England capitalized on French paralysis and Italian financial collapse: King Edward III's Charter of the Northern Staple (11 August 1355) aligned Crown diplomacy directly with Flemish artisan guilds and the Hanseatic League.\n\nIn the plague-stricken East, existential crisis produced radical institutional mutations. Emperor John VI Kantakouzenos repudiated his Hesychast Orthodoxy on 10 September 1351 to sign the Bull of Unconditional Union with Avignon, leasing Gallipoli and Bosporus customs for western grain; this ideological betrayal destroyed imperial legitimacy and triggered his overthrow on 20 May 1354, fracturing Byzantium into a Latin-Venetian Straits enclave and an Ottoman Thracian hinterland. Conversely, Mamluk Egypt achieved remarkable administrative renewal: Senior Emir Shaykhu's 15 October 1350 coalition with Coptic bureaucrats and Karimi merchants dismantled insolvent iqta' cavalry estates, laying the foundation for Sultan al-Nasir Hasan's 18 November 1358 Red Sea Concordat with Rasulid Yemen. Further north, Khan Jani Beg's conservative purge of Crimean Christian factors (30 November 1352) eroded Golden Horde statecraft, culminating in Berdi Beg's fratricidal coup at Sarai (3 October 1357) and the Great Troubles—anarchy that lured Poland and Lithuania into the fatal Ruthenian annexations of July 1360.",
+          "conflicts_and_wars": "Military affairs between 1347 and 1361 were reshaped by an unprecedented demographic asymmetry: Latin Christendom retained its pre-plague manpower surplus, while the Mamluk Sultanate, Byzantium, and the Golden Horde fought under severe depopulation and fiscal contraction.\n\nIn Western Europe, intact peasant demographics turned the Hundred Years' War into a more brutal, fiscally ruinous struggle. On 19 August 1349 at Thérouanne in Picardy, King Philip VI committed a classic institutional blunder, rejecting papal mediation and marching 35,000 poorly supplied feudal levies and rural conscripts against the English Pale before harvest revenues arrived. Edward III's disciplined Anglo-Flemish longbowmen, backed by secure Channel supply lines, shattered the famished Valois host. Rather than forcing an immediate French surrender, the defeat triggered fiscal collapse and, by 24 September 1353, the Great Insurrection in Paris and the Beauvaisis, paralyzing Valois field mobilization and leaving northern France open to English chevauchées without the manpower shortages that constrained campaigns in real history.\n\nIn the Eastern Mediterranean, plague accelerated Byzantine military disintegration. After plague struck Constantinople on 14 February 1348 and cut the capital's population in half, Emperor John VI Kantakouzenos traded Gallipoli and Bosporus customs to a Latin-Venetian sanitary garrison on 10 September 1351 in exchange for Sicilian grain and mercenaries. This provoked a decisive anti-Latin coup on 20 May 1354: deposed Hesychast bishops and Greek artisans allied with John V Palaiologos and Ottoman forces to open Constantinople's landward gates. Crucially, Orhan Bey's son Süleyman outflanked the Latin fortress at Gallipoli by ferrying Turkish cavalry across northern Bosporus coves with covert Hesychast logistical aid, establishing Ottoman dominance across Thrace while confining Latin sea power to fortified Straits enclaves.\n\nVenice's resource reallocation produced an equally stark strategic reversal in the Adriatic. By halving its permanent galley fleet under the 18 July 1352 Statuto della Chiusura to fund mainland grain and fortifications, Venice left its Dalmatian garrisons vulnerable. On 12 June 1356, King Louis I of Hungary exploited this naval retrenchment through a coordinated campaign combining Hungarian-Croatian cavalry sweeping down the Velebit passes with chartered Genoese and Ragusan transports. Zadar's undefended landward approaches fell before the diminished Venetian fleet could sortie, forcing Venice to cede Dalmatia and its primary Adriatic ship-timber supply.\n\nOn the Eurasian steppe and eastern frontier, plague corroded nomadic military capacity. Following Khan Jani Beg's 1352 commercial purges and an exhausting Azerbaijan campaign, Berdi Beg's coup at Sarai on 3 October 1357 collapsed Golden Horde frontier garrisons and drove plague-exposed warbands westward. Attempting to exploit this steppe anarchy, Grand Duke Algirdas of Lithuania and King Casimir III of Poland launched aggressive annexations into Podolia and Ruthenia. On 9 July 1360, however, their armies committed a fatal doctrinal error by quartering returning steppe levies and captured nomad baggage directly inside crowded walled towns along the Dniester and Bug roads—turning military victory into an overland biological breach that ignited epidemics in Halych, Lviv, and Kraków by 1361.",
+          "economic_impacts": "Between 1347 and 1361, the global economy fractured along epidemiological fault lines, severing the thirteenth-century Mediterranean-Black Sea integration and accelerating two structural shifts: the pivot of European commerce toward an Atlantic-Baltic axis and the reorientation of Mamluk Egypt toward the Indian Ocean.\n\nThe initial shock struck Italian merchant capitalism. Already reeling from the 1343–1346 failures of the Peruzzi and Bardi banks, Venice and Genoa enacted emergency bans on direct Levantine and Black Sea sailings on 12 September 1348. Within six months, Mediterranean spice and bullion flows fell by more than half, deepening credit contraction across Tuscany and Lombardy. Worse, unlike real history—where catastrophic mortality drove up real wages for survivors—Western Europe retained its intact, famine-strained population through the 1347–1349 agrarian crisis. Urban workers faced simultaneous bread inflation, collapsing real wages, and export unemployment.\n\nVenice's effort to salvage Levantine trade via an ad-hoc transshipment depot at Candia failed disastrously on 4 November 1349, when bribed merchant clerks cleared flea-infested Syrian cotton bales, killing over half the colony and bankrupting leading Venetian shipping houses. Pope Clement VI's bull Clausura Christianitatis (14 March 1352) then choked remaining Mediterranean commerce by authorizing privateering against smugglers, pushing spice and alum prices to record highs and crippling Italian woollen guilds. Venice responded on 18 July 1352 with the Statuto della Chiusura, reallocating maritime budgets into Paduan and Trevisan grain estates and Lombard canals—a shift that stabilized urban food prices but surrendered Adriatic maritime primacy and Dalmatian timber to Hungary in 1356.\n\nAdaptive commercial innovation emerged at the margins and through hard-won institutional learning. On 8 April 1353, Ragusa captured Adriatic market share in Anatolian alum, wax, and silk by proving that salaried, state-run quarantine could safely reopen eastern trade. On 1 May 1355, surviving Florentine bankers attempted to rescue Tuscan commerce by funding a network of quarantine stations along Italian trade routes, creating an early model of privately underwritten public-health infrastructure. Yet Italy could not halt the northward migration of European capital. On 11 August 1355, King Edward III bypassed insolvent Florentine lenders to sign the Charter of the Northern Staple with Flemish artisan guilds and the Hanseatic League. Harnessing England's abundant, plague-free rural labor to export cheap wool and broadcloth to Bruges and Lübeck in exchange for Baltic timber, Swedish iron, and Hanseatic loans, the agreement deprived both Paris and Tuscany of vital export tax bases.\n\nAcross the Mediterranean, the Mamluk Sultanate suffered near-total collapse of its agrarian iqta' revenues after plague hit Alexandria on 28 November 1347 and devastated Nile irrigation. Rather than clinging to insolvent feudal cavalry grants, Senior Emir Shaykhu's 15 October 1350 decree confiscated bankrupt rural estates and nationalized Red Sea customs with Rasulid Yemen. By 18 November 1358, Sultan al-Nasir Hasan's Red Sea Concordat with Yemen and Gujarati merchant syndics had generated substantial customs surpluses, decoupling Egyptian solvency from Italian silver and anchoring Cairo's economy firmly in Indian Ocean trade. Meanwhile, Khan Jani Beg's 30 November 1352 purge of Crimean Christian merchants wrecked Black Sea commerce, leaving the Golden Horde fatally dependent on Baltic-routed Rus' silver just before Volga plague devastated Muscovy.",
+          "social_developments": "The absence of the Black Death from Western Europe between 1347 and 1360 inverted the social trajectory of real history. Instead of a post-pandemic era of acute labor scarcity, rising peasant wages, and eroding serfdom, Latin Christendom experienced a prolonged Malthusian squeeze: intact, densely packed rural and urban populations collided with the 1347–1349 agrarian crisis, commercial contraction, and collapsing real wages.\n\nThis socio-economic pressure fused with existential terror over reports from Cairo, Constantinople, and Candia to generate the period's defining psycho-cultural movement: the Confraternities of the Sealed Gate (Clausurati). Emerging in Florence and Bologna on 22 April 1350 under dissident Franciscan tertiaries and unemployed wool-carders, the Clausurati embodied a striking duality of constructive civic solidarity and violent exclusion. Bypassing paralyzed guild oligarchies, parish assemblies organized Europe's first disciplined lay street-cleaning watches, waste removal, and communal bread-doles, transforming urban hygiene into a pious civic duty. Simultaneously, their theological conviction that Christendom survived only through ritual and commercial purity fueled brutal xenophobic expulsions of Levantine, Greek, and Jewish brokers across Tuscany and Emilia.\n\nCrucially, this populist movement reshaped high politics across Western Europe. Armed Clausurati processions marching through Provence and northern Italy compelled Pope Clement VI to promulgate Clausura Christianitatis on 14 March 1352, institutionalizing lay health-wardens under episcopal oversight while sanctifying commercial isolation. In France, where intact peasant manpower endured falling wages and crushing post-Thérouanne salt-and-hearth taxes, Clausurati bread-wardens helped bridge the historical gulf between urban artisans and rural communes. Their alliance with Étienne Marcel on 24 September 1353 transformed local bread protests into a massive, disciplined urban-rural Great Insurrection across Paris and the Beauvaisis, far broader and more institutionally cohesive than isolated jacqueries.\n\nIn the plague-ravaged societies of the Eastern Mediterranean and steppe, social structures underwent opposite but equally dramatic realignments. In Byzantium, the depopulation of Constantinople after February 1348 and Kantakouzenos's 1351 papal union provoked fierce religious mobilization among Orthodox artisans and deposed Hesychast clergy, whose hatred of Latin sanitary garrisons overcame fear of Ottoman conquest during the May 1354 uprising. In Mamluk Egypt, rural demographic collapse undermined the traditional military caste of Qipchaq slave-soldiers; Shaykhu's 1350 reforms and al-Nasir Hasan's 1358 Concordat elevated urban commoners, Upper Egyptian tribes, Coptic administrators, and Karimi merchants into core pillars of regime stability, visibly expressed through Cairo's new salaried barracks and monumental madrasa-hospital complexes. In the Golden Horde, Jani Beg's November 1352 purge of Christian and Nestorian factors reinforced Sunni tribal solidarity at Sarai temporarily, but the subsequent spread of plague into Rus'—killing Grand Prince Simeon of Moscow—and the post-1357 civil wars displaced desperate nomadic and refugee populations westward into Ruthenia, where crowded, famine-strained Central European market towns stood acutely vulnerable by July 1360.",
+          "technological_shifts": "Between 1347 and 1361, technological and institutional innovation centered overwhelmingly on sanitary engineering, administrative public health, maritime logistics, and agricultural infrastructure, driven by forced resource reallocations rather than pure scientific breakthroughs.\n\nThe most enduring innovation of the period was the transition from ad-hoc commercial exclusion to empirically grounded institutional quarantine. Early responses relied on blunt force or flawed private delegation: Messina's harbor boom-chain and fire-pots on 1 October 1347 provided physical deterrence, while Venice's 12 September 1348 reliance on unfortified Aegean transshipment anchorages and the 4 November 1349 Candia depot demonstrated that merchant self-policing and unsegregated cotton warehousing failed catastrophically. Yet European authorities learned rapidly from failure. When a second overland plague wave from the Black Sea reached the Venetian Lagoon in 1351—originating along the corridor opened after Constantinople's February 1348 outbreak—emergency lagoon quarantine stations successfully isolated cases before they reached the city.\n\nThis empirical learning culminated on 8 April 1353 in Ragusa's Statute of the Three Islands (Tri-Insula Lazaretto). Explicitly analyzing investigative records from the Candia disaster, Ragusa's Small Council pioneered a complete socio-technical quarantine system: salaried, non-merchant inspectors; forty-day offshore reef isolation; strict spatial segregation of crews from cargo; and systematic thermal and chemical textile decontamination via boiling, vinegar-washing, and sun-airing inside lime-washed stone sheds. Though medieval physicians lacked germ theory and framed contagion through miasma and corrupted humors, Ragusa's empirical focus on textile bales accidentally disrupted flea-borne Yersinia pestis transmission. On 1 May 1355, Florentine bankers adapted these sanitary principles to overland commerce, financing a network of route-side quarantine stations across Italian corridors, while the Clausurati and the 1352 papal bull institutionalized urban street-cleaning and municipal waste-management infrastructure.\n\nForced reallocations produced stark divergences in civil and naval engineering elsewhere. Venice's 18 July 1352 Statuto della Chiusura shifted state capital out of Arsenal war-galley construction and into hydraulic engineering—Lombard irrigation and transport canals and inland fortifications—at the direct cost of Adriatic naval readiness and Dalmatian ship-timber lost in 1356. Conversely, northern Europe's maritime logistics expanded rapidly under the 11 August 1355 Charter of the Northern Staple, integrating English broadcloth finishing with Baltic naval timber and Swedish iron supply chains. In the Red Sea, Mamluk and Rasulid shipwrights expanded state war-dhow escort fleets under the 1358 Concordat, while Cairo invested heavily in urban hospital architecture. Yet Europe's sanitary revolution remained fatally incomplete in 1360: military logistics lacked mobile field-quarantine or baggage-fumigation protocols, exposing Central Europe to overland contagion in Ruthenia.",
+          "key_figures": "**Messina's Municipal Giurati** exemplified decentralized institutional agility on 1 October 1347. Acting on Catalan refugee testimony from Constantinople, these local civic magistrates bypassed sluggish royal Sicilian officials to close Messina's boom-chain and drive away the Caffa galleys, inadvertently altering the demographic history of Eurasia.\n\n**Senior Emir Shaykhu** and **Sultan al-Nasir Hasan** engineered the period's most consequential non-European institutional adaptation. Facing rural depopulation and Italian trade embargoes after plague struck Alexandria in November 1347, Shaykhu broke conservative Qipchaq cavalry dominance on 15 October 1350 by allying with Coptic bureaucrats and Karimi merchants to confiscate bankrupt iqta' estates and nationalize Red Sea customs. Al-Nasir Hasan consolidated this transformation through the 18 November 1358 Red Sea Concordat, establishing a resilient Indian Ocean fiscal state.\n\n**Emperor John VI Kantakouzenos** embodied the limits of dynastic pragmatism under existential shock. Driven by Constantinople's depopulation after February 1348, his 10 September 1351 Bull of Unconditional Union with Avignon secured Sicilian grain but destroyed his legitimacy among Orthodox subjects, precipitating his overthrow by **John V Palaiologos**, Hesychast bishops, and **Süleyman Pasha** on 20 May 1354.\n\n**Pope Clement VI** proved adept at institutional co-optation. Confronted by armed Clausurati processions across Italy and Provence, his 14 March 1352 bull Clausura Christianitatis harnessed popular plague-fear to extend episcopal oversight over civic sanitation and restore papal political leverage, albeit at heavy cost to Mediterranean trade.\n\n**King Philip VI** and **King Edward III** represented contrasting responses to Europe's intact demographic surplus. Philip VI's chivalric blunder at Thérouanne (19 August 1349) bankrupted the Valois crown and empowered **Étienne Marcel**, whose 24 September 1353 urban-rural coalition forced permanent Estates-General fiscal audits upon **King John II**. Conversely, Edward III capitalized on England's abundant rural labor and Italian banking insolvency to forge the Charter of the Northern Staple (11 August 1355).\n\n**Khan Jani Beg** and **Berdi Beg** oversaw the Golden Horde's self-inflicted unraveling: Jani Beg's 1352 purge of Crimean Christian factors shattered Horde finances, and Berdi Beg's 3 October 1357 fratricidal coup unleashed the Great Troubles. Finally, **King Louis I of Hungary** capitalized on Venice's naval retrenchment to seize Dalmatia in 1356, while **King Casimir III of Poland** and **Grand Duke Algirdas of Lithuania** achieved territorial gains in Ruthenia only to preside over the catastrophic overland plague breach of 9 July 1360.",
+          "long_term_implications": "By 1361, fourteen years after the sunken galleys off Messina, Eurasia stood not in a settled post-crisis order, but at a perilous hinge point defined by unfinished transitions and an acute new emergency.\n\nMost immediately, the overland breach of Yersinia pestis into Halych, Lviv, and Kraków on 9 July 1360 shattered Latin Christendom's thirteen-year illusion of biological invulnerability. Because Central Europe entered 1361 densely populated, grain-strained, and institutionally focused solely on maritime containment, the Polish, Lithuanian, Bohemian, and Imperial interiors face severe demographic and administrative shocks in the coming decade. However, Western and Mediterranean Europe no longer confront the pathogen blindly: the proven sanitary institutions of Ragusa (1353), Venice's lagoon defenses (1351), episcopal health-wardens under Clausura Christianitatis (1352), and Florentine banker-funded overland quarantine stations (1355) provide a tested administrative toolkit that can be rapidly deployed along Alpine passes and river corridors, potentially resulting in a sharply uneven pattern of regional survival rather than uniform continental devastation.\n\nGeopolitically, the shifts cemented between 1350 and 1358 are already structurally entrenched. Mamluk Egypt's transformation into an Indian Ocean-oriented fiscal state under the 1358 Red Sea Concordat has permanently reduced Cairo's dependence on European bullion and Qipchaq steppe manpower, promising a more durable, urban-anchored regime even as Mediterranean trade stagnates. In the Balkans, the May 1354 partition of Byzantium has accelerated Ottoman entrenchment in Thrace while leaving Latin sea power isolated in fortified Straits outposts.\n\nWithin Europe, the Atlantic-Baltic commercial realignment inaugurated by the 1355 Charter of the Northern Staple has permanently weakened Mediterranean banking and textile monopolies, accelerating northern European state formation and English fiscal-military predominance. Venice's loss of Dalmatia in 1356 has locked the Republic into an inland Italian trajectory, while France's 1353 Great Insurrection has established a precocious constitutional precedent of Estates-General fiscal oversight that will shape Valois kingship for generations. Above all, the fourteen-year cordon has bequeathed to Europe a lasting dual legacy: the birth of institutionalized public health and state sanitation alongside deeply entrenched currents of populist xenophobia and commercial protectionism.",
+          "report_translations": null,
+          "narrative_mode": "basic",
+          "narrative_prose": "The rain fell sideways across the Strait of Messina on the first of October 1347, stinging the faces of the civic crossbowmen crouched behind the harbor's stone parapet. Down by the water's edge, the great iron boom-chain groaned taut between the twin watchtowers as twelve dark silhouettes—Genoese galleys limping west from Caffa—tacked desperately toward the shelter of the quay. Three days earlier, Catalan merchants fleeing Constantinople had knelt trembling before Messina's municipal giurati, swearing that a black swelling was emptying Pera faster than priests could dig trenches. Royal Sicilian customs officers had ordered the council to await instructions from Catania and honor Genoese treaty rights. Instead, the giurati locked the harbor gates and lit the pitch-pots. When burning resin hissed across the bow of the lead galley, the half-dead crews veered back into the teeth of an autumn gale off Calabria. By dawn, splintered oars and sodden silk washed onto deserted beaches, and Western Europe drew a breath it did not yet know had been borrowed.\n\nAcross the sea, no boom-chain rose. On a bright November morning seven weeks later, royal-chartered transports out of the Black Sea eased up to Alexandria's eastern quay, their holds packed with young Qipchaq recruits bound for Cairo's Mamluk barracks. Karimi spice merchants crowded the customs house, pleading with the port-governor to hold the ships at anchor; rumors from Crimea were already whispered in the suqs. Yet Sultan al-Muzaffar Hajji's court was tearing itself apart in factional violence, and a governor who starved the barracks of recruits risked his head before nightfall. The gangplanks dropped. By February 1348, as funeral biers choked the narrow lanes of Constantinople, Lower Egypt was already burning with fever, and the world split cleanly in two: an eastern Mediterranean emptying by the week, and a Latin Christendom standing untouched, crowded, and terrified behind its sea walls.\n\nSurvival, however, carried its own hunger. Across Italy and France, three consecutive seasons of cold rain and thin harvests pressed hard upon an undiminished population. In Venice and Genoa, news from Cairo broke centuries of free-port orthodoxy; in September 1348, guild masters and health commissioners outvoted the spice magnates to ban direct eastern sailings. Silver dried up, workshops fell silent, and bread climbed beyond a wool-carder's reach. North of the Alps, King Philip VI mistook full villages for royal strength. In August 1349, deaf to papal pleas for a truce, he marched thirty-five thousand hungry levies toward the English Pale at Thérouanne before the harvest taxes had even been tallied. Edward III's Anglo-Flemish longbowmen met them with methodical discipline and full coastal supply wagons. The shattered French host limped home to a bankrupt crown and crushing salt taxes, planting embers that would soon ignite the whole kingdom.\n\nThat November, Venice's patrician shipping syndicates tried to outsmart the contagion at Candia on Crete, building an improvised transshipment depot for Syrian cotton and Alexandrian pepper. Impatient for profit, the Duke left inspections to private merchant clerks who pocketed silver to leave bales unopened beside the galley barracks. Within four months, fleas waking in the warm cotton had killed half the garrison and ruined Venice's proudest mercantile houses. When the survivors' letters reached Tuscany in the spring of 1350, grief curdled into fury. In Florence and Bologna, unemployed wool-carders and dissident Franciscan tertiaries gathered in parish squares as the Confraternities of the Sealed Gate—the Clausurati. By day they organized disciplined street-cleaning watches and communal bread-doles where paralyzed guild councils had failed; by night their torches drove Levantine, Greek, and Jewish brokers through the city gates, convinced that Christendom lived only by purging every trace of eastern taint.\n\nFar from paralyzed, some rulers bent the storm to new designs. In Cairo that October, with Nile dikes crumbling for lack of peasants and rural cavalry estates worthless, Senior Emir Shaykhu broke the old Qipchaq aristocracy. Allied with Coptic scribes and Karimi merchants, he confiscated bankrupt iqta' grants, raised salaried infantry from Cairo's own artisans and Upper Egyptian tribes, and sealed a Red Sea customs alliance with Yemen. Within eight years, Sultan al-Nasir Hasan's Red Sea Concordat would bring Gujarati dhows and Indian Ocean silver flowing into Cairo's treasury, rendering European embargoes an irrelevance.\n\nIn Christendom, by contrast, the cordon tightened until it cracked old empires. In September 1351, with Constantinople half-empty and Venetian lagoon stations barely containing an overland plague wave creeping out of the Black Sea, Emperor John VI Kantakouzenos gambled everything on survival. He arrested his own Hesychast bishops and submitted the Orthodox Patriarchate to Avignon in exchange for Sicilian grain and a Latin sanitary garrison at Gallipoli. Pope Clement VI, already watching armed Clausurati columns march through Provence, seized the moment in March 1352 with Clausura Christianitatis, placing lay health-wardens under bishops and unleashing privateers against smugglers. Four months later, a humbled Venice surrendered the sea altogether: mainland estate-holders pushed through the Statuto della Chiusura, melting war-galley budgets into Paduan wheat and Lombard canals.\n\nYet out of the wreckage came sharper minds. On the rocky coast of Ragusa in April 1353, the Small Council laid the Candia inquiry reports across its table and built something new: the Statute of the Three Islands. Salaried, non-merchant wardens isolated ships for forty days on uninhabited reefs, separating men from cargo while boiling, vinegar-washing, and sun-airing every yard of Anatolian cloth in lime-washed stone sheds. Not a single fever crossed the harbor wall. Two years later, in May 1355, Florentine bankers adapted the Ragusan blueprint to finance quarantine stations along Italy's overland routes, fighting to keep Tuscan trade alive even as Edward III's Charter of the Northern Staple drew wool, timber, and credit away toward Bruges and Lübeck.\n\nEvery miscalculation still demanded its price. In September 1353, Paris draper Étienne Marcel united urban guilds, northern peasant communes, and Clausurati bread-wardens in a Great Insurrection that forced the Valois crown to bow before Estates-General auditors. In May 1354, outraged Greek artisans and Hesychast monks opened Constantinople's landward gates to John V Palaiologos while Süleyman Pasha's Ottoman horsemen slipped across northern Bosporus coves, bypassing the Latin fortress at Gallipoli and cleaving Byzantium apart forever. In June 1356, King Louis I of Hungary exploited Venice's halved navy to sweep down the Velebit passes and wrench away Dalmatia at the Treaty of Zadar. And on the Volga, Khan Jani Beg's purge of Crimean merchants left the Golden Horde hollow; when his son Berdi Beg murdered him in October 1357, the steppe dissolved into civil war and flight.\n\nThat flight carried the bill Christendom had postponed for thirteen years. Watching the Horde tear itself apart, King Casimir III of Poland and Grand Duke Algirdas of Lithuania pushed eagerly into Podolia and Ruthenia. Their decrees guarded ports on distant seas, never the dusty roads of the steppe. In the scorching heat of July 1360, triumphant commanders quartered returning steppe levies and captured nomad baggage wagons inside the crowded, walled market towns of Halych and Lviv, without forty-day reefs or lime-washed sheds. By autumn, the bells were tolling in Kraków, and Europe learned too late that a gate sealed only against the sea cannot hold back the land.",
+          "narrative_custom_pov": null,
+          "narrative_translations": null,
+          "audio_script": null,
+          "audio_script_format": null,
+          "audio_url": null,
+          "audio_local_path": null,
+          "audio_duration_seconds": null,
+          "audio_voice_model": null,
+          "audio_voice_settings": null,
+          "audio_translations": null,
+          "source_skeleton_id": "5d55299d-e11e-4064-ab90-cfe89663b697",
+          "source_context": null,
+          "context_mode_requested": "rag",
+          "context_mode_used": "rag",
+          "context_fallback_reason": null,
+          "report_model_provider": "cliproxy",
+          "report_model_name": "gemini-4-neon-xhigh",
+          "narrative_model_provider": "cliproxy",
+          "narrative_model_name": "gemini-4-neon-xhigh",
+          "audio_model_provider": null,
+          "audio_model_name": null,
+          "created_at": "2026-12-04T13:59:59.157244",
+          "updated_at": "2026-12-04T13:59:59.157246"
+        }
+      ],
+      "created_at": "2026-12-04T13:59:59.156982",
+      "updated_at": "2026-12-04T13:59:59.156984"
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { useRippleMapJob } from '../hooks/useRippleMapJob';
 /**
  * RippleMapPage
  *
@@ -18,8 +19,6 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   getTimeline,
   getRippleMap,
-  generateRippleMap,
-  addGenerationsToRippleMap,
 } from '../services/api';
 import type { Timeline, RippleMap, CausalNode, CausalDomain } from '../types';
 import RippleMapVisualization from '../components/RippleMapVisualization';
@@ -41,7 +40,6 @@ export default function RippleMapPage() {
   const [rippleMap, setRippleMap] = useState<RippleMap | null>(null);
   const [loadingTimeline, setLoadingTimeline] = useState(true);
   const [loadingMap, setLoadingMap] = useState(true);
-  const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // ── Canvas dimensions ───────────────────────────────────────────────────────
@@ -175,34 +173,15 @@ export default function RippleMapPage() {
   }, []);
 
   // ── Generate ripple map ────────────────────────────────────────────────────────
-  const handleGenerate = async () => {
-    if (!timelineId || selectedGenIds.size === 0) return;
-    setGenerating(true);
-    setError(null);
-    const res = await generateRippleMap(timelineId, [...selectedGenIds]);
-    if (res.error || !res.data) {
-      setError(res.error?.message ?? 'Generation failed.');
-    } else {
-      setRippleMap(res.data);
-      setActiveGenerationIds(new Set(res.data.included_generation_ids));
-    }
-    setGenerating(false);
-  };
+  const applyRippleMap = useCallback((map: RippleMap) => {
+    setRippleMap(map);
+    setActiveGenerationIds(new Set(map.included_generation_ids));
+  }, []);
+  const operation = useRippleMapJob(timelineId, applyRippleMap, setError);
+  const generating = operation.busy;
 
-  // ── Add new generations to existing map ────────────────────────────────────────
-  const handleAddGenerations = async () => {
-    if (!timelineId || newGenIds.length === 0) return;
-    setGenerating(true);
-    setError(null);
-    const res = await addGenerationsToRippleMap(timelineId, newGenIds);
-    if (res.error || !res.data) {
-      setError(res.error?.message ?? 'Failed to add generations.');
-    } else {
-      setRippleMap(res.data);
-      setActiveGenerationIds(new Set(res.data.included_generation_ids));
-    }
-    setGenerating(false);
-  };
+  const handleGenerate = () => operation.submitRippleMap([...selectedGenIds], false);
+  const handleAddGenerations = () => operation.submitRippleMap(newGenIds, true);
 
   // ── Render: loading ─────────────────────────────────────────────────────────
   if (loadingTimeline) {
@@ -232,6 +211,13 @@ export default function RippleMapPage() {
   // ── Render: main ────────────────────────────────────────────────────────────
   return (
     <div className="flex flex-col h-screen bg-vellum">
+      {(operation.id || operation.error) && (
+        <p className="px-4 py-2 text-sm text-dim" role="status">
+          {operation.error ? `${operation.error} ` : ''}
+          {operation.id && <Link className="text-gold underline" to={`/jobs/${operation.id}`}>View generation job</Link>}
+        </p>
+      )}
+
       {/* ── Top bar ────────────────────────────────────────────────────────── */}
       <div className="flex items-center gap-3 px-4 py-2.5 border-b border-border flex-shrink-0 bg-vellum">
         <Link

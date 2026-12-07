@@ -1,4 +1,7 @@
+import { API_BASE_URL } from '../services/apiBase';
+import { useSearchParams } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
+import { useCapabilities } from '../hooks/useCapabilities';
 import { ChevronDown } from 'lucide-react';
 import type { Timeline, NotebookLMJob, NLMAudioFormat, NLMAudioLength } from '../types';
 import {
@@ -32,8 +35,8 @@ const TERMINAL_STATUSES = new Set(['completed', 'failed']);
 const POLL_INTERVAL_MS = 15000;
 
 export default function NotebookLMPanel({ timeline }: NotebookLMPanelProps) {
-  const [nlmAvailable, setNlmAvailable] = useState<boolean | null>(null);
-  const [nlmError, setNlmError] = useState<string | null>(null);
+  const { capabilities } = useCapabilities();
+  const nlmAvailable = capabilities?.notebooklm.authenticated === true;
 
   const [selection, setSelection] = useState<ContentSelection>({
     generationIds: new Set(),
@@ -44,6 +47,9 @@ export default function NotebookLMPanel({ timeline }: NotebookLMPanelProps) {
   const [nlmLength, setNlmLength] = useState<NLMAudioLength>('default');
   const [nlmFocus, setNlmFocus] = useState('');
   const [languageCode, setLanguageCode] = useState('en');
+
+  const [searchParams] = useSearchParams();
+  const requestedJob = searchParams.get('notebookJob');
 
   const [activeJob, setActiveJob] = useState<NotebookLMJob | null>(null);
   const [pastJobs, setPastJobs] = useState<NotebookLMJob[]>([]);
@@ -59,25 +65,31 @@ export default function NotebookLMPanel({ timeline }: NotebookLMPanelProps) {
   }, []);
 
   useEffect(() => {
-    audioService.checkNLMAvailable().then((res) => {
-      setNlmAvailable(res.available && res.authenticated);
-      if (!res.available) setNlmError('nlm CLI not found. Run: pip install notebooklm-cli');
-      else if (!res.authenticated) setNlmError('Not authenticated. Run: nlm login');
-    });
-  }, []);
-
-  useEffect(() => {
-    audioService.listNLMJobs(timeline.id).then((jobs) => {
-      const completed = jobs.filter((j) => TERMINAL_STATUSES.has(j.status));
-      const running = jobs.find((j) => !TERMINAL_STATUSES.has(j.status));
+    let disposed = false;
+    async function loadJobs() {
+      const jobs = await audioService.listNLMJobs(timeline.id);
+      let requested = jobs.find(job => job.id === requestedJob);
+      if (requestedJob && !requested) {
+        requested = await audioService.getNLMJob(requestedJob);
+        if (!requested.timeline_id || requested.timeline_id === timeline.id) jobs.unshift(requested);
+      }
+      if (disposed) return;
+      const completed = jobs.filter(job => TERMINAL_STATUSES.has(job.status));
+      const running = jobs.find(job => !TERMINAL_STATUSES.has(job.status));
       setPastJobs(completed);
       if (running) {
         setActiveJob(running);
         schedulePoll(running.id);
       }
+    }
+    void loadJobs().catch(() => {
+      if (!disposed) setError('Could not load NotebookLM jobs.');
     });
-    return () => { if (pollTimerRef.current) clearTimeout(pollTimerRef.current); };
-  }, [timeline.id]);
+    return () => {
+      disposed = true;
+      if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
+    };
+  }, [timeline.id, requestedJob]);
 
   const schedulePoll = (jobId: string) => {
     pollTimerRef.current = setTimeout(async () => {
@@ -98,6 +110,7 @@ export default function NotebookLMPanel({ timeline }: NotebookLMPanelProps) {
   };
 
   const handleSubmit = async () => {
+    if (!nlmAvailable) return;
     setError(null);
     setIsSubmitting(true);
     try {
@@ -129,23 +142,16 @@ export default function NotebookLMPanel({ timeline }: NotebookLMPanelProps) {
   };
 
   const canSubmit =
-    nlmAvailable === true &&
+    nlmAvailable &&
     !activeJob &&
     !isSubmitting &&
     selection.generationIds.size > 0 &&
     (selection.includeReports.size > 0 || selection.includeNarratives.size > 0);
 
-  const API_BASE = (import.meta as { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL ?? 'http://localhost:8000';
-
   return (
     <div className="px-6 pb-6 pt-4 text-ink">
 
       {/* Notifications — above columns */}
-      {nlmAvailable === false && (
-        <div className="border border-rubric-dim px-4 py-2.5 mb-4">
-          <p className="font-mono text-[10px] text-rubric">{nlmError}</p>
-        </div>
-      )}
       {error && (
         <div className="border border-rubric-dim px-4 py-2.5 mb-4">
           <p className="font-mono text-[10px] text-rubric">{error}</p>
@@ -244,7 +250,7 @@ export default function NotebookLMPanel({ timeline }: NotebookLMPanelProps) {
                       <audio
                         controls
                         className="w-full mt-1"
-                        src={`${API_BASE}${job.audio_url}`}
+                        src={`${API_BASE_URL}${job.audio_url}`}
                       />
                     )}
                   </div>

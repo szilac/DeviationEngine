@@ -18,6 +18,8 @@ if env_path.exists():
     load_dotenv(env_path)
 
 from app.database import AsyncSessionLocal, init_db
+from app.paths import GROUND_TRUTH_DIR
+from app.services import rag_index
 from app.services.vector_store_service import get_vector_store_service
 from app.services.history_service import get_history_service
 from app.models import (
@@ -25,6 +27,9 @@ from app.models import (
     ScenarioType,
     NarrativeMode
 )
+
+# Uses the real database, vector store and Gemini API: opt in with `pytest -m live`.
+pytestmark = pytest.mark.live
 
 
 @pytest_asyncio.fixture(scope="module")
@@ -62,15 +67,10 @@ class TestE2EVectorRAGPipeline:
     @pytest.mark.asyncio
     async def test_02_ground_truth_indexing(self, vector_service, db_session):
         """Test ground truth indexing with partial index detection."""
-        stats = await vector_service.index_ground_truth_reports(
-            ground_truth_dir="data/ground_truth",
-            db=db_session,
-            force_reindex=False
-        )
+        result = await rag_index.run_rebuild(vector_service)
 
-        assert stats["files_processed"] >= 0, "Should process files"
-        assert "chunks_indexed" in stats
-        assert "errors" in stats
+        assert result.files_indexed >= 0, "Should process files"
+        assert result.error is None
 
         # Get final stats
         final_stats = await vector_service.get_stats(db_session)
@@ -141,7 +141,7 @@ class TestE2EVectorRAGPipeline:
             deviation_date=deviation_date,
             simulation_years=simulation_years,
             deviation_description="",  # Empty description
-            use_rag=False  # Force legacy
+            context_mode="full"
         )
 
         assert context, "Should get context from legacy mode"
@@ -168,16 +168,12 @@ class TestE2EVectorRAGPipeline:
     @pytest.mark.asyncio
     async def test_07_partial_index_detection(self, vector_service, db_session):
         """Test partial index detection and resume."""
-        # Run indexing again (should skip or detect partials)
-        stats = await vector_service.index_ground_truth_reports(
-            ground_truth_dir="data/ground_truth",
-            db=db_session,
-            force_reindex=False
-        )
+        # Run the rebuild again: finished files are skipped, only what is missing is indexed
+        result = await rag_index.run_rebuild(vector_service)
 
-        # Should mostly skip (already indexed)
-        assert stats["files_skipped"] >= 0, "Should skip some files"
-        print(f"✅ Partial index detection: {stats['files_skipped']} skipped, {stats['files_processed']} processed")
+        assert result.error is None
+        assert rag_index.check_freshness().state == "fresh"
+        print(f"✅ Resume: {result.files_indexed} files indexed")
 
     @pytest.mark.asyncio
     async def test_08_admin_api_check_status(self, vector_service, db_session):

@@ -1,0 +1,697 @@
+{
+  "generate_timeline": {
+    "status": 201,
+    "body": {
+      "id": "596bb005-f0b4-42e6-b5e0-8e7281ffb2d4",
+      "parent_timeline_id": null,
+      "branch_point_year": null,
+      "branch_deviation_description": null,
+      "root_deviation_date": "1900-01-01",
+      "root_deviation_description": "At midnight on 1 January 1900 every electrical phenomenon on Earth stops working: batteries, dynamos, telegraph lines and lightning all fall silent, while chemistry and steam power are unaffected.",
+      "scenario_type": "reality_fracture",
+      "timeline_name": null,
+      "generations": [
+        {
+          "world_state_snapshot": {
+            "as_of_year": 1915,
+            "summary": "As of 1915, fifteen years after the 1 January 1900 Galvanic Null permanently extinguished macroscopic electricity and electromagnetism worldwide, global civilization has reorganized around a polycentric Pneumatic-Hydraulic and Diesel-Turbine order. Severed telegraphs forced Britain into a devolved Commonwealth of Steam, accelerated Sultan Abdülhamid II's 1906 Ottoman deposition, preserved a nominal Qing court over autonomous provincial federations, and enabled Russian consolidation in Manchuria and Japan's 1908 annexation of Korea following its 1905 victory over Russia. Global trade has recovered past 1899 levels through regionalized finance, indigenous Asian banking networks, turbine dispatch liners, gas-mantle lighting, hydraulic-pneumatic urban utilities, diesel engines, rigid airships, optical semaphores, and high-pressure chemistry. Since autumn 1914, slow, weather-vulnerable diplomacy and blind military logistics have locked Germany, Austria-Hungary, Russia, and France in a grinding European Fog War across Poland and Lorraine.",
+            "entities": [
+              {
+                "name": "Boer War",
+                "type": "conflict",
+                "status": "Concluded in November 1901 by the negotiated Compromise of Bloemfontein.",
+                "note": "Ended when severed cables prevented Whitehall from coordinating field operations efficiently.",
+                "ended": true
+              },
+              {
+                "name": "Boxer Uprising",
+                "type": "conflict",
+                "status": "Ended August 1900 after unilateral Russian occupation of Manchuria and Japanese relief of Beijing.",
+                "note": "Five-week communications blackout precluded an Eight-Nation Alliance, entrenching Russo-Japanese rivalry in China.",
+                "ended": true
+              },
+              {
+                "name": "European Fog War",
+                "type": "conflict",
+                "status": "Ongoing attritional war since autumn 1914 across Poland and Lorraine involving four European powers.",
+                "note": "Blind logistics, courier errors, diesel supply crawlers, and chlorine gas define stalemate with no diplomatic exit.",
+                "ended": null
+              },
+              {
+                "name": "Russo-Japanese War",
+                "type": "conflict",
+                "status": "Fought 1904–1905; decisive Japanese victory culminating in the May 1905 Battle of Tsushima.",
+                "note": "Russian Baltic Fleet sailed blind without radio and was ambushed off Tsushima using picket steamers and pigeons.",
+                "ended": true
+              },
+              {
+                "name": "Galvanic Null",
+                "type": "force",
+                "status": "Permanent global cessation of macroscopic electrical and electromagnetic-inductive phenomena since January 1900.",
+                "note": "Codified as the Nernst–Bose Boundary; chemistry, combustion, steam, optics, permanent ferromagnetism, and living nervous systems remain unaffected.",
+                "ended": null
+              },
+              {
+                "name": "Austria-Hungary",
+                "type": "nation",
+                "status": "Fighting attritional European Fog War across eastern fronts since autumn 1914.",
+                "note": "Fog-garbled optical semaphore relay with Belgrade in July 1914 helped trigger overlapping European mobilizations.",
+                "ended": null
+              },
+              {
+                "name": "Boer Republics",
+                "type": "nation",
+                "status": "Internally autonomous territories under nominal British suzerainty since November 1901.",
+                "note": "Compromise allowed Britain to redirect imperial troops toward India and Asian sea lanes.",
+                "ended": null
+              },
+              {
+                "name": "British Empire",
+                "type": "nation",
+                "status": "Decentralized maritime empire linked by fast turbine dispatch liners and regional authorities.",
+                "note": "Codified a decentralized Commonwealth of Steam by 1909, granting near-autonomous emergency powers to India and the Dominions.",
+                "ended": null
+              },
+              {
+                "name": "France",
+                "type": "nation",
+                "status": "Locked in chaotic, attritional European Fog War along Lorraine since autumn 1914.",
+                "note": "Urban industry relies heavily on expanded compressed-air grids and coal-gas lighting.",
+                "ended": null
+              },
+              {
+                "name": "Germany",
+                "type": "nation",
+                "status": "Major industrial power locked in attritional European Fog War across Poland and Lorraine.",
+                "note": "Industrial base shifted heavily to Diesel engines, high-pressure chemistry, and steam-turbine engineering.",
+                "ended": null
+              },
+              {
+                "name": "Japan",
+                "type": "nation",
+                "status": "Dominant East Asian naval power after defeating Russia in 1905 and annexing Korea.",
+                "note": "Relieved Beijing unilaterally in 1900 and faces rising rivalry with Russia over fragmented northern China.",
+                "ended": null
+              },
+              {
+                "name": "Korea",
+                "type": "nation",
+                "status": "Annexed by Japan in 1908, ending independent statehood.",
+                "note": null,
+                "ended": true
+              },
+              {
+                "name": "Ottoman Empire",
+                "type": "nation",
+                "status": "Governed by a weak constitutional coalition with severely eroded provincial control.",
+                "note": "Loss of imperial telegraphs caused Sultan Abdülhamid II's 1906 deposition and de facto autonomy in Syria and Iraq.",
+                "ended": null
+              },
+              {
+                "name": "Qing China",
+                "type": "nation",
+                "status": "Nominal hollowed-out imperial court presiding over fiercely autonomous provincial federations past 1912.",
+                "note": "Telegraph blackout prevented a synchronized 1911 revolution while Russia consolidated Manchuria.",
+                "ended": null
+              },
+              {
+                "name": "Russia",
+                "type": "nation",
+                "status": "Consolidating Manchuria after 1905 defeat by Japan; engaged in European Fog War.",
+                "note": "Trans-Siberian rail throughput fell 40 percent without electric signaling; fighting Germany and Austria-Hungary in Poland.",
+                "ended": null
+              },
+              {
+                "name": "Serbia",
+                "type": "nation",
+                "status": "Central flashpoint of the July 1914 Macedonian-Serbian border crisis with Austria-Hungary.",
+                "note": "Delayed diplomatic notes and garbled semaphore relays escalated the border crisis into wider European war.",
+                "ended": null
+              },
+              {
+                "name": "United States",
+                "type": "nation",
+                "status": "Adapting urban industry through hydraulic-pneumatic utilities, coal gas, and regionalized finance.",
+                "note": "Copper mining slump devastated Butte, Montana, while pneumatic sorters replaced electric census tabulators.",
+                "ended": null
+              },
+              {
+                "name": "Carl Zeiss Jena",
+                "type": "organization",
+                "status": "Leading German optics manufacturer driving production of gas-limelight heliographs and long-distance semaphore trunks.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Geneva International Commission on the Aetheric Anomaly",
+                "type": "organization",
+                "status": "International scientific body convened in 1903 that codified the Nernst–Bose Boundary.",
+                "note": "Described empirical limits of the Galvanic Null without discovering its underlying physical cause.",
+                "ended": null
+              },
+              {
+                "name": "German SPD",
+                "type": "organization",
+                "status": "Socialist party fractured since 1903 between Thermodynamic Orthodoxists and Voluntarist Heretics.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Indian National Congress",
+                "type": "organization",
+                "status": "Political movement holding expanded influence over provincial councils in British India.",
+                "note": "Devolution under the 1909 Commonwealth of Steam strengthened Indian political leverage during post-famine reconstruction.",
+                "ended": null
+              },
+              {
+                "name": "Krupp",
+                "type": "organization",
+                "status": "Major German industrial firm financing and manufacturing Diesel compression-ignition engines.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Lloyd's of London",
+                "type": "organization",
+                "status": "Global marine insurer restructured into semi-autonomous regional underwriting syndicates after 1900–1904 insolvencies.",
+                "note": "Regional syndicates in New York, Bombay, Singapore, and Buenos Aires operate with high autonomy.",
+                "ended": null
+              },
+              {
+                "name": "London Hydraulic Power Company",
+                "type": "organization",
+                "status": "Expanded municipal utility supplying high-pressure water mains for port cranes, elevators, and presses.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Marconi Maritime Acoustics",
+                "type": "organization",
+                "status": "Firm supplying British Admiralty with underwater acoustic listening bells and optical shutter-lamps since 1912.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Popp Compressed-Air Network",
+                "type": "organization",
+                "status": "Expanded Parisian utility powering factory tools, synchronized clocks, pneumatic tubes, and urban cold-storage.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Reichsamt für Kraftübertragung",
+                "type": "organization",
+                "status": "German imperial agency established between 1902 and 1908 to coordinate non-electric power transmission.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Royal Commission on Imperial Communications",
+                "type": "organization",
+                "status": "British state commission created between 1902 and 1908 to reorganize post-telegraph imperial communications.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Russian RSDLP",
+                "type": "organization",
+                "status": "Socialist party split since 1903 over Marxist theory after electrified industry collapsed.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Siemens & Halske",
+                "type": "organization",
+                "status": "German industrial firm surviving electrical collapse via steam turbines, mechanical rail interlocking, and optics.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Southeastern Mutual Protection Pact",
+                "type": "organization",
+                "status": "Permanent, self-financing constitutional-industrial bloc governing autonomous southern Chinese provinces.",
+                "note": "Centered on Wuchang's Hanyang ironworks and arsenals, anchoring China's post-1910 confederated viceroyalties.",
+                "ended": null
+              },
+              {
+                "name": "Carl Bosch",
+                "type": "person",
+                "status": "German industrial chemist who co-developed high-pressure synthetic ammonia synthesis to pilot scale by 1912.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Charles Algernon Parsons",
+                "type": "person",
+                "status": "Leading British marine steam-turbine engineer powering imperial dispatch liners and naval cruisers.",
+                "note": "His Tyne geared-turbine yards hold near-monopolistic strategic weight in British imperial policy.",
+                "ended": null
+              },
+              {
+                "name": "Fritz Haber",
+                "type": "person",
+                "status": "German chemist who co-developed steam-compressed synthetic ammonia synthesis to pilot scale by 1912.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Guglielmo Marconi",
+                "type": "person",
+                "status": "Entrepreneur leading Maritime Acoustics firm with lucrative British Admiralty contracts since 1912.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Jagadish Chandra Bose",
+                "type": "person",
+                "status": "Indian scientist who proved biological excitation persists across the Null; co-chaired 1903 Geneva Commission.",
+                "note": "Became a global emblem of Asian scientific authority amid the crisis of Western positivism.",
+                "ended": null
+              },
+              {
+                "name": "Liu Kunyi",
+                "type": "person",
+                "status": "Southern Qing viceroy who co-founded the permanent Southeastern Mutual Protection Pact in 1900.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Marie Curie",
+                "type": "person",
+                "status": "Physicist measuring radium heat output via photographic-plate fogging and calorimetry without electrometers.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Nikola Tesla",
+                "type": "person",
+                "status": "Marginalized inventor pursuing phantom sub-aetheric resonances after alternating-current collapse.",
+                "note": "Purely mechanical bladeless steam turbine gained niche industrial adoption in 1913.",
+                "ended": null
+              },
+              {
+                "name": "Paul Ehrlich",
+                "type": "person",
+                "status": "Medical researcher whose synthetic chemotherapy drug Salvarsan reached clinics by 1909.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Rudolf Diesel",
+                "type": "person",
+                "status": "Preeminent industrial titan of the post-electric age and major voice in German industrial policy.",
+                "note": "Financial triumph averted his 1913 disappearance; licenses engines across naval and industrial sectors.",
+                "ended": null
+              },
+              {
+                "name": "Sultan Abdülhamid II",
+                "type": "person",
+                "status": "Deposed as Ottoman Sultan in 1906 by mutinous provincial officers after telegraph network failure.",
+                "note": null,
+                "ended": true
+              },
+              {
+                "name": "Thomas Edison",
+                "type": "person",
+                "status": "Commercially prominent American inventor pivoted since 1902 into acoustic phonography, mechanical mining, and cement.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Wu Lien-teh",
+                "type": "person",
+                "status": "Epidemiologist who pioneered containment methods during the 1910–1911 Manchurian pneumonic plague.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Zhang Zhidong",
+                "type": "person",
+                "status": "Deceased in 1909; former Qing viceroy who built Wuchang's autonomous industrial-constitutional bloc.",
+                "note": "Laid the institutional foundation for China's post-1910 confederated viceroyalties.",
+                "ended": true
+              },
+              {
+                "name": "Chlorine-Gas Projectors",
+                "type": "technology",
+                "status": "Chemical warfare weapons unaffected by the Null, deployed in European Fog War by 1915.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Diesel Compression-Ignition Engine",
+                "type": "technology",
+                "status": "Sole viable internal-combustion prime mover; achieved reliable marine and heavy-tractor forms by 1907.",
+                "note": "Powers submarines, rigid airships, locomotives, heavy tractors, and 1915 military supply crawlers.",
+                "ended": null
+              },
+              {
+                "name": "Diesel Rigid Airships",
+                "type": "technology",
+                "status": "Dominant aerial reconnaissance craft by 1912 despite high operational accident rates.",
+                "note": "Heavy compression-ignition engines stalled fixed-wing flight at short gliders.",
+                "ended": null
+              },
+              {
+                "name": "Diesel-Tracked Supply Crawlers",
+                "type": "technology",
+                "status": "Crude mechanical tracked supply vehicles entering European Fog War military service in 1915.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Haber–Bosch Ammonia Synthesis",
+                "type": "technology",
+                "status": "High-pressure catalytic ammonia synthesis driven by steam compressors; reached pilot-plant scale by 1912.",
+                "note": "Promises agricultural fertilizer independence from Chilean nitrates and ample explosives for European warfare.",
+                "ended": null
+              },
+              {
+                "name": "Optical Semaphore and Heliograph Networks",
+                "type": "technology",
+                "status": "Shuttered gas-limelight and hilltop optical trunk lines providing weather-dependent long-distance communications.",
+                "note": "Vulnerability to fog and cloud cover directly contributed to the July 1914 war crisis.",
+                "ended": null
+              },
+              {
+                "name": "Parsons Geared Steam Turbine",
+                "type": "technology",
+                "status": "Scaled-up marine and industrial propulsion powering 30-knot dispatch liners and naval cruisers.",
+                "note": "Physical turbine mail timetables now anchor global gold clearing and imperial administration.",
+                "ended": null
+              },
+              {
+                "name": "Pneumatic Punch-Card Sorters",
+                "type": "technology",
+                "status": "Compressed-air fluidic computing machines adopted by railways, insurers, and census bureaus by 1910.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Pneumatic and Hydraulic Power Grids",
+                "type": "technology",
+                "status": "Urban pressurized water and compressed-air networks replacing electric power across major global cities.",
+                "note": "Air-expansion cooling expanded urban milk refrigeration, reducing working-class infant diarrheal mortality by 1912.",
+                "ended": null
+              },
+              {
+                "name": "Salvarsan",
+                "type": "technology",
+                "status": "Synthetic chemotherapy drug reaching clinics by 1909 amid accelerated medical investment in serology and chemistry.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Underwater Acoustic Listening Bells",
+                "type": "technology",
+                "status": "Maritime acoustic signaling and submarine-detection systems adopted by navies by 1912.",
+                "note": null,
+                "ended": null
+              },
+              {
+                "name": "Welsbach Incandescent Gas Mantles",
+                "type": "technology",
+                "status": "Standard urban street, workshop, and domestic lighting driving surging global coal-gas demand.",
+                "note": null,
+                "ended": null
+              }
+            ],
+            "relations": [
+              {
+                "source": "Austria-Hungary",
+                "relation": "fighting in",
+                "target": "European Fog War",
+                "active": true
+              },
+              {
+                "source": "Austria-Hungary",
+                "relation": "triggered 1914 war crisis with",
+                "target": "Serbia",
+                "active": true
+              },
+              {
+                "source": "Boer Republics",
+                "relation": "fought in",
+                "target": "Boer War",
+                "active": false
+              },
+              {
+                "source": "British Empire",
+                "relation": "contracts maritime acoustics from",
+                "target": "Marconi Maritime Acoustics",
+                "active": true
+              },
+              {
+                "source": "British Empire",
+                "relation": "established",
+                "target": "Royal Commission on Imperial Communications",
+                "active": true
+              },
+              {
+                "source": "British Empire",
+                "relation": "fought in",
+                "target": "Boer War",
+                "active": false
+              },
+              {
+                "source": "British Empire",
+                "relation": "holds nominal suzerainty over",
+                "target": "Boer Republics",
+                "active": true
+              },
+              {
+                "source": "British Empire",
+                "relation": "relies for imperial dispatch on",
+                "target": "Parsons Geared Steam Turbine",
+                "active": true
+              },
+              {
+                "source": "Carl Bosch",
+                "relation": "co-developed",
+                "target": "Haber–Bosch Ammonia Synthesis",
+                "active": true
+              },
+              {
+                "source": "Carl Zeiss Jena",
+                "relation": "manufactures",
+                "target": "Optical Semaphore and Heliograph Networks",
+                "active": true
+              },
+              {
+                "source": "Charles Algernon Parsons",
+                "relation": "developed",
+                "target": "Parsons Geared Steam Turbine",
+                "active": true
+              },
+              {
+                "source": "Diesel Compression-Ignition Engine",
+                "relation": "powers",
+                "target": "Diesel Rigid Airships",
+                "active": true
+              },
+              {
+                "source": "Diesel Compression-Ignition Engine",
+                "relation": "powers",
+                "target": "Diesel-Tracked Supply Crawlers",
+                "active": true
+              },
+              {
+                "source": "France",
+                "relation": "fighting in",
+                "target": "European Fog War",
+                "active": true
+              },
+              {
+                "source": "Fritz Haber",
+                "relation": "co-developed",
+                "target": "Haber–Bosch Ammonia Synthesis",
+                "active": true
+              },
+              {
+                "source": "Geneva International Commission on the Aetheric Anomaly",
+                "relation": "codified constraints of",
+                "target": "Galvanic Null",
+                "active": true
+              },
+              {
+                "source": "Germany",
+                "relation": "established",
+                "target": "Reichsamt für Kraftübertragung",
+                "active": true
+              },
+              {
+                "source": "Germany",
+                "relation": "fighting in",
+                "target": "European Fog War",
+                "active": true
+              },
+              {
+                "source": "Guglielmo Marconi",
+                "relation": "leads",
+                "target": "Marconi Maritime Acoustics",
+                "active": true
+              },
+              {
+                "source": "Indian National Congress",
+                "relation": "holds provincial leverage within",
+                "target": "British Empire",
+                "active": true
+              },
+              {
+                "source": "Jagadish Chandra Bose",
+                "relation": "co-chaired",
+                "target": "Geneva International Commission on the Aetheric Anomaly",
+                "active": true
+              },
+              {
+                "source": "Japan",
+                "relation": "annexed",
+                "target": "Korea",
+                "active": true
+              },
+              {
+                "source": "Japan",
+                "relation": "fought in",
+                "target": "Russo-Japanese War",
+                "active": false
+              },
+              {
+                "source": "Japan",
+                "relation": "intervened in",
+                "target": "Boxer Uprising",
+                "active": false
+              },
+              {
+                "source": "Krupp",
+                "relation": "finances and builds",
+                "target": "Diesel Compression-Ignition Engine",
+                "active": true
+              },
+              {
+                "source": "Liu Kunyi",
+                "relation": "co-founded",
+                "target": "Southeastern Mutual Protection Pact",
+                "active": true
+              },
+              {
+                "source": "London Hydraulic Power Company",
+                "relation": "operates",
+                "target": "Pneumatic and Hydraulic Power Grids",
+                "active": true
+              },
+              {
+                "source": "Marconi Maritime Acoustics",
+                "relation": "developed",
+                "target": "Underwater Acoustic Listening Bells",
+                "active": true
+              },
+              {
+                "source": "Paul Ehrlich",
+                "relation": "developed",
+                "target": "Salvarsan",
+                "active": true
+              },
+              {
+                "source": "Popp Compressed-Air Network",
+                "relation": "operates",
+                "target": "Pneumatic and Hydraulic Power Grids",
+                "active": true
+              },
+              {
+                "source": "Rudolf Diesel",
+                "relation": "developed",
+                "target": "Diesel Compression-Ignition Engine",
+                "active": true
+              },
+              {
+                "source": "Russia",
+                "relation": "competes over northern China with",
+                "target": "Japan",
+                "active": true
+              },
+              {
+                "source": "Russia",
+                "relation": "fighting in",
+                "target": "European Fog War",
+                "active": true
+              },
+              {
+                "source": "Russia",
+                "relation": "fought in",
+                "target": "Russo-Japanese War",
+                "active": false
+              },
+              {
+                "source": "Russia",
+                "relation": "intervened in",
+                "target": "Boxer Uprising",
+                "active": false
+              },
+              {
+                "source": "Southeastern Mutual Protection Pact",
+                "relation": "governs southern provinces autonomously within",
+                "target": "Qing China",
+                "active": true
+              },
+              {
+                "source": "Sultan Abdülhamid II",
+                "relation": "ruled",
+                "target": "Ottoman Empire",
+                "active": false
+              },
+              {
+                "source": "Zhang Zhidong",
+                "relation": "co-founded",
+                "target": "Southeastern Mutual Protection Pact",
+                "active": true
+              }
+            ]
+          },
+          "id": "c229f303-19bd-4fce-bf41-59174842737e",
+          "timeline_id": "596bb005-f0b4-42e6-b5e0-8e7281ffb2d4",
+          "generation_order": 1,
+          "generation_type": "initial",
+          "start_year": 0,
+          "end_year": 15,
+          "period_years": 15,
+          "executive_summary": "At 00:00 GMT on 1 January 1900, Earth experienced a permanent, universal physical rupture known to contemporaries as the \"Galvanic Null\" or \"Great Silence.\" Governed by strict empirical constraints established over the subsequent decade—termed the Nernst–Bose Boundary—all macroscopic electrical and electromagnetic-inductive phenomena ceased instantly worldwide. Batteries yielded no current; dynamos spun without resistance; static charge, lightning, X-rays, radio waves, telegraph lines, spark-ignition engines, and industrial electrolysis fell permanently silent. Crucially, intramolecular chemistry, combustion, steam thermodynamics, visible optics, permanent ferromagnetism (preserving maritime compasses), and living nervous systems remained unaffected.\n\nBetween 1900 and 1915, this fracture dismantled the wire-bound imperial order of the late 19th century while triggering intense adaptive innovation. An initial phase of panic, railway disasters, financial freezes, and millenarian upheaval (1900–1903) gave way to chaotic state triage and competing national engineering commissions (1902–1908). Unable to micromanage distant territories or markets by cable, London, Paris, and Istanbul ceded effective power to regional proconsuls, colonial merchants, and provincial military leaders. Established ideologies fractured: Western scientific positivism suffered an epistemic collapse, Marxism split over the sudden reversal of industrial productive forces, and non-Western societies gained political and economic breathing room.\n\nBy 1905–1915, a new \"Pneumatic-Hydraulic and Diesel-Turbine\" civilization emerged, characterized by gas-mantle cities, high-pressure hydraulic and compressed-air power grids, optical semaphore trunks, and fast turbine dispatch liners. Yet adaptation remained incomplete and perilous. Slow, weather-vulnerable diplomacy and blind military logistics helped ignite a grinding European \"Fog War\" in 1914. By 1915, the world stood polycentric, technologically transformed, and deeply haunted by whether the Silence was permanent—or might end as abruptly as it began.",
+          "political_changes": "The sudden severance of telegraphic communication broke the administrative machinery of global empires and accelerated deep ideological schisms across every major polity. During 1900–1902, initial state responses were paralyzed by denial and conspiracy: Scotland Yard, the French Sûreté, and the Russian Okhrana arrested hundreds of anarchists and socialists suspected of coordinated cable sabotage before maritime dispatches proved the failure was planetary.\n\nBetween 1902 and 1908, metropolitan capitals engaged in frantic bureaucratic reorganization, creating competing agencies—such as Britain’s Royal Commission on Imperial Communications and Germany’s *Reichsamt für Kraftübertragung*—that fought bitter turf wars over scarce budgets while funding disastrous early experiments, including a failed French hydraulic-pulse signaling line from Paris to Lyon. Simultaneously, however, real administrative adaptation took hold. Unable to wire orders to Calcutta, Cairo, or Pretoria in minutes, Whitehall confronted the practical collapse of centralized Liberal Imperialism. A bitter schism split British politics between \"Centralists\" demanding vast subsidies for high-speed turbine dispatch fleets and \"Devolutionists\" arguing that distant micromanagement was dead. By 1909, Britain had codified a loose \"Commonwealth of Steam,\" granting India’s Viceroy, the Dominions, and regional governors near-autonomous emergency powers—a shift that inadvertently gave the Indian National Congress and princely darbars far greater leverage over provincial councils during post-famine reconstruction.\n\nThe autocratic land empires suffered sharper structural fractures. Sultan Abdülhamid II’s Yıldız Palace regime had depended entirely on its imperial telegraph network to police governors and military garrisons. Stripped of real-time intelligence, central authority eroded rapidly across Macedonia, Anatolia, and the Arab provinces; an earlier, disjointed mutiny of provincial officers forced the Sultan’s deposition in 1906—two years ahead of schedule—leaving a weak constitutional coalition unable to prevent de facto autonomy in Syria and Iraq. In China, the January 1900 blackout broke Beijing’s grip during the Boxer upheaval. Southern viceroys Zhang Zhidong and Liu Kunyi converted their 1900 Southeastern Mutual Protection Pact into a permanent, self-financing constitutional framework. Rather than a synchronized nationwide revolution in 1911 (impossible without telegraphs to cascade provincial mutinies), the Qing dynasty survived nominally past 1912 as a hollowed-out imperial court presiding over fiercely autonomous provincial federations, while Russia consolidated Manchuria and Japan annexed Korea in 1908.\n\nWithin Europe, established political ideologies fractured under material stress. Orthodox Marxism suffered a doctrinal civil war across the German SPD and the Russian RSDLP after 1903: the collapse of electrified industry invalidated deterministic assumptions about linear productive-force expansion, splitting socialists between \"Thermodynamic Orthodoxists\" clinging to coal-and-steam class theory and \"Voluntarist Heretics\" who abandoned historical inevitability for direct syndicalist action. In diplomacy, the return to courier-speed negotiation slowed routine crises—helping defuse the 1905 Moroccan standoff—yet created perilous blind spots. When a Balkan crisis flared in mid-1914, delayed diplomatic notes and weather-interrupted optical relays prevented capitals from verifying mobilization halts, plunging Europe into war by autumn.",
+          "conflicts_and_wars": "The Galvanic Null instantly blinded modern militaries, shattering doctrines built on telegraphic command, electrified naval fire-control, and synchronized rail mobilization. In South Africa, where British forces were already battling the Boer republics in January 1900, field telegraphs, arc searchlights, and the Cape-to-London cable died overnight. Whitehall lost real-time oversight; relief columns relied on heliographs—effective under Karoo skies but useless in cloud—and mounted couriers. Facing simultaneous imperial emergencies and unable to coordinate Kitchener’s sweeps efficiently, Britain accepted the negotiated Compromise of Bloemfontein (November 1901), granting the Boer republics internal autonomy under nominal suzerainty to free troops for India and the Asian sea lanes.\n\nIn China, the loss of the Tianjin–Beijing wires left Europe ignorant of the May–June 1900 Boxer siege of the legations for five weeks. Instead of an Eight-Nation Alliance, Russia and Japan—possessing contiguous rail and nearby steam fleets—intervened unilaterally. Russian columns seized Manchuria while Japanese divisions relieved Beijing in August 1900 after a far deadlier siege, entrenching Russo-Japanese rivalry. When the Russo-Japanese War erupted in February 1904, the Null proved decisive. Lacking electric block-signaling, the Trans-Siberian Railway reverted to manual token-and-staff spacing, slashing throughput by 40 percent and causing catastrophic collisions near Irkutsk. At sea, warships stripped of wireless, electric turret motors, and rangefinders fought at closer ranges using hydraulic gear, optical shutters, and fast turbine dispatch cruisers (*avisos*). Sailing from Europe with zero communication from St. Petersburg, Russia’s Baltic Fleet wandered blindly into a Japanese ambush off Tsushima in May 1905, tracked by Japanese picket steamers and carrier pigeons.\n\nBetween 1906 and 1915, military R&D pursued crude, unreliable hacks to overcome \"blind warfare.\" Navies adopted underwater acoustic listening bells (pioneered by Guglielmo Marconi’s Maritime Acoustics firm) to detect diesel submarines, while armies invested heavily in tethered observation balloons using limelight shutters and magnesium flares. Because spark-ignition engines died, lightweight fixed-wing aircraft remained impractical; instead, rigid airships powered by heavy hot-tube or early compression-ignition Diesel engines dominated aerial reconnaissance by 1912, despite high accident rates.\n\nThese doctrinal fragilities culminated in the European \"Fog War\" of 1914. During a Macedonian-Serbian border crisis in July 1914, a fog-garbled optical semaphore relay between Vienna and Belgrade, combined with a three-day delay in express-train diplomatic notes to St. Petersburg, triggered overlapping mobilizations based on rumor. By winter 1914–1915, Austro-Hungarian, Russian, German, and French armies were locked in chaotic, attritional warfare across Poland and Lorraine. Specific catastrophes underscored the command crisis: in November 1914, the German 34th Infantry Brigade near Łódź received two mutually exclusive courier orders dispatched twelve hours apart from Corps headquarters, marching unsupported into Russian artillery and losing half its strength. By 1915, crude diesel-tracked supply crawlers and chlorine-gas projectors (chemical warfare remained unaffected) were entering service, yet no belligerent could coordinate a decisive strategic breakthrough.",
+          "economic_impacts": "The immediate economic consequence of the Galvanic Null was a global payments freeze. On 2 January 1900, stock and commodity exchanges in London, New York, Paris, Bombay, and Shanghai suspended trading as telegraphic transfers and cabled price quotations vanished. Arbitrage collapsed overnight. Without cable confirmation of ship arrivals or credit standing, London’s sterling-bill discount market seized up, triggering the \"Silent Slump\" of 1900–1904. Marine insurance suffered acute insolvency crises as vessels disappeared beyond the horizon for months, forcing Lloyd’s of London to survive only by decentralizing into semi-autonomous regional underwriting syndicates in New York, Bombay, Singapore, and Buenos Aires.\n\nEntire industrial sectors were wiped out or crippled. The Eastern Telegraph Company, Western Union, General Electric, and Westinghouse faced mass bankruptcy or forced state restructuring; Siemens & Halske survived only by pivoting brutally into steam turbines, mechanical railway interlocking, and optical instruments. Global copper prices plunged by 65 percent between 1900 and 1903, devastating mining economies in Butte (Montana), Chile, Katanga, and Japan’s Ashio district. Electrolytic aluminum production (the Hall–Héroult process) ceased completely, returning aluminum to a costly specialty metal produced by chemical sodium reduction, while chlor-alkali industries reverted to polluting chemical processes.\n\nYet by 1905–1915, creative destruction generated a vigorous \"Pneumatic-Hydraulic and Coal-Gas Economy.\" Cities already possessing mechanical utilities led the pivot: the London Hydraulic Power Company and Paris’s Popp compressed-air network expanded massively, inspiring municipal clones in Berlin, Chicago, New York, and Osaka. High-pressure water mains drove port cranes, elevators, and presses, while compressed-air grids powered factory tools, synchronized public clocks, pneumatic postal tubes, and—through air-expansion cooling—urban cold-storage warehouses. Coal-gas utilities enjoyed a golden age as Welsbach incandescent gas mantles lit streets, workshops, and homes, driving a surge in coal and coke demand. Fast steam-turbine mail liners (scaling up Charles Parsons’s designs) became the indispensable arteries of global finance, carrying physical gold, bullion receipts, and bills of exchange on rigid timetables.\n\nMacroeconomically, the Null reversed late-19th-century metropolitan centralization. The gold standard survived formally, but without telegraphic clearing, interest-rate spreads widened permanently across oceans, granting regional financial centers unprecedented autonomy. In Asia, European agency houses reliant on London cables lost market share to indigenous mercantile networks—Indian *hundi* bankers, Marwari and Chettiar firms, Shanghai *qianzhuang* native banks, and Hokkien diaspora syndicates—whose multi-generational trust structures and physical courier systems required no wires. By 1915, global trade volume had recovered past 1899 levels, but the world economy was polycentric, slower, far more coal- and oil-intensive, and heavily reliant on regional commodity clearinghouses rather than a single City of London nervous system.",
+          "social_developments": "The psychological and cultural shock of the Great Silence unfolded in distinct waves between 1900 and 1915. In the first three years, uncoordinated public hysteria swept cities and rural hinterlands alike. On 1 January 1900, stalled electric streetcars stranded hundreds of thousands of commuters from Berlin and New York to Buenos Aires and Tokyo, while sudden darkness in electrified districts sparked looting and millenarian panic. Across Europe and North America, revivalist preachers proclaimed divine judgment against Promethean hubris; in rural Shandong, Boxer spirit mediums gained massive credibility by declaring their rituals had severed the foreign \"thunder-wires\" (*dianxian*). Equally eerie to agrarian and maritime populations worldwide was the total disappearance of lightning: monsoon clouds over Bengal and summer squalls across the American Midwest produced heavy rain and wind without a single flash or thunderclap, spawning new folklore and prophetic cults from Brazil’s northeast to Central Africa.\n\nBy 1903–1908, this trauma triggered a profound epistemic crisis in Western intellectual life. Late-19th-century scientific positivism—and the racialized European claim to \"civilizational\" mastery through immutable physical law—was visibly discredited when Europe’s greatest physicists could neither explain nor repair the Null. A vigorous philosophical movement known as \"Neo-Vitalism\" (drawing on Henri Bergson and religious modernists) surged across France, Germany, and Russia, arguing that living organisms possessed an irreducible principle immune to dead mechanical law. Conversely, across Asia, the Middle East, and Africa, intellectuals from Cairo’s *al-Manar* circle to Bengal’s *bhadralok* and Tokyo’s universities seized on the collapse of Western electrical dominance to challenge Eurocentric hierarchy, fusing local philosophical traditions with practical chemistry, bacteriology, and steam engineering.\n\nUrban social geography and daily life mutated substantially between 1905 and 1915. Without electric tramways and underground electric railways, rapid suburban sprawl halted abruptly; industrial cities grew denser and louder, dominated by horse omnibuses, steam-elevated trains, cable cars, and gaslit avenues. Yet the shift brought unexpected social gains. The absence of electrical sparks sharply reduced catastrophic urban warehouse fires and coal-mine methane explosions, while expanding compressed-air refrigeration networks in Paris, Chicago, and London lowered milk spoilage and infant diarrheal mortality in working-class wards by 1912. New professions—optical semaphore operators perched in hilltop signal towers, hydraulic-main fitters, and pneumatic-tube clerks—formed proud, heavily unionized urban guilds.\n\nCulturally, a \"Clockwork Modernism\" emerged in art, architecture, and literature, celebrating brass gears, pressurized glass, gaslight shadows, and mechanical precision. By 1915, a cohort of teenagers and young adults who possessed little or no living memory of electric light or telegrams entered public life. Viewing the Null not as a catastrophe but simply as nature’s baseline, this younger generation treated older elites’ obsession with restoring the \"Lost Current\" with growing skepticism, widening generational divides amid the grim austerity of the 1914–1915 European war.",
+          "technological_shifts": "The Galvanic Null shattered late-19th-century theoretical physics while redirecting global R&D into an unprecedented renaissance of optics, thermodynamics, fluid mechanics, and high-pressure chemistry. Within months of January 1900, independent experiments by J. J. Thomson in Cambridge, Henri Poincaré in Paris, Nagaoka Hantarō in Tokyo, and Jagadish Chandra Bose in Calcutta confirmed a baffling anomaly: Maxwell’s unified electromagnetism was empirically severed. Permanent magnets still aligned with Earth’s poles and light still propagated, yet macroscopic charge accumulation, metallic conduction, induction, radio waves, and X-rays had vanished completely. Convened in 1903, the Geneva International Commission on the Aetheric Anomaly—one of the era’s most productive international collaborations despite intense geopolitical rivalry—codified the \"Nernst–Bose Boundary,\" demonstrating that molecular chemistry and living neural activity persisted beneath the macro-electrical threshold.\n\nExperimental science adapted through ingenious workarounds. Denied her late husband’s piezoelectric electrometer, Marie Curie measured radium’s activity solely through photographic-plate chemical fogging and precision calorimetry, confirming radioactive heat output without ever detecting electrical ionization. Medicine, robbed of X-ray imaging, poured state and philanthropic funding into bacteriology, serology, and optical microscopy, accelerating serum vaccines and Paul Ehrlich’s synthetic chemotherapy (Salvarsan reached clinics by 1909) alongside Wu Lien-teh’s epidemiological containment methods during the 1910–1911 Manchurian pneumonic plague.\n\nIndustrial R&D shifted decisively away from copper wires toward prime movers and mechanical-fluidic transmission:\n- **Propulsion:** Spark-ignition Otto-cycle engines died permanently; Rudolf Diesel’s compression-ignition engine absorbed massive capital from Krupp, Vickers, and American firms, achieving reliable marine and heavy-tractor forms by 1907. Simultaneously, Charles Parsons’s steam turbines rapidly scaled up to power 30-knot mail liners and factory shafting. Because heavy diesel engines defied early wing-loading limits, fixed-wing flight stalled at short gliders while rigid airships dominated aviation by 1912.\n- **Communications & Computing:** Carl Zeiss Jena and Britain’s Chance Brothers led an optics boom, producing shuttered gas-limelight heliographs and long-distance semaphore trunks. When Herman Hollerith’s electric tabulators died weeks before the 1900 U.S. Census, American and German engineers pioneered purely pneumatic punch-card sorters using compressed-air jets—an early form of fluidic computation adopted by railways and insurers by 1910.\n- **Chemistry:** Capital diverted from electrical trusts accelerated high-pressure catalysis. Using massive steam-driven mechanical compressors, Fritz Haber and Carl Bosch brought synthetic ammonia synthesis to pilot-plant scale by 1912, promising both agricultural fertilizer independence from Chilean nitrates and ample explosives for the looming European war.",
+          "key_figures": "**Rudolf Diesel (1858–1915+)** became the preeminent industrial titan of the post-electric age. With spark-ignition gasoline engines dead in 1900, his compression-ignition engine—requiring no electrical spark—became the sole viable internal-combustion prime mover. Backed by Krupp, MAN, and naval ministries, Diesel overcame early mechanical fragilities by 1905, licensing engines for submarines, airships, locomotives, and heavy tractors; unlike in the original timeline, financial triumph averted his 1913 disappearance, making him a dominant voice in German industrial policy.\n\n**Charles Algernon Parsons (1854–1915+)** transitioned from pioneering marine steam turbines for electrical generation to powering the fast dispatch liners and naval cruisers that replaced submarine cables as the nervous system of empires. By 1912, Parsons’s geared-turbine yards on the Tyne held near-monopolistic strategic weight in British imperial policy.\n\n**Jagadish Chandra Bose (1858–1915+)**, stripped of his Calcutta radio-wave apparatus in 1900, pivoted decisively into studying stimulus-response in living plants and tissues. His proof that biological excitation persisted across the Galvanic Null earned him co-chairmanship of the 1903 Geneva Commission and made him a global emblem of Asian scientific authority during the crisis of Western positivism.\n\n**Zhang Zhidong (1837–1909)** leveraged the 1900 telegraph blackout to transform the Southeastern Mutual Protection Pact into a durable, semi-autonomous constitutional-industrial bloc centered on Wuchang’s Hanyang ironworks and arsenals, laying the groundwork for China’s post-1910 confederated viceroyalties.\n\n**Thomas Edison (1847–1915+)** and **Nikola Tesla (1856–1915+)** embodied divergent adaptations. Ruined in electric utilities, the pragmatic Edison pivoted West Orange by 1902 into acoustic phonography, mechanical mining, and hydraulic-cement engineering, retaining commercial prominence. Tesla, stripped of alternating current, grew marginalized chasing phantom \"sub-aetheric\" resonances, though his purely mechanical bladeless steam turbine gained niche adoption in 1913.\n\n**Guglielmo Marconi (1874–1915+)** abandoned wireless rapidly in 1901, pivoting into high-speed optical shutter-lamps and underwater acoustic signaling bells, securing lucrative Admiralty contracts for blind-ocean navigation and submarine detection by 1912.",
+          "long_term_implications": "By 1915, fifteen years into the Galvanic Null, the interaction of political decentralization, regionalized finance, ideological mutation, and mechanical-chemical re-engineering has forged a world neither uniformly dystopian nor stable, defined by powerful cross-domain feedback loops.\n\nFirst, high communication latency reinforced economic regionalization, which in turn solidified political autonomy. Because London and Paris could no longer enforce daily financial clearing or issue instant administrative directives, indigenous merchant syndicates and local settler or provincial elites accumulated capital and institutional authority. This loop empowered Bombay bankers, Wuchang viceroys, and Dominion premiers, ensuring that even if European empires survive the current war, the hyper-centralized high imperialism of 1899 is permanently extinct. Conversely, in the Ottoman and Qing realms, decentralization prevented synchronized national revolutions but institutionalized brittle regional warlordism and foreign spheres of influence.\n\nSecond, the redirection of capital and scientific talent away from electromagnetism into high-pressure chemistry, metallurgy, and fossil-fuel prime movers created new material and ecological vulnerabilities. Expanding coal-gas lighting, hydraulic pumping stations, and diesel fleets intensified urban coal-smoke pollution and elevated petroleum fields (Baku, Persia, Mexico, the Dutch East Indies) into acute strategic flashpoints far earlier than expected. Meanwhile, the total absence of lightning dramatically curtailed wildfires across North America, Siberia, and Australia; by 1914, foresters in Canada and Russia warned of massive dead-timber fuel accumulation that threatened catastrophic, uncontrollable conflagrations whenever human sparks ignited them.\n\nThird, the unresolved epistemic crisis in physics fed directly into political volatility. Because the Geneva Commission could describe the Nernst–Bose Boundary without explaining its cause, rationalist confidence remained crippled, fueling both Neo-Vitalist nationalism and bureaucratic fatalism—a climate that made miscalculated escalation in the 1914 Fog War harder to arrest.\n\nAs 1915 closes, four acute flashpoints remain unresolved: the grinding, logistically blind European war with no clear diplomatic exit; rising Russo-Japanese friction over fragmented northern China; the fragility of polycentric gold-standard banking under wartime bullion strain; and a haunting, unspoken scientific dread—what would happen to a world rebuilt around compressed air, gas mantles, and volatile chemical plants if electrical charge and lightning were ever to return without warning.",
+          "report_translations": null,
+          "narrative_mode": "none",
+          "narrative_prose": null,
+          "narrative_custom_pov": null,
+          "narrative_translations": null,
+          "audio_script": null,
+          "audio_script_format": null,
+          "audio_url": null,
+          "audio_local_path": null,
+          "audio_duration_seconds": null,
+          "audio_voice_model": null,
+          "audio_voice_settings": null,
+          "audio_translations": null,
+          "source_skeleton_id": null,
+          "source_context": null,
+          "context_mode_requested": "full",
+          "context_mode_used": "full",
+          "context_fallback_reason": null,
+          "report_model_provider": "cliproxy",
+          "report_model_name": "gemini-4-neon-xhigh",
+          "narrative_model_provider": null,
+          "narrative_model_name": null,
+          "audio_model_provider": null,
+          "audio_model_name": null,
+          "created_at": "2026-12-04T12:00:00.591891Z",
+          "updated_at": "2026-12-04T12:00:00.591893Z"
+        }
+      ],
+      "created_at": "2026-12-04T12:00:00.591663Z",
+      "updated_at": "2026-12-04T12:00:00.591665Z"
+    }
+  }
+}

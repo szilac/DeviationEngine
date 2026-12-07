@@ -113,6 +113,8 @@ const AboutPage: React.FC = () => {
               { name: 'Character Profiler Agent',  desc: 'Biographical profiles for historical figures with personality and speaking style' },
               { name: 'Impersonator Agent',        desc: 'In-character conversations as historical figures within their temporal knowledge' },
               { name: 'Ripple Analyst Agent',      desc: 'Causal node and edge extraction for interactive causal graph visualisation' },
+              { name: 'Translator Agent',          desc: 'Context-aware AI translation of reports, narratives and audio scripts' },
+              { name: 'World State Extractor',     desc: 'Accumulated world facts after each report, carried into extensions for continuity' },
             ].map(a => (
               <Card key={a.name}>
                 <div className="font-mono text-xs tracking-widest uppercase text-ink mb-1">{a.name}</div>
@@ -135,8 +137,8 @@ const AboutPage: React.FC = () => {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 ml-8">
                 <Card>
-                  <div className="font-mono text-xs tracking-widest uppercase text-quantum mb-2">Method A — Direct Generation</div>
-                  <p className="font-body text-base text-dim mb-2">Navigate to <strong className="text-ink">Deviation Console</strong> and specify:</p>
+                  <div className="font-mono text-xs tracking-widest uppercase text-quantum mb-2">Direct — Generate Timeline</div>
+                  <p className="font-body text-base text-dim mb-2">Open <strong className="text-ink">Console</strong>, leave <strong className="text-ink">Review key events first</strong> unticked, and specify:</p>
                   <div className="space-y-1">
                     {['Deviation Date: when does history diverge? (AD 1–2025)', 'Duration: how many years to simulate (1–50)', 'Description: what event causes the deviation?', 'Scenario Type: choose from 5 types', 'Narrative Mode: how the story is told'].map(item => (
                       <Row key={item} marker="·">{item}</Row>
@@ -144,10 +146,10 @@ const AboutPage: React.FC = () => {
                   </div>
                 </Card>
                 <Card>
-                  <div className="font-mono text-xs tracking-widest uppercase text-gold mb-2">Method B — Skeleton Workflow (Recommended)</div>
-                  <p className="font-body text-base text-dim mb-2">Navigate to <strong className="text-ink">Skeleton Workflow</strong> for more control:</p>
+                  <div className="font-mono text-xs tracking-widest uppercase text-gold mb-2">Review Key Events First (Recommended)</div>
+                  <p className="font-body text-base text-dim mb-2">The same form with <strong className="text-ink">Review key events first</strong> ticked, for more control:</p>
                   <div className="space-y-1">
-                    {['Enter the same deviation details', 'Generate skeleton: 15–25 key events (~30–60s)', 'Review the event structure', 'Edit events (optional): add, delete, reorder', 'Approve skeleton when satisfied', 'Choose narrative mode and generate full report'].map((item, i) => (
+                    {['Enter the deviation details and click Draft key events', 'The draft holds 15–25 key events (~30–60s)', 'Review the events; drafts stay in Library → Skeletons', 'Edit events (optional): add, edit, delete; they stay in date order', 'Approve & Generate when satisfied', 'The full report is generated from the approved events'].map((item, i) => (
                       <Row key={item} marker={`${i + 1}.`} markerClass="text-gold-dim">{item}</Row>
                     ))}
                   </div>
@@ -161,16 +163,16 @@ const AboutPage: React.FC = () => {
                 'View the Temporal Atlas showing the deviation point and alternate branches',
                 'Read Structured Reports with detailed analysis across 8 domains',
                 'Read Narrative Prose for an immersive storytelling experience',
-                'Translate content into 11 languages using the language selector',
+                'Translate content into 10 languages using the language selector',
                 'Browse different time periods when multiple chronicles exist',
-                'View Source Skeleton to see the exact events used (skeleton workflow only)',
+                'View Source Skeleton to see the exact events used (reviewed reports only)',
                 'Explore Historical Figures — detect, profile, and chat with characters',
               ]},
               { n: 3, title: 'Extend a Timeline', items: [
-                'Open any saved timeline and click "Extend Chronicle" in the sidebar',
+                'Open any saved timeline and click "Extend Chronicle" in the sidebar (or "Extend" on its Library card)',
                 'Add additional years to continue the simulation',
                 'Provide optional context for new events or circumstances',
-                'Use Skeleton Extension (recommended) for more control over new events',
+                'Tick "Review key events first" (recommended) for more control over new events',
               ]},
               { n: 4, title: 'Generate Images', items: [
                 'Navigate to the Images tab and click "Generate Image Prompts"',
@@ -185,9 +187,9 @@ const AboutPage: React.FC = () => {
                 'Generate audio via Google TTS — multi-language supported',
               ]},
               { n: 6, title: 'Translate Content', items: [
-                'Use the Language Selector on any report to choose from 11 languages',
-                'DeepL API: fast (~5 seconds), requires API key, 500k chars/month free',
-                'LLM Translation: native quality (~30 seconds), context-aware',
+                'Use the Language Selector on any report to choose from 10 languages',
+                'DeepL: fast (~5 seconds), requires API key, 500k chars/month free',
+                'AI Translation: native quality (~30 seconds), context-aware',
                 'Translations cached permanently — translate once, read instantly',
               ]},
               { n: 7, title: 'Compare Timelines via Temporal Atlas', items: [
@@ -196,11 +198,12 @@ const AboutPage: React.FC = () => {
                 'Compare how different deviations evolve relative to ground truth',
               ]},
               { n: 8, title: 'Chat with Historical Figures', items: [
-                'Open the Characters panel (ψ Characters) from any timeline header',
+                'Open the Characters panel from any timeline header',
                 'Scan Timeline to auto-detect figures, or Add Custom to create your own',
                 'Generate Profile — set a cutoff year and wait ~30–60 seconds',
                 'Click Chat and choose a year context to start in-character conversation',
                 'The character responds knowing only events up to their year context',
+                'Previous Conversations: resume one, or delete it with its trash icon',
               ]},
               { n: 9, title: 'Explore the Ripple Map', items: [
                 'Click "Ripple Map" in the timeline header',
@@ -209,9 +212,9 @@ const AboutPage: React.FC = () => {
                 'Click any node to highlight its causal chain; filter by domain',
               ]},
               { n: 10, title: 'Export & Import Timelines', items: [
-                'Click "Export Timeline" in the actions menu to download a .devtl file',
-                'File contains complete data — generations, narratives, skeletons',
-                'Go to Library and click "Import Timeline" to restore from a .devtl file',
+                'Click "Export" in the timeline header to download a .devtl file',
+                'File contains generations, narratives, approved skeletons and audio script text (no audio or image files)',
+                'Go to Library and click "Import" to restore from a .devtl file',
               ]},
             ].map(({ n, title, items }) => (
               <div key={n} className="space-y-2">
@@ -266,7 +269,7 @@ const AboutPage: React.FC = () => {
                 </div>
               </Card>
               <Card>
-                <div className="font-mono text-xs tracking-widest uppercase text-gold mb-2">LLM Translation</div>
+                <div className="font-mono text-xs tracking-widest uppercase text-gold mb-2">AI Translation</div>
                 <div className="space-y-1 font-body text-base text-dim">
                   <div>Speed: ~30 seconds</div>
                   <div>Quality: native, context-aware</div>
@@ -292,31 +295,31 @@ const AboutPage: React.FC = () => {
           <Section>
             <SectionTitle num="VII." title="AI Smart Search (RAG)" />
             <p className="font-body text-base text-dim leading-relaxed">
-              Vector-based context retrieval dramatically reduces API costs while maintaining historical accuracy.
+              Vector-based context retrieval sends only the relevant parts of the historical sources, at a fraction of the token cost.
             </p>
             <div className="grid grid-cols-2 gap-2">
               <Card>
-                <div className="font-mono text-xs tracking-widest uppercase text-gold mb-2">Smart Search — Recommended</div>
+                <div className="font-mono text-xs tracking-widest uppercase text-gold mb-2">Smart Search</div>
                 <div className="space-y-1 font-body text-base text-dim">
                   <div>~90% fewer tokens vs Full Context</div>
                   <div>ChromaDB + Gemini embeddings</div>
-                  <div>Retrieves only relevant events</div>
+                  <div>Needs the index and a tested Google connection</div>
                 </div>
               </Card>
               <Card>
-                <div className="font-mono text-[10px] tracking-widest uppercase text-dim mb-2">Full Context (Legacy)</div>
+                <div className="font-mono text-[10px] tracking-widest uppercase text-dim mb-2">Full Context — Default</div>
                 <div className="space-y-1 font-body text-base text-dim">
-                  <div>Loads all historical data</div>
+                  <div>Loads all historical sources for the period</div>
                   <div>Higher token cost</div>
-                  <div>Auto-fallback if RAG unavailable</div>
+                  <div>Auto uses Smart Search when available, otherwise this</div>
                 </div>
               </Card>
             </div>
             <div className="space-y-1">
               {[
-                'Configure in Settings → Debug → Default Context Mode',
-                'Per-timeline override available in Advanced Options',
-                'Index ground truth: python scripts/index_ground_truth.py',
+                'Configure in Settings → § II Context & Index → Default context mode',
+                'Per-generation override in the form\'s "Advanced: context mode"',
+                'A new installation ships a ready-built index; Rebuild index lives in Settings → § II',
               ].map(item => <Row key={item}>{item}</Row>)}
             </div>
           </Section>
@@ -326,15 +329,15 @@ const AboutPage: React.FC = () => {
             <SectionTitle num="VIII." title="Data Management & Purge" />
             <Card className="border-rubric-dim">
               <p className="font-body text-base text-rubric/90 leading-relaxed">
-                Danger Zone: the Purge feature performs a complete application reset.
-                This cannot be undone. Export important timelines first.
+                Danger Zone: Reset creative work (Settings → § VI Data Management) deletes everything you
+                generated. This cannot be undone. Export important timelines first.
               </p>
             </Card>
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <p className="rubric-label mb-2">Deleted</p>
                 <div className="space-y-1">
-                  {['All timelines & generations', 'All skeletons', 'Audio scripts, files, images', 'Character profiles & chats', 'Vector store (user content)', 'Stored API keys'].map(item => (
+                  {['All timelines & generations', 'All skeletons', 'Audio scripts, files, images', 'Character profiles & chats', 'Vector store (user content)'].map(item => (
                     <Row key={item} marker="✗" markerClass="text-rubric">{item}</Row>
                   ))}
                 </div>
@@ -342,7 +345,7 @@ const AboutPage: React.FC = () => {
               <div>
                 <p className="rubric-label mb-2">Preserved</p>
                 <div className="space-y-1">
-                  {['Provider & model settings', 'Per-agent model settings', 'Audio presets', 'Ground truth data', 'Debug preferences'].map(item => (
+                  {['Provider connections & keys', 'Model & per-agent settings', 'Audio presets', 'Ground truth index', 'Debug preferences'].map(item => (
                     <Row key={item} marker="✓" markerClass="text-success">{item}</Row>
                   ))}
                 </div>
@@ -360,7 +363,7 @@ const AboutPage: React.FC = () => {
           <SectionTitle num="IX." title="Tips for Best Results" />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2">
             {[
-              ['Use Skeleton Workflow',       'Review and edit events before generating for best results'],
+              ['Review Key Events First',     'Review and edit events before generating for best results'],
               ['Be Specific',                 'Detailed deviation descriptions produce more coherent timelines'],
               ['Start Small',                 'Try 5–10 year durations first to test your deviation'],
               ['Use Extensions',              'Build complex scenarios incrementally with new context'],
@@ -389,16 +392,17 @@ const AboutPage: React.FC = () => {
               <Card className="border-t-2 border-t-gold">
                 <div className="font-mono text-xs tracking-widest uppercase text-gold mb-2">Recommended Models</div>
                 <p className="font-body text-base text-dim leading-relaxed">
-                  Gemini Flash models (2.5, 3.0) are the recommended default for all agents. They offer a generous
-                  free-tier rate limit and up to 1 million token context window — well suited for the long prompts
-                  Deviation Engine generates. However, Claude models generally produce higher-quality results.
+                  Gemini Flash models are the recommended default for all agents. They offer a generous
+                  free-tier rate limit and a very large context window — well suited for the long prompts
+                  Deviation Engine generates. Claude models often write better prose, but through CLIProxy they can
+                  stall on the Historian and Skeleton Historian: keep Gemini for those two agents.
                 </p>
               </Card>
               <Card className="border-t-2 border-t-quantum">
                 <div className="font-mono text-xs tracking-widest uppercase text-quantum mb-2">Rate Limit Fallback</div>
                 <p className="font-body text-base text-dim leading-relaxed">
-                  If you hit the rate limit on one Gemini Flash version, switch to the other — Gemini 2.5 Flash and
-                  3.0 Flash operate on separate quotas and produce nearly identical output quality.
+                  If you hit the rate limit on one Gemini Flash version, switch the affected agent to another —
+                  different Flash versions operate on separate quotas and produce similar output quality.
                 </p>
               </Card>
             </div>
@@ -409,7 +413,7 @@ const AboutPage: React.FC = () => {
                 ['Skeleton · Historian · Ripple Analyst', 'Structure-heavy tasks — capable reasoning models work well'],
                 ['Storyteller · Character Profiler',      'Creative output — higher-quality models produce noticeably better results'],
                 ['Translator Agent',                      'Must use a multilingual model; Gemini Flash and GPT-series are reliable choices'],
-                ['Impersonator Agent',                    'Conversational tasks — smaller, faster models (Flash Lite, GPT-4o mini) work fine and reduce cost'],
+                ['Impersonator Agent',                    'Conversational tasks — smaller, faster models work fine and reduce cost'],
               ].map(([label, desc]) => (
                 <Row key={label} marker="§" markerClass="text-gold">
                   <strong className="text-ink">{label}:</strong> {desc}
@@ -423,11 +427,11 @@ const AboutPage: React.FC = () => {
                 <div className="space-y-1 font-body text-base text-dim">
                   <div>~90% fewer tokens vs Full Context</div>
                   <div>Good quality — occasionally less consistent if retrieval misses relevant context</div>
-                  <div>Recommended default for most use cases</div>
+                  <div>Best for cost-conscious use</div>
                 </div>
               </Card>
               <Card>
-                <div className="font-mono text-[10px] tracking-widest uppercase text-dim mb-2">Full Context (Legacy)</div>
+                <div className="font-mono text-[10px] tracking-widest uppercase text-dim mb-2">Full Context — Default</div>
                 <div className="space-y-1 font-body text-base text-dim">
                   <div>High token usage and cost</div>
                   <div>Rich, consistent context across the whole period</div>
@@ -440,7 +444,7 @@ const AboutPage: React.FC = () => {
               {[
                 ['OpenRouter',         'Requires a small credit balance — not a subscription. Costs are very low and a modest top-up lasts a long time. Provides access to almost all major LLMs; pay attention to each model\'s context window and per-token pricing.'],
                 ['Transient Failures', 'LLM providers occasionally fail during periods of high server load. If a generation fails unexpectedly, wait a few minutes and try again. Check the backend terminal for detailed error output.'],
-                ['NotebookLM Audio',   'Requires separate setup: install notebooklm-cli, authenticate with your Google account, then enable in Settings → Audio.'],
+                ['NotebookLM Audio',   'Requires separate setup: install notebooklm-cli, authenticate with your Google account, then press Re-check NotebookLM in Audio Studio (see docs/SETUP.md).'],
               ].map(([label, desc]) => (
                 <Row key={label} marker="✓" markerClass="text-gold">
                   <strong className="text-ink">{label}:</strong> {desc}

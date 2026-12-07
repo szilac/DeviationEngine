@@ -12,7 +12,7 @@ interface TimelineHeaderProps {
   onNovella: () => void;
   onExport: () => void;
   onDeleteTimeline: () => void;
-  onViewSkeleton: () => void;
+  onViewSkeleton?: () => void;
 }
 
 function toRoman(n: number): string {
@@ -120,7 +120,7 @@ export default function TimelineHeader({
                 align="end"
                 sideOffset={4}
               >
-                {timeline.generations[0]?.source_skeleton_id && (
+                {onViewSkeleton && (
                   <DropdownItem onClick={onViewSkeleton} icon={<FileText size={11} />}>
                     View skeleton source
                   </DropdownItem>

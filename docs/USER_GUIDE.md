@@ -2,16 +2,21 @@
 
 This guide explains how to use Deviation Engine as an end user: from your first run, through creating timelines, to generating narratives, translations, images, and audio.
 
-If you are setting up the project for the first time, complete the steps in [`docs/technical/SETUP_AND_RUN.md`](docs/technical/SETUP_AND_RUN.md) (or the Quick Start in [`README.md`](README.md)) before following this guide.
+To install and start the app, see [SETUP.md](SETUP.md) (or the Quick Start in the [README](../README.md)).
 
 ---
 
 ## 1. Core Concepts (What You Work With)
 
 - Deviation Point:
-  - A specific date in real history within the supported range (1880–2004).
+  - A specific date in real history within the supported range (AD 1–2025).
   - A clear description of "what changed".
-  - A scenario type (e.g., local_deviation, global_deviation, reality_fracture).
+  - A scenario type, which tells the agents how far the change reaches:
+    - **local_deviation**: one event changes; strict historical realism, butterfly effects.
+    - **global_deviation**: a systemic shock; resources and priorities reallocate.
+    - **reality_fracture**: the rules of the world break (physics, biology).
+    - **geological_shift**: the environment changes (climate, geography, disasters).
+    - **external_intervention**: an outside actor intervenes; paranoia, forbidden knowledge, shadow wars.
 - Timeline:
   - A complete alternate history built from your deviation point.
   - Contains one or more Generations.
@@ -44,37 +49,44 @@ You will mainly interact with timelines, skeletons, media, and translations via 
 
 ## 2. Accessing the Application
 
-After starting backend and frontend:
+The launcher opens the app at http://localhost:8000 (in development mode the frontend runs at
+http://localhost:5173). API docs, for reference: http://localhost:8000/docs.
 
-- Frontend UI: http://localhost:5173
-- API docs (for reference only): http://localhost:8000/docs
-
-Use a modern browser (Chrome, Edge, Firefox, Safari). Keep the backend terminal open during use.
+Use a modern browser (Chrome, Edge, Firefox, Safari). Keep the launcher's terminal open while you
+use the app.
 
 ---
 
 ## 3. First Run Checklist
 
-Before creating content:
+You can open the Library, read saved reports, view saved Ripple Maps, and explore the Temporal
+Atlas before connecting a provider. A new installation's Library already holds a showcase
+timeline (report, narrative, ripple map, novella, a character chat, images and audio): open it to
+see what the app produces.
 
-1. Open http://localhost:5173.
-2. Verify the home/landing page loads without errors.
-3. Open the Settings page:
-   - Confirm your LLM provider is configured under **§ I. Language Model** (Gemini, OpenRouter, Anthropic, or OpenAI).
-   - (Optional) Go to **Advanced Configuration** → **§ III. Translation** to configure DeepL.
-   - (Optional) Go to **Advanced Configuration** → **§ V. Integrations** → toggle **NotebookLM Podcast Generation** if you have `nlm` installed and authenticated.
-   - (Optional) Go to **Advanced Configuration** → **§ V. Integrations** → enable **CLIProxy** if you want to use Antigravity (free, Gemini 3 Pro), a Claude subscription, or an OpenAI subscription instead of API keys (see inline instructions).
-4. Return to the console/home to start creating your first scenario.
+1. Click **Not connected** in the header.
+2. Choose a provider and enter its API key or CLIProxy URL. Click **Save and test**. If the
+   connection is already saved or comes from the environment, click **Test connection**.
+3. After the test passes, choose a global model from the refreshed list and click **Set as global
+   model**. The header shows the provider and model once you can generate content.
 
-If any step fails, consult setup docs or backend logs.
+If you start a generation first, the same dialog opens over the form. After connecting, submit
+the form again. Choose **DeepL** in the dialog to connect it separately and see the remaining
+translation quota. Audio Studio shows the NotebookLM tab once the `nlm` CLI is installed.
+Click **Re-check NotebookLM** after installation or sign-in.
 
 ---
 
 ## 4. Creating Your First Timeline
 
-You have two main options:
+The create form reports problems with the bundled historical reports and blocks generation if
+none can be read. Smart Search requires a tested Google connection and an index. When either
+is missing, the form shows the reason and uses full historical reports.
 
-### 4.1 Skeleton Workflow (Recommended)
+Open **Console** in the top navigation. One form creates every timeline; its **Review key events
+first** checkbox chooses between the two ways to generate:
+
+### 4.1 Review Key Events First (Recommended)
 
 Use when:
 - You care about realism, coherence, or fine control over events.
@@ -82,13 +94,11 @@ Use when:
 
 Steps:
 
-1. Navigate:
-   - In the top navigation, open:
-     - "Skeleton Workflow" or the equivalent entry point from the home/console.
+1. Open **Console** and tick **Review key events first**.
 
 2. Define your deviation:
    - Deviation date:
-     - Choose a date in the allowed range (1880–2004).
+     - Choose a date in the allowed range (AD 1–2025).
    - Deviation description:
      - Write a concrete change, e.g.:
        - "The 1929 stock market crash is prevented by a coordinated central bank intervention."
@@ -97,35 +107,35 @@ Steps:
    - Scenario type:
      - Select one:
        - local_deviation, global_deviation, reality_fracture, geological_shift, external_intervention
-     - Use the examples panel (if available) to quickly pick strong inputs.
+     - Use the examples picker to quickly pick strong inputs.
 
-3. Generate skeleton:
-   - Click "Generate Skeleton".
-   - Wait for AI processing (~30–60 seconds).
-   - The page will display 15–25 key events across the chosen period.
+3. Draft the key events:
+   - Click **Draft key events**.
+   - Follow progress on the job page. When generation finishes, click **Open result** to review
+     the key events across the chosen period. Unfinished drafts are listed in **Library →
+     Skeletons**.
 
 4. Review and edit events:
    Typical actions:
    - Edit: Refine descriptions for clarity or tone.
    - Add: Insert missing events that matter to your scenario.
    - Delete: Remove events that feel implausible or out-of-scope.
-   - Reorder: Adjust event order to improve causal flow.
+   - Events are kept in date order; change an event's date to move it.
    Recommended practices:
    - Keep cause-and-effect clear.
    - Maintain consistent geopolitical and technological logic.
 
-5. Approve skeleton:
-   - When satisfied, click "Approve Skeleton".
-   - This freezes the event structure for generation (you can always create another skeleton later).
-
-6. Generate the full Generation:
+5. Choose the report settings:
    - Choose Narrative Mode:
      - none → fastest, structured analysis only.
      - basic → single-pass narrative.
      - advanced_omniscient → high-quality, neutral third-person.
      - advanced_custom_pov → specify a custom perspective in the UI.
-   - Click "Generate from Skeleton".
-   - Wait (~60–120 seconds).
+6. Approve and generate the full report:
+   - **Approve & Generate** saves pending edits, approves the saved version, and starts generation.
+   - Choose **Approve Skeleton** to save and approve now. Choose **Generate Full Report** when ready.
+   - If you edit the skeleton again, review and approve the new revision before generating.
+   - Follow progress on the job page, then click **Open result**.
    - Result:
      - A new timeline with at least one Generation:
        - 8-section analytical report.
@@ -143,23 +153,41 @@ Use when:
 
 Steps:
 
-1. Navigate to "Console" or "Generate Timeline" screen.
+1. Open **Console** and leave **Review key events first** unticked.
 2. Fill in:
    - Deviation date.
    - Deviation description.
    - Simulation years.
    - Scenario type.
    - Narrative mode.
-3. Click "Generate Timeline".
-4. Wait for completion and then:
-   - Inspect the generated Generation (analysis + narrative).
-   - Save or extend as needed.
+3. Click **Generate timeline**.
+4. Follow progress on the job page and click **Open result** to inspect the saved report
+   and its narrative. You can extend the timeline from the report.
+
+### 4.3 Following and retrying generation jobs
+
+The job page shows each stage as it runs. Refreshing that page reconnects to the same job.
+Ripple maps, novellas, audio and scripts, image prompts and gallery entries, and character profiles
+also run as jobs. Open **View generation job** from the operation to follow its progress.
+
+Open **Jobs** from the header to browse jobs by timeline. The newest activity appears first.
+Expand a timeline to see its jobs, or filter by status. Each header shows the latest activity
+and running, failed, and interrupted counts. New timelines and standalone drafts appear under
+**Unsaved** until they are linked to a saved timeline. NotebookLM entries link to Audio Studio,
+where NotebookLM jobs are managed. The Library continues to show running and interrupted jobs.
+
+If the app stopped during generation, the next startup marks the job **Interrupted**.
+Choose **Retry** on an interrupted or failed job to resume from its first unfinished stage.
+Completed stages keep their results across retries.
+
+Reports are saved before world-state extraction and Smart Search indexing. If either of
+these stages fails, the job page shows the stage error and the saved report is still readable.
 
 ---
 
 ## 5. Working with Saved Timelines
 
-Once you have timelines, manage them via the Library/Saved Timelines view.
+Once you have timelines, manage them in the **Library**.
 
 Key actions:
 
@@ -170,12 +198,11 @@ Key actions:
   - Narrative prose (if enabled).
   - Associated media (images, audio).
 - Extend a timeline:
-  - From the timeline view, choose "Extend Timeline".
-  - Option A: Extension Skeleton:
-    - Generate/edit/approve events for the new period.
-    - Then generate a new Generation from it.
-  - Option B: Direct Extension:
-    - Add more simulation years and generate immediately.
+  - Click **Extend Chronicle** in the timeline view (or **Extend** in the Library card's menu).
+    The same form opens with the timeline's details; enter the additional years.
+  - With **Review key events first**: draft, edit and approve events for the new period, then
+    generate the new Generation from them (**Draft key events**).
+  - Without it: generate the new period immediately (**Extend timeline**).
 - Delete:
   - Remove a timeline you no longer need (note: this is destructive).
 
@@ -203,11 +230,10 @@ Typical flow (from a timeline):
      - Titles, descriptions.
      - Event years.
      - Style notes (e.g., "sepia-toned 1920s photograph", "newsreel frame").
-4. Approve the prompts:
-   - When the list looks coherent, approve the skeleton.
-5. Generate images:
-   - Click "Generate Images".
-   - The system requests images and displays them in a gallery.
+4. Approve the prompts and generate images:
+   - **Approve & Generate** saves pending edits, approves the saved prompts, and generates the gallery.
+   - Choose **Approve** to save and approve now, then **Generate Images** when ready.
+   - Approve the new revision if you edit the prompts again before generating.
 6. Browse and manage:
    - View images in a grid/lightbox.
    - Remove ones you don't like.
@@ -231,14 +257,15 @@ Supported concepts:
 Typical usage:
 
 1. Configure translation:
-   - In **Settings → Advanced Configuration → § III. Translation**:
-     - Enable DeepL with an API key, or rely on LLM translation (where available).
+   - Save your DeepL key on the DeepL card in **Settings → § I. Connections & Model**.
+   - In **Settings → Advanced → § IV. Translation Usage**, choose the tier, switch translation on and watch your monthly usage. Or rely on LLM translation (where available).
 2. In a timeline view:
    - Select target language from the language selector.
 3. For a Generation:
    - Click:
-     - "Translate Generation" to translate the analytical sections, or
-     - "Translate Narrative" on the narrative tab.
+     - **Translate Report** to translate the analytical sections, or
+     - **Translate Narrative** on the narrative tab.
+   - Choose the method: **DeepL** or **AI Translation**.
 4. Review:
    - Translation appears with:
      - Method indicator (DeepL / LLM).
@@ -268,20 +295,21 @@ Full control over narration: generate a script, review it, then produce audio.
    - Select which Generations or sections to base the script on.
 3. Select a preset:
    - Documentary Narration
-   - Two Historians Podcast
-   - News Bulletin
+   - Two Participants Debate
+   - Historical News Bulletin
    - Narrative Storytelling
 4. (Optional) Add instructions:
    - e.g., "Emphasize economic impact and avoid technical jargon."
 5. Generate:
    - Click "Generate Audio Script".
    - Wait for processing; review the resulting script.
-6. Edit and approve:
+6. Edit the script:
    - Adjust phrasing, length, or emphasis.
-   - Approve when finalized.
-7. Generate audio:
-   - Select target language and voice options (where available).
-   - Click "Generate Audio".
+   - Select the language you want to generate.
+7. Approve and generate audio:
+   - **Approve & Generate** saves pending edits, approves the saved script, and starts audio generation.
+   - Choose **Approve for Audio** to save and approve now, then **Generate Audio** when ready.
+   - Approve the new revision after editing the script or a translation.
 8. Playback:
    - Use built-in controls to play, pause, or scrub.
    - Regenerate or delete audio if not satisfied.
@@ -290,9 +318,9 @@ Full control over narration: generate a script, review it, then produce audio.
 
 Uses Google's NotebookLM to generate a natural-sounding AI podcast discussion about your timeline. Two AI hosts genuinely discuss your content rather than simply reading it.
 
-Requires: `nlm` CLI installed and authenticated. See [NotebookLM Setup in README](../README.md#notebooklm-audio-setup) for instructions.
+Requires: `nlm` CLI installed and authenticated. See [NotebookLM audio](SETUP.md#notebooklm-audio).
 
-Enable: **Settings → Advanced Configuration → § V. Integrations** → toggle **NotebookLM Podcast Generation**.
+Audio Studio checks the CLI when it opens. Click **Re-check NotebookLM** after running `nlm login`.
 
 Steps:
 
@@ -350,6 +378,9 @@ Bring the people of your alternate timeline to life.
 2. Pick a year context for the conversation.
 3. The figure responds in character — they only know what happened in your alternate world up to their year context.
 4. Responses are grounded in actual timeline events via RAG retrieval.
+5. Earlier conversations with the figure are listed under **Previous Conversations** when you
+   click **Chat**: click one to resume it, or its trash icon to delete it. In a conversation,
+   **End session** closes it (it stays readable), and the download icon exports it as Markdown.
 
 Tips:
 - Generate profiles at different cutoff years to capture character development over time.
@@ -400,18 +431,20 @@ Use exports to back up, share, or move timelines between installations.
 ### 12.1 Export
 
 1. Open the desired timeline.
-2. Click "Export Timeline".
+2. Click **Export** in the timeline header.
 3. The app downloads a `.devtl` file containing:
    - Deviation info.
    - All Generations and narrative content.
-   - Skeleton snapshots and metadata.
+   - Approved skeleton snapshots with the revision and events used to generate each report.
+   - Audio script text, revision, and approval state. Audio files are not included. Scripts with
+     current approval can generate audio after import.
    - (Note: image binaries are not included; URLs are preserved.)
 
 You can also export individual generations as Markdown from the generation view.
 
 ### 12.2 Import
 
-1. Go to the "Import Timeline" section (e.g., in Library/Saved Timelines).
+1. Open the **Library** and click **Import**.
 2. Select a `.devtl` file exported earlier.
 3. Upload:
    - The system validates structure and creates a new local timeline.
@@ -429,7 +462,7 @@ This is the recommended way to share complex scenarios.
   - Avoid overly broad or vague changes.
 - Respect time and scope:
   - Choose simulation ranges that let consequences unfold without becoming incoherent.
-- Use Skeleton Workflow for:
+- Use **Review key events first** for:
   - Classroom use.
   - Serious alternate history writing.
   - Content you plan to share or publish.
@@ -440,45 +473,133 @@ This is the recommended way to share complex scenarios.
 - Track realism vs. speculation:
   - Use scenario types consistently to signal how "wild" the scenario is meant to be.
 
+**Writing deviation descriptions.** Good: *"Archduke Franz Ferdinand's driver takes the correct
+turn in Sarajevo"*, *"The Wright Brothers' first flight fails due to strong winds"*, *"Marie Curie
+receives full credit for discovering radioactivity"*. Avoid the vague (*"Something happens in
+1929"*), the too broad (*"All of World War 1 never happens"*) and dates outside AD 1–2025.
+
+**Choosing simulation years.** 1–10 years: immediate effects in detail. 10–30: a balance of scope
+and detail. 30–50: long-term implications, broader view.
+
+**Narrative modes.** *None*: report only (fastest). *Basic*: a good balance. *Advanced
+Omniscient*: best quality, neutral perspective. *Advanced Custom POV*: a perspective you write,
+e.g. *"From the viewpoint of a journalist in Berlin"*.
+
+**Images.** Start with 5–10 images; use focus areas for themed galleries; edit prompts before
+generating; add style notes such as *"photorealistic 1920s documentary"*.
+
 ---
 
-## 14. Troubleshooting (User-Facing)
+## 14. Choosing Models
+
+Use the header’s connection button to test a provider and set a global model. To manage
+multiple models, open **Settings → § I. Connections & Model** and click **Refresh models**. Choose
+which models to enable and select a provider default, then click **Save enabled models**.
+Use **Add by ID** if the provider list omits a model you need.
+
+Use **Settings → Advanced → § III. Per-Agent Models** to choose an enabled model for
+an agent. Agents without an override use the global model. If a refresh flags a model as retired,
+review the affected settings and choose replacements yourself.
+
+| Agent | Recommendation |
+|---|---|
+| Skeleton, Historian, Ripple Analyst | structure-heavy: capable reasoning models work well |
+| Storyteller, Character Profiler | creative: better models give noticeably better results |
+| Translator | needs a multilingual model; Gemini Flash and GPT models are reliable |
+| Impersonator | conversational: small, fast models are fine and cheaper |
+
+- **Starting point:** the Gemini Flash family has a generous free tier and a very large context
+  window, which suits the long prompts this app sends.
+- **Rate limits:** different Gemini Flash versions have separate quotas; if one is exhausted,
+  switch the affected agent to another version.
+- **Transient failures:** providers sometimes fail under load; wait a few minutes and retry. The
+  terminal shows the detailed error.
+- **OpenRouter** needs a small credit balance and reaches almost any major model; watch each
+  model's context window and price.
+- **Subscriptions** (Claude, OpenAI, Antigravity) work through CLIProxy: see
+  [SETUP.md](SETUP.md#cliproxy-use-a-subscription-instead-of-an-api-key).
+- **Claude through CLIProxy and the report agents:** with the Historian and Skeleton Historian,
+  Claude can keep deliberating until it runs out of tokens without writing the report (the job
+  fails with *"Model token limit … exceeded before any response was generated"*). Use a Gemini
+  model for those two agents (Settings → Advanced → § III. Per-Agent Models); Claude works for
+  the others.
+
+### Context mode: Auto, Smart Search or Full Context
+
+Set the default in **Settings → § II. Context & Index → Default context mode**; it is saved and survives a restart. The default is **Full Context** until you change
+it (the `CONTEXT_RETRIEVAL_MODE` environment variable applies only while nothing is saved). The
+create and extend form (its **Advanced: context mode** section) and a skeleton draft can choose a
+mode for that one generation.
+
+| Mode | Tokens | Quality | Best for |
+|---|---|---|---|
+| **Auto** | Smart Search when available, otherwise high | as the mode it used | letting the app decide |
+| **Smart Search (RAG)** | very low (~90% fewer) | good; occasionally misses relevant context | cost-conscious use |
+| **Full Context** | high | rich and consistent; may overwhelm small context windows | capable large-context models |
+
+Full Context sends all historical sources for the period and never touches the vector store; for
+an extension it does no search over the earlier generations. Smart Search needs the index and a
+tested Google connection ([SETUP.md](SETUP.md#smart-search-index)).
+
+An explicit choice is never changed silently. If Smart Search is chosen but unavailable, the form
+says why, with a **Set up** link, and will not submit. If retrieval fails during a run, the request
+stops with an error that names the cause and suggests Full Context or Auto, before any model is
+called. Only **Auto** falls back to Full Context, and it says so.
+
+Every generation records the mode requested, the mode used and, for an Auto fallback, the reason;
+the report view shows them under "Historical context". A skeleton draft keeps the mode it was
+created with; its report uses that mode unless you choose another on the draft page. `legacy` is an
+accepted alias for `full`.
+
+### Diagnostics
+
+In **Settings → Advanced → § V. Diagnostics**: **RAG Debug Mode** logs retrieval details in the terminal (start with `./start.sh --debug` to see them); **Agent Prompt Logging**
+saves every prompt to `backend/data/agent_prompts/`. Both are saved, apply at once and survive a restart. **Reset creative work** (§ VI. Data Management) resets your data.
+
+---
+
+## 15. Troubleshooting (User-Facing)
 
 If something doesn't work as expected:
 
 - No response / endless loading:
   - Check backend terminal for errors.
-  - Confirm the API is reachable at http://localhost:8000/health or `/docs`.
+  - Confirm the API is reachable at http://localhost:8000/api/health.
 - Empty or broken UI:
   - Refresh the page.
-  - Confirm `npm run dev` is still running.
+  - Confirm the launcher's terminal (or `npm run dev` in development) is still running.
 - Generation failures:
+  - Open the job and check **Show error** for the failure reason. After resolving the issue,
+    choose **Retry** to resume.
   - Verify your LLM provider configuration (Settings page).
   - Ensure API keys are valid and not rate-limited.
+  - *"Model token limit … exceeded before any response was generated"*: the model spent its whole
+    output budget without answering. Switch that agent to another model (see
+    [Choosing Models](#14-choosing-models)).
 - Translation errors:
   - Confirm DeepL or LLM translation is enabled.
   - Check error messages or backend logs.
 - NotebookLM Audio not appearing:
-  - Confirm the feature is enabled in **Settings → Advanced Configuration → § V. Integrations**.
-  - Run `nlm login --check` in your terminal to verify authentication.
+  - Check that the `nlm` CLI is on the backend's PATH. Run `nlm login` if sign-in is required.
+  - Click **Re-check NotebookLM** in Audio Studio.
   - Note: generation takes 5–20 minutes; check Past Generations after waiting.
 - CLIProxy generation fails:
   - Confirm `./cli-proxy-api` is running in a terminal (from the `cliproxyapi` folder).
   - If the session has expired, re-authenticate with your provider: `./cli-proxy-api -antigravity-login`, `-claude-login`, or `-codex-login`.
-  - Verify CLIProxy is enabled in **Settings → Advanced Configuration → § V. Integrations**.
+  - Check the CLIProxy connection in the header's **Connect** dialog.
 - Historical Figure Chat not responding correctly:
   - Ensure the timeline has at least one generation with content.
   - Try regenerating the figure's profile.
 
-For persistent issues, consult:
-- Project issues on GitHub.
+For setup problems see [SETUP.md → Troubleshooting](SETUP.md#troubleshooting); for persistent
+issues, [GitHub Issues](https://github.com/szilac/DeviationEngine/issues).
 
 ---
 
-## 15. Quick Reference: Common Flows
+## 16. Quick Reference: Common Flows
 
 - "I want a polished, realistic alternate history":
-  - Use Skeleton Workflow → Approve → Advanced Omniscient narrative → Optional images + translations.
+  - Console with **Review key events first** → edit → **Approve & Generate** → Advanced Omniscient narrative → Optional images + translations.
 - "I need a quick draft idea":
   - Use direct generation with Basic or None narrative.
 - "I want visuals and audio for a class or video":
@@ -492,9 +613,9 @@ For persistent issues, consult:
 - "I want to understand the causal chain of my scenario":
   - Open timeline → Ripple Map → filter by domain or generation.
 
-This user guide is the primary reference for non-developer users of Deviation Engine and complements the technical docs under `docs/technical/`.
+---
 
-### World-state continuity snapshots
+## 17. World-State Continuity Snapshots
 
 New direct and skeleton-based reports can save an advisory world-state snapshot.
 It accumulates entity statuses and directional relationships across reports: omitted
@@ -505,9 +626,9 @@ authoritative; explicit changes should explain the transition.
 
 Configure **World State Extractor** in the existing per-agent model settings. Without
 an override it uses the global model configuration, independently of the historian's
-override. Optional extraction has a 45-second budget, including model creation and
-retries. Extraction failure, invalid output, or timeout saves the valid report with
-no snapshot. Cancellation and database errors still propagate.
+override. Extraction starts after the report is saved and has its own time budget,
+including model creation and retries. Extraction failure, invalid output, or timeout leaves
+the report readable and marks the world-state stage failed.
 
 Only the immediately preceding generation's valid snapshot is carried forward.
 A missing snapshot breaks the accumulation chain: the next report uses existing

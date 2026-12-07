@@ -1,0 +1,981 @@
+### request.system-prompt
+Extract explicit world-state updates established by the completed report at its absolute calendar cutoff.
+Omission means unchanged. Reuse prior entity names and relationship phrases. Include new entities
+needed for every relationship endpoint. Entity types: person, nation, organization, conflict,
+technology, force. Record scenario-specific rules as force entities where applicable.
+End superseded relationships with active=false; include the new relationship when leadership or
+alliances change. Retain deceased, dissolved and removed entities. Explicit events can change prior
+status; never infer a transition from omission. Relationships are directional.
+Distinguish current/completed facts from forecasts: hypothetical future implications, including
+those in long_term_implications, are not established events at the cutoff. Set as_of_year exactly
+to the supplied absolute end year. Output an update set, not a replacement of accumulated facts.
+The prior snapshot lists entities as "name [type]: status; note"; entities under "Ended or former"
+have ended=true, and relations marked "formerly" have active=false. Reuse those names and types exactly.
+Keep entries short: status is the current state in about 12 words; note is at most one sentence on
+what matters going forward, or omitted. Set ended=true when an entity's existence or role is over
+(deceased, dissolved, conflict ended, removed from power with no further role). Also set ended=true
+for any prior entity the report shows has ended, even if nothing else about it changed this period.
+An explicit later event may set ended back to false; omit ended to leave it unchanged.
+
+
+### request.user-prompt
+Scenario: global_deviation
+Absolute report period: 1347 to 1361
+Required as_of_year: 1361
+Prior accumulated snapshot:
+None
+Completed report sections:
+## executive_summary
+On 1347-10-01, forewarned harbor captains in Messina raised the iron harbor chain against twelve plague-bearing Genoese galleys fleeing Caffa, driving them to sink in a Tyrrhenian storm. That single act of maritime hostility denied Yersinia pestis its 1347 Italian beachhead and split western Eurasia along a fortified epidemiological divide. Over the next fourteen years (1347–1361), the Mamluk Sultanate, Byzantium, the Marinid Maghrib, the Golden Horde, and the Rus' principalities endured catastrophic pandemic mortality, while Latin Christendom preserved its dense pre-plague population through improvised naval blockades, overland cordons, and cross-cultural contagionist medicine.
+
+Survival did not bring Western Europe stability. Freed from epidemic paralysis, England and France waged uninterrupted war from 1348-08-24 onward, exhausting royal treasuries and colliding with Malthusian overcrowding, plunging wages, and grain riots that erupted into class civil war after Poitiers (1356-09-19). Initial Mediterranean responses oscillated wildly between institutional ingenuity—Venice's Magistrato alla Sanità (1348-01-18), the 1351 containment of an overland Black Sea wave in Venice's lagoon, the Statuto della Quarantena (1352-04-03), and Florentine-funded trade-route quarantine stations (1355-05-01)—and deadly blunders rooted in Galenic dogma or crusading hubris, notably the 1349 Cagliari outbreak and Alfonso XI's catastrophic siege of Ceuta (1351-06-22).
+
+Culturally, European survival ignited the radical "Cleansing Wrath" movement (1349-06-10), emboldening Christian offensives from Gibraltar (1349-10-08) and Thessalonica (1350-11-04) to the 1357 raid on Alexandria, even as Alfonso XI pragmatically enlisted Granadan physician Ibn al-Khatib in the 1353 Treaty of Ronda. By 1361, Eurasian trade had reoriented away from Egypt toward Aden, Hormuz, and Jani Beg's Volga-Tabriz corridor (1355-06-15), while Charles IV's Ordinatio Coloniarum (1360-11-18) began exporting Central Europe's restless surplus peasantry toward depopulated Eastern and Balkan frontiers.
+## political_changes
+The 1347-10-01 Messina blockade initiated a rapid transformation of statecraft across Europe and the Mediterranean, elevating sanitary policing from municipal charity into an instrument of sovereign power. Institutions responded unevenly to the shock. In Venice, the Senate bypassed the conservative Great Council on 1348-01-18 to create the emergency Magistrato alla Sanità, centralizing naval and commercial authority with remarkable speed. After containing an overland Black Sea wave within the lagoon in 1351 and studying Cagliari's 1349 collapse, Venice and Ragusa ratified the Statuto della Quarantena on 1352-04-03, turning Venetian health certification into a coercive diplomatic weapon over rival Adriatic ports.
+
+Papal diplomacy proved equally pivotal in channeling popular shock. When radical Franciscan and Dominican preachers launched the "Cleansing Wrath" movement on 1349-06-10—declaring Europe's survival a divine mandate against a dying Islamic world—Pope Clement VI issued a bull restricting Greek and Levantine travelers from Latin ports. This measure deliberately redirected populist volatility away from Provençal Jewish communities while legitimizing Christian expansionism. Clement later reinforced this continental containment architecture through his 1352-09-18 pact with King Louis I of Hungary and Venice, aligning papal diplomacy with Hungary's militarized Danubian cordon at Belgrade and Vidin.
+
+In Iberia, the deviation radically altered dynastic trajectories. Spared the plague that killed him historically in 1350, King Alfonso XI of Castile leveraged Cortes crusading tenths to seize Gibraltar (1349-10-08; March 1350). Yet after his hubristic Ceuta campaign brought live plague to Algeciras (1351-06-22), Alfonso executed a stunning strategic reversal in the Treaty of Ronda (1353-05-29): guaranteeing perpetual Nasrid sovereignty to Sultan Yusuf I of Granada and placing Castilian coastal quarantine under Muslim vizier-physician Ibn al-Khatib. Though it extinguished the Algeciras outbreak, the treaty severely alienated Castile's clergy and high nobility, fracturing domestic royal consensus.
+
+In Western Europe, unbroken warfare accelerated constitutional confrontation. Without plague to force truces after 1348-08-24, Edward III had to concede deeper parliamentary oversight over war subsidies to hold Calais. In France, Valois fiscal exhaustion led King John II to summon the Estates-General on 1354-08-12 for a universal fouage hearth-tax, enabling Parisian provost Étienne Marcel and urban burgesses to capture royal tax audits. Following John II's capture at Poitiers (1356-09-19), Marcel's commune forged a revolutionary alliance with starving rural bands demanding the abolition of noble tax exemptions, plunging France into systemic institutional breakdown.
+
+Beyond the Latin cordon, plague and European embargoes destabilized eastern polities. In Cairo, Bahri Amir Shaykhu executed an internal coup in boy-sultan an-Nasir Hasan's name on 1350-07-19, arresting the civilian wazir and purging the Karimi merchants—a military centralization that collapsed into his assassination after the 1357-10-22 Alexandria raid. In the Balkans, Serbian Emperor Stefan Dušan rejected John VI Kantakouzenos's alliance appeal to occupy Thessalonica (1350-11-04), only to be diplomatically isolated by Hungary's 1352 blockade. On the steppe, Golden Horde Khan Jani Beg pivoted away from Italian trade toward Chobanid Azerbaijan (1351-11-14), buying Jalayirid neutrality and conquering Tabriz on 1355-06-15—reorienting Jochid power two years ahead of historical schedule while pushing Grand Prince Simeon of Moscow into covert bargaining with Lithuania's Algirdas. Finally, Emperor Charles IV turned demographic pressure into imperial leverage at Prague on 1360-11-18, securing German princely backing through the Ordinatio Coloniarum to organize frontier settlement eastward.
+## conflicts_and_wars
+Unlike the historical mid-fourteenth century—when pandemic mortality forced truces across Western Europe and broke up sieges—Latin Christendom's intact manpower after Messina (1347-10-01) fueled uninterrupted, fiscally ruinous warfare inside Europe alongside opportunistic offensives against plague-weakened neighbors.
+
+In Western Europe, the Hundred Years' War never paused. Without epidemic paralysis to compel renewal of the 1347 Truce of Calais, King Philip VI levied an unculled mass of northern French footmen on 1348-08-24 to storm English-held Calais. Seven continuous years of attrition exhausted Valois silver and provoked domestic grain riots that forced King John II to divert royal cavalry from the English front by 1354-08-12. This prolonged bleed culminated at Poitiers on 1356-09-19. With feudal cavalry depleted and landless recruits abundant, John II abandoned traditional mounted charges for an unwieldy dismounted mass-infantry assault against Edward of Woodstock's Anglo-Gascon lines. Disciplined English longbowmen and salaried mercenary captains shattered the French columns and captured the king, turning an external dynastic war into a ferocious French class civil war pitting Étienne Marcel's Parisian commune and starving rural bands against the nobility.
+
+Across the Mediterranean and Balkans, epidemiological asymmetry invited aggressive expansion—producing both triumphs and catastrophic blunders. Inflamed by Cleansing Wrath preaching, Alfonso XI of Castile rejected Nasrid truce offers on 1349-10-08 and pressed a relentless winter siege of Gibraltar, capturing the fortress in March 1350. Yet hubris led him on 1351-06-22 to commit Castilian cavalry to an amphibious siege of Marinid Ceuta despite warnings of lingering plague in Fez. Though Sultan Abu Inan lacked forces to lift the blockade, Yersinia pestis killed a third of Alfonso's nobles in six weeks and drove a panicked evacuation to Algeciras. Similarly, Serbian Emperor Stefan Dušan exploited Byzantine and Ottoman epidemic depletion to seize Thessalonica in late 1350 and early 1351 (1350-11-04), severing Byzantine territorial continuity—only to face economic strangulation when Hungarian royal banderia militarized the Belgrade and Vidin crossings on 1352-09-18.
+
+Further east, fiscal desperation reshaped conflict. In 1351-11-14, Golden Horde Khan Jani Beg deployed mobile tumen detachments to enforce doubled tribute across Muscovy and Novgorod before marching south across the Caucasus on 1355-06-15 to overthrow and execute Chobanid tyrant Malek Ashraf in Tabriz. In the Levant, Amir Shaykhu's 1350-07-19 defunding of Mamluk naval arsenals left Alexandria's centralized spice warehouses fatally exposed. On 1357-10-22, King Peter IV of Aragon, Cypriot Lusignan commanders, and displaced Genoese privateers bypassed Venetian patrols under false flags to raid Alexandria at its autumn customs peak, burning the depots, seizing vast bullion, and triggering Shaykhu's assassination in Cairo. Finally, when Volga trade routes carried plague into Rus' forests by 1359-04-10, Teutonic Grand Master Winrich von Kniprode coupled an armed Baltic embargo with opportunistic annexations from plague-weakened Pskov, while Lithuanian Grand Duke Algirdas absorbed western Rus' territories.
+## economic_impacts
+The containment of Yersinia pestis outside Latin Christendom inverted the fundamental economic dynamics of fourteenth-century Europe while fracturing Afro-Eurasian trade networks. Whereas historical plague mortality created acute labor shortages and rising real wages in Western Europe—prompting wage-freeze statutes in England and Castile—an unculled European population of roughly 75 to 80 million suffered severe Malthusian compression. In northern France, relentless war taxation combined with rural overpopulation, plunging real wages, and soaring bread prices; King John II's repeated debasement of the livre tournois and universal fouage hearth-tax of 1354-08-12 triggered urban inflation and subsistence rebellions across Picardy and the Île-de-France. Across Germany and Italy, worsening rural landlessness became so destabilizing that Emperor Charles IV's Ordinatio Coloniarum (1360-11-18) used imperial tax immunities and mining charters to export rebellious surplus peasants to underpopulated frontier estates in Bohemia, Silesia, and Transylvania.
+
+Simultaneously, the maritime quarantine regime violently dislocated Mediterranean commerce. Messina's blockade (1347-10-01) and Venice's suspension of its annual muda spice convoys to Egypt (1348-01-18) caused an immediate spike in pepper and cloth-dyeing alum prices across northern Italy and Germany while collapsing customs receipts in plague-stricken Alexandria. Desperate to recover lost revenue, Genoese alberghi syndicates bribed Aragonese officials at Cagliari on 1349-03-15 to admit Alexandrian spice carracks, triggering an outbreak that forced Peter IV of Aragon to torch the harbor quarter. By 1352-04-03, Venice's Statuto della Quarantena had formalized a costly sanitary-mercantile barrier—mandating forty-day offshore lazarettos and the incineration of Eastern textiles—which converted Venetian health certification into a lucrative commercial monopoly over Adriatic shipping.
+
+State-level economic blunders compounded these disruptions across the Islamic and steppe worlds. In Cairo, Amir Shaykhu's 1350-07-19 confiscation of Karimi merchant warehouses dismantled Egypt's private credit networks to fund short-term mamluk cavalry stipends; when Aragonese, Cypriot, and Genoese raiders incinerated Alexandria's centralized depots on 1357-10-22, Mamluk fiscal solvency collapsed and Indian Ocean spice transit shifted away from Egypt toward Aden and Hormuz. In the north, Golden Horde Khan Jani Beg reacted to collapsing Black Sea customs at Caffa and Tana (1351-11-14) by doubling silver tribute on Muscovy and Novgorod and conquering Tabriz on 1355-06-15 to divert Persian raw silk and Hormuz spices up the Volga. This briefly restored Horde solvency while severing Genoese and Mamluk access to Iranian silk, until the Hanseatic-Teutonic closure of the Novgorod Peterhof on 1359-04-10 cut Rus' fur and wax exports from northern Europe.
+
+Bullion flows also buckled under containment. Hungary's 1352-09-18 ban on Serbian silver caravans starved Stefan Dušan's treasury while causing an acute silver shortage in Venice and Bohemia. Yet forced adaptation sparked financial innovation: recovering from the Florentine banking collapses of the 1340s, surviving Florentine bankers financed an inland network of quarantine stations along major trade routes on 1355-05-01, monetizing overland sanitary compliance and anchoring a new private-public commercial infrastructure.
+## social_developments
+By sparing Latin Christendom while leaving the Islamic Mediterranean, Byzantium, the Balkans, and Rus' exposed to catastrophic mortality, the 1347-10-01 Messina blockade fractured Eurasia into starkly diverging demographic and cultural spheres. Rather than experiencing the post-plague social loosening and wage gains of the historical 1350s, Western and Central Europe confronted acute land hunger, urban crowding, and sharpening class antagonism.
+
+The most powerful psycho-cultural consequence of this asymmetry was the "Cleansing Wrath" movement, ignited on 1349-06-10 across Italy, Provence, and Iberia by radical Franciscan and Dominican preachers after the Cagliari disaster (1349-03-15) and harrowing refugee accounts from Cairo, Tunis, and Constantinople. Framing Europe's preservation as providential election, Cleansing Wrath sermons denounced Eastern commerce as a mortal sin and proclaimed a divine mandate to conquer a dying Islamic world. Crucially, this movement blended destructive xenophobic fervor with a paradoxical stabilization of internal minority relations in Provence: Pope Clement VI's containment bull redirected popular rage against Greek and Levantine travelers and foreign polities, curbing anti-Jewish pogroms in Provence compared to the historical 1348–49 massacres. Yet Cleansing Wrath zealotry directly drove state aggression, fueling Alfonso XI's siege of Gibraltar (1349-10-08) and reckless invasion of Ceuta (1351-06-22).
+
+When empirical survival collided with religious ideology, acute cultural friction followed. Alfonso XI's 1353-05-29 Treaty of Ronda—elevating Granada's Muslim vizier-physician Ibn al-Khatib over Castilian coastal administration after Castilian bishops' Galenic prayers failed at Algeciras—horrified Castilian military orders, clergy, and aristocrats, exposing deep fault lines between crusading identity and secular bio-territorial pragmatism. Meanwhile, Italian urban society evolved along markedly different lines from the penitential devastation of historical Florence: coordinating sanitary vigilance from May 1348 (1348-05-12) and funding overland quarantine infrastructure by 1355-05-01, Italian civic culture increasingly valorized administrative surveillance, mercantile discipline, and exclusionary health passports.
+
+Inside unculled Western and Central Europe, Malthusian distress drove profound social mobilization. In northern France, seven years of unbroken war, monetary debasement, and bread inflation radicalized an enormous landless peasantry and urban underclass. After the 1354-08-12 subsistence riots and the disaster at Poitiers (1356-09-19), Étienne Marcel's Parisian commune bridged the traditional gulf between town and countryside, uniting urban artisans with starving rural bands in a brutal class civil war targeting noble fiscal privileges. Across the Empire, comparable rural landlessness prompted a state-directed demographic safety valve: Emperor Charles IV's Ordinatio Coloniarum (1360-11-18) organized surplus German and Italian peasants into chartered colonist syndicates bound for Bohemia, Silesia, and Transylvania. Coupled with the Hanseatic-Teutonic embargo of Novgorod and border seizures from plague-weakened Pskov (1359-04-10), this resurgence of Ostsiedlung hardened both the demographic disparity and the religious-cultural wall separating an expanding Latin West from a depopulated Orthodox East.
+## technological_shifts
+The fourteen years following the Messina blockade produced no overnight scientific revolution, yet the acute existential pressure of keeping Yersinia pestis at bay catalyzed a rapid, pragmatic shift in medical epistemology, sanitary engineering, and maritime administration.
+
+The decisive epistemological break occurred at Cagliari on 1349-03-15. Reassured by Paris and Montpellier medical masters committed to Galenic miasma theory—which attributed pestilence solely to corrupted air—Genoese syndicates relied on sulfur fumigation and a token seven-day anchorage to admit Alexandrian spice carracks. The ensuing epidemic that killed half of Cagliari's garrison publicly discredited Galenic port protocols among Mediterranean rulers. Conversely, empirical containment succeeded: when an overland Black Sea plague wave reached Venice in 1351 (connected to early Italian sanitary coordination beginning after 1348-05-12), quarantine stations confined it within the lagoon.
+
+Armed with that proof of concept and alarmed by live outbreaks in Algeciras and Thessalonica, Venice's Magistrato alla Sanità looked across civilizational lines for better empirical theory. On 1352-04-03, Venice adopted Latin translations of Almerían physician Ibn Khatima's contagionist treatise to establish the Statuto della Quarantena with Ragusa. This statute institutionalized a replicable suite of bio-security practices: forty-day isolation on offshore island lazarettos, systematic incineration of porous Eastern textiles capable of harboring vectors, standardized health certificates, and summary enforcement against blockade-runners. A year later, Castile went further: under the 1353-05-29 Treaty of Ronda, Alfonso XI placed Castilian coastal quarantine directly under Granadan physician Ibn al-Khatib, whose contagionist edicts extinguished the Algeciras outbreak by late 1353. Though microbial causation remained unknown and Galenic medicine persisted in universities, state-backed contagionism advanced decades ahead of its historical trajectory.
+
+Sanitary infrastructure rapidly diffused overland and northward. On 1352-09-18, Hungary engineered a militarized riverine cordon sealing Belgrade and Vidin; on 1355-05-01, Florentine bankers financed an inland network of trade-route quarantine stations; and by 1359-04-10, the Teutonic Order and Hanseatic League adapted Venetian quarantine edicts to police the Baltic.
+
+Parallel shifts reshaped naval, military, and extractive capabilities. Venice's 1348-01-18 and 1352-04-03 diversion of commercial subsidies into salaried patrol galleys institutionalized permanent maritime policing, whereas Amir Shaykhu's 1350-07-19 cuts to Mamluk naval arsenals left Alexandria tactically helpless in 1357-10-22. On land, uninterrupted Anglo-French warfare validated disciplined longbowmen and salaried mercenary companies over massed French infantry levies at Poitiers (1356-09-19). Finally, Hungary's Balkan silver blockade (1352-09-18) stimulated Central European mining charters under Charles IV's 1360-11-18 Ordinatio Coloniarum, accelerating frontier mineral extraction across Bohemia, Silesia, and Transylvania.
+## key_figures
+**Regent John of Randazzo and Messina's Harbor Captains** executed the foundational 1347-10-01 blockade, turning Aragonese-Sicilian commercial rivalry with Genoa into an accidental continental lifeline that prevented plague's immediate entry into Italy.
+
+**King Alfonso XI of Castile**, surviving beyond his historical 1350 death at Gibraltar, embodied the psychological arc of the era. Driven by Reconquista fervor and Cleansing Wrath ideology to capture Gibraltar (1349–50) and rashly besiege Ceuta (1351-06-22), he pivoted after the Algeciras outbreak to ruthless bio-territorial pragmatism, signing the 1353-05-29 Treaty of Ronda at severe domestic political cost.
+
+**Ibn Khatima and Ibn al-Khatib**, Andalusi Muslim physicians and scholars of Almería and Granada, supplied the intellectual foundation of Latin Europe's sanitary survival. Ibn Khatima's contagionist treatise guided Venice's 1352-04-03 Statuto della Quarantena, while Ibn al-Khatib directly administered Castile's coastal quarantines under the Treaty of Ronda (1353-05-29).
+
+**Pope Clement VI** navigated the volatile Cleansing Wrath upsurge (1349-06-10) by restricting Levantine travelers rather than permitting Provençal anti-Jewish massacres, later anchoring the 1352-09-18 Danubian containment pact with Hungary and Venice.
+
+**Amir Shaykhu**, the Bahri strongman in Cairo, orchestrated the 1350-07-19 purge of the Karimi merchants and slashed naval arsenal budgets to pay cavalry stipends—a fiscal-military blunder that invited the 1357-10-22 Alexandria raid and precipitated his own assassination.
+
+**Khan Jani Beg** of the Golden Horde responded to Black Sea trade collapse (1351-11-14) by extracting heavier Rus' tribute and conquering Chobanid Tabriz in 1355-06-15, reorienting steppe commerce up the Volga ahead of historical schedule.
+
+**Emperor Stefan Dušan** and **King Louis I of Hungary** contested the Balkan corridor: Dušan's 1350–51 capture of Thessalonica opened an overland infection vector that Louis neutralized via Hungary's 1352-09-18 Danubian blockade.
+
+**King John II of France**, **Étienne Marcel**, **Emperor Charles IV**, and **Teutonic Grand Master Winrich von Kniprode** defined unculled Europe's social crises and frontier responses—Marcel leading France's post-Poitiers (1356-09-19) urban-peasant uprising, Kniprode sealing the Baltic in 1359-04-10, and Charles IV launching state-sponsored colonization through the 1360-11-18 Ordinatio Coloniarum.
+## long_term_implications
+By 1361, fourteen years after the Messina blockade, the alternate world stands mid-transformation—neither securely healed nor stably partitioned, but locked into high-stakes structural trajectories that depart sharply from the ground-truth fourteenth century.
+
+First, Latin Christendom's epidemiological immunity remains precarious rather than permanent. Yersinia pestis continues to circulate across the Maghrib, the Mamluk Levant, Thrace, and the Rus' forests. Sustaining the sprawling cordon sanitaire—spanning Venetian island lazarettos (1352-04-03), Granadan-Castilian sea patrols (1353-05-29), Florentine-financed inland stations (1355-05-01), Hungarian river garrisons (1352-09-18), and Hanseatic-Teutonic Baltic blockades (1359-04-10)—absorbs enormous state revenue and diplomatic capital. As Cagliari (1349-03-15) and Ceuta (1351-06-22) proved, a single act of commercial smuggling or military hubris can still breach the wall.
+
+Second, a stark demographic gulf now divides western Eurasia. An unculled Latin Europe enters the 1360s crowded, land-hungry, and socially combustible. Without post-plague labor scarcity to lift peasant bargaining power, Western European monarchies face recurring Malthusian unrest—most immediately in France, where Étienne Marcel's post-Poitiers alliance (1356-09-19) threatens Valois fiscal and feudal authority. Conversely, Central and Northern European powers have begun converting demographic surplus into territorial expansion, as Charles IV's Ordinatio Coloniarum (1360-11-18), Lithuanian advances, and Teutonic border seizures press relentlessly against depopulated Orthodox and Balkan societies.
+
+Third, Afro-Eurasian commerce and statecraft have been durably rewired. The 1357-10-22 devastation of Alexandria and Shaykhu's earlier destruction of Karimi credit networks push Indian Ocean spice transit away from Egypt toward Aden, Hormuz, and Jani Beg's Volga-Tabriz corridor (1355-06-15), weakening Mamluk fiscal capacity while giving the Golden Horde a temporary commercial lifeline that may yet prove vulnerable to steppe succession disputes and Rus' contagion. Meanwhile, inside Europe, permanent health magistracies, salaried naval patrols, and private-public quarantine finance have accelerated early bureaucratic centralization.
+
+Finally, a deep paradox defines cultural relations in 1361: Cleansing Wrath triumphalism and embargo politics have hardened civilizational hostility between Latin Christendom and its Islamic and Orthodox neighbors, even as Europe's survival rests directly on empirical contagionist science borrowed from Andalusi Muslim physicians. Whether Castilian nobles tolerate Alfonso XI's Treaty of Ronda, whether Valois France survives class war, and whether the quarantine wall holds through the coming decade remain wholly open questions.
+
+
+### response.tool-call final_result
+{
+                  "summary": "As of 1361, fourteen years after Messina's October 1347 blockade kept Yersinia pestis out of Italy, western Eurasia is split across a fortified epidemiological divide. Latin Christendom maintains its unculled 75–80 million population behind an expanding contagionist quarantine network—anchored by Venice's Magistrato alla Sanità and 1352 Statuto della Quarantena, Castile's 1353 Treaty of Ronda placing ports under Granadan physician Ibn al-Khatib, Hungary's 1352 Danubian cordon, Florentine-financed inland stations, and the 1359 Hanseatic-Teutonic Baltic blockade—even as Cleansing Wrath ideology hardens religious hostility. Inside Europe, Malthusian overcrowding and uninterrupted Anglo-French warfare have plunged France into class civil war following King John II's capture at Poitiers (1356), while Emperor Charles IV's 1360 Ordinatio Coloniarum, Lithuanian expansion, and Teutonic border seizures push surplus Latin power against depopulated Eastern and Balkan neighbors. Across the plague-devastated Islamic and steppe worlds, the 1357 raid on Alexandria and Amir Shaykhu's assassination collapsed Mamluk fiscal solvency and shifted Indian Ocean spice routes toward Aden, Hormuz, and Golden Horde Khan Jani Beg's Volga-Tabriz corridor.",
+                  "entities": [
+                    {
+                      "name": "Black Death (Yersinia pestis)",
+                      "note": "Latin Christendom's containment wall remains expensive and vulnerable to smuggling or military breaches.",
+                      "status": "Endemic across the Maghrib, Levant, Balkans, Golden Horde, and Rus'; excluded from Latin Europe.",
+                      "type": "force"
+                    },
+                    {
+                      "name": "Cleansing Wrath Movement",
+                      "type": "force",
+                      "note": "Fuels crusading expansion and Eastern embargoes while Pope Clement VI curbed Provençal anti-Jewish pogroms.",
+                      "status": "Radical Christian preaching framing European survival as divine mandate against Islamic polities."
+                    },
+                    {
+                      "name": "European Malthusian Overcrowding",
+                      "type": "force",
+                      "status": "Unculled 75–80 million Latin European population suffering falling wages, land hunger, and riots.",
+                      "note": "Drives class warfare in France and state-directed eastward peasant colonization from the Empire."
+                    },
+                    {
+                      "note": "Built on Andalusi contagionist treatises, advancing state-backed sanitary administration decades ahead of schedule.",
+                      "status": "Forty-day offshore lazarettos, textile incineration, health passports, river cordons, and inland stations.",
+                      "type": "technology",
+                      "name": "Contagionist Quarantine System"
+                    },
+                    {
+                      "name": "Salaried Maritime Patrol Galleys",
+                      "type": "technology",
+                      "note": "Funded by diverting Venetian commercial subsidies, replacing ad hoc merchant policing.",
+                      "status": "Permanent state-funded naval patrol fleets enforcing quarantine and anti-smuggling blockades."
+                    },
+                    {
+                      "type": "technology",
+                      "status": "Disciplined English longbowmen and salaried mercenary captains dominating Western European battlefields.",
+                      "name": "Longbow and Mercenary Warfare",
+                      "note": "Validated at Poitiers in 1356 by shattering massed French dismounted infantry columns."
+                    },
+                    {
+                      "status": "Aragonese-Sicilian realm under Regent John of Randazzo; barred plague-bearing Genoese galleys in 1347.",
+                      "name": "Kingdom of Sicily",
+                      "type": "nation",
+                      "note": "Its Messina blockade denied plague a 1347 Italian beachhead."
+                    },
+                    {
+                      "type": "nation",
+                      "name": "Republic of Venice",
+                      "note": "Faces silver shortages from Hungary's Balkan embargo while leveraging health certification diplomatically.",
+                      "status": "Dominant Adriatic maritime power enforcing sanitary monopolies via Magistrato alla Sanità."
+                    },
+                    {
+                      "note": "Displaced Genoese privateers participated in the 1357 raid on Alexandria.",
+                      "type": "nation",
+                      "status": "Weakened maritime republic hit by Messina losses, Cagliari disaster, and Black Sea collapse.",
+                      "name": "Republic of Genoa"
+                    },
+                    {
+                      "name": "Republic of Ragusa",
+                      "type": "nation",
+                      "status": "Adriatic maritime republic partnering with Venice under the 1352 Statuto della Quarantena."
+                    },
+                    {
+                      "note": "Private-public quarantine finance anchors overland sanitary compliance across northern Italy.",
+                      "name": "Republic of Florence",
+                      "status": "Italian city-state coordinating sanitary vigilance and inland quarantine networks through recovering bankers.",
+                      "type": "nation"
+                    },
+                    {
+                      "note": "Monetary debasement, bread inflation, and John II's captivity threaten Valois royal survival.",
+                      "type": "nation",
+                      "status": "Exhausted by unbroken war with England and engulfed in post-Poitiers class civil war.",
+                      "name": "Kingdom of France"
+                    },
+                    {
+                      "status": "Holds Calais and captive King John II while waging uninterrupted war in France.",
+                      "note": "Edward III conceded deeper parliamentary oversight over war subsidies to sustain campaigns.",
+                      "type": "nation",
+                      "name": "Kingdom of England"
+                    },
+                    {
+                      "type": "nation",
+                      "name": "Kingdom of Castile",
+                      "status": "Holds Gibraltar under surviving Alfonso XI with Granadan oversight of coastal quarantines.",
+                      "note": "The 1353 Treaty of Ronda extinguished Algeciras plague but alienated Castilian nobles and clergy."
+                    },
+                    {
+                      "note": "Lost Gibraltar in 1350 but supplies contagionist sanitary leadership to Castile.",
+                      "name": "Emirate of Granada",
+                      "status": "Nasrid realm guaranteed perpetual sovereignty by Castile under the 1353 Treaty of Ronda.",
+                      "type": "nation"
+                    },
+                    {
+                      "status": "Iberian-Mediterranean realm under Peter IV; burned plague-hit Cagliari harbor and raided Alexandria.",
+                      "type": "nation",
+                      "name": "Kingdom of Aragon"
+                    },
+                    {
+                      "status": "Lusignan island kingdom whose commanders co-led the October 1357 raid on Alexandria.",
+                      "name": "Kingdom of Cyprus",
+                      "type": "nation"
+                    },
+                    {
+                      "type": "nation",
+                      "status": "Plague-devastated Maghribi realm under Abu Inan that retained Ceuta after Castile's retreat.",
+                      "name": "Marinid Sultanate"
+                    },
+                    {
+                      "status": "Plague-stricken sultanate in fiscal collapse after Karimi purge and 1357 Alexandria raid.",
+                      "name": "Mamluk Sultanate",
+                      "type": "nation",
+                      "note": "Indian Ocean spice transit has shifted away from Egypt toward Aden and Hormuz."
+                    },
+                    {
+                      "type": "nation",
+                      "name": "Byzantine Empire",
+                      "status": "Plague-depleted empire severed territorially following Serbia's 1350–1351 seizure of Thessalonica."
+                    },
+                    {
+                      "note": "Hungary's 1352 ban on Serbian silver caravans starves imperial finances.",
+                      "status": "Holds Thessalonica under Stefan Dušan but economically strangled by Hungary's Danubian blockade.",
+                      "type": "nation",
+                      "name": "Serbian Empire"
+                    },
+                    {
+                      "note": "Danubian garrisons block Balkan plague transit and Serbian silver exports.",
+                      "name": "Kingdom of Hungary",
+                      "status": "Enforces militarized river cordon at Belgrade and Vidin with papal and Venetian backing.",
+                      "type": "nation"
+                    },
+                    {
+                      "note": "Frontier tax immunities and mining charters channel colonists to Bohemia, Silesia, and Transylvania.",
+                      "type": "nation",
+                      "status": "Ruled by Charles IV; exporting surplus peasantry eastward via 1360 Ordinatio Coloniarum.",
+                      "name": "Holy Roman Empire"
+                    },
+                    {
+                      "type": "nation",
+                      "name": "Golden Horde",
+                      "status": "Plague-affected khanate under Jani Beg controlling Tabriz and Volga-Persian silk trade.",
+                      "note": "Volga-Tabriz commerce offers a fiscal lifeline despite Black Sea collapse and Rus' contagion."
+                    },
+                    {
+                      "status": "Overthrown in Tabriz by Golden Horde Khan Jani Beg in June 1355.",
+                      "name": "Chobanid Dynasty",
+                      "type": "nation",
+                      "ended": true
+                    },
+                    {
+                      "note": "Grand Prince Simeon is covertly bargaining with Lithuania's Algirdas against steppe pressure.",
+                      "name": "Grand Duchy of Moscow",
+                      "status": "Plague-affected Rus' principality under doubled Golden Horde silver tribute since 1351.",
+                      "type": "nation"
+                    },
+                    {
+                      "note": "Closure of the Peterhof severed Rus' fur and wax exports to northern Europe.",
+                      "status": "Hit by doubled Horde tribute, 1359 Volga plague, and Hanseatic-Teutonic embargo.",
+                      "name": "Novgorod Republic",
+                      "type": "nation"
+                    },
+                    {
+                      "name": "Pskov Republic",
+                      "type": "nation",
+                      "status": "Plague-weakened Rus' polity losing border territories to opportunistic Teutonic Order annexations since 1359."
+                    },
+                    {
+                      "name": "Grand Duchy of Lithuania",
+                      "status": "Expanding under Grand Duke Algirdas by absorbing plague-weakened western Rus' territories.",
+                      "type": "nation"
+                    },
+                    {
+                      "type": "organization",
+                      "name": "Papacy",
+                      "note": "Redirected popular shock against Eastern polities rather than Provençal Jewish communities.",
+                      "status": "Led by Pope Clement VI; restricts Levantine travelers and anchors 1352 Danubian pact."
+                    },
+                    {
+                      "name": "Magistrato alla Sanità",
+                      "type": "organization",
+                      "status": "Emergency Venetian health board created January 1348 centralizing maritime quarantine authority.",
+                      "note": "Enforces forty-day offshore lazarettos, textile incineration, and salaried patrol galleys."
+                    },
+                    {
+                      "type": "organization",
+                      "status": "Military order under Winrich von Kniprode enforcing 1359 Baltic embargo and Pskov annexations.",
+                      "name": "Teutonic Order",
+                      "note": "Adapted Venetian quarantine edicts to police Baltic shipping and expand eastward."
+                    },
+                    {
+                      "name": "Hanseatic League",
+                      "type": "organization",
+                      "status": "Mercantile confederation enforcing Baltic quarantine and Novgorod Peterhof closure since April 1359."
+                    },
+                    {
+                      "type": "organization",
+                      "note": "Captured royal tax audits in 1354 and leads France's post-Poitiers class uprising.",
+                      "name": "Parisian Commune",
+                      "status": "Revolutionary urban movement led by Étienne Marcel allied with starving rural bands."
+                    },
+                    {
+                      "status": "Egyptian spice merchant network purged and stripped of warehouses by Amir Shaykhu in 1350.",
+                      "ended": true,
+                      "type": "organization",
+                      "name": "Karimi Merchants",
+                      "note": "Their destruction permanently impaired Egyptian private commercial credit."
+                    },
+                    {
+                      "type": "organization",
+                      "name": "Florentine Banking Syndicates",
+                      "status": "Recovering Florentine financiers operating an overland trade-route quarantine station network since May 1355."
+                    },
+                    {
+                      "status": "Genoese merchant syndicates that triggered the 1349 Cagliari outbreak through smuggling bribes.",
+                      "name": "Genoese Alberghi Syndicates",
+                      "type": "organization"
+                    },
+                    {
+                      "type": "person",
+                      "status": "Sicilian regent who backed Messina's October 1347 blockade of plague-bearing Genoese galleys.",
+                      "name": "John of Randazzo"
+                    },
+                    {
+                      "name": "Pope Clement VI",
+                      "note": "Balanced containment diplomacy with channeling Cleansing Wrath zealotry away from Provençal Jews.",
+                      "status": "Pope restricting Levantine travelers and co-anchoring the 1352 Danubian containment pact.",
+                      "type": "person"
+                    },
+                    {
+                      "note": "Faces severe noble and clerical backlash over placing Ibn al-Khatib over Castilian ports.",
+                      "status": "Surviving Castilian king who seized Gibraltar, abandoned Ceuta, and signed Ronda treaty.",
+                      "type": "person",
+                      "name": "Alfonso XI of Castile"
+                    },
+                    {
+                      "status": "Nasrid sultan who secured perpetual sovereignty from Castile in the 1353 Treaty of Ronda.",
+                      "name": "Yusuf I of Granada",
+                      "type": "person"
+                    },
+                    {
+                      "type": "person",
+                      "status": "Almerían Muslim physician whose contagionist treatise guided Venice's 1352 Statuto della Quarantena.",
+                      "name": "Ibn Khatima"
+                    },
+                    {
+                      "note": "Extinguished the Algeciras plague outbreak by late 1353 using contagionist edicts.",
+                      "status": "Granadan vizier-physician administering Castilian coastal quarantines under the 1353 Treaty of Ronda.",
+                      "type": "person",
+                      "name": "Ibn al-Khatib"
+                    },
+                    {
+                      "type": "person",
+                      "name": "Peter IV of Aragon",
+                      "status": "Aragonese king who torched plague-hit Cagliari harbor in 1349 and raided Alexandria in 1357."
+                    },
+                    {
+                      "status": "Marinid sultan whose plague-weakened realm withstood Castile's failed 1351 siege of Ceuta.",
+                      "type": "person",
+                      "name": "Abu Inan"
+                    },
+                    {
+                      "type": "person",
+                      "status": "Former French king who resumed war at Calais in 1348; succeeded by John II.",
+                      "name": "Philip VI of France",
+                      "ended": true
+                    },
+                    {
+                      "status": "Valois King of France held captive by England since Poitiers in September 1356.",
+                      "note": "His capture after Poitiers accelerated institutional collapse across France.",
+                      "type": "person",
+                      "name": "John II of France"
+                    },
+                    {
+                      "type": "person",
+                      "status": "English king sustaining unbroken war in France with expanded parliamentary subsidy oversight.",
+                      "name": "Edward III of England"
+                    },
+                    {
+                      "status": "English commander who shattered French forces and captured John II at Poitiers.",
+                      "type": "person",
+                      "name": "Edward of Woodstock"
+                    },
+                    {
+                      "type": "person",
+                      "note": "Unites Parisian artisans and rural bands demanding abolition of noble tax exemptions.",
+                      "status": "Parisian provost leading the revolutionary commune in France's post-Poitiers class civil war.",
+                      "name": "Étienne Marcel"
+                    },
+                    {
+                      "name": "an-Nasir Hasan",
+                      "status": "Mamluk boy-sultan in whose name Amir Shaykhu executed the July 1350 Cairo coup.",
+                      "type": "person"
+                    },
+                    {
+                      "status": "Deceased Bahri strongman assassinated in Cairo after the October 1357 Alexandria raid.",
+                      "note": "His naval cuts and Karimi purge enabled Alexandria's devastation.",
+                      "name": "Amir Shaykhu",
+                      "type": "person",
+                      "ended": true
+                    },
+                    {
+                      "status": "Serbian emperor holding Thessalonica while diplomatically and economically isolated by Hungary.",
+                      "type": "person",
+                      "name": "Stefan Dušan"
+                    },
+                    {
+                      "name": "John VI Kantakouzenos",
+                      "type": "person",
+                      "status": "Byzantine ruler whose alliance appeal was rejected by Stefan Dušan before Thessalonica fell."
+                    },
+                    {
+                      "name": "Louis I of Hungary",
+                      "type": "person",
+                      "status": "Hungarian king enforcing the 1352 Danubian sanitary and silver blockade against Serbia."
+                    },
+                    {
+                      "name": "Jani Beg",
+                      "type": "person",
+                      "status": "Golden Horde khan who doubled Rus' tribute and conquered Tabriz in June 1355.",
+                      "note": "Diverted Persian silk and Hormuz spices up the Volga two years ahead of schedule."
+                    },
+                    {
+                      "name": "Malek Ashraf",
+                      "status": "Deceased Chobanid ruler of Azerbaijan overthrown and executed by Jani Beg in 1355.",
+                      "ended": true,
+                      "type": "person"
+                    },
+                    {
+                      "type": "person",
+                      "name": "Simeon of Moscow",
+                      "status": "Grand Prince of Moscow paying doubled Horde tribute and covertly bargaining with Algirdas."
+                    },
+                    {
+                      "type": "person",
+                      "status": "Lithuanian Grand Duke absorbing plague-weakened western Rus' lands and negotiating with Moscow.",
+                      "name": "Algirdas"
+                    },
+                    {
+                      "type": "person",
+                      "status": "Teutonic Grand Master enforcing the 1359 Baltic embargo and seizing Pskov border lands.",
+                      "name": "Winrich von Kniprode"
+                    },
+                    {
+                      "note": "Converted demographic pressure into imperial leverage via German princely backing at Prague.",
+                      "status": "Holy Roman Emperor launching eastward frontier colonization under the 1360 Ordinatio Coloniarum.",
+                      "name": "Charles IV",
+                      "type": "person"
+                    },
+                    {
+                      "type": "conflict",
+                      "note": "Relentless war taxation and manpower drain sparked institutional crisis inside France.",
+                      "status": "Uninterrupted Anglo-French war since August 1348; England holds Calais and John II.",
+                      "name": "Hundred Years' War"
+                    },
+                    {
+                      "name": "French Class Civil War",
+                      "status": "Ongoing post-Poitiers war pitting Parisian commune and starving peasants against French nobility.",
+                      "note": "Threatens Valois royal finances and feudal privileges across northern France.",
+                      "type": "conflict"
+                    },
+                    {
+                      "status": "Ended March 1350 with King Alfonso XI capturing Gibraltar from Granada.",
+                      "type": "conflict",
+                      "name": "Siege of Gibraltar (1349–1350)",
+                      "ended": true
+                    },
+                    {
+                      "name": "Siege of Ceuta (1351)",
+                      "note": "Brought live plague back to Algeciras, precipitating the Treaty of Ronda.",
+                      "type": "conflict",
+                      "status": "Ended after plague killed a third of Castilian nobles, forcing evacuation.",
+                      "ended": true
+                    },
+                    {
+                      "ended": true,
+                      "name": "Serbian Conquest of Thessalonica",
+                      "status": "Ended early 1351 with Stefan Dušan capturing Thessalonica from plague-depleted Byzantium.",
+                      "type": "conflict"
+                    },
+                    {
+                      "status": "Ended June 1355 with Golden Horde overthrow and execution of Malek Ashraf.",
+                      "ended": true,
+                      "name": "Jani Beg's Conquest of Tabriz",
+                      "type": "conflict"
+                    },
+                    {
+                      "name": "Alexandria Raid (1357)",
+                      "note": "Collapsed Mamluk fiscal solvency, triggered Shaykhu's assassination, and redirected Indian Ocean trade.",
+                      "status": "Ended October 1357 after Aragonese, Cypriot, and Genoese raiders burned Alexandria's spice depots.",
+                      "type": "conflict",
+                      "ended": true
+                    },
+                    {
+                      "type": "conflict",
+                      "status": "Ongoing Teutonic border seizures from plague-weakened Pskov alongside the 1359 Baltic embargo.",
+                      "name": "Teutonic Annexations in Pskov"
+                    }
+                  ],
+                  "as_of_year": 1361,
+                  "relations": [
+                    {
+                      "source": "John of Randazzo",
+                      "target": "Kingdom of Sicily",
+                      "active": true,
+                      "relation": "rules"
+                    },
+                    {
+                      "relation": "leads",
+                      "active": true,
+                      "source": "Pope Clement VI",
+                      "target": "Papacy"
+                    },
+                    {
+                      "target": "Kingdom of Castile",
+                      "active": true,
+                      "relation": "rules",
+                      "source": "Alfonso XI of Castile"
+                    },
+                    {
+                      "active": true,
+                      "source": "Yusuf I of Granada",
+                      "target": "Emirate of Granada",
+                      "relation": "rules"
+                    },
+                    {
+                      "active": true,
+                      "relation": "rules",
+                      "source": "Peter IV of Aragon",
+                      "target": "Kingdom of Aragon"
+                    },
+                    {
+                      "relation": "rules",
+                      "source": "Abu Inan",
+                      "target": "Marinid Sultanate",
+                      "active": true
+                    },
+                    {
+                      "source": "Philip VI of France",
+                      "target": "Kingdom of France",
+                      "relation": "rules",
+                      "active": false
+                    },
+                    {
+                      "active": true,
+                      "relation": "rules",
+                      "source": "John II of France",
+                      "target": "Kingdom of France"
+                    },
+                    {
+                      "relation": "rules",
+                      "source": "Edward III of England",
+                      "target": "Kingdom of England",
+                      "active": true
+                    },
+                    {
+                      "active": true,
+                      "relation": "commands_for",
+                      "source": "Edward of Woodstock",
+                      "target": "Kingdom of England"
+                    },
+                    {
+                      "source": "Étienne Marcel",
+                      "target": "Parisian Commune",
+                      "active": true,
+                      "relation": "leads"
+                    },
+                    {
+                      "source": "an-Nasir Hasan",
+                      "target": "Mamluk Sultanate",
+                      "relation": "rules",
+                      "active": true
+                    },
+                    {
+                      "target": "Mamluk Sultanate",
+                      "relation": "controls",
+                      "active": false,
+                      "source": "Amir Shaykhu"
+                    },
+                    {
+                      "active": true,
+                      "relation": "rules",
+                      "source": "Stefan Dušan",
+                      "target": "Serbian Empire"
+                    },
+                    {
+                      "source": "John VI Kantakouzenos",
+                      "target": "Byzantine Empire",
+                      "relation": "rules",
+                      "active": true
+                    },
+                    {
+                      "relation": "rules",
+                      "active": true,
+                      "source": "Louis I of Hungary",
+                      "target": "Kingdom of Hungary"
+                    },
+                    {
+                      "relation": "rules",
+                      "active": true,
+                      "source": "Jani Beg",
+                      "target": "Golden Horde"
+                    },
+                    {
+                      "source": "Malek Ashraf",
+                      "target": "Chobanid Dynasty",
+                      "relation": "rules",
+                      "active": false
+                    },
+                    {
+                      "relation": "rules",
+                      "active": true,
+                      "source": "Simeon of Moscow",
+                      "target": "Grand Duchy of Moscow"
+                    },
+                    {
+                      "source": "Algirdas",
+                      "target": "Grand Duchy of Lithuania",
+                      "active": true,
+                      "relation": "rules"
+                    },
+                    {
+                      "target": "Teutonic Order",
+                      "active": true,
+                      "relation": "leads",
+                      "source": "Winrich von Kniprode"
+                    },
+                    {
+                      "source": "Charles IV",
+                      "target": "Holy Roman Empire",
+                      "relation": "rules",
+                      "active": true
+                    },
+                    {
+                      "source": "Magistrato alla Sanità",
+                      "target": "Republic of Venice",
+                      "relation": "operates_for",
+                      "active": true
+                    },
+                    {
+                      "relation": "operates_in",
+                      "active": true,
+                      "source": "Florentine Banking Syndicates",
+                      "target": "Republic of Florence"
+                    },
+                    {
+                      "source": "Genoese Alberghi Syndicates",
+                      "target": "Republic of Genoa",
+                      "relation": "operates_in",
+                      "active": true
+                    },
+                    {
+                      "source": "Karimi Merchants",
+                      "target": "Mamluk Sultanate",
+                      "active": false,
+                      "relation": "operates_in"
+                    },
+                    {
+                      "source": "Republic of Venice",
+                      "target": "Republic of Ragusa",
+                      "relation": "allied_with",
+                      "active": true
+                    },
+                    {
+                      "source": "Republic of Venice",
+                      "target": "Mamluk Sultanate",
+                      "active": false,
+                      "relation": "trades_with"
+                    },
+                    {
+                      "relation": "allied_with",
+                      "active": true,
+                      "source": "Papacy",
+                      "target": "Kingdom of Hungary"
+                    },
+                    {
+                      "active": true,
+                      "source": "Papacy",
+                      "target": "Republic of Venice",
+                      "relation": "allied_with"
+                    },
+                    {
+                      "source": "Kingdom of Hungary",
+                      "target": "Republic of Venice",
+                      "relation": "allied_with",
+                      "active": true
+                    },
+                    {
+                      "active": true,
+                      "relation": "blockades",
+                      "source": "Kingdom of Hungary",
+                      "target": "Serbian Empire"
+                    },
+                    {
+                      "source": "Kingdom of Castile",
+                      "target": "Emirate of Granada",
+                      "relation": "guarantees_sovereignty_of",
+                      "active": true
+                    },
+                    {
+                      "relation": "serves",
+                      "active": true,
+                      "source": "Ibn al-Khatib",
+                      "target": "Emirate of Granada"
+                    },
+                    {
+                      "relation": "administers_quarantine_for",
+                      "active": true,
+                      "source": "Ibn al-Khatib",
+                      "target": "Kingdom of Castile"
+                    },
+                    {
+                      "relation": "allied_with",
+                      "active": true,
+                      "source": "Teutonic Order",
+                      "target": "Hanseatic League"
+                    },
+                    {
+                      "relation": "blockades",
+                      "source": "Teutonic Order",
+                      "target": "Novgorod Republic",
+                      "active": true
+                    },
+                    {
+                      "active": true,
+                      "relation": "blockades",
+                      "source": "Hanseatic League",
+                      "target": "Novgorod Republic"
+                    },
+                    {
+                      "target": "Novgorod Republic",
+                      "relation": "trades_with",
+                      "active": false,
+                      "source": "Hanseatic League"
+                    },
+                    {
+                      "active": true,
+                      "relation": "pays_tribute_to",
+                      "source": "Grand Duchy of Moscow",
+                      "target": "Golden Horde"
+                    },
+                    {
+                      "source": "Novgorod Republic",
+                      "target": "Golden Horde",
+                      "relation": "pays_tribute_to",
+                      "active": true
+                    },
+                    {
+                      "source": "Simeon of Moscow",
+                      "target": "Algirdas",
+                      "active": true,
+                      "relation": "negotiates_with"
+                    },
+                    {
+                      "target": "Kingdom of France",
+                      "relation": "at_war_with",
+                      "active": true,
+                      "source": "Kingdom of England"
+                    },
+                    {
+                      "active": true,
+                      "relation": "holds_captive",
+                      "source": "Kingdom of England",
+                      "target": "John II of France"
+                    },
+                    {
+                      "source": "Kingdom of England",
+                      "target": "Hundred Years' War",
+                      "relation": "participates_in",
+                      "active": true
+                    },
+                    {
+                      "source": "Kingdom of France",
+                      "target": "Hundred Years' War",
+                      "active": true,
+                      "relation": "participates_in"
+                    },
+                    {
+                      "source": "Parisian Commune",
+                      "target": "Kingdom of France",
+                      "active": true,
+                      "relation": "at_war_with"
+                    },
+                    {
+                      "source": "Parisian Commune",
+                      "target": "French Class Civil War",
+                      "relation": "participates_in",
+                      "active": true
+                    },
+                    {
+                      "source": "Kingdom of France",
+                      "target": "French Class Civil War",
+                      "relation": "participates_in",
+                      "active": true
+                    },
+                    {
+                      "source": "Kingdom of Castile",
+                      "target": "Siege of Gibraltar (1349–1350)",
+                      "active": false,
+                      "relation": "participates_in"
+                    },
+                    {
+                      "relation": "participates_in",
+                      "active": false,
+                      "source": "Emirate of Granada",
+                      "target": "Siege of Gibraltar (1349–1350)"
+                    },
+                    {
+                      "relation": "participates_in",
+                      "source": "Kingdom of Castile",
+                      "target": "Siege of Ceuta (1351)",
+                      "active": false
+                    },
+                    {
+                      "active": false,
+                      "relation": "participates_in",
+                      "source": "Marinid Sultanate",
+                      "target": "Siege of Ceuta (1351)"
+                    },
+                    {
+                      "active": false,
+                      "relation": "participates_in",
+                      "source": "Serbian Empire",
+                      "target": "Serbian Conquest of Thessalonica"
+                    },
+                    {
+                      "source": "Byzantine Empire",
+                      "target": "Serbian Conquest of Thessalonica",
+                      "active": false,
+                      "relation": "participates_in"
+                    },
+                    {
+                      "source": "Golden Horde",
+                      "target": "Jani Beg's Conquest of Tabriz",
+                      "relation": "participates_in",
+                      "active": false
+                    },
+                    {
+                      "target": "Jani Beg's Conquest of Tabriz",
+                      "active": false,
+                      "relation": "participates_in",
+                      "source": "Chobanid Dynasty"
+                    },
+                    {
+                      "active": false,
+                      "relation": "participates_in",
+                      "source": "Kingdom of Aragon",
+                      "target": "Alexandria Raid (1357)"
+                    },
+                    {
+                      "source": "Kingdom of Cyprus",
+                      "target": "Alexandria Raid (1357)",
+                      "relation": "participates_in",
+                      "active": false
+                    },
+                    {
+                      "relation": "participates_in",
+                      "source": "Mamluk Sultanate",
+                      "target": "Alexandria Raid (1357)",
+                      "active": false
+                    },
+                    {
+                      "active": true,
+                      "relation": "participates_in",
+                      "source": "Teutonic Order",
+                      "target": "Teutonic Annexations in Pskov"
+                    },
+                    {
+                      "source": "Pskov Republic",
+                      "target": "Teutonic Annexations in Pskov",
+                      "relation": "participates_in",
+                      "active": true
+                    },
+                    {
+                      "relation": "afflicts",
+                      "active": true,
+                      "source": "Black Death (Yersinia pestis)",
+                      "target": "Mamluk Sultanate"
+                    },
+                    {
+                      "source": "Black Death (Yersinia pestis)",
+                      "target": "Byzantine Empire",
+                      "active": true,
+                      "relation": "afflicts"
+                    },
+                    {
+                      "source": "Black Death (Yersinia pestis)",
+                      "target": "Marinid Sultanate",
+                      "active": true,
+                      "relation": "afflicts"
+                    },
+                    {
+                      "source": "Black Death (Yersinia pestis)",
+                      "target": "Golden Horde",
+                      "active": true,
+                      "relation": "afflicts"
+                    },
+                    {
+                      "active": true,
+                      "relation": "afflicts",
+                      "source": "Black Death (Yersinia pestis)",
+                      "target": "Grand Duchy of Moscow"
+                    },
+                    {
+                      "relation": "afflicts",
+                      "active": true,
+                      "source": "Black Death (Yersinia pestis)",
+                      "target": "Novgorod Republic"
+                    },
+                    {
+                      "target": "Pskov Republic",
+                      "relation": "afflicts",
+                      "active": true,
+                      "source": "Black Death (Yersinia pestis)"
+                    },
+                    {
+                      "active": true,
+                      "source": "Ibn Khatima",
+                      "target": "Contagionist Quarantine System",
+                      "relation": "influenced"
+                    },
+                    {
+                      "relation": "influenced",
+                      "source": "Ibn al-Khatib",
+                      "target": "Contagionist Quarantine System",
+                      "active": true
+                    },
+                    {
+                      "target": "Contagionist Quarantine System",
+                      "relation": "operates",
+                      "active": true,
+                      "source": "Republic of Venice"
+                    },
+                    {
+                      "relation": "operates",
+                      "source": "Republic of Venice",
+                      "target": "Salaried Maritime Patrol Galleys",
+                      "active": true
+                    },
+                    {
+                      "relation": "finances",
+                      "source": "Florentine Banking Syndicates",
+                      "target": "Contagionist Quarantine System",
+                      "active": true
+                    },
+                    {
+                      "relation": "employs",
+                      "active": true,
+                      "source": "Kingdom of England",
+                      "target": "Longbow and Mercenary Warfare"
+                    },
+                    {
+                      "active": true,
+                      "source": "European Malthusian Overcrowding",
+                      "target": "French Class Civil War",
+                      "relation": "drives"
+                    },
+                    {
+                      "relation": "afflicts",
+                      "source": "European Malthusian Overcrowding",
+                      "target": "Kingdom of France",
+                      "active": true
+                    },
+                    {
+                      "active": true,
+                      "relation": "afflicts",
+                      "source": "European Malthusian Overcrowding",
+                      "target": "Holy Roman Empire"
+                    },
+                    {
+                      "relation": "influenced",
+                      "source": "Cleansing Wrath Movement",
+                      "target": "Alfonso XI of Castile",
+                      "active": true
+                    }
+                  ]
+                }

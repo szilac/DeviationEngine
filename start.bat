@@ -1,9 +1,10 @@
 @echo off
+rem Start Deviation Engine (run install.bat first). Options: --port N, --debug
 cd /d "%~dp0"
 
 where py >nul 2>&1
 if %errorlevel% equ 0 (
-    py -3 start.py
+    py -3 start.py %*
     goto :end
 )
 
@@ -14,7 +15,7 @@ if %errorlevel% neq 0 (
     exit /b 1
 )
 
-python start.py
+python start.py %*
 
 :end
 if %errorlevel% neq 0 (

@@ -1,3 +1,7 @@
+import { Link } from 'react-router-dom';
+import { useOperationJob } from '../hooks/useOperationJob';
+import { useCapabilities } from '../hooks/useCapabilities';
+import { useConnection } from '../hooks/useConnection';
 import { useState, useEffect } from 'react';
 import type { ImagePromptSkeleton, ImagePrompt, ImagePromptUpdate, Timeline } from '../types';
 import { ImageUtils, ImagePromptSkeletonStatus } from '../types';
@@ -33,9 +37,13 @@ const ImagePromptEditor = ({ skeletonId, timeline, onComplete, onCancel }: Image
   const [skeleton, setSkeleton] = useState<ImagePromptSkeleton | null>(null);
   const [prompts, setPrompts] = useState<ImagePrompt[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
-  const [isApproving, setIsApproving] = useState(false);
-  const [isGenerating, setIsGenerating] = useState(false);
+  const [action, setAction] = useState<'save' | 'approve' | 'generate' | 'approve-and-generate' | null>(null);
+  const [hasChanges, setHasChanges] = useState(false);
+  const operation = useOperationJob(`images:${skeletonId}`, () => {
+    void loadSkeleton();
+    onComplete?.();
+  });
+  const busy = action !== null || operation.busy;
   const [error, setError] = useState<string | null>(null);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
 
@@ -53,84 +61,77 @@ const ImagePromptEditor = ({ skeletonId, timeline, onComplete, onCancel }: Image
       } else if (response.data) {
         setSkeleton(response.data);
         setPrompts(ImageUtils.sortPromptsByOrder(response.data.prompts));
+        setHasChanges(false);
       }
-    } catch (_err) {
+    } catch {
       setError('Failed to load image prompt skeleton');
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleSave = async () => {
-    if (!skeleton) return;
-    setIsSaving(true);
+  const { requireConnection } = useConnection();
+  const { capabilities } = useCapabilities();
+  const imagesAvailable = capabilities?.images.available === true;
+
+  const handleAction = async (nextAction: NonNullable<typeof action>) => {
+    if (!skeleton || busy) return;
+    const generate = nextAction === 'generate' || nextAction === 'approve-and-generate';
+    const approve = nextAction === 'approve' || nextAction === 'approve-and-generate';
+    if (generate && !imagesAvailable) return;
+    setAction(nextAction);
     setError(null);
     try {
-      const promptsUpdate: ImagePromptUpdate[] = prompts.map((prompt, index) => ({
-        id: null,
-        prompt_text: prompt.prompt_text,
-        event_year: prompt.event_year,
-        title: prompt.title,
-        description: prompt.description,
-        prompt_order: index,
-        style_notes: prompt.style_notes,
-        is_user_modified: prompt.is_user_modified || false,
-      }));
-      const response = await updateImagePrompts(skeletonId, {
-        prompts_update: promptsUpdate,
-        deleted_prompt_indices: [],
-      });
-      if (response.error) {
-        setError(`Failed to save changes: ${response.error.message}`);
-      } else if (response.data) {
-        setSkeleton(response.data);
-        setPrompts(ImageUtils.sortPromptsByOrder(response.data.prompts));
+      if (generate && !(await requireConnection())) return;
+      let saved = skeleton;
+      if (hasChanges && nextAction !== 'generate') {
+        const promptsUpdate: ImagePromptUpdate[] = prompts.map((prompt, index) => ({
+          id: null,
+          prompt_text: prompt.prompt_text,
+          event_year: prompt.event_year,
+          title: prompt.title,
+          description: prompt.description,
+          prompt_order: index,
+          style_notes: prompt.style_notes,
+          is_user_modified: prompt.is_user_modified || false,
+        }));
+        const response = await updateImagePrompts(skeletonId, {
+          prompts_update: promptsUpdate,
+          deleted_prompt_indices: [],
+        });
+        if (response.error) {
+          setError(response.error.message);
+          return;
+        }
+        saved = response.data!;
+        setSkeleton(saved);
+        setPrompts(ImageUtils.sortPromptsByOrder(saved.prompts));
+        setHasChanges(false);
         setEditingIndex(null);
       }
-    } catch (_err) {
-      setError('Failed to save changes');
-    } finally {
-      setIsSaving(false);
-    }
-  };
 
-  const handleApprove = async () => {
-    if (!skeleton) return;
-    setIsApproving(true);
-    setError(null);
-    try {
-      const response = await approveImagePromptSkeleton(skeletonId);
-      if (response.error) {
-        setError(`Failed to approve: ${response.error.message}`);
-      } else if (response.data) {
-        setSkeleton(response.data);
+      if (approve) {
+        const response = await approveImagePromptSkeleton(skeletonId, saved.revision);
+        if (response.error) {
+          setError(response.error.message);
+          return;
+        }
+        saved = response.data!;
+        setSkeleton(saved);
       }
-    } catch (_err) {
-      setError('Failed to approve skeleton');
+
+      if (!generate) return;
+      await operation.submit('generate-images', { revision: saved.revision },
+        key => generateImages(skeletonId, saved.revision, key));
+    } catch {
+      setError('Failed to process image prompts');
     } finally {
-      setIsApproving(false);
+      setAction(null);
     }
   };
 
-  const handleGenerateImages = async () => {
-    if (!skeleton) return;
-    setIsGenerating(true);
-    setError(null);
-    try {
-      const response = await generateImages(skeletonId);
-      if (response.error) {
-        setError(`Failed to generate images: ${response.error.message}`);
-      } else {
-        if (onComplete) onComplete();
-      }
-    } catch (_err) {
-      setError('Failed to generate images');
-    } finally {
-      setIsGenerating(false);
-    }
-  };
-
-  const handleUpdatePrompt = (index: number, field: keyof ImagePrompt, value: any) => {
+  const handleUpdatePrompt = <T extends keyof ImagePrompt>(index: number, field: T, value: ImagePrompt[T]) => {
+    setHasChanges(true);
     setPrompts((prev) =>
       prev.map((prompt, i) =>
         i === index ? { ...prompt, [field]: value, is_user_modified: true } : prompt
@@ -140,6 +141,7 @@ const ImagePromptEditor = ({ skeletonId, timeline, onComplete, onCancel }: Image
 
   const handleDeletePrompt = (index: number) => {
     if (confirm('Are you sure you want to delete this prompt?')) {
+      setHasChanges(true);
       setPrompts((prev) => prev.filter((_, i) => i !== index));
     }
   };
@@ -154,6 +156,7 @@ const ImagePromptEditor = ({ skeletonId, timeline, onComplete, onCancel }: Image
       style_notes: null,
       is_user_modified: true,
     };
+    setHasChanges(true);
     setPrompts((prev) => [...prev, newPrompt]);
     setEditingIndex(prompts.length);
   };
@@ -192,9 +195,9 @@ const ImagePromptEditor = ({ skeletonId, timeline, onComplete, onCancel }: Image
   if (!skeleton) return null;
 
   const canEdit     = ImageUtils.canEdit(skeleton);
-  const canApprove  = ImageUtils.canApprove(skeleton);
-  const canGenerate = ImageUtils.canGenerateImages(skeleton);
-  const statusStyle = STATUS_STYLES[skeleton.status] ?? 'border-border text-dim';
+  const canApprove = ImageUtils.canApprove(skeleton) || (canEdit && hasChanges);
+  const canGenerate = ImageUtils.canGenerateImages(skeleton) && !hasChanges;
+  const statusStyle = STATUS_STYLES[hasChanges ? ImagePromptSkeletonStatus.EDITING : skeleton.status] ?? 'border-border text-dim';
 
   return (
     <div className="text-ink">
@@ -214,14 +217,17 @@ const ImagePromptEditor = ({ skeletonId, timeline, onComplete, onCancel }: Image
           </p>
         </div>
         <span className={`font-mono text-[9px] tracking-widest uppercase border px-2 py-1 shrink-0 ${statusStyle}`}>
-          {skeleton.status}
+          {hasChanges ? 'Unsaved changes' : skeleton.status}
         </span>
       </div>
 
       {/* Inline error */}
-      {error && (
+      {operation.id && (
+        <Link className="text-sm text-gold underline" to={`/jobs/${operation.id}`}>View generation job</Link>
+      )}
+      {(error || operation.error) && (
         <div className="mx-6 mt-4 border border-rubric-dim px-4 py-2.5">
-          <p className="font-mono text-[10px] text-rubric">{error}</p>
+          <p className="font-mono text-[10px] text-rubric">{error || operation.error}</p>
         </div>
       )}
 
@@ -242,7 +248,7 @@ const ImagePromptEditor = ({ skeletonId, timeline, onComplete, onCancel }: Image
                   type="text"
                   value={prompt.title}
                   onChange={(e) => handleUpdatePrompt(index, 'title', e.target.value)}
-                  disabled={!canEdit}
+                  disabled={!canEdit || busy}
                   className="w-full bg-transparent text-ink font-display text-base border-b border-transparent hover:border-gold-dim focus:border-gold-dim focus:outline-none disabled:hover:border-transparent transition-colors"
                   placeholder="Image title"
                 />
@@ -260,6 +266,7 @@ const ImagePromptEditor = ({ skeletonId, timeline, onComplete, onCancel }: Image
                 )}
                 {canEdit && (
                   <button
+                    disabled={busy}
                     onClick={(e) => { e.stopPropagation(); handleDeletePrompt(index); }}
                     className="font-mono text-[9px] tracking-widest uppercase text-faint hover:text-rubric transition-colors"
                     title="Delete prompt"
@@ -277,7 +284,7 @@ const ImagePromptEditor = ({ skeletonId, timeline, onComplete, onCancel }: Image
                 <textarea
                   value={prompt.prompt_text}
                   onChange={(e) => handleUpdatePrompt(index, 'prompt_text', e.target.value)}
-                  disabled={!canEdit}
+                  disabled={!canEdit || busy}
                   className={inputClass}
                   rows={4}
                   placeholder="Detailed prompt for image generation…"
@@ -291,7 +298,7 @@ const ImagePromptEditor = ({ skeletonId, timeline, onComplete, onCancel }: Image
                 <textarea
                   value={prompt.description || ''}
                   onChange={(e) => handleUpdatePrompt(index, 'description', e.target.value || null)}
-                  disabled={!canEdit}
+                  disabled={!canEdit || busy}
                   className={inputClass}
                   rows={2}
                   placeholder="Brief context or caption…"
@@ -307,7 +314,7 @@ const ImagePromptEditor = ({ skeletonId, timeline, onComplete, onCancel }: Image
                     type="text"
                     value={prompt.style_notes || ''}
                     onChange={(e) => handleUpdatePrompt(index, 'style_notes', e.target.value || null)}
-                    disabled={!canEdit}
+                    disabled={!canEdit || busy}
                     className={inputClass}
                     placeholder="e.g. '1920s documentary'"
                   />
@@ -324,7 +331,7 @@ const ImagePromptEditor = ({ skeletonId, timeline, onComplete, onCancel }: Image
                         e.target.value ? parseInt(e.target.value) : null
                       )
                     }
-                    disabled={!canEdit}
+                    disabled={!canEdit || busy}
                     className={inputClass}
                     placeholder="0 = deviation year"
                   />
@@ -341,6 +348,7 @@ const ImagePromptEditor = ({ skeletonId, timeline, onComplete, onCancel }: Image
           {canEdit && (
             <button
               onClick={handleAddPrompt}
+              disabled={busy}
               className="font-mono text-[10px] tracking-widest uppercase border border-border text-dim hover:border-gold-dim hover:text-ink px-4 py-2 transition-colors"
             >
               + Add Prompt
@@ -360,34 +368,34 @@ const ImagePromptEditor = ({ skeletonId, timeline, onComplete, onCancel }: Image
 
           {canEdit && (
             <button
-              onClick={handleSave}
-              disabled={isSaving}
+              onClick={() => handleAction('save')}
+              disabled={busy || !hasChanges}
               className="font-mono text-[10px] tracking-widest uppercase border border-gold-dim text-gold hover:bg-gold/10 px-5 py-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
-              {isSaving && <span className="w-3 h-3 border border-gold border-t-transparent animate-spin" />}
-              {isSaving ? 'Saving…' : 'Save Changes'}
+              {action === 'save' && <span className="w-3 h-3 border border-gold border-t-transparent animate-spin" />}
+              {action === 'save' ? 'Saving…' : 'Save Changes'}
             </button>
           )}
 
           {canApprove && (
             <button
-              onClick={handleApprove}
-              disabled={isApproving}
+              onClick={() => handleAction('approve')}
+              disabled={busy}
               className="font-mono text-[10px] tracking-widest uppercase border border-gold text-gold hover:bg-gold/10 px-5 py-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
-              {isApproving && <span className="w-3 h-3 border border-gold border-t-transparent animate-spin" />}
-              {isApproving ? 'Approving…' : 'Approve'}
+              {action === 'approve' && <span className="w-3 h-3 border border-gold border-t-transparent animate-spin" />}
+              {action === 'approve' ? 'Approving…' : 'Approve'}
             </button>
           )}
 
-          {canGenerate && (
+          {(canGenerate || canApprove) && (
             <button
-              onClick={handleGenerateImages}
-              disabled={isGenerating}
+              onClick={() => handleAction(canGenerate ? 'generate' : 'approve-and-generate')}
+              disabled={!imagesAvailable || busy}
               className="font-mono text-[10px] tracking-widest uppercase border border-gold text-gold hover:bg-gold/10 px-6 py-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
-              {isGenerating && <span className="w-3 h-3 border border-gold border-t-transparent animate-spin" />}
-              {isGenerating ? 'Generating…' : '§ Generate Images'}
+              {(action === 'generate' || action === 'approve-and-generate') && <span className="w-3 h-3 border border-gold border-t-transparent animate-spin" />}
+              {action === 'generate' || action === 'approve-and-generate' ? 'Generating…' : canGenerate ? 'Generate Images' : 'Approve & Generate'}
             </button>
           )}
         </div>

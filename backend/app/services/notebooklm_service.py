@@ -18,10 +18,10 @@ from uuid import uuid4
 from sqlalchemy import select
 
 from app.db_models import GenerationDB, NotebookLMJobDB, TimelineDB
+from app.paths import AUDIO_DIR, to_stored_path
 
 logger = logging.getLogger(__name__)
 
-AUDIO_DIR = Path(__file__).parent.parent.parent / "data" / "audio"
 AUDIO_DIR.mkdir(parents=True, exist_ok=True)
 
 UUID_PATTERN = re.compile(r'([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})')
@@ -52,8 +52,12 @@ async def _run_nlm(*args: str, timeout: int = 300) -> tuple[int, str, str]:
         stdout_bytes, stderr_bytes = await asyncio.wait_for(
             proc.communicate(), timeout=timeout
         )
-    except asyncio.TimeoutError:
-        proc.kill()
+    except (asyncio.TimeoutError, asyncio.CancelledError) as exc:
+        if proc.returncode is None:
+            proc.kill()
+            await proc.communicate()
+        if isinstance(exc, asyncio.CancelledError):
+            raise
         raise RuntimeError(f"nlm command timed out after {timeout}s: {' '.join(cmd)}")
 
     stdout = stdout_bytes.decode("utf-8", errors="replace")
@@ -334,7 +338,7 @@ async def run_notebooklm_job(job_id: str, include_reports: bool, include_narrati
             audio_path.rename(final_path)
 
             now = datetime.now(timezone.utc)
-            job.audio_local_path = str(final_path.absolute())
+            job.audio_local_path = to_stored_path(final_path)
             job.audio_url = f"/audio/{final_filename}"
             job.status = "completed"
             job.completed_at = now

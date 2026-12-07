@@ -9,15 +9,17 @@ import type {
   AgentType,
   AgentLLMConfigRequest,
   AllLLMConfigs,
-  AvailableModels,
+  EnabledModels,
   LLMProvider,
 } from '../types';
 import { AgentConfigUtils, AgentType as AgentTypeEnum } from '../types';
-import { useCLIProxyEnabled } from '../hooks/useCLIProxyEnabled';
+import { isModelProviderConfigured, useCapabilities } from '../hooks/useCapabilities';
+import CapabilityNotice from './CapabilityNotice';
+import ModelProviderOptions from './ModelProviderOptions';
 
 interface AgentLLMConfigManagerProps {
   allConfigs: AllLLMConfigs | null;
-  availableModels: AvailableModels | null;
+  enabledModels: EnabledModels | null;
   onSaveAgentConfig: (agentType: AgentType, config: AgentLLMConfigRequest) => Promise<boolean>;
   onDeleteAgentConfig: (agentType: AgentType) => Promise<void>;
   isLoading: boolean;
@@ -27,11 +29,6 @@ interface AgentLLMConfigManagerProps {
 interface AgentConfigFormState {
   provider: LLMProvider;
   modelName: string;
-  apiKeyGoogle: string;
-  apiKeyOpenRouter: string;
-  apiKeyAnthropic: string;
-  apiKeyOpenAI: string;
-  ollamaBaseUrl: string;
   maxTokens: string;
   temperature: string;
   enabled: boolean;
@@ -52,7 +49,7 @@ const ChevronIcon = ({ open }: { open: boolean }) => (
 
 export default function AgentLLMConfigManager({
   allConfigs,
-  availableModels,
+  enabledModels,
   onSaveAgentConfig,
   onDeleteAgentConfig,
   isLoading,
@@ -63,21 +60,13 @@ export default function AgentLLMConfigManager({
   const [formState, setFormState] = useState<AgentConfigFormState>({
     provider: 'google',
     modelName: '',
-    apiKeyGoogle: '',
-    apiKeyOpenRouter: '',
-    apiKeyAnthropic: '',
-    apiKeyOpenAI: '',
-    ollamaBaseUrl: '',
     maxTokens: '',
     temperature: '',
     enabled: true,
   });
-  const [showGoogleKey, setShowGoogleKey] = useState(false);
-  const [showOpenRouterKey, setShowOpenRouterKey] = useState(false);
-  const [showAnthropicKey, setShowAnthropicKey] = useState(false);
-  const [showOpenAIKey, setShowOpenAIKey] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState<AgentType | null>(null);
-  const [clipProxyEnabled] = useCLIProxyEnabled();
+  const { capabilities } = useCapabilities();
+  const hasProvider = isModelProviderConfigured(capabilities, formState.provider);
 
   const agents: AgentType[] = [
     AgentTypeEnum.HISTORIAN,
@@ -100,24 +89,14 @@ export default function AgentLLMConfigManager({
         setFormState({
           provider: config.provider,
           modelName: config.model_name,
-          apiKeyGoogle: '',
-          apiKeyOpenRouter: '',
-          apiKeyAnthropic: '',
-          apiKeyOpenAI: '',
-          ollamaBaseUrl: config.ollama_base_url || '',
           maxTokens: config.max_tokens?.toString() || '',
           temperature: config.temperature?.toString() || '',
           enabled: config.enabled,
         });
       } else {
         setFormState({
-          provider: allConfigs.global_config.provider,
-          modelName: allConfigs.global_config.model_name,
-          apiKeyGoogle: '',
-          apiKeyOpenRouter: '',
-          apiKeyAnthropic: '',
-          apiKeyOpenAI: '',
-          ollamaBaseUrl: allConfigs.global_config.ollama_base_url || '',
+          provider: allConfigs.global_config.provider ?? 'google',
+          modelName: allConfigs.global_config.model_name ?? '',
           maxTokens: '',
           temperature: '',
           enabled: true,
@@ -126,27 +105,14 @@ export default function AgentLLMConfigManager({
     }
   }, [editingAgent, allConfigs]);
 
-  useEffect(() => {
-    if (availableModels && formState.provider) {
-      const models = availableModels[formState.provider];
-      if (models && models.length > 0 && !models.includes(formState.modelName)) {
-        setFormState((prev) => ({ ...prev, modelName: models[0] }));
-      }
-    }
-  }, [formState.provider, availableModels]);
-
   const handleSave = async (agentType: AgentType) => {
+    if (!hasProvider) return;
     setSaveSuccess(null);
 
     const config: AgentLLMConfigRequest = {
       agent_type: agentType,
       provider: formState.provider,
       model_name: formState.modelName,
-      api_key_google: formState.apiKeyGoogle || undefined,
-      api_key_openrouter: formState.apiKeyOpenRouter || undefined,
-      api_key_anthropic: formState.apiKeyAnthropic || undefined,
-      api_key_openai: formState.apiKeyOpenAI || undefined,
-      ollama_base_url: formState.ollamaBaseUrl || undefined,
       max_tokens: formState.maxTokens ? parseInt(formState.maxTokens) : undefined,
       temperature: formState.temperature ? parseFloat(formState.temperature) : undefined,
       enabled: formState.enabled,
@@ -156,12 +122,7 @@ export default function AgentLLMConfigManager({
     if (!(await onSaveAgentConfig(agentType, config))) return;
 
     setSaveSuccess(agentType);
-    setFormState((prev) => ({ ...prev, apiKeyGoogle: '', apiKeyOpenRouter: '', apiKeyAnthropic: '', apiKeyOpenAI: '' }));
     setEditingAgent(null);
-    setShowGoogleKey(false);
-    setShowOpenRouterKey(false);
-    setShowAnthropicKey(false);
-    setShowOpenAIKey(false);
     setTimeout(() => setSaveSuccess(null), 3000);
   };
 
@@ -174,13 +135,9 @@ export default function AgentLLMConfigManager({
 
   const handleCancel = () => {
     setEditingAgent(null);
-    setShowGoogleKey(false);
-    setShowOpenRouterKey(false);
-    setShowAnthropicKey(false);
-    setShowOpenAIKey(false);
   };
 
-  const currentModels = availableModels?.[formState.provider] || [];
+  const currentModels = enabledModels?.[formState.provider] || [];
   const hasOverride = (agentType: AgentType) =>
     allConfigs?.agents_with_overrides.includes(agentType) || false;
 
@@ -251,7 +208,6 @@ export default function AgentLLMConfigManager({
                         <dd className="font-mono text-xs text-ink">
                           {effectiveConfig?.provider === 'google' && 'Google Gemini'}
                           {effectiveConfig?.provider === 'openrouter' && 'OpenRouter'}
-                          {effectiveConfig?.provider === 'ollama' && 'Ollama (Local)'}
                           {effectiveConfig?.provider === 'anthropic' && 'Anthropic Claude'}
                           {effectiveConfig?.provider === 'openai' && 'OpenAI (ChatGPT)'}
                           {effectiveConfig?.provider === 'cliproxy' && 'CLIProxy (Subscription)'}
@@ -259,15 +215,15 @@ export default function AgentLLMConfigManager({
                       </div>
                       <div className="flex justify-between items-baseline">
                         <dt className="font-caption text-xs text-dim tracking-wide uppercase">Model</dt>
-                        <dd className="font-mono text-xs text-ink">{effectiveConfig?.model_name}</dd>
+                        <dd className="font-mono text-xs text-ink">{effectiveConfig?.model_name ?? 'No model selected'}</dd>
                       </div>
-                      {config?.max_tokens && (
+                      {config?.enabled && config.max_tokens && (
                         <div className="flex justify-between items-baseline">
                           <dt className="font-caption text-xs text-dim tracking-wide uppercase">Max Tokens</dt>
                           <dd className="font-mono text-xs text-ink">{config.max_tokens}</dd>
                         </div>
                       )}
-                      {config?.temperature && (
+                      {config?.enabled && config.temperature && (
                         <div className="flex justify-between items-baseline">
                           <dt className="font-caption text-xs text-dim tracking-wide uppercase">Temperature</dt>
                           <dd className="font-mono text-xs text-ink">{config.temperature}</dd>
@@ -289,9 +245,9 @@ export default function AgentLLMConfigManager({
                                    font-mono text-xs tracking-widest uppercase px-4 py-2
                                    transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                       >
-                        {hasOverride(agentType) ? 'EDIT' : 'SET CUSTOM'}
+                        {config ? 'EDIT' : 'SET CUSTOM'}
                       </button>
-                      {hasOverride(agentType) && (
+                      {config && (
                         <button
                           onClick={() => handleDelete(agentType)}
                           disabled={isLoading}
@@ -314,18 +270,15 @@ export default function AgentLLMConfigManager({
                       <label className={fieldLabel}>LLM Provider</label>
                       <div className="relative">
                         <select
-                          value={formState.provider}
-                          onChange={(e) => setFormState((prev) => ({ ...prev, provider: e.target.value as LLMProvider }))}
+                          value={hasProvider ? formState.provider : ''}
+                          onChange={(e) => {
+                            const provider = e.target.value as LLMProvider;
+                            setFormState((prev) => ({ ...prev, provider, modelName: '' }));
+                          }}
                           className={bottomSelect}
                           disabled={isLoading}
                         >
-                          <option value="google" style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>Google Gemini</option>
-                          <option value="openrouter" style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>OpenRouter</option>
-                          <option value="anthropic" style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>Anthropic Claude</option>
-                          <option value="openai" style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>OpenAI (ChatGPT)</option>
-                          {clipProxyEnabled && (
-                            <option value="cliproxy" style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>CLIProxy (Subscription)</option>
-                          )}
+                          <ModelProviderOptions />
                         </select>
                         <span className="absolute right-0 top-1/2 -translate-y-1/2 text-dim pointer-events-none">
                           <svg width="12" height="7" viewBox="0 0 12 7" fill="none">
@@ -333,6 +286,9 @@ export default function AgentLLMConfigManager({
                           </svg>
                         </span>
                       </div>
+                      {!hasProvider && capabilities && (
+                        <CapabilityNotice reason="Save or connect a provider to select its models." setup={{ provider: formState.provider }} />
+                      )}
                     </div>
 
                     {/* Model */}
@@ -343,10 +299,13 @@ export default function AgentLLMConfigManager({
                           value={formState.modelName}
                           onChange={(e) => setFormState((prev) => ({ ...prev, modelName: e.target.value }))}
                           className={bottomSelect}
-                          disabled={isLoading || currentModels.length === 0}
+                          disabled={isLoading || !hasProvider || currentModels.length === 0}
                         >
+                          <option value="" disabled>Choose an enabled model</option>
                           {currentModels.map((model) => (
-                            <option key={model} value={model} style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>{model}</option>
+                            <option key={model.model_id} value={model.model_id} style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>
+                              {model.model_id}{model.retired_at ? ' (retired)' : ''}
+                            </option>
                           ))}
                         </select>
                         <span className="absolute right-0 top-1/2 -translate-y-1/2 text-dim pointer-events-none">
@@ -387,105 +346,6 @@ export default function AgentLLMConfigManager({
                             disabled={isLoading}
                           />
                         </div>
-                        <div>
-                          <label className={fieldLabel}>Google API Key Override</label>
-                          <div className="flex items-end gap-4">
-                            <input
-                              type={showGoogleKey ? 'text' : 'password'}
-                              value={formState.apiKeyGoogle}
-                              onChange={(e) => setFormState((prev) => ({ ...prev, apiKeyGoogle: e.target.value }))}
-                              placeholder="leave empty to use global"
-                              className={`flex-1 ${bottomInput}`}
-                              disabled={isLoading}
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowGoogleKey(!showGoogleKey)}
-                              className="font-mono text-xs text-dim hover:text-gold transition-colors pb-2 whitespace-nowrap"
-                            >
-                              {showGoogleKey ? 'HIDE' : 'SHOW'}
-                            </button>
-                          </div>
-                        </div>
-                        <div>
-                          <label className={fieldLabel}>OpenRouter API Key Override</label>
-                          <div className="flex items-end gap-4">
-                            <input
-                              type={showOpenRouterKey ? 'text' : 'password'}
-                              value={formState.apiKeyOpenRouter}
-                              onChange={(e) => setFormState((prev) => ({ ...prev, apiKeyOpenRouter: e.target.value }))}
-                              placeholder="leave empty to use global"
-                              className={`flex-1 ${bottomInput}`}
-                              disabled={isLoading}
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowOpenRouterKey(!showOpenRouterKey)}
-                              className="font-mono text-xs text-dim hover:text-gold transition-colors pb-2 whitespace-nowrap"
-                            >
-                              {showOpenRouterKey ? 'HIDE' : 'SHOW'}
-                            </button>
-                          </div>
-                        </div>
-                        {/* Anthropic API Key Override */}
-                        <div>
-                          <label className={fieldLabel}>Anthropic API Key Override</label>
-                          <div className="flex items-end gap-4">
-                            <input
-                              type={showAnthropicKey ? 'text' : 'password'}
-                              value={formState.apiKeyAnthropic}
-                              onChange={(e) => setFormState((prev) => ({ ...prev, apiKeyAnthropic: e.target.value }))}
-                              placeholder="leave empty to use global"
-                              className={`flex-1 ${bottomInput}`}
-                              disabled={isLoading}
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowAnthropicKey(!showAnthropicKey)}
-                              className="font-mono text-xs text-dim hover:text-gold transition-colors pb-2 whitespace-nowrap"
-                            >
-                              {showAnthropicKey ? 'HIDE' : 'SHOW'}
-                            </button>
-                          </div>
-                        </div>
-                        {/* OpenAI API Key Override */}
-                        <div>
-                          <label className={fieldLabel}>OpenAI API Key Override</label>
-                          <div className="flex items-end gap-4">
-                            <input
-                              type={showOpenAIKey ? 'text' : 'password'}
-                              value={formState.apiKeyOpenAI}
-                              onChange={(e) => setFormState((prev) => ({ ...prev, apiKeyOpenAI: e.target.value }))}
-                              placeholder="leave empty to use global"
-                              className={`flex-1 ${bottomInput}`}
-                              disabled={isLoading}
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowOpenAIKey(!showOpenAIKey)}
-                              className="font-mono text-xs text-dim hover:text-gold transition-colors pb-2 whitespace-nowrap"
-                            >
-                              {showOpenAIKey ? 'HIDE' : 'SHOW'}
-                            </button>
-                          </div>
-                        </div>
-                        {/* Ollama / CLIProxy Base URL Override */}
-                        {(formState.provider === 'ollama' || formState.provider === 'cliproxy') && (
-                          <div>
-                            <label className={fieldLabel}>
-                              {formState.provider === 'cliproxy' ? 'CLIProxy Base URL Override' : 'Ollama Base URL Override'}
-                            </label>
-                            <input
-                              type="text"
-                              value={formState.ollamaBaseUrl}
-                              onChange={(e) => setFormState((prev) => ({ ...prev, ollamaBaseUrl: e.target.value }))}
-                              placeholder={formState.provider === 'cliproxy' ? 'http://localhost:8317/v1' : 'http://localhost:11434/v1'}
-                              className={bottomInput}
-                              disabled={isLoading}
-                            />
-                            <p className="mt-1.5 font-caption text-xs text-faint">Leave empty to use global config</p>
-                          </div>
-                        )}
                       </div>
                     </details>
 
@@ -498,7 +358,7 @@ export default function AgentLLMConfigManager({
                     <div className="flex gap-2">
                       <button
                         type="submit"
-                        disabled={isLoading || !formState.modelName}
+                        disabled={isLoading || !hasProvider || !formState.modelName}
                         className="flex-1 bg-gold/10 hover:bg-gold/20 border border-gold text-gold
                                    font-mono text-xs tracking-widest uppercase px-4 py-2.5
                                    transition-colors disabled:opacity-40 disabled:cursor-not-allowed"

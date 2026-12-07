@@ -1,3 +1,7 @@
+import { Link, useSearchParams } from 'react-router-dom';
+import { useOperationJob } from '../hooks/useOperationJob';
+import { useCapabilities } from '../hooks/useCapabilities';
+import { useConnection } from '../hooks/useConnection';
 /**
  * Per-Language Audio Generation Implementation
  *
@@ -12,6 +16,7 @@
  */
 
 import { useState, useEffect } from 'react';
+import { isAxiosError } from 'axios';
 import type { AudioScript, AudioFile, ScriptTranslation } from '../types';
 import { AudioScriptUtils } from '../types';
 import * as audioService from '../services/audioService';
@@ -50,26 +55,42 @@ interface ScriptEditorProps {
 export default function ScriptEditor({ script, onUpdate, onClose, onDelete }: ScriptEditorProps) {
   const [editedContent, setEditedContent] = useState(script.script_content);
   const [editedTitle, setEditedTitle] = useState(script.title);
-  const [isSaving, setIsSaving] = useState(false);
-  const [isApproving, setIsApproving] = useState(false);
+  const [action, setAction] = useState<'save' | 'approve' | 'generate' | 'approve-and-generate' | null>(null);
   const [audioFilesByLanguage, setAudioFilesByLanguage] = useState<Record<string, AudioFile[]>>({});
   const [isLoadingAudio, setIsLoadingAudio] = useState(false);
   const [showTranslationDialog, setShowTranslationDialog] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [translations, setTranslations] = useState<ScriptTranslation[]>([]);
   const [isLoadingTranslations, setIsLoadingTranslations] = useState(false);
+  const [searchParams] = useSearchParams();
+  const requestedFile = searchParams.get('audioFile');
+  const [appliedFile, setAppliedFile] = useState<string | null>(null);
   const [selectedLanguage, setSelectedLanguage] = useState<string>('en');
-  const [generatingLanguages, setGeneratingLanguages] = useState<Set<string>>(new Set());
   const [audioGenerationErrors, setAudioGenerationErrors] = useState<Record<string, string>>({});
 
+  useEffect(() => {
+    if (!requestedFile || requestedFile === appliedFile) return;
+    const match = Object.values(audioFilesByLanguage).flat().find(file => file.id === requestedFile);
+    if (!match) return;
+    const content = match.language_code === 'en'
+      ? script.script_content
+      : translations.find(translation => translation.language_code === match.language_code)?.translated_content;
+    if (content === undefined) return;
+    setEditedContent(content);
+    setSelectedLanguage(match.language_code);
+    setAppliedFile(requestedFile);
+  }, [requestedFile, appliedFile, audioFilesByLanguage, script.script_content, translations]);
+
   const canEdit = AudioScriptUtils.canEdit(script);
-  const canApprove = AudioScriptUtils.canApprove(script);
   const currentTranslation = translations.find(t => t.language_code === selectedLanguage);
   const currentAudioFiles = audioFilesByLanguage[selectedLanguage] || [];
 
   const hasChanges = selectedLanguage === 'en'
     ? editedContent !== script.script_content || editedTitle !== script.title
     : currentTranslation && editedContent !== currentTranslation.translated_content;
+
+  const approved = AudioScriptUtils.canGenerateAudio(script);
+  const canApprove = !approved || hasChanges;
 
   const wordCount = editedContent.split(/\s+/).filter(w => w.length > 0).length;
   const estimatedMinutes = Math.floor(
@@ -84,7 +105,7 @@ export default function ScriptEditor({ script, onUpdate, onClose, onDelete }: Sc
     const persisted = loadAudioState(script.id);
     if (persisted) setAudioGenerationErrors(persisted.errors);
     if (AudioScriptUtils.canGenerateAudio(script)) loadAudioFiles();
-  }, [script]);
+  }, [script.id]);
 
   const loadAudioFiles = async () => {
     try {
@@ -111,6 +132,10 @@ export default function ScriptEditor({ script, onUpdate, onClose, onDelete }: Sc
     }
   };
 
+  const operation = useOperationJob(`tts:${script.id}`, loadAudioFiles);
+  const busy = action !== null || operation.busy;
+  const isGenerating = operation.busy || action === 'generate' || action === 'approve-and-generate';
+
   const loadTranslations = async () => {
     try {
       setIsLoadingTranslations(true);
@@ -121,6 +146,12 @@ export default function ScriptEditor({ script, onUpdate, onClose, onDelete }: Sc
     } finally {
       setIsLoadingTranslations(false);
     }
+  };
+
+  const refreshTranslations = async () => {
+    const updated = await audioService.getScriptById(script.id);
+    onUpdate(updated);
+    await loadTranslations();
   };
 
   const handleLanguageChange = (languageCode: string) => {
@@ -136,78 +167,57 @@ export default function ScriptEditor({ script, onUpdate, onClose, onDelete }: Sc
     }
   };
 
-  const handleSave = async () => {
-    if (!canEdit) return;
-    try {
-      setIsSaving(true);
-      setError(null);
-      if (selectedLanguage === 'en') {
-        const updated = await audioService.updateScript(script.id, {
-          script_content: editedContent,
-          title: editedTitle,
-        });
-        onUpdate(updated);
-      } else if (currentTranslation) {
-        await audioService.updateTranslation(currentTranslation.id, editedContent);
-        await loadTranslations();
-      }
-    } catch (err: any) {
-      setError(err.response?.data?.detail || 'Failed to save changes');
-    } finally {
-      setIsSaving(false);
-    }
-  };
+  const { requireConnection } = useConnection();
+  const { capabilities } = useCapabilities();
+  const ttsAvailable = capabilities?.tts.available === true;
 
-  const handleApprove = async () => {
-    if (!canApprove) return;
-    if (!confirm('Approve this script for audio generation? (You can still edit it later)')) return;
-    try {
-      setIsApproving(true);
-      setError(null);
-      const updated = await audioService.approveScript(script.id);
-      onUpdate(updated);
-    } catch (err: any) {
-      setError(err.response?.data?.detail || 'Failed to approve script');
-    } finally {
-      setIsApproving(false);
-    }
-  };
-
-  const generateAudioForCurrentLanguage = async () => {
+  const handleAction = async (nextAction: NonNullable<typeof action>) => {
+    if (busy) return;
+    const generate = nextAction === 'generate' || nextAction === 'approve-and-generate';
+    const approve = nextAction === 'approve' || nextAction === 'approve-and-generate';
+    if (generate && !ttsAvailable) return;
+    if (nextAction === 'approve' && !confirm('Approve this script for audio generation? (You can still edit it later)')) return;
     const languageCode = selectedLanguage;
-    if (generatingLanguages.has(languageCode)) return;
+    setAction(nextAction);
+    setError(null);
     try {
-      setGeneratingLanguages(prev => new Set([...prev, languageCode]));
-      setError(null);
-      setAudioGenerationErrors(prev => ({ ...prev, [languageCode]: '' }));
+      if (generate && !(await requireConnection('google'))) return;
 
-      const audioFile = await audioService.generateAudio({ script_id: script.id, language_code: languageCode });
-      setAudioFilesByLanguage(prev => ({
-        ...prev,
-        [languageCode]: [...(prev[languageCode] || []), audioFile],
-      }));
-
-      const persisted = loadAudioState(script.id);
-      saveAudioState(script.id, {
-        generatedLanguages: [...(persisted?.generatedLanguages || []), languageCode],
-        errors: { ...(persisted?.errors || {}), [languageCode]: '' },
-        lastUpdated: new Date().toISOString(),
-      });
-    } catch (err: any) {
-      let errorMessage = 'Failed to generate audio';
-      if (err.response?.data?.detail) {
-        errorMessage = Array.isArray(err.response.data.detail)
-          ? err.response.data.detail.map((e: any) => e.msg).join(', ')
-          : err.response.data.detail;
+      let saved = script;
+      if (hasChanges) {
+        if (languageCode === 'en') {
+          saved = await audioService.updateScript(script.id, {
+            script_content: editedContent,
+            title: editedTitle,
+          });
+          onUpdate(saved);
+          setEditedTitle(saved.title);
+          setEditedContent(saved.script_content);
+        } else if (currentTranslation) {
+          const translation = await audioService.updateTranslation(currentTranslation.id, editedContent, saved.revision);
+          if (translation.script_revision == null) throw new Error('Missing saved script revision');
+          saved = { ...saved, revision: translation.script_revision, status: 'draft', approved_at: null };
+          onUpdate(saved);
+          setTranslations(prev => prev.map(item => item.id === translation.id ? translation : item));
+        }
       }
-      setAudioGenerationErrors(prev => ({ ...prev, [languageCode]: errorMessage }));
-      setError(errorMessage);
+
+      if (approve) {
+        saved = await audioService.approveScript(saved.id, saved.revision);
+        onUpdate(saved);
+      }
+
+      if (!generate) return;
+      setAudioGenerationErrors(prev => ({ ...prev, [languageCode]: '' }));
+      const request = { script_id: saved.id, language_code: languageCode, revision: saved.revision };
+      await operation.submit('generate-audio', request, key => audioService.generateAudio(request, key));
+    } catch (err) {
+      const data = isAxiosError<{ message?: string; detail?: string | { msg: string }[] }>(err)
+        ? err.response?.data : undefined;
+      const detail = Array.isArray(data?.detail) ? data.detail.map(issue => issue.msg).join(', ') : data?.detail;
+      setError(data?.message || detail || 'Failed to process the audio script');
     } finally {
-      setGeneratingLanguages(prev => {
-        const next = new Set(prev);
-        next.delete(languageCode);
-        return next;
-      });
+      setAction(null);
     }
   };
 
@@ -240,8 +250,9 @@ export default function ScriptEditor({ script, onUpdate, onClose, onDelete }: Sc
     if (!confirm(`Delete ${languageCode.toUpperCase()} translation?`)) return;
     try {
       await audioService.deleteScriptTranslation(script.id, languageCode);
-      await loadTranslations();
+      await refreshTranslations();
       setSelectedLanguage('en');
+      setEditedContent(script.script_content);
     } catch (err: any) {
       setError(err.response?.data?.detail || 'Failed to delete translation');
     }
@@ -258,6 +269,7 @@ export default function ScriptEditor({ script, onUpdate, onClose, onDelete }: Sc
               <input
                 type="text"
                 value={editedTitle}
+                disabled={busy || selectedLanguage !== 'en'}
                 onChange={(e) => setEditedTitle(e.target.value)}
                 className="font-display text-xl text-gold bg-transparent border-b border-border focus:outline-none focus:border-gold-dim w-full pb-0.5 transition-colors"
                 placeholder="Script title"
@@ -283,9 +295,12 @@ export default function ScriptEditor({ script, onUpdate, onClose, onDelete }: Sc
         </div>
 
         {/* Error */}
-        {error && (
+        {operation.id && (
+          <Link className="text-sm text-gold underline" to={`/jobs/${operation.id}`}>View generation job</Link>
+        )}
+        {(error || operation.error) && (
           <div className="mx-5 mt-3 border border-rubric-dim px-3 py-2 shrink-0">
-            <p className="font-mono text-[10px] text-rubric">{error}</p>
+            <p className="font-mono text-[10px] text-rubric">{error || operation.error}</p>
           </div>
         )}
 
@@ -298,7 +313,7 @@ export default function ScriptEditor({ script, onUpdate, onClose, onDelete }: Sc
                 <select
                   value={selectedLanguage}
                   onChange={(e) => handleLanguageChange(e.target.value)}
-                  disabled={isLoadingTranslations}
+                  disabled={isLoadingTranslations || busy}
                   className="bg-transparent border-b border-border text-dim font-mono text-[10px] tracking-widest uppercase focus:outline-none focus:border-gold-dim disabled:opacity-50 cursor-pointer"
                 >
                   <option value="en">EN — English (Original)</option>
@@ -315,6 +330,7 @@ export default function ScriptEditor({ script, onUpdate, onClose, onDelete }: Sc
               {selectedLanguage !== 'en' && (
                 <button
                   onClick={() => handleDeleteTranslation(selectedLanguage)}
+                  disabled={busy}
                   className="font-mono text-[10px] uppercase tracking-widest text-faint hover:text-rubric transition-colors cursor-pointer"
                 >
                   Delete Translation
@@ -323,6 +339,7 @@ export default function ScriptEditor({ script, onUpdate, onClose, onDelete }: Sc
 
               <button
                 onClick={() => setShowTranslationDialog(true)}
+                disabled={busy}
                 className="font-mono text-[10px] uppercase tracking-widest border border-border text-dim hover:border-gold-dim hover:text-gold px-3 py-1 transition-colors cursor-pointer"
               >
                 Translate
@@ -342,7 +359,7 @@ export default function ScriptEditor({ script, onUpdate, onClose, onDelete }: Sc
             <textarea
               value={editedContent}
               onChange={(e) => setEditedContent(e.target.value)}
-              disabled={!canEdit}
+              disabled={!canEdit || busy}
               className={`w-full h-full bg-surface border border-border text-ink font-mono text-sm
                           p-4 resize-none focus:outline-none focus:border-gold-dim transition-colors
                           placeholder:text-faint ${!canEdit ? 'opacity-40 cursor-not-allowed' : ''}`}
@@ -359,27 +376,27 @@ export default function ScriptEditor({ script, onUpdate, onClose, onDelete }: Sc
         </div>
 
         {/* Audio section */}
-        {AudioScriptUtils.canGenerateAudio(script) && (
+        {(approved || isGenerating) && (
           <div className="px-5 py-3 border-t border-border flex-shrink-0">
             <div className="flex items-center justify-between mb-3">
               <p className="rubric-label">§ Audio ({selectedLanguage.toUpperCase()})</p>
-              {currentAudioFiles.length === 0 && (
+              {!canApprove && (
                 <button
-                  onClick={generateAudioForCurrentLanguage}
-                  disabled={generatingLanguages.has(selectedLanguage)}
+                  onClick={() => handleAction('generate')}
+                  disabled={!ttsAvailable || busy}
                   className={[
                     'font-mono text-[10px] tracking-widest uppercase border px-3 py-1.5 transition-colors',
-                    generatingLanguages.has(selectedLanguage)
+                    isGenerating
                       ? 'border-border text-faint opacity-50 cursor-not-allowed'
                       : 'border-gold-dim text-gold hover:border-gold cursor-pointer',
                   ].join(' ')}
                 >
-                  {generatingLanguages.has(selectedLanguage) ? (
+                  {isGenerating ? (
                     <span className="flex items-center gap-2">
                       <span className="w-2.5 h-2.5 border border-faint border-t-transparent animate-spin" />
                       Generating…
                     </span>
-                  ) : 'Generate Audio'}
+                  ) : currentAudioFiles.length > 0 ? 'Regenerate Audio' : 'Generate Audio'}
                 </button>
               )}
             </div>
@@ -421,25 +438,34 @@ export default function ScriptEditor({ script, onUpdate, onClose, onDelete }: Sc
             </button>
             {canEdit && (
               <button
-                onClick={handleSave}
-                disabled={!hasChanges || isSaving}
+                onClick={() => handleAction('save')}
+                disabled={!hasChanges || busy}
                 className={[
                   'font-mono text-[10px] tracking-widest uppercase border px-4 py-1.5 transition-colors',
-                  hasChanges && !isSaving
+                  hasChanges && !busy
                     ? 'border-gold-dim text-gold hover:border-gold cursor-pointer'
                     : 'border-border text-faint cursor-not-allowed opacity-40',
                 ].join(' ')}
               >
-                {isSaving ? 'Saving…' : selectedLanguage === 'en' ? 'Save Draft' : 'Save Translation'}
+                {action === 'save' ? 'Saving…' : selectedLanguage === 'en' ? 'Save Draft' : 'Save Translation'}
               </button>
             )}
             {canApprove && (
               <button
-                onClick={handleApprove}
-                disabled={isApproving}
+                onClick={() => handleAction('approve')}
+                disabled={busy}
                 className="font-mono text-[10px] tracking-widest uppercase border border-gold-dim text-gold hover:border-gold px-4 py-1.5 transition-colors disabled:opacity-40 cursor-pointer"
               >
-                {isApproving ? 'Approving…' : 'Approve for Audio'}
+                {action === 'approve' ? 'Approving…' : 'Approve for Audio'}
+              </button>
+            )}
+            {(canApprove || action === 'approve-and-generate') && (
+              <button
+                onClick={() => handleAction('approve-and-generate')}
+                disabled={!ttsAvailable || busy}
+                className="font-mono text-[10px] tracking-widest uppercase border border-gold text-gold hover:bg-gold/10 px-4 py-1.5 transition-colors disabled:opacity-40"
+              >
+                {action === 'approve-and-generate' ? 'Generating…' : 'Approve & Generate'}
               </button>
             )}
           </div>
@@ -450,7 +476,9 @@ export default function ScriptEditor({ script, onUpdate, onClose, onDelete }: Sc
         <ScriptTranslationDialog
           script={script}
           onClose={() => setShowTranslationDialog(false)}
-          onTranslationCreated={() => { loadTranslations(); loadAudioFiles(); }}
+          onTranslationCreated={() => {
+            void refreshTranslations().catch(() => setError('Failed to refresh the script after translation'));
+          }}
         />
       )}
     </div>

@@ -5,20 +5,36 @@
  * with proper error handling and response transformation.
  */
 
+import { API_BASE_URL } from './apiBase';
 import axios from 'axios';
-import type { AxiosError, AxiosInstance } from 'axios';
+import type { AxiosInstance } from 'axios';
 import type {
+  GenerationJob,
+  GenerationJobAccepted,
+  GenerationJobStatus,
   TimelineCreationRequest,
   Timeline,
   TimelineListItem,
   TimelineExtensionRequest,
-  TimelineBranchRequest,
   HealthResponse,
   ErrorResponse,
   ApiResponse,
   LLMConfig,
   LLMConfigRequest,
-  AvailableModels,
+  ConnectionProvider,
+  Capabilities,
+  IndexRebuildStart,
+  NotebookLMCapability,
+  ConnectionTest,
+  ConnectionUpdate,
+  ConnectionsCleared,
+  ProviderConnection,
+  ProviderConnections,
+  EnabledModels,
+  EnabledModel,
+  EnabledModelsRequest,
+  LLMProvider,
+  ModelRefresh,
   Skeleton,
   SkeletonGenerationRequest,
   SkeletonEventsUpdateRequest,
@@ -47,63 +63,64 @@ import type {
   CreateCustomCharacterRequest,
   CreateChatSessionRequest,
   DetectCharactersResponse,
-  GenerateProfileResponse,
   SendMessageResponse,
   ChatMessagesResponse,
   CharacterProfile,
 } from '../types';
 
-/**
- * Base API URL from environment variables.
- * Defaults to localhost:8000 for development.
- */
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+export const SYNCHRONOUS_LLM_TIMEOUT_MS = 20 * 60_000;
+// DeepL sends the report's eight sections sequentially, with a 30-second limit per section.
+const DEEPL_REPORT_TIMEOUT_MS = 5 * 60_000;
 
 /**
  * Configured axios instance with base URL and common settings.
  */
 const apiClient: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 1200000, // 20 minutes - one request can run several sequential LLM steps (8 min each)
+  timeout: 60_000,
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
+export const CAPABILITIES_CHANGED = 'capabilities-changed';
+export const CONNECTION_REQUIRED = 'connection-required';
+
+export function observeConnectionErrors(client: AxiosInstance) {
+  client.interceptors.response.use(undefined, (error: unknown) => {
+    if (axios.isAxiosError<ErrorResponse>(error) && error.response?.data?.code === 'not_connected') {
+      window.dispatchEvent(new CustomEvent(CONNECTION_REQUIRED, { detail: error.response.data.provider }));
+    }
+    return Promise.reject(error);
+  });
+}
+
+observeConnectionErrors(apiClient);
+
 /**
  * Transform axios errors into our standard ErrorResponse format.
  */
 function handleApiError(error: unknown): ErrorResponse {
-  if (axios.isAxiosError(error)) {
-    const axiosError = error as AxiosError<any>;
-
-    // If backend returned an error response
-    if (axiosError.response?.data) {
-      const data = axiosError.response.data;
-
-      // Handle FastAPI's HTTPException format (uses 'detail' instead of 'message')
-      if (data.detail) {
-        return {
-          error: 'APIError',
-          message: data.detail,
-        };
+  if (axios.isAxiosError<ErrorResponse & { detail?: string | { msg: string }[] }>(error)) {
+    const data = error.response?.data;
+    if (data) {
+      if (typeof data.detail === 'string') return { error: 'APIError', message: data.detail };
+      if (Array.isArray(data.detail)) {
+        const message = data.detail.map(issue => issue.msg).filter(Boolean).join(' ');
+        if (message) return { error: 'APIError', message };
       }
-
-      // Handle our custom error format
-      if (data.error || data.message) {
-        return data;
-      }
+      if (data.error || data.message) return data;
     }
 
     // Network or timeout errors
-    if (axiosError.code === 'ECONNABORTED') {
+    if (error.code === 'ECONNABORTED') {
       return {
         error: 'TimeoutError',
         message: 'Request timed out. Timeline generation may take up to 2 minutes.',
       };
     }
 
-    if (axiosError.code === 'ERR_NETWORK') {
+    if (error.code === 'ERR_NETWORK') {
       return {
         error: 'NetworkError',
         message: 'Unable to connect to the server. Please ensure the backend is running.',
@@ -113,7 +130,7 @@ function handleApiError(error: unknown): ErrorResponse {
     // Generic axios error
     return {
       error: 'RequestError',
-      message: axiosError.message || 'An error occurred while communicating with the server.',
+      message: error.message || 'An error occurred while communicating with the server.',
     };
   }
 
@@ -124,29 +141,58 @@ function handleApiError(error: unknown): ErrorResponse {
   };
 }
 
-/**
- * Generate a new alternate history timeline.
- *
- * @param request - Timeline creation parameters
- * @returns Promise resolving to the generated timeline or error
- */
-export async function generateTimeline(
-  request: TimelineCreationRequest
-): Promise<ApiResponse<Timeline>> {
+export async function generationRequest<T>(
+  method: 'get' | 'post',
+  url: string,
+  data?: object,
+  idempotencyKey?: string,
+): Promise<ApiResponse<T>> {
   try {
-    const response = await apiClient.post<Timeline>('/api/generate-timeline', request);
-
-    return {
-      data: response.data,
-      status: response.status,
-    };
+    const response = await apiClient.request<T>({
+      method,
+      url,
+      data,
+      headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
+      timeout: 30000,
+    });
+    return { data: response.data, status: response.status };
   } catch (error) {
-    const errorResponse = handleApiError(error);
     return {
-      error: errorResponse,
+      error: axios.isAxiosError(error) && error.code === 'ECONNABORTED'
+        ? { error: 'TimeoutError', message: 'The server took too long to respond. Please try again.' }
+        : handleApiError(error),
       status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
     };
   }
+}
+
+export function getGenerationJobs(
+  status?: GenerationJobStatus,
+  includeNotebookLM = false,
+): Promise<ApiResponse<GenerationJob[]>> {
+  const params = new URLSearchParams();
+  if (status) params.set('status', status);
+  if (includeNotebookLM) params.set('include_notebooklm', 'true');
+  return generationRequest('get', params.size ? `/api/jobs?${params}` : '/api/jobs');
+}
+
+export function getGenerationJob(id: string): Promise<ApiResponse<GenerationJob>> {
+  return generationRequest('get', `/api/jobs/${encodeURIComponent(id)}`);
+}
+
+export function retryGenerationJob(id: string): Promise<ApiResponse<GenerationJob>> {
+  return generationRequest('post', `/api/jobs/${encodeURIComponent(id)}/retry`);
+}
+
+export function generationJobEventsUrl(id: string): string {
+  return `${API_BASE_URL.replace(/\/$/, '')}/api/jobs/${encodeURIComponent(id)}/events`;
+}
+
+export function generateTimeline(
+  request: TimelineCreationRequest,
+  idempotencyKey: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', '/api/generate-timeline', request, idempotencyKey);
 }
 
 /**
@@ -251,54 +297,11 @@ export async function deleteGeneration(
  */
 export const deleteReport = deleteGeneration;
 
-/**
- * Extend an existing timeline by additional years.
- *
- * @param request - Extension parameters including timeline ID and additional years
- * @returns Promise resolving to the updated timeline or error
- */
-export async function extendTimeline(
-  request: TimelineExtensionRequest
-): Promise<ApiResponse<Timeline>> {
-  try {
-    const response = await apiClient.post<Timeline>('/api/extend-timeline', request);
-
-    return {
-      data: response.data,
-      status: response.status,
-    };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return {
-      error: errorResponse,
-      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
-    };
-  }
-}
-
-/**
- * Create a branch timeline from an existing timeline.
- *
- * @param request - Branch parameters including source timeline ID, branch point, and deviation
- * @returns Promise resolving to the new branched timeline or error
- */
-export async function branchTimeline(
-  request: TimelineBranchRequest
-): Promise<ApiResponse<Timeline>> {
-  try {
-    const response = await apiClient.post<Timeline>('/api/branch-timeline', request);
-
-    return {
-      data: response.data,
-      status: response.status,
-    };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return {
-      error: errorResponse,
-      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
-    };
-  }
+export function extendTimeline(
+  request: TimelineExtensionRequest,
+  idempotencyKey: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', '/api/extend-timeline', request, idempotencyKey);
 }
 
 /**
@@ -348,7 +351,7 @@ export async function getLLMConfig(): Promise<ApiResponse<LLMConfig>> {
 /**
  * Update LLM configuration.
  *
- * @param config - New LLM configuration (provider, model, API keys)
+ * @param config - New LLM configuration (provider and model)
  * @returns Promise resolving to updated configuration or error
  */
 export async function updateLLMConfig(
@@ -356,6 +359,7 @@ export async function updateLLMConfig(
 ): Promise<ApiResponse<LLMConfig>> {
   try {
     const response = await apiClient.put<LLMConfig>('/api/llm-config', config);
+    window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
 
     return {
       data: response.data,
@@ -370,14 +374,120 @@ export async function updateLLMConfig(
   }
 }
 
-/**
- * Get available models for each provider.
- *
- * @returns Promise resolving to lists of available models or error
- */
-export async function getAvailableModels(): Promise<ApiResponse<AvailableModels>> {
+export async function getCapabilities(): Promise<ApiResponse<Capabilities>> {
   try {
-    const response = await apiClient.get<AvailableModels>('/api/llm-models');
+    const response = await apiClient.get<Capabilities>('/api/capabilities', { timeout: 10000 });
+    return { data: response.data, status: response.status };
+  } catch (error) {
+    return {
+      error: handleApiError(error),
+      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
+    };
+  }
+}
+
+export async function startIndexRebuild(): Promise<ApiResponse<IndexRebuildStart>> {
+  try {
+    const response = await apiClient.post<IndexRebuildStart>('/api/vector-store/ground-truth/reindex');
+    window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
+    return { data: response.data, status: response.status };
+  } catch (error) {
+    return {
+      error: handleApiError(error),
+      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
+    };
+  }
+}
+
+export async function setIndexAutoUpdate(enabled: boolean): Promise<ApiResponse<{ enabled: boolean }>> {
+  try {
+    const response = await apiClient.put<{ enabled: boolean }>('/api/vector-store/ground-truth/auto-update', { enabled });
+    window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
+    return { data: response.data, status: response.status };
+  } catch (error) {
+    return {
+      error: handleApiError(error),
+      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
+    };
+  }
+}
+
+export async function recheckNotebookLM(): Promise<ApiResponse<NotebookLMCapability>> {
+  try {
+    const response = await apiClient.post<NotebookLMCapability>('/api/capabilities/notebooklm/recheck', null, { timeout: 35000 });
+    return { data: response.data, status: response.status };
+  } catch (error) {
+    return {
+      error: handleApiError(error),
+      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
+    };
+  }
+}
+
+export async function testConnection(provider: ConnectionProvider): Promise<ApiResponse<ConnectionTest>> {
+  try {
+    const response = await apiClient.post<ConnectionTest>(`/api/connections/${provider}/test`);
+    window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
+    return { data: response.data, status: response.status };
+  } catch (error) {
+    return {
+      error: handleApiError(error),
+      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
+    };
+  }
+}
+
+export async function getConnections(): Promise<ApiResponse<ProviderConnections>> {
+  try {
+    const response = await apiClient.get<ProviderConnections>('/api/connections');
+    return { data: response.data, status: response.status };
+  } catch (error) {
+    return {
+      error: handleApiError(error),
+      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
+    };
+  }
+}
+
+export async function updateConnection(
+  provider: ConnectionProvider,
+  connection: ConnectionUpdate,
+): Promise<ApiResponse<ProviderConnection>> {
+  try {
+    const response = await apiClient.put<ProviderConnection>(`/api/connections/${provider}`, connection);
+    window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
+    return { data: response.data, status: response.status };
+  } catch (error) {
+    return {
+      error: handleApiError(error),
+      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
+    };
+  }
+}
+
+export async function clearSavedConnections(provider?: ConnectionProvider): Promise<ApiResponse<ConnectionsCleared>> {
+  try {
+    const response = await apiClient.delete<ConnectionsCleared>(
+      provider ? `/api/connections/${provider}` : '/api/connections',
+    );
+    window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
+    return { data: response.data, status: response.status };
+  } catch (error) {
+    return {
+      error: handleApiError(error),
+      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
+    };
+  }
+}
+
+/**
+ * Get enabled models for each provider.
+ *
+ * @returns Promise resolving to lists of enabled models or error
+ */
+export async function getEnabledModels(): Promise<ApiResponse<EnabledModels>> {
+  try {
+    const response = await apiClient.get<EnabledModels>('/api/models/enabled');
 
     return {
       data: response.data,
@@ -387,6 +497,35 @@ export async function getAvailableModels(): Promise<ApiResponse<AvailableModels>
     const errorResponse = handleApiError(error);
     return {
       error: errorResponse,
+      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
+    };
+  }
+}
+
+export async function refreshModels(provider?: LLMProvider): Promise<ApiResponse<ModelRefresh>> {
+  try {
+    const response = await apiClient.post<ModelRefresh>('/api/models/refresh', null, { params: { provider } });
+    window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
+    return { data: response.data, status: response.status };
+  } catch (error) {
+    return {
+      error: handleApiError(error),
+      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
+    };
+  }
+}
+
+export async function replaceEnabledModels(
+  provider: LLMProvider,
+  selection: EnabledModelsRequest,
+): Promise<ApiResponse<EnabledModel[]>> {
+  try {
+    const response = await apiClient.put<EnabledModel[]>(`/api/models/enabled/${provider}`, selection);
+    window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
+    return { data: response.data, status: response.status };
+  } catch (error) {
+    return {
+      error: handleApiError(error),
       status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
     };
   }
@@ -431,6 +570,7 @@ export async function updateDebugSettings(
 ): Promise<ApiResponse<DebugSettings>> {
   try {
     const response = await apiClient.put<DebugSettings>('/api/debug-settings', settings);
+    window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
 
     return {
       data: response.data,
@@ -483,29 +623,11 @@ export async function purgeAllData(
  * ============================================================================
  */
 
-/**
- * Generate a skeleton timeline with key events.
- *
- * @param request - Skeleton generation parameters
- * @returns Promise resolving to the generated skeleton or error
- */
-export async function generateSkeleton(
-  request: SkeletonGenerationRequest
-): Promise<ApiResponse<Skeleton>> {
-  try {
-    const response = await apiClient.post<Skeleton>('/api/generate-skeleton', request);
-
-    return {
-      data: response.data,
-      status: response.status,
-    };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return {
-      error: errorResponse,
-      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
-    };
-  }
+export function generateSkeleton(
+  request: SkeletonGenerationRequest,
+  idempotencyKey: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', '/api/generate-skeleton', request, idempotencyKey);
 }
 
 /**
@@ -570,11 +692,12 @@ export async function updateSkeletonEvents(
  * @returns Promise resolving to the approved skeleton or error
  */
 export async function approveSkeleton(
-  skeletonId: string
+  skeletonId: string,
+  revision?: number
 ): Promise<ApiResponse<Skeleton>> {
   try {
     const response = await apiClient.post<Skeleton>(
-      `/api/skeleton/${skeletonId}/approve`
+      `/api/skeleton/${skeletonId}/approve`, undefined, { params: { revision } }
     );
 
     return {
@@ -590,32 +713,11 @@ export async function approveSkeleton(
   }
 }
 
-/**
- * Generate a full timeline report from an approved skeleton.
- *
- * @param request - Skeleton ID and narrative preferences
- * @returns Promise resolving to the generated timeline or error
- */
-export async function generateFromSkeleton(
-  request: GenerateFromSkeletonRequest
-): Promise<ApiResponse<Timeline>> {
-  try {
-    const response = await apiClient.post<Timeline>(
-      '/api/generate-from-skeleton',
-      request
-    );
-
-    return {
-      data: response.data,
-      status: response.status,
-    };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return {
-      error: errorResponse,
-      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
-    };
-  }
+export function generateFromSkeleton(
+  request: GenerateFromSkeletonRequest,
+  idempotencyKey: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', '/api/generate-from-skeleton', request, idempotencyKey);
 }
 
 /**
@@ -701,81 +803,18 @@ export async function getTimelineSkeletonSnapshot(
   }
 }
 
-/**
- * Generate an extension skeleton for an existing timeline.
- *
- * Creates a temporary skeleton with key events for timeline extension
- * that can be reviewed and edited before generating the full report.
- *
- * @param timelineId - UUID of the timeline to extend
- * @param additionalYears - Number of additional years to simulate
- * @param additionalContext - Optional additional information or guidance
- * @returns Promise resolving to the generated extension skeleton or error
- */
-export async function generateExtensionSkeleton(
-  timelineId: string,
-  additionalYears: number,
-  additionalContext?: string
-): Promise<ApiResponse<Skeleton>> {
-  try {
-    const response = await apiClient.post<Skeleton>('/api/generate-extension-skeleton', {
-      timeline_id: timelineId,
-      additional_years: additionalYears,
-      additional_context: additionalContext || undefined,
-    });
-
-    return {
-      data: response.data,
-      status: response.status,
-    };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return {
-      error: errorResponse,
-      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
-    };
-  }
+export function generateExtensionSkeleton(
+  request: TimelineExtensionRequest,
+  idempotencyKey: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', '/api/generate-extension-skeleton', request, idempotencyKey);
 }
 
-/**
- * Extend a timeline from an approved extension skeleton.
- *
- * Takes a user-approved extension skeleton and generates a comprehensive
- * extension report that is added to the parent timeline.
- *
- * @param timelineId - UUID of the timeline to extend
- * @param skeletonId - UUID of the approved extension skeleton
- * @param narrativeMode - Mode for narrative generation
- * @param narrativeCustomPov - Custom perspective instructions (for ADVANCED_CUSTOM_POV mode)
- * @returns Promise resolving to the updated timeline or error
- */
-export async function extendFromSkeleton(
-  timelineId: string,
-  skeletonId: string,
-  narrativeMode: string,
-  narrativeCustomPov?: string,
-  progressToken?: string
-): Promise<ApiResponse<Timeline>> {
-  try {
-    const response = await apiClient.post<Timeline>('/api/extend-from-skeleton', {
-      timeline_id: timelineId,
-      skeleton_id: skeletonId,
-      narrative_mode: narrativeMode,
-      narrative_custom_pov: narrativeCustomPov || undefined,
-      progress_token: progressToken,
-    });
-
-    return {
-      data: response.data,
-      status: response.status,
-    };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return {
-      error: errorResponse,
-      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
-    };
-  }
+export function extendFromSkeleton(
+  request: GenerateFromSkeletonRequest & { timeline_id: string },
+  idempotencyKey: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', '/api/extend-from-skeleton', request, idempotencyKey);
 }
 
 /**
@@ -857,6 +896,7 @@ export async function setAgentLLMConfig(
       `/api/llm/agents/${agentType}`,
       config
     );
+    window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
 
     return {
       data: response.data,
@@ -885,6 +925,7 @@ export async function deleteAgentLLMConfig(
 ): Promise<ApiResponse<void>> {
   try {
     const response = await apiClient.delete(`/api/llm/agents/${agentType}`);
+    window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
 
     return {
       status: response.status,
@@ -916,36 +957,20 @@ export async function deleteAgentLLMConfig(
  * @param focusAreas - Optional focus areas (e.g., ["political", "economic"])
  * @returns Promise resolving to the generated skeleton or error
  */
-export async function generateImagePrompts(
+export function generateImagePrompts(
   timelineId: string,
   generationId: string | null,
   numImages: number,
-  focusAreas: string[] | null
-): Promise<ApiResponse<ImagePromptSkeleton>> {
-  try {
-    const response = await apiClient.post<ImagePromptSkeleton>(
-      '/api/image-prompts/generate',
-      {
-        timeline_id: timelineId,
-        generation_id: generationId,
-        num_images: numImages,
-        focus_areas: focusAreas,
-      }
-    );
-
-    return {
-      data: response.data,
-      status: response.status,
-    };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return {
-      error: errorResponse,
-      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
-    };
-  }
+  focusAreas: string[] | null,
+  key: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', '/api/image-prompts/generate', {
+    timeline_id: timelineId,
+    generation_id: generationId,
+    num_images: numImages,
+    focus_areas: focusAreas,
+  }, key);
 }
-
 /**
  * Get an image prompt skeleton by ID.
  *
@@ -1037,11 +1062,12 @@ export async function updateImagePrompts(
  * @returns Promise resolving to the approved skeleton or error
  */
 export async function approveImagePromptSkeleton(
-  skeletonId: string
+  skeletonId: string,
+  revision?: number
 ): Promise<ApiResponse<ImagePromptSkeleton>> {
   try {
     const response = await apiClient.post<ImagePromptSkeleton>(
-      `/api/image-prompts/${skeletonId}/approve`
+      `/api/image-prompts/${skeletonId}/approve`, undefined, { params: { revision } }
     );
 
     return {
@@ -1065,30 +1091,13 @@ export async function approveImagePromptSkeleton(
  * @param skeletonId - UUID of the approved skeleton
  * @returns Promise resolving to list of generated images or error
  */
-export async function generateImages(
-  skeletonId: string
-): Promise<ApiResponse<TimelineImage[]>> {
-  try {
-    const response = await apiClient.post<TimelineImage[]>(
-      '/api/images/generate',
-      {
-        skeleton_id: skeletonId,
-      }
-    );
-
-    return {
-      data: response.data,
-      status: response.status,
-    };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return {
-      error: errorResponse,
-      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
-    };
-  }
+export function generateImages(
+  skeletonId: string,
+  revision: number,
+  key: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', '/api/images/generate', { skeleton_id: skeletonId, revision }, key);
 }
-
 /**
  * Get all images for a timeline, optionally filtered by generation.
  *
@@ -1277,7 +1286,8 @@ export async function translateGeneration(
       {
         target_language: targetLanguage,
         method: method,
-      }
+      },
+      { timeout: method === 'llm' ? SYNCHRONOUS_LLM_TIMEOUT_MS : DEEPL_REPORT_TIMEOUT_MS }
     );
 
     return {
@@ -1312,7 +1322,8 @@ export async function translateNarrative(
       {
         target_language: targetLanguage,
         method: method,
-      }
+      },
+      method === 'llm' ? { timeout: SYNCHRONOUS_LLM_TIMEOUT_MS } : undefined
     );
 
     return {
@@ -1426,6 +1437,7 @@ export async function updateTranslationConfig(
       '/api/translation/config',
       config
     );
+    window.dispatchEvent(new Event(CAPABILITIES_CHANGED));
 
     return {
       data: response.data,
@@ -1511,26 +1523,13 @@ export async function createCustomCharacter(
 /**
  * Generate a character profile.
  */
-export async function generateCharacterProfile(
+export function generateCharacterProfile(
   characterId: string,
-  cutoffYear?: number
-): Promise<ApiResponse<GenerateProfileResponse>> {
-  try {
-    const body = cutoffYear !== undefined ? { cutoff_year: cutoffYear } : {};
-    const response = await apiClient.post<GenerateProfileResponse>(
-      `/api/characters/${characterId}/generate-profile`,
-      body
-    );
-    return { data: response.data, status: response.status };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return {
-      error: errorResponse,
-      status: axios.isAxiosError(error) ? error.response?.status || 500 : 500,
-    };
-  }
+  cutoffYear: number | undefined,
+  key: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', `/api/characters/${characterId}/generate-profile`, { cutoff_year: cutoffYear }, key);
 }
-
 /**
  * Get character details with optional chunks.
  */
@@ -1708,7 +1707,8 @@ export async function sendChatMessage(
   try {
     const response = await apiClient.post<SendMessageResponse>(
       `/api/chat/sessions/${sessionId}/messages`,
-      { message }
+      { message },
+      { timeout: SYNCHRONOUS_LLM_TIMEOUT_MS }
     );
     return { data: response.data, status: response.status };
   } catch (error) {
@@ -1835,7 +1835,9 @@ export async function regenerateChatResponse(
 ): Promise<ApiResponse<ChatMessage>> {
   try {
     const response = await apiClient.post<ChatMessage>(
-      `/api/chat/sessions/${sessionId}/regenerate`
+      `/api/chat/sessions/${sessionId}/regenerate`,
+      undefined,
+      { timeout: SYNCHRONOUS_LLM_TIMEOUT_MS }
     );
     return { data: response.data, status: response.status };
   } catch (error) {
@@ -1859,12 +1861,11 @@ export const api = {
   deleteGeneration,
   deleteReport, // deprecated alias
   extendTimeline,
-  branchTimeline, // NEW: Branching feature
   checkHealth,
   // LLM Configuration API functions
   getLLMConfig,
   updateLLMConfig,
-  getAvailableModels,
+  getEnabledModels,
   // Per-Agent LLM Configuration API functions
   getAllLLMConfigs,
   getAgentLLMConfig,
@@ -1929,22 +1930,14 @@ export const api = {
 
 import type { RippleMap } from '../types';
 
-export async function generateRippleMap(
+export function generateRippleMap(
   timelineId: string,
-  generationIds: string[]
-): Promise<ApiResponse<RippleMap>> {
-  try {
-    const response = await apiClient.post<RippleMap>(
-      `/api/timelines/${timelineId}/ripple-map`,
-      { generation_ids: generationIds }
-    );
-    return { data: response.data, status: response.status };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return { error: errorResponse, status: axios.isAxiosError(error) ? error.response?.status || 500 : 500 };
-  }
+  generationIds: string[],
+  key: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', `/api/timelines/${timelineId}/ripple-map`,
+    { generation_ids: generationIds }, key);
 }
-
 export async function getRippleMap(
   timelineId: string
 ): Promise<ApiResponse<RippleMap | null>> {
@@ -1960,58 +1953,34 @@ export async function getRippleMap(
   }
 }
 
-export async function addGenerationsToRippleMap(
+export function addGenerationsToRippleMap(
   timelineId: string,
-  generationIds: string[]
-): Promise<ApiResponse<RippleMap>> {
-  try {
-    const response = await apiClient.post<RippleMap>(
-      `/api/timelines/${timelineId}/ripple-map/add-generations`,
-      { generation_ids: generationIds }
-    );
-    return { data: response.data, status: response.status };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return { error: errorResponse, status: axios.isAxiosError(error) ? error.response?.status || 500 : 500 };
-  }
+  generationIds: string[],
+  key: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', `/api/timelines/${timelineId}/ripple-map/add-generations`,
+    { generation_ids: generationIds }, key);
 }
-
 export default api;
 
 // ── Novella API ───────────────────────────────────────────────────────────────
 
 import type { TimelineNovella, NovellaGenerateRequest, NovellaContinueRequest } from '../types';
 
-export async function generateNovella(
+export function generateNovella(
   timelineId: string,
-  request: NovellaGenerateRequest
-): Promise<ApiResponse<TimelineNovella>> {
-  try {
-    const response = await apiClient.post<TimelineNovella>(
-      `/api/timelines/${timelineId}/novellas`,
-      request
-    );
-    return { data: response.data, status: response.status };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return { error: errorResponse, status: axios.isAxiosError(error) ? error.response?.status || 500 : 500 };
-  }
+  request: NovellaGenerateRequest,
+  key: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', `/api/timelines/${timelineId}/novellas`, request, key);
 }
 
-export async function continueNovella(
+export function continueNovella(
   novellaId: string,
-  request: NovellaContinueRequest
-): Promise<ApiResponse<TimelineNovella>> {
-  try {
-    const response = await apiClient.post<TimelineNovella>(
-      `/api/novellas/${novellaId}/continue`,
-      request
-    );
-    return { data: response.data, status: response.status };
-  } catch (error) {
-    const errorResponse = handleApiError(error);
-    return { error: errorResponse, status: axios.isAxiosError(error) ? error.response?.status || 500 : 500 };
-  }
+  request: NovellaContinueRequest,
+  key: string,
+): Promise<ApiResponse<GenerationJobAccepted>> {
+  return generationRequest('post', `/api/novellas/${novellaId}/continue`, request, key);
 }
 
 export async function getTimelineNovellas(

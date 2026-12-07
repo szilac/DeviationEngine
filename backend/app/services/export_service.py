@@ -12,7 +12,10 @@ import logging
 from datetime import datetime, timezone
 from typing import Dict, Any
 from uuid import UUID
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db_models import AudioScriptDB
 
 from app.services.timeline_service import get_timeline_by_id
 from app.exceptions import TimelineNotFoundError
@@ -65,6 +68,8 @@ async def export_timeline_to_json(
         "exported_by": f"DeviationEngine v{APP_VERSION}",
         "schema_version": "redesigned",  # Marker for new schema
         "timeline": _serialize_timeline(db_timeline),
+        # Optional (absent in older files): scripts only; audio files are not exported.
+        "audio_scripts": await _serialize_audio_scripts(db, {g.id for g in db_timeline.generations}),
     }
 
     logger.info(
@@ -74,6 +79,33 @@ async def export_timeline_to_json(
     )
 
     return export_data
+
+
+async def _serialize_audio_scripts(db: AsyncSession, generation_ids: set) -> list:
+    """Audio scripts that use any generation of this timeline (text only, no audio files)."""
+    rows = (await db.execute(select(AudioScriptDB).order_by(AudioScriptDB.created_at))).scalars()
+    return [
+        {
+            "generation_ids": script.source_generation_ids,
+            "title": script.title,
+            "description": script.description,
+            "preset_id": script.preset_id,
+            "custom_instructions": script.custom_instructions,
+            "script_content": script.script_content,
+            "script_structure": script.script_structure,
+            "word_count": script.word_count,
+            "estimated_duration_seconds": script.estimated_duration_seconds,
+            "status": script.status,
+            "revision": script.revision,
+            "approved_revision": script.approved_revision,
+            "model_provider": script.model_provider,
+            "model_name": script.model_name,
+            "created_at": script.created_at.isoformat() if script.created_at else None,
+            "approved_at": script.approved_at.isoformat() if script.approved_at else None,
+        }
+        for script in rows
+        if generation_ids & set(script.source_generation_ids)
+    ]
 
 
 def _serialize_timeline(db_timeline) -> Dict[str, Any]:
@@ -170,6 +202,9 @@ def _serialize_generation(db_generation) -> Dict[str, Any]:
             "source_context": db_generation.source_context,
         },
         "metadata": {
+            "context_mode_requested": db_generation.context_mode_requested,
+            "context_mode_used": db_generation.context_mode_used,
+            "context_fallback_reason": db_generation.context_fallback_reason,
             "report_model_provider": db_generation.report_model_provider,
             "report_model_name": db_generation.report_model_name,
             "narrative_model_provider": db_generation.narrative_model_provider,
@@ -182,6 +217,9 @@ def _serialize_generation(db_generation) -> Dict[str, Any]:
             else None,
         },
     }
+
+    if db_generation.skeleton_snapshot is not None:
+        generation_data["skeleton_snapshot"] = db_generation.skeleton_snapshot
 
     if db_generation.world_state_snapshot is not None:
         generation_data["world_state_snapshot"] = db_generation.world_state_snapshot

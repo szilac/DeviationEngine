@@ -36,7 +36,7 @@ def fake_history(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_all_extension_prompts(monkeypatch, fake_history):
+async def test_all_extension_prompts(monkeypatch, fake_agents, db_session):
     timeline = timeline_with_state()
     request = TimelineExtensionRequest(timeline_id=timeline.id, additional_years=10)
     prompts = []
@@ -52,7 +52,8 @@ async def test_all_extension_prompts(monkeypatch, fake_history):
     monkeypatch.setattr(historian_agent, 'extend_timeline', direct)
     monkeypatch.setattr(skeleton_agent, 'generate_skeleton', planning)
     monkeypatch.setattr(skeleton_historian_agent, 'generate_report_from_skeleton', report)
-    await workflows.execute_timeline_extension(request, timeline, 'Legacy prose')
+    monkeypatch.setattr(workflows, 'try_extract_world_state', AsyncMock(return_value=None))
+    await workflows.execute_timeline_extension(request, timeline, 'Legacy prose', db_session)
     ctx = WorkflowContext(state={'timeline': timeline, 'extension_request': request, 'skeleton': skeleton(), 'historical_context': 'Legacy prose', 'last_report_context': 'Legacy prose'})
     await workflows._generate_extension_skeleton_events(ctx)
     await workflows._generate_extension_report_from_skeleton(ctx)
@@ -67,7 +68,7 @@ def fake_agents(monkeypatch, fake_history):
     from app.services import llm_service
     monkeypatch.setattr(llm_service, 'get_agent_llm_config', AsyncMock(return_value=None))
     monkeypatch.setattr(llm_service, 'get_current_llm_config', AsyncMock(return_value=SimpleNamespace(provider='test', model_name='test')))
-    monkeypatch.setattr(llm_service, 'create_pydantic_ai_model_for_agent', AsyncMock(return_value=object()))
+    monkeypatch.setattr(llm_service, 'resolve_model', AsyncMock(return_value=object()))
     monkeypatch.setattr(historian_agent, 'generate_timeline', AsyncMock(return_value=output()))
     monkeypatch.setattr(historian_agent, 'extend_timeline', AsyncMock(return_value=output()))
     monkeypatch.setattr(skeleton_historian_agent, 'generate_report_from_skeleton', AsyncMock(return_value=output()))
@@ -81,8 +82,8 @@ async def test_four_workflows_extract_once(monkeypatch, fake_agents, path, advan
     from app.models import TimelineCreationRequest, NarrativeMode
     timeline = timeline_with_state()
     mode = NarrativeMode.ADVANCED_OMNISCIENT if advanced else NarrativeMode.NONE
-    request = TimelineCreationRequest(deviation_date=date(1914, 6, 28), deviation_description='A different history unfolds', simulation_years=10, scenario_type=ScenarioType.LOCAL_DEVIATION, narrative_mode=mode)
-    extension = TimelineExtensionRequest(timeline_id=timeline.id, additional_years=10, narrative_mode=mode)
+    request = TimelineCreationRequest(deviation_date=date(1914, 6, 28), deviation_description='A different history unfolds', simulation_years=10, scenario_type=ScenarioType.LOCAL_DEVIATION, narrative_mode=mode, context_mode='full')
+    extension = TimelineExtensionRequest(timeline_id=timeline.id, additional_years=10, narrative_mode=mode, context_mode='full')
     expected = state(1934 if 'extension' in path else 1924).model_dump(mode='json')
     helper = AsyncMock(return_value=expected)
     monkeypatch.setattr(workflows, 'try_extract_world_state', helper, raising=False)
@@ -122,7 +123,7 @@ async def test_three_generation_continuity(db_session, async_engine, monkeypatch
     prompts = []
     async def factory(db, agent_type):
         return TestModel(custom_output_args=updates[position[0]].model_dump(mode='json')) if agent_type == AgentType.WORLD_STATE_EXTRACTOR else object()
-    monkeypatch.setattr(llm_service, 'create_pydantic_ai_model_for_agent', factory)
+    monkeypatch.setattr(llm_service, 'resolve_model', factory)
     original_extract = extractor.extract_world_state
     async def extract(*args, **kw):
         if interrupted and position[0] == 1:

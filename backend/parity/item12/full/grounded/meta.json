@@ -1,0 +1,40 @@
+{
+  "case": "grounded",
+  "mode": "full",
+  "git_sha": "a1863ff",
+  "context_mode": "full",
+  "premise": {
+    "deviation_date": "1914-06-28",
+    "deviation_description": "Archduke Franz Ferdinand's driver takes the correct turn in Sarajevo; Gavrilo Princip never gets his shot and the Archduke survives the visit.",
+    "simulation_years": 15,
+    "scenario_type": "local_deviation",
+    "narrative_mode": "advanced_omniscient"
+  },
+  "model": "gemini-4-neon-xhigh",
+  "proxy": "http://localhost:8317/v1",
+  "seconds": 400.5,
+  "error": null,
+  "rag_fallbacks": [],
+  "warnings": [
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index report section executive_summary: Google connection is not configured",
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index report section political_changes: Google connection is not configured",
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index report section conflicts_and_wars: Google connection is not configured",
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index report section economic_impacts: Google connection is not configured",
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index report section social_developments: Google connection is not configured",
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index report section technological_shifts: Google connection is not configured",
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index report section key_figures: Google connection is not configured",
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index report section long_term_implications: Google connection is not configured",
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index narrative: Google connection is not configured",
+    "app.services.vector_store_service: Generation c4980cda-94c6-45a9-a9b5-3b5444ced77b: Indexed 0 sections, failed: executive_summary, political_changes, conflicts_and_wars, economic_impacts, social_developments, technological_shifts, key_figures, long_term_implications, narrative"
+  ],
+  "valid": true
+}

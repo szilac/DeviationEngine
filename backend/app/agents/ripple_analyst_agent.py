@@ -6,55 +6,40 @@ a directed causal graph (nodes + edges) suitable for the Ripple Map
 force-directed visualization.
 """
 
-import os
 import json
 import logging
-from typing import Any, List, Optional
+from typing import Any, List
 
 from pydantic_ai import Agent
 from pydantic_ai.models import Model
 
+from app.agents.agent_run import generation_error, run_agent
 from app.models import RippleMapOutput, CausalNode, CausalEdge
-from app.exceptions import ConfigurationError, AIGenerationError
+from app.exceptions import ConfigurationError
 from app.prompt_templates import render_prompt
 
 logger = logging.getLogger(__name__)
 
 
 def create_ripple_analyst_agent(
-    model: Optional[Model] = None,
+    model: Model,
 ) -> Agent[Any, RippleMapOutput]:
     """
     Create the ripple analyst agent.
 
     Args:
-        model: Optional Pydantic-AI model instance. If None, uses default Gemini.
+        model: Pydantic-AI model instance.
 
     Returns:
         Configured Agent for causal graph extraction.
-
-    Raises:
-        ConfigurationError: If model is None and default config unavailable.
     """
-    if model is None:
-        from pydantic_ai.models.google import GoogleModel
-
-        api_key = os.getenv("GEMINI_API_KEY")
-        if not api_key:
-            raise ConfigurationError(
-                "GEMINI_API_KEY environment variable is required",
-                details={"missing_config": "GEMINI_API_KEY"},
-            )
-        model = GoogleModel(model_name="gemini-2.5-flash")
-        logger.warning("Using legacy default model for ripple analyst.")
-
     system_prompt = render_prompt("ripple_analyst/system.jinja2")
 
     agent = Agent(
         model=model,
         system_prompt=system_prompt,
         model_settings={
-            "max_tokens": 4096,
+            "max_tokens": 16000,
             "temperature": 0.3,
         },
         retries=3,
@@ -70,7 +55,7 @@ async def generate_ripple_map(
     deviation_description: str,
     scenario_type: str,
     generation_id: str,
-    model: Optional[Model] = None,
+    model: Model,
 ) -> RippleMapOutput:
     """
     Generate a causal graph from a single generation's report.
@@ -81,7 +66,7 @@ async def generate_ripple_map(
         deviation_description: What changed at the deviation point.
         scenario_type: Type of deviation scenario.
         generation_id: UUID of the generation being analysed.
-        model: Optional Pydantic-AI model instance.
+        model: Pydantic-AI model instance.
 
     Returns:
         RippleMapOutput with nodes and edges extracted from the report.
@@ -105,8 +90,7 @@ async def generate_ripple_map(
 
         logger.debug(f"Ripple analyst prompt length: {len(prompt)} chars")
 
-        result = await agent.run(prompt, output_type=RippleMapOutput)
-        output = result.output
+        output = await run_agent(agent, prompt, output_type=RippleMapOutput)
 
         logger.info(
             f"Generated ripple map for generation {generation_id}: "
@@ -118,10 +102,9 @@ async def generate_ripple_map(
     except ConfigurationError:
         raise
     except Exception as e:
-        logger.error(f"Error generating ripple map for generation {generation_id}: {e}", exc_info=True)
-        raise AIGenerationError(
+        raise generation_error(
+            logger, e, f"Error generating ripple map for generation {generation_id}",
             f"Failed to generate ripple map for generation {generation_id}",
-            details={"error": str(e), "error_type": type(e).__name__},
         ) from e
 
 
@@ -133,7 +116,7 @@ async def add_generations_to_ripple_map(
     deviation_description: str,
     scenario_type: str,
     new_generation_id: str,
-    model: Optional[Model] = None,
+    model: Model,
 ) -> RippleMapOutput:
     """
     Extract new nodes and edges for an additional generation.
@@ -149,7 +132,7 @@ async def add_generations_to_ripple_map(
         deviation_description: What changed at the deviation point.
         scenario_type: Type of deviation scenario.
         new_generation_id: UUID of the new generation.
-        model: Optional Pydantic-AI model instance.
+        model: Pydantic-AI model instance.
 
     Returns:
         RippleMapOutput with only the NEW nodes and edges.
@@ -182,8 +165,7 @@ async def add_generations_to_ripple_map(
 
         logger.debug(f"Add-generation prompt length: {len(prompt)} chars")
 
-        result = await agent.run(prompt, output_type=RippleMapOutput)
-        output = result.output
+        output = await run_agent(agent, prompt, output_type=RippleMapOutput)
 
         logger.info(
             f"Extracted {len(output.nodes)} new nodes and {len(output.edges)} new edges "
@@ -195,10 +177,7 @@ async def add_generations_to_ripple_map(
     except ConfigurationError:
         raise
     except Exception as e:
-        logger.error(
-            f"Error adding generation {new_generation_id} to ripple map: {e}", exc_info=True
-        )
-        raise AIGenerationError(
+        raise generation_error(
+            logger, e, f"Error adding generation {new_generation_id} to ripple map",
             f"Failed to add generation {new_generation_id} to ripple map",
-            details={"error": str(e), "error_type": type(e).__name__},
         ) from e

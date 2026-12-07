@@ -1,0 +1,70 @@
+[
+  {
+    "n": 1,
+    "agent": "historian",
+    "requested_model": "gemini-4-neon-xhigh",
+    "system": "openai",
+    "seconds": 178.0,
+    "response_model": "gemini-4-neon",
+    "input_tokens": 12210,
+    "output_tokens": 14954
+  },
+  {
+    "n": 2,
+    "agent": "world_state_extractor",
+    "requested_model": "gemini-4-neon-xhigh",
+    "system": "openai",
+    "seconds": 58.7,
+    "error": "ModelHTTPError: status_code: 503, model_name: gemini-4-neon-xhigh, body: {'message': 'auth_unavailable: no auth available (providers=antigravity, model=gemini-4-neon-xhigh; last upstream error: {\\n  \"error\": {\\n    \"code\": 503,\\n    \"message\": \"No capacity available for model gemini-4-neon-xhigh on the server\",\\n    \"status\": \"UNAVAILABLE\",\\n    \"details\": [\\n      {\\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\\n        \"reason\": \"MOD...)', 'type': 'server_error', 'code': 'internal_server_error'}"
+  },
+  {
+    "n": 3,
+    "agent": "historian",
+    "requested_model": "gemini-4-neon-xhigh",
+    "system": "openai",
+    "seconds": 277.0,
+    "response_model": "gemini-4-neon",
+    "input_tokens": 10432,
+    "output_tokens": 13065
+  },
+  {
+    "n": 4,
+    "agent": "world_state_extractor",
+    "requested_model": "gemini-4-neon-xhigh",
+    "system": "openai",
+    "seconds": 118.8,
+    "response_model": "gemini-4-neon",
+    "input_tokens": 5361,
+    "output_tokens": 14452
+  },
+  {
+    "n": 5,
+    "agent": "skeleton",
+    "requested_model": "gemini-4-neon-xhigh",
+    "system": "openai",
+    "seconds": 185.5,
+    "response_model": "gemini-4-neon",
+    "input_tokens": 12250,
+    "output_tokens": 16821
+  },
+  {
+    "n": 6,
+    "agent": "skeleton_historian",
+    "requested_model": "gemini-4-neon-xhigh",
+    "system": "openai",
+    "seconds": 80.6,
+    "response_model": "gemini-4-neon",
+    "input_tokens": 11235,
+    "output_tokens": 8305
+  },
+  {
+    "n": 7,
+    "agent": "world_state_extractor",
+    "requested_model": "gemini-4-neon-xhigh",
+    "system": "openai",
+    "seconds": 129.9,
+    "response_model": "gemini-4-neon",
+    "input_tokens": 9791,
+    "output_tokens": 15934
+  }
+]

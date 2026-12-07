@@ -4,7 +4,6 @@ Tests for settings and LLM configuration API endpoints.
 Tests:
 - GET /api/llm-config - Get current LLM configuration
 - PUT /api/llm-config - Update LLM configuration
-- GET /api/llm-models - Get available LLM models
 - GET /api/llm/agents - Get all LLM configurations
 - POST /api/llm/agents/{agent_type} - Set agent-specific config
 - DELETE /api/llm/agents/{agent_type} - Delete agent-specific config
@@ -14,10 +13,13 @@ Tests:
 import pytest
 from fastapi.testclient import TestClient
 
-from app.services.llm_service import AVAILABLE_MODELS
+GOOGLE_MODEL = "gemini-pro"
 
-# Read from the live list so hand edits to AVAILABLE_MODELS don't break these tests
-GOOGLE_MODEL = AVAILABLE_MODELS["google"][0]
+
+@pytest.fixture(autouse=True)
+def enable_test_model(test_client):
+    response = test_client.post("/api/models/enabled/google", json={"model_id": GOOGLE_MODEL})
+    assert response.status_code == 200
 
 
 # ============================================================================
@@ -32,29 +34,18 @@ def test_get_llm_config_returns_200_or_500(test_client: TestClient):
     assert response.status_code in [200, 500]
 
 
-def test_get_llm_config_response_structure(test_client: TestClient):
+def test_get_llm_config_response_structure(test_client: TestClient, llm_config):
     """Test that LLM config response has correct structure when available."""
     response = test_client.get("/api/llm-config")
 
-    # Only check structure if request succeeded
-    if response.status_code == 200:
-        data = response.json()
-        assert "provider" in data
-        assert "model_name" in data
-        assert "api_key_google_set" in data
-        assert "api_key_openrouter_set" in data
-        assert "api_key_anthropic_set" in data
-        assert "api_key_openai_set" in data
+    assert response.status_code == 200
+    assert set(response.json()) == {"provider", "model_name", "updated_at"}
 
 
-def test_get_llm_config_valid_provider(test_client: TestClient):
-    """Test that LLM config returns valid provider when available."""
+def test_get_llm_config_valid_provider(test_client: TestClient, llm_config):
     response = test_client.get("/api/llm-config")
-
-    # Only check provider if request succeeded
-    if response.status_code == 200:
-        data = response.json()
-        assert data["provider"] in ["google", "openrouter", "ollama", "anthropic", "openai"]
+    assert response.status_code == 200
+    assert response.json()["provider"] == "google"
 
 
 # ============================================================================
@@ -67,7 +58,6 @@ def test_update_llm_config_returns_200_or_400(test_client: TestClient):
     request_data = {
         "provider": "google",
         "model_name": GOOGLE_MODEL,
-        "gemini_api_key": "test-key-123",
     }
 
     response = test_client.put("/api/llm-config", json=request_data)
@@ -75,24 +65,17 @@ def test_update_llm_config_returns_200_or_400(test_client: TestClient):
     assert response.status_code in [200, 400]
 
 
-def test_update_llm_config_response_structure(test_client: TestClient):
+def test_update_llm_config_response_structure(test_client: TestClient, llm_config):
     """Test that update LLM config response has correct structure when successful."""
     request_data = {
         "provider": "google",
         "model_name": GOOGLE_MODEL,
-        "api_key_google": "test-key",
     }
 
     response = test_client.put("/api/llm-config", json=request_data)
 
-    # Only check structure if update succeeded
-    if response.status_code == 200:
-        data = response.json()
-        assert "provider" in data
-        assert "model_name" in data
-        assert "api_key_google_set" in data
-        assert "api_key_anthropic_set" in data
-        assert "api_key_openai_set" in data
+    assert response.status_code == 200
+    assert set(response.json()) == {"provider", "model_name", "updated_at"}
 
 
 def test_update_llm_config_invalid_provider_400(test_client: TestClient):
@@ -105,52 +88,6 @@ def test_update_llm_config_invalid_provider_400(test_client: TestClient):
     response = test_client.put("/api/llm-config", json=request_data)
     # Should return validation error (422 or 400)
     assert response.status_code in [400, 422]
-
-
-# ============================================================================
-# GET /api/llm-models Tests
-# ============================================================================
-
-
-def test_get_llm_models_returns_200(test_client: TestClient):
-    """Test that get available models endpoint returns 200 OK."""
-    response = test_client.get("/api/llm-models")
-    assert response.status_code in [200, 500]
-
-
-def test_get_llm_models_response_structure(test_client: TestClient):
-    """Test that available models response has correct structure."""
-    response = test_client.get("/api/llm-models")
-    data = response.json()
-
-    # Check required keys for each provider
-    assert "google" in data
-    assert "openrouter" in data
-    assert "ollama" in data
-    assert "anthropic" in data
-    assert "openai" in data
-
-
-def test_get_llm_models_returns_lists(test_client: TestClient):
-    """Test that available models returns lists for each provider."""
-    response = test_client.get("/api/llm-models")
-    data = response.json()
-
-    # Each provider should have a list
-    assert isinstance(data["google"], list)
-    assert isinstance(data["openrouter"], list)
-    assert isinstance(data["ollama"], list)
-    assert isinstance(data["anthropic"], list)
-    assert isinstance(data["openai"], list)
-
-
-def test_get_llm_models_google_has_models(test_client: TestClient):
-    """Test that Google provider has at least one model."""
-    response = test_client.get("/api/llm-models")
-    data = response.json()
-
-    # Google should have models (gemini models)
-    assert len(data["google"]) > 0
 
 
 # ============================================================================
@@ -389,7 +326,6 @@ def test_update_global_config_affects_all_agents(test_client: TestClient):
     new_config = {
         "provider": "google",
         "model_name": GOOGLE_MODEL,
-        "gemini_api_key": "test-key",
     }
     update_response = test_client.put("/api/llm-config", json=new_config)
     # Accept 200 (success) or 400 (config not initialized in test environment)

@@ -17,12 +17,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 import logging
 
 from app.services.deepl_service import DeepLClient
+from app.services.connections import resolve_connection
 from app.db_models import GenerationDB, TranslationUsageDB, TranslationConfigDB
 from app.exceptions import (
+    NotConnectedError,
     TranslationError,
     GenerationNotFoundError,
     TranslationQuotaExceededError,
-    TranslationNotConfiguredError
 )
 
 logger = logging.getLogger(__name__)
@@ -87,7 +88,7 @@ class TranslationService:
         else:
             # Use LLM translator
             from app.agents.translator_agent import translate_with_llm, ContentType
-            from app.services.llm_service import create_pydantic_ai_model_for_agent
+            from app.services import llm_service
             from app.models import AgentType
 
             try:
@@ -99,7 +100,7 @@ class TranslationService:
                     logger.warning(f"Unknown content type '{content_type}', using GENERIC")
 
                 # Get model for translator agent
-                model = await create_pydantic_ai_model_for_agent(db, AgentType.TRANSLATOR)
+                model = await llm_service.resolve_model(db, AgentType.TRANSLATOR)
 
                 return await translate_with_llm(
                     text=text,
@@ -109,6 +110,8 @@ class TranslationService:
                     metadata=metadata,
                     model=model
                 )
+            except NotConnectedError:
+                raise
             except Exception as e:
                 logger.error(f"LLM translation error: {e}")
                 raise TranslationError(f"LLM translation failed: {str(e)}")
@@ -200,6 +203,8 @@ class TranslationService:
                     metadata={'batch': True, 'sections': len(sections_to_translate)},
                     db=db
                 )
+            except NotConnectedError:
+                raise
             except Exception as e:
                 logger.error(f"LLM batch translation error: {e}")
                 raise TranslationError(f"Failed to translate generation: {str(e)}")
@@ -332,6 +337,8 @@ class TranslationService:
                 content_type='narrative_prose',
                 db=db
             )
+        except NotConnectedError:
+            raise
         except Exception as e:
             logger.error(f"Translation error for narrative: {e}")
             raise TranslationError(f"Failed to translate narrative: {str(e)}")
@@ -494,10 +501,14 @@ async def get_translation_service(
         TranslationService instance
 
     Raises:
-        TranslationNotConfiguredError: If DeepL is requested but not configured or disabled
+        NotConnectedError: If DeepL is requested but not configured or disabled
     """
     if method == TranslationMethod.LLM:
         return TranslationService(deepl_client=None)
+
+    api_key = resolve_connection("deepl").api_key
+    if not api_key:
+        raise NotConnectedError("DeepL API key is not configured.", "deepl")
 
     # Get config from database
     result = await db.execute(
@@ -505,24 +516,12 @@ async def get_translation_service(
     )
     config = result.scalar_one_or_none()
 
-    if not config:
-        raise TranslationNotConfiguredError(
-            "Translation service is not configured. Please add DeepL API key in settings."
-        )
-
-    if not config.enabled:
-        raise TranslationNotConfiguredError(
-            "Translation service is disabled. Please enable it in settings."
-        )
-
-    if not config.api_key or config.api_key == "not_configured":
-        raise TranslationNotConfiguredError(
-            "DeepL API key is not configured. Please add it in settings."
-        )
+    if not config or not config.enabled:
+        raise NotConnectedError("DeepL translation is disabled. Connect DeepL to enable it.", "deepl")
 
     # Create DeepL client
     deepl_client = DeepLClient(
-        api_key=config.api_key,
+        api_key=api_key,
         tier=config.api_tier
     )
 

@@ -1,10 +1,14 @@
+import { useConnection } from '../hooks/useConnection';
 /**
  * Library Page - Unified Library with Timelines and Skeletons
  *
  * Two-column card grid with URL-driven tabs, shared filter controls.
  */
 
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useGenerationJobs } from '../hooks/useGenerationJobs';
+import { useGenerationKey } from '../hooks/useGenerationKey';
+import { statusColor, statusLabel } from '../utils/generationJobs';
 import { useRef, useState, useEffect, useMemo, useCallback } from 'react';
 import { importTimeline, getTimelines, deleteTimeline, getSkeletons, deleteSkeleton, generateFromSkeleton } from '../services/api';
 import { LibraryControlsHeader } from '../components/LibraryControlsHeader';
@@ -25,6 +29,9 @@ const LibraryPage = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { jobs } = useGenerationJobs();
+  const activeJobs = jobs?.filter(job => job.status === 'running' || job.status === 'interrupted') ?? [];
+  const generationKey = useGenerationKey();
 
   const getInitialTab = (): TabType => (searchParams.get(QUERY_KEYS.TAB) === 'skeletons' ? 'skeletons' : 'timelines');
 
@@ -194,13 +201,23 @@ const LibraryPage = () => {
     finally { setDeletingId(null); }
   };
 
-  const handleGenerateFromSkeleton = async (skeletonId: string) => {
+  const { requireConnection } = useConnection();
+
+  const handleGenerateFromSkeleton = async (skeleton: Skeleton) => {
+    const skeletonId = skeleton.id;
+    if (skeleton.skeleton_type === 'extension_draft') {
+      handleSkeletonClick(skeletonId);
+      return;
+    }
+    const request = { skeleton_id: skeletonId, revision: skeleton.revision };
+    const key = generationKey('generate-from-skeleton', request);
+    if (!(await requireConnection())) return;
     if (!confirm('Generate a timeline report from this skeleton?')) return;
     setGeneratingFromSkeleton(skeletonId);
     try {
-      const response = await generateFromSkeleton({ skeleton_id: skeletonId });
+      const response = await generateFromSkeleton(request, key);
       if (response.error) { alert(`Failed to generate timeline: ${response.error?.message}`); }
-      else if (response.data) { alert('Timeline generated successfully!'); navigate(`/reports/${response.data.id}`); }
+      else if (response.data) navigate(`/jobs/${response.data.job_id}`);
     } catch { alert('An unexpected error occurred during generation.'); }
     finally { setGeneratingFromSkeleton(null); }
   };
@@ -233,6 +250,27 @@ const LibraryPage = () => {
       />
 
       <input ref={fileInputRef} type="file" accept=".devtl" onChange={handleFileSelect} className="hidden" />
+
+      {activeJobs.length > 0 && (
+        <section className="mx-auto max-w-7xl px-6 pt-5" aria-labelledby="library-jobs-title">
+          <div className="border border-border bg-parchment px-4 py-3">
+            <div className="mb-2 flex items-baseline justify-between gap-4">
+              <h2 id="library-jobs-title" className="font-display text-lg text-ink">Generation jobs</h2>
+              <Link to="/jobs" className="text-sm text-gold underline underline-offset-4">All jobs</Link>
+            </div>
+            <ul className="divide-y divide-border">
+              {activeJobs.map(job => (
+                <li key={job.id} className="flex items-baseline justify-between gap-4 py-2">
+                  <Link to={`/jobs/${job.id}`} className="text-sm text-ink underline underline-offset-4 hover:text-gold">
+                    {job.label}
+                  </Link>
+                  <span className={`font-mono text-xs ${statusColor(job.status)}`}>{statusLabel(job.status)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {/* Tab Navigation */}
       <div className="max-w-7xl mx-auto px-6 pt-5">
@@ -317,6 +355,7 @@ const LibraryPage = () => {
                       key={timeline.id}
                       timeline={timeline}
                       onClick={() => handleTimelineClick(timeline.id)}
+                      onExtend={() => navigate(`/reports/${timeline.id}/extend`)}
                       onDelete={() => handleDeleteTimeline(timeline.id)}
                       isDeleting={deletingId === timeline.id}
                     />
@@ -327,7 +366,7 @@ const LibraryPage = () => {
                       skeleton={skeleton}
                       onClick={() => handleSkeletonClick(skeleton.id)}
                       onDelete={() => handleDeleteSkeleton(skeleton.id)}
-                      onGenerate={() => handleGenerateFromSkeleton(skeleton.id)}
+                      onGenerate={() => handleGenerateFromSkeleton(skeleton)}
                       isDeleting={deletingId === skeleton.id}
                       isGenerating={generatingFromSkeleton === skeleton.id}
                     />

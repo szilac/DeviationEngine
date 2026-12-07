@@ -10,10 +10,11 @@ import logging
 from collections import deque
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from app.db_models import GenerationDB, RippleMapDB, TimelineDB
 from app.exceptions import NotFoundError, ValidationError, AIGenerationError
@@ -135,21 +136,16 @@ def _extract_model_info(model) -> tuple[Optional[str], Optional[str]]:
     Returns:
         Tuple of (provider_str, model_name_str).
     """
-    if model is None:
-        return "google", "gemini-2.5-flash"
-
     model_repr = repr(model)
 
     if "Google" in type(model).__name__ or "Gemini" in type(model).__name__:
         provider = "google"
     elif "OpenAI" in type(model).__name__:
-        # model.provider is a pydantic-ai Provider object (openai/openrouter); the
-        # plain "openai" provider also backs ollama and cliproxy, so tell them apart by URL
-        provider_obj = getattr(model, "provider", None)
-        provider = getattr(provider_obj, "name", None) or "openai"
-        base_url = str(getattr(provider_obj, "base_url", "") or "")
-        if provider == "openai" and "api.openai.com" not in base_url:
-            provider = "ollama" if "11434" in base_url else "cliproxy"
+        # Both direct OpenAI and CLIProxy use the OpenAI chat model.
+        provider = model.system
+        base_url = model.base_url
+        if provider == "openai" and urlsplit(base_url).hostname != "api.openai.com":
+            provider = "cliproxy"
     elif "Anthropic" in type(model).__name__:
         provider = "anthropic"
     else:
@@ -203,6 +199,61 @@ def _merge_ripple_outputs(
 # ============================================================================
 
 
+async def _ripple_inputs(db, timeline_id, generation_ids, *, extending):
+    timeline = await db.get(TimelineDB, timeline_id)
+    if timeline is None:
+        raise NotFoundError(f"Timeline {timeline_id} not found")
+    ripple_map = await get_ripple_map(db, timeline_id)
+    if extending:
+        if ripple_map is None:
+            raise NotFoundError(f"No ripple map found for timeline {timeline_id}")
+        included_ids = set(ripple_map.included_generation_ids or [])
+        generation_ids = [gid for gid in generation_ids if gid not in included_ids]
+        if not generation_ids:
+            raise ValidationError("All requested generations are already included in the ripple map.")
+    elif ripple_map is not None:
+        raise ValidationError(
+            "A ripple map already exists for this timeline. "
+            "Use add-generations to extend it, or delete it first."
+        )
+    generations = await _load_and_validate_generations(db, timeline_id, generation_ids)
+    return timeline, ripple_map, generations
+
+
+async def _admit(db, inputs, *, extending):
+    from fastapi import HTTPException
+    from app.services import llm_service
+
+    timeline_id = inputs["timeline_id"]
+    try:
+        timeline, _, _ = await _ripple_inputs(db, timeline_id, inputs["generation_ids"], extending=extending)
+    except ValidationError as exc:
+        raise HTTPException(400 if extending else 409, exc.message) from exc
+    await llm_service.validate_model_connection(db, AgentType.RIPPLE_ANALYST)
+    return {
+        "timeline_id": timeline_id,
+        "label": timeline.timeline_name or timeline.root_deviation_description,
+    }
+
+
+async def admit_create(db, inputs):
+    return await _admit(db, inputs, extending=False)
+
+
+async def admit_extension(db, inputs):
+    return await _admit(db, inputs, extending=True)
+
+
+async def run_create(db, target, request):
+    result = await generate_ripple_map(db, target["timeline_id"], request.generation_ids)
+    return result.id
+
+
+async def run_extension(db, target, request):
+    result = await add_generations(db, target["timeline_id"], request.generation_ids)
+    return result.id
+
+
 async def generate_ripple_map(
     db: AsyncSession,
     timeline_id: str,
@@ -229,32 +280,11 @@ async def generate_ripple_map(
         ValidationError: If a ripple map already exists for this timeline.
         AIGenerationError: If agent extraction fails.
     """
-    # Validate timeline exists
-    result = await db.execute(select(TimelineDB).where(TimelineDB.id == timeline_id))
-    timeline = result.scalar_one_or_none()
-    if not timeline:
-        raise NotFoundError(f"Timeline {timeline_id} not found")
-
-    # Check no existing ripple map
-    existing = await db.execute(
-        select(RippleMapDB).where(RippleMapDB.timeline_id == timeline_id)
-    )
-    if existing.scalar_one_or_none():
-        raise ValidationError(
-            "A ripple map already exists for this timeline. "
-            "Use add-generations to extend it, or delete it first."
-        )
-
-    # Load and validate generations
-    generations = await _load_and_validate_generations(db, timeline_id, generation_ids)
+    timeline, _, generations = await _ripple_inputs(db, timeline_id, generation_ids, extending=False)
 
     # Get per-agent model
-    model = None
-    try:
-        from app.services.llm_service import create_pydantic_ai_model_for_agent
-        model = await create_pydantic_ai_model_for_agent(db, AgentType.RIPPLE_ANALYST)
-    except Exception:
-        logger.debug("No agent LLM config available for ripple_analyst, using default")
+    from app.services import llm_service
+    model = await llm_service.resolve_model(db, AgentType.RIPPLE_ANALYST)
 
     deviation_date = str(timeline.root_deviation_date)
     deviation_description = timeline.root_deviation_description
@@ -330,8 +360,7 @@ async def generate_ripple_map(
         model_name=model_name,
     )
     db.add(ripple_map)
-    await db.commit()
-    await db.refresh(ripple_map)
+    await db.flush()
 
     logger.info(
         f"Created ripple map {ripple_map.id} for timeline {timeline_id}: "
@@ -362,41 +391,19 @@ async def add_generations(
         ValidationError: If all requested generations are already included.
         AIGenerationError: If agent extraction fails.
     """
-    # Load timeline
-    result = await db.execute(select(TimelineDB).where(TimelineDB.id == timeline_id))
-    timeline = result.scalar_one_or_none()
-    if not timeline:
-        raise NotFoundError(f"Timeline {timeline_id} not found")
-
-    # Load existing ripple map
-    result = await db.execute(
-        select(RippleMapDB).where(RippleMapDB.timeline_id == timeline_id)
+    timeline, ripple_map, generations = await _ripple_inputs(
+        db, timeline_id, generation_ids, extending=True,
     )
-    ripple_map = result.scalar_one_or_none()
-    if not ripple_map:
-        raise NotFoundError(f"No ripple map found for timeline {timeline_id}")
-
-    # Filter out already-included generations
-    already_included = set(ripple_map.included_generation_ids or [])
-    new_ids = [gid for gid in generation_ids if gid not in already_included]
-    if not new_ids:
-        raise ValidationError(
-            "All requested generations are already included in the ripple map."
-        )
-
-    generations = await _load_and_validate_generations(db, timeline_id, new_ids)
+    already_included = ripple_map.included_generation_ids or []
+    expected_update = ripple_map.updated_at
 
     # Reconstruct existing nodes/edges from DB JSON
     existing_nodes = [CausalNode(**n) for n in (ripple_map.nodes or [])]
     existing_edges = [CausalEdge(**e) for e in (ripple_map.edges or [])]
 
     # Get per-agent model
-    model = None
-    try:
-        from app.services.llm_service import create_pydantic_ai_model_for_agent
-        model = await create_pydantic_ai_model_for_agent(db, AgentType.RIPPLE_ANALYST)
-    except Exception:
-        logger.debug("No agent LLM config for ripple_analyst, using default")
+    from app.services import llm_service
+    model = await llm_service.resolve_model(db, AgentType.RIPPLE_ANALYST)
 
     from app.agents.ripple_analyst_agent import add_generations_to_ripple_map as agent_add
 
@@ -438,23 +445,23 @@ async def add_generations(
     # Update record
     model_provider, model_name = _extract_model_info(model)
 
-    ripple_map.nodes = [n.model_dump() for n in accumulated_nodes]
-    ripple_map.edges = [e.model_dump() for e in accumulated_edges]
-    ripple_map.included_generation_ids = list(already_included) + [str(g.id) for g in generations]
-    ripple_map.total_nodes = len(accumulated_nodes)
-    ripple_map.dominant_domain = _compute_dominant_domain(accumulated_nodes)
-    ripple_map.max_ripple_depth = _compute_max_depth(accumulated_nodes, accumulated_edges)
-    ripple_map.model_provider = model_provider
-    ripple_map.model_name = model_name
-    ripple_map.updated_at = datetime.now(timezone.utc)
-
-    await db.commit()
-    await db.refresh(ripple_map)
-
-    logger.info(
-        f"Updated ripple map {ripple_map.id}: "
-        f"now {ripple_map.total_nodes} nodes, depth={ripple_map.max_ripple_depth}"
+    saved = await db.execute(
+        update(RippleMapDB).where(
+            RippleMapDB.id == ripple_map.id, RippleMapDB.updated_at == expected_update,
+        ).values(
+            nodes=[n.model_dump() for n in accumulated_nodes],
+            edges=[e.model_dump() for e in accumulated_edges],
+            included_generation_ids=already_included + [str(g.id) for g in generations],
+            total_nodes=len(accumulated_nodes),
+            dominant_domain=_compute_dominant_domain(accumulated_nodes),
+            max_ripple_depth=_compute_max_depth(accumulated_nodes, accumulated_edges),
+            model_provider=model_provider,
+            model_name=model_name,
+            updated_at=datetime.now(timezone.utc),
+        )
     )
+    if saved.rowcount != 1:
+        raise ValidationError("The ripple map changed during generation.")
 
     return ripple_map
 

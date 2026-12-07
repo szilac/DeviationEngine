@@ -7,13 +7,14 @@ state management, error handling, and result passing between agents.
 """
 
 import logging
-from typing import Any, Callable, Dict, List, Optional, TypeVar
+from typing import Any, Awaitable, Callable, Dict, List, Optional, TypeVar
 from dataclasses import dataclass, field
 from enum import Enum
 from datetime import datetime
 import asyncio
+import time
 
-from app.exceptions import AIGenerationError
+from app.exceptions import AIGenerationError, NotConnectedError
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -81,6 +82,22 @@ class WorkflowContext:
 
 
 @dataclass
+class StepCheckpoint:
+    result: Any
+    state: dict[str, Any]
+
+
+@dataclass
+class WorkflowExecution:
+    """Resume a sequential workflow using the results and state from its finished prefix."""
+
+    start_at_step: str | None
+    checkpoints: dict[str, StepCheckpoint]
+    on_step: Callable[[str, StepStatus, WorkflowContext], Awaitable[None]]
+    prepare_step: Callable[[str, WorkflowContext], Awaitable[None]] | None = None
+
+
+@dataclass
 class WorkflowStep:
     """
     Represents a single step in a workflow.
@@ -116,15 +133,16 @@ class WorkflowStep:
         """
         # Check condition if provided
         if self.condition and not self.condition(context):
-            logger.info(f"Step '{self.name}' skipped due to condition")
+            logger.debug(f"Step '{self.name}' skipped due to condition")
             self.status = StepStatus.SKIPPED
             return None
 
         self.status = StepStatus.RUNNING
-        logger.info(f"Executing workflow step: {self.name}")
+        logger.debug(f"Executing workflow step: {self.name}")
 
         attempt = 0
         last_error = None
+        started = time.monotonic()
 
         while attempt <= self.retry_count:
             try:
@@ -139,7 +157,7 @@ class WorkflowStep:
 
                 self.status = StepStatus.COMPLETED
                 context.set_result(self.name, result)
-                logger.info(f"Step '{self.name}' completed successfully")
+                logger.info(f"Step '{self.name}' completed successfully in {time.monotonic() - started:.1f}s")
                 return result
 
             except asyncio.TimeoutError as e:
@@ -147,7 +165,7 @@ class WorkflowStep:
                 logger.error(f"Step '{self.name}' timed out after {self.timeout}s")
                 if attempt < self.retry_count:
                     attempt += 1
-                    logger.info(f"Retrying step '{self.name}' (attempt {attempt + 1}/{self.retry_count + 1})")
+                    logger.warning(f"Retrying step '{self.name}' (attempt {attempt + 1}/{self.retry_count + 1})")
                     continue
                 break
 
@@ -157,7 +175,7 @@ class WorkflowStep:
 
                 if attempt < self.retry_count:
                     attempt += 1
-                    logger.info(f"Retrying step '{self.name}' (attempt {attempt + 1}/{self.retry_count + 1})")
+                    logger.warning(f"Retrying step '{self.name}' (attempt {attempt + 1}/{self.retry_count + 1})")
                     continue
                 break
 
@@ -245,7 +263,8 @@ class Workflow:
     async def execute(
         self,
         initial_state: Optional[Dict[str, Any]] = None,
-        metadata: Optional[Dict[str, Any]] = None
+        metadata: Optional[Dict[str, Any]] = None,
+        execution: WorkflowExecution | None = None,
     ) -> WorkflowContext:
         """
         Execute the workflow.
@@ -260,7 +279,7 @@ class Workflow:
         Raises:
             AIGenerationError: If workflow execution fails
         """
-        logger.info(f"Starting workflow: {self.name}")
+        logger.debug(f"Starting workflow: {self.name}")
         start_time = datetime.now()
 
         # Initialize context
@@ -276,7 +295,7 @@ class Workflow:
 
         try:
             if self.execution_mode == ExecutionMode.SEQUENTIAL:
-                await self._execute_sequential(context)
+                await self._execute_sequential(context, execution)
             elif self.execution_mode == ExecutionMode.PARALLEL:
                 await self._execute_parallel(context)
             else:
@@ -294,7 +313,7 @@ class Workflow:
                 step.name for step in self.steps if step.status == StepStatus.FAILED
             ]
 
-            logger.info(
+            logger.debug(
                 f"Workflow '{self.name}' completed in {duration:.2f}s. "
                 f"Steps: {len(context.metadata['completed_steps'])} completed, "
                 f"{len(context.metadata['failed_steps'])} failed"
@@ -302,6 +321,8 @@ class Workflow:
 
             return context
 
+        except NotConnectedError:
+            raise
         except Exception as e:
             logger.error(f"Workflow '{self.name}' failed: {e}", exc_info=True)
             raise AIGenerationError(
@@ -313,10 +334,42 @@ class Workflow:
                 }
             ) from e
 
-    async def _execute_sequential(self, context: WorkflowContext) -> None:
+    async def _execute_sequential(
+        self, context: WorkflowContext, execution: WorkflowExecution | None
+    ) -> None:
         """Execute steps sequentially."""
+        resuming = execution is not None
         for step in self.steps:
-            await step.execute(context)
+            if execution is None:
+                await step.execute(context)
+                continue
+            if step.name == execution.start_at_step:
+                resuming = False
+            if resuming:
+                checkpoint = execution.checkpoints.get(step.name)
+                if checkpoint is None:
+                    step.status = StepStatus.SKIPPED
+                else:
+                    context.set_result(step.name, checkpoint.result)
+                    context.state.update(checkpoint.state)
+                    step.status = StepStatus.COMPLETED
+                continue
+
+            if step.condition and not step.condition(context):
+                step.status = StepStatus.SKIPPED
+                await execution.on_step(step.name, step.status, context)
+                continue
+            await execution.on_step(step.name, StepStatus.RUNNING, context)
+            try:
+                if execution.prepare_step:
+                    await execution.prepare_step(step.name, context)
+                await step.execute(context)
+            except Exception as error:
+                step.status = StepStatus.FAILED
+                context.set_error(step.name, error)
+                await execution.on_step(step.name, StepStatus.FAILED, context)
+                raise
+            await execution.on_step(step.name, step.status, context)
 
     async def _execute_parallel(self, context: WorkflowContext) -> None:
         """Execute steps in parallel."""
@@ -332,47 +385,16 @@ class AgentOrchestrator:
     patterns while allowing for custom workflow definitions.
     """
 
-    def __init__(self):
-        """Initialize the orchestrator."""
-        self.workflows: Dict[str, Workflow] = {}
-        logger.info("Agent orchestrator initialized")
-
-    def create_workflow(
-        self,
-        name: str,
-        description: Optional[str] = None
-    ) -> Workflow:
-        """
-        Create a new workflow.
-
-        Args:
-            name: Unique name for the workflow
-            description: Optional description
-
-        Returns:
-            A new Workflow instance
-        """
-        workflow = Workflow(name, description)
-        self.workflows[name] = workflow
-        return workflow
-
-    def get_workflow(self, name: str) -> Optional[Workflow]:
-        """
-        Get a workflow by name.
-
-        Args:
-            name: Name of the workflow
-
-        Returns:
-            The workflow if found, None otherwise
-        """
-        return self.workflows.get(name)
+    def create_workflow(self, name: str, description: Optional[str] = None) -> Workflow:
+        """Create a workflow for one execution."""
+        return Workflow(name, description)
 
     async def execute_workflow(
         self,
         workflow: Workflow,
         initial_state: Optional[Dict[str, Any]] = None,
-        metadata: Optional[Dict[str, Any]] = None
+        metadata: Optional[Dict[str, Any]] = None,
+        execution: WorkflowExecution | None = None,
     ) -> WorkflowContext:
         """
         Execute a workflow.
@@ -385,7 +407,7 @@ class AgentOrchestrator:
         Returns:
             The workflow context with results
         """
-        return await workflow.execute(initial_state, metadata)
+        return await workflow.execute(initial_state, metadata, execution)
 
 
 # Singleton instance for application-wide use

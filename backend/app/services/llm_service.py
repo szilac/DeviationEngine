@@ -5,9 +5,7 @@ This module provides centralized management of LLM provider configuration
 and dynamic model instantiation for Pydantic-AI agents.
 """
 
-import os
 import logging
-from typing import Dict, List
 from datetime import datetime, timezone
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, update
@@ -17,69 +15,19 @@ from pydantic_ai.models.openai import OpenAIChatModel
 from pydantic_ai.models.anthropic import AnthropicModel
 from pydantic_ai.providers.anthropic import AnthropicProvider
 from pydantic_ai.providers.openai import OpenAIProvider
+from pydantic_ai.providers.google import GoogleProvider
+from pydantic_ai.providers.openrouter import OpenRouterProvider
 
 from app.db_models import LLMConfigDB, AgentLLMConfigDB
 from app.models import (
-    LLMProvider, LLMConfigRequest, LLMConfigResponse, AvailableModelsResponse,
+    LLMProvider, LLMConfigRequest, LLMConfigResponse,
     AgentType, AgentLLMConfigRequest, AgentLLMConfigResponse, AllLLMConfigsResponse
     )
-from app.exceptions import ConfigurationError
+from app.exceptions import ConfigurationError, NotConnectedError
+from app.services.connections import resolve_connection
+from app.services.model_catalog import require_enabled_model, selection_lock
 
 logger = logging.getLogger(__name__)
-
-# Available models per provider
-AVAILABLE_MODELS: Dict[str, List[str]] = {
-    "google": [
-        "gemini-3.6-flash",
-        "gemini-flash-lite-latest",
-        "gemini-3.7-flash",
-        "gemini-3.8-flash",
-    ],
-    "openrouter": [
-        "stealth/space-bunny-alpha",
-        "deepseek/deepseek-chat-v3.1",
-        "deepseek/deepseek-v3.2",
-        "z-ai/glm-4.5",
-        "z-ai/glm-4.6",
-        "z-ai/glm-4.7-flash",
-        "z-ai/glm-5",
-        "x-ai/grok-4-fast",
-        "x-ai/grok-4.1-fast",
-        "moonshotai/kimi-k2-thinking",
-        "moonshotai/kimi-k2.5",
-    ],
-    "ollama": [
-        "llama3.2:3b",
-        "llama3.2:1b",
-    ],
-    "anthropic": [
-        "claude-sonnet-5",
-        "claude-haiku-4-5",
-        "claude-opus-5-5",
-    ],
-    "openai": [
-        "gpt-6-luna",
-        "gpt-5.6-terra",
-        "gpt-6-sol",
-        "gpt-6-astra",
-    ],
-    "cliproxy": [
-        "claude-sonnet-5-5",
-        "claude-haiku-5-5",
-        "claude-opus-5-5",
-        "gpt-6-luna",
-        "gpt-6-1-terra",
-        "gpt-6.2-sol",
-        "gpt-6.2-astra",
-        "gemini-4-hydrogen-xhigh",
-        "gemini-4-argon-high",
-        "gemini-4-neon-xhigh",
-        "gemini-4-carbon-high",
-        "gemini-flash-lite-latest",
-        "gemini-3.8-flash",     
-    ],
-}
-
 
 async def get_current_llm_config(db: AsyncSession) -> LLMConfigDB:
     """
@@ -100,10 +48,7 @@ async def get_current_llm_config(db: AsyncSession) -> LLMConfigDB:
 
         if config is None:
             logger.error("LLM configuration not found in database")
-            raise ConfigurationError(
-                "LLM configuration not initialized. Please restart the application.",
-                details={"config_id": 1}
-            )
+            raise NotConnectedError("No model selected. Connect a provider and choose a global model.")
 
         logger.debug(f"Retrieved LLM config: provider={config.provider}, model={config.model_name}")
         return config
@@ -135,212 +80,51 @@ async def update_llm_config(
     Raises:
         ConfigurationError: If update fails
     """
-    try:
-        # Validate model name is in available models
-        provider_key = config_request.provider.value
-        if config_request.model_name not in AVAILABLE_MODELS[provider_key]:
+    async with selection_lock:
+        try:
+            current = await get_current_llm_config(db)
+            requested_model = config_request.model_name
+            if requested_model is None and current.provider == config_request.provider.value:
+                requested_model = current.model_name
+            model_name = await require_enabled_model(db, config_request.provider, requested_model)
+
+            # Update configuration
+            stmt = (
+                update(LLMConfigDB)
+                .where(LLMConfigDB.id == 1)
+                .values(
+                    provider=config_request.provider.value,
+                    model_name=model_name,
+                    updated_at=datetime.now(timezone.utc)
+                )
+            )
+
+            await db.execute(stmt)
+            await db.commit()
+
+            # Fetch updated config
+            updated_config = await get_current_llm_config(db)
+
+            logger.info(
+                f"Updated LLM config: provider={updated_config.provider}, "
+                f"model={updated_config.model_name}"
+            )
+
+            return LLMConfigResponse(
+                provider=LLMProvider(updated_config.provider),
+                model_name=updated_config.model_name,
+                updated_at=updated_config.updated_at
+            )
+
+        except ConfigurationError:
+            raise
+        except Exception as e:
+            logger.error(f"Error updating LLM config: {e}", exc_info=True)
+            await db.rollback()
             raise ConfigurationError(
-                f"Model '{config_request.model_name}' not available for provider '{provider_key}'",
-                details={
-                    "provider": provider_key,
-                    "model": config_request.model_name,
-                    "available_models": AVAILABLE_MODELS[provider_key]
-                }
+                "Failed to update LLM configuration",
+                details={"error": str(e)}
             )
-
-        # Update configuration
-        stmt = (
-            update(LLMConfigDB)
-            .where(LLMConfigDB.id == 1)
-            .values(
-                provider=config_request.provider.value,
-                model_name=config_request.model_name,
-                api_key_google=config_request.api_key_google,
-                api_key_openrouter=config_request.api_key_openrouter,
-                ollama_base_url=config_request.ollama_base_url,
-                api_key_anthropic=config_request.api_key_anthropic,
-                api_key_openai=config_request.api_key_openai,
-                updated_at=datetime.now(timezone.utc)
-            )
-        )
-
-        await db.execute(stmt)
-        await db.commit()
-
-        # Fetch updated config
-        updated_config = await get_current_llm_config(db)
-
-        logger.info(
-            f"Updated LLM config: provider={updated_config.provider}, "
-            f"model={updated_config.model_name}"
-        )
-
-        return LLMConfigResponse(
-            provider=LLMProvider(updated_config.provider),
-            model_name=updated_config.model_name,
-            api_key_google_set=updated_config.api_key_google is not None,
-            api_key_openrouter_set=updated_config.api_key_openrouter is not None,
-            ollama_base_url=updated_config.ollama_base_url,
-            api_key_anthropic_set=updated_config.api_key_anthropic is not None,
-            api_key_openai_set=updated_config.api_key_openai is not None,
-            updated_at=updated_config.updated_at
-        )
-
-    except ConfigurationError:
-        raise
-    except Exception as e:
-        logger.error(f"Error updating LLM config: {e}", exc_info=True)
-        await db.rollback()
-        raise ConfigurationError(
-            "Failed to update LLM configuration",
-            details={"error": str(e)}
-        )
-
-
-async def create_pydantic_ai_model(db: AsyncSession) -> Model:
-    """
-    Factory method to create a Pydantic-AI model instance based on current configuration.
-
-    Args:
-        db: Database session
-
-    Returns:
-        Model: Configured Pydantic-AI model (GeminiModel, OpenAIChatModel, or AnthropicModel)
-
-    Raises:
-        ConfigurationError: If configuration is invalid or API keys are missing
-    """
-    config = await get_current_llm_config(db)
-
-    try:
-        if config.provider == "google":
-            # Google Gemini configuration
-            api_key = config.api_key_google or os.getenv("GEMINI_API_KEY")
-
-            if not api_key:
-                raise ConfigurationError(
-                    "Google Gemini API key not configured. Set GEMINI_API_KEY environment variable "
-                    "or configure in settings.",
-                    details={"provider": "google"}
-                )
-
-            # Set API key in environment if it's from DB config
-            if config.api_key_google:
-                os.environ["GEMINI_API_KEY"] = config.api_key_google
-
-            logger.info(f"Creating Google Gemini model: {config.model_name}")
-            # GoogleModel reads API key from GEMINI_API_KEY environment variable
-            return GoogleModel(model_name=config.model_name)
-
-        elif config.provider == "openrouter":
-            # OpenRouter configuration (via OpenAI-compatible interface)
-            api_key = config.api_key_openrouter or os.getenv("OPENROUTER_API_KEY")
-
-            if not api_key:
-                raise ConfigurationError(
-                    "OpenRouter API key not configured. Set OPENROUTER_API_KEY environment variable "
-                    "or configure in settings.",
-                    details={"provider": "openrouter"}
-                )
-
-            # Set API key in environment for OpenRouter provider
-            os.environ["OPENROUTER_API_KEY"] = api_key
-
-            logger.info(f"Creating OpenRouter model: {config.model_name}")
-            return OpenAIChatModel(
-                model_name=config.model_name,
-                provider="openrouter"
-            )
-
-        elif config.provider == "ollama":
-            # Ollama configuration (local LLM server)
-            base_url = config.ollama_base_url or os.getenv("OLLAMA_BASE_URL") or "http://localhost:11434/v1"
-
-            logger.info(f"Creating Ollama model: {config.model_name} at {base_url}")
-            # Ollama uses OpenAI-compatible API
-            return OpenAIChatModel(
-                model_name=config.model_name,
-                base_url=base_url,
-                api_key="ollama"  # Ollama doesn't require a real API key
-            )
-
-        elif config.provider == "anthropic":
-            api_key = config.api_key_anthropic or os.getenv("ANTHROPIC_API_KEY")
-
-            if not api_key:
-                raise ConfigurationError(
-                    "Anthropic API key not configured. Set ANTHROPIC_API_KEY environment variable "
-                    "or configure in settings.",
-                    details={"provider": "anthropic"}
-                )
-
-            logger.info(f"Creating Anthropic model: {config.model_name}")
-            return AnthropicModel(
-                model_name=config.model_name,
-                provider=AnthropicProvider(api_key=api_key),
-            )
-
-        elif config.provider == "openai":
-            api_key = config.api_key_openai or os.getenv("OPENAI_API_KEY")
-
-            if not api_key:
-                raise ConfigurationError(
-                    "OpenAI API key not configured. Set OPENAI_API_KEY environment variable "
-                    "or configure in settings.",
-                    details={"provider": "openai"}
-                )
-
-            logger.info(f"Creating OpenAI model: {config.model_name}")
-            return OpenAIChatModel(
-                model_name=config.model_name,
-                provider=OpenAIProvider(api_key=api_key),
-            )
-
-        elif config.provider == "cliproxy":
-            # CLIProxyAPI — OpenAI-compatible local proxy for Claude/OpenAI subscriptions
-            base_url = config.ollama_base_url or os.getenv("CLIPROXY_BASE_URL") or "http://localhost:8317/v1"
-
-            logger.info(f"Creating CLIProxy model: {config.model_name} at {base_url}")
-            return OpenAIChatModel(
-                model_name=config.model_name,
-                provider=OpenAIProvider(base_url=base_url, api_key="not-needed"),
-            )
-
-        else:
-            raise ConfigurationError(
-                f"Unknown LLM provider: {config.provider}",
-                details={"provider": config.provider}
-            )
-
-    except ConfigurationError:
-        raise
-    except Exception as e:
-        logger.error(f"Error creating Pydantic-AI model: {e}", exc_info=True)
-        raise ConfigurationError(
-            "Failed to create LLM model instance",
-            details={
-                "provider": config.provider,
-                "model": config.model_name,
-                "error": str(e)
-            }
-        )
-
-
-def get_available_models() -> AvailableModelsResponse:
-    """
-    Get list of available models for each provider.
-
-    Returns:
-        AvailableModelsResponse: Available models per provider
-    """
-    return AvailableModelsResponse(
-        google=AVAILABLE_MODELS["google"],
-        openrouter=AVAILABLE_MODELS["openrouter"],
-        ollama=AVAILABLE_MODELS["ollama"],
-        anthropic=AVAILABLE_MODELS["anthropic"],
-        openai=AVAILABLE_MODELS["openai"],
-        cliproxy=AVAILABLE_MODELS["cliproxy"],
-    )
 
 
 async def get_llm_config_response(db: AsyncSession) -> LLMConfigResponse:
@@ -356,13 +140,8 @@ async def get_llm_config_response(db: AsyncSession) -> LLMConfigResponse:
     config = await get_current_llm_config(db)
 
     return LLMConfigResponse(
-        provider=LLMProvider(config.provider),
+        provider=config.provider,
         model_name=config.model_name,
-        api_key_google_set=config.api_key_google is not None or os.getenv("GEMINI_API_KEY") is not None,
-        api_key_openrouter_set=config.api_key_openrouter is not None or os.getenv("OPENROUTER_API_KEY") is not None,
-        ollama_base_url=config.ollama_base_url or os.getenv("OLLAMA_BASE_URL"),
-        api_key_anthropic_set=config.api_key_anthropic is not None or os.getenv("ANTHROPIC_API_KEY") is not None,
-        api_key_openai_set=config.api_key_openai is not None or os.getenv("OPENAI_API_KEY") is not None,
         updated_at=config.updated_at
     )
 
@@ -433,107 +212,83 @@ async def set_agent_llm_config(
     from app.db_models import AgentLLMConfigDB
     from app.models import AgentLLMConfigRequest, AgentLLMConfigResponse, AgentType
 
-    try:
-        # Validate model name is available for provider
-        provider_key = config_request.provider.value
-        if config_request.model_name not in AVAILABLE_MODELS[provider_key]:
+    async with selection_lock:
+        try:
+            model_name = await require_enabled_model(db, config_request.provider, config_request.model_name)
+
+            # Check if config already exists
+            result = await db.execute(
+                select(AgentLLMConfigDB).where(
+                    AgentLLMConfigDB.agent_type == config_request.agent_type.value
+                )
+            )
+            existing_config = result.scalar_one_or_none()
+
+            if existing_config:
+                # Update existing config
+                existing_config.provider = config_request.provider.value
+                existing_config.model_name = model_name
+                existing_config.max_tokens = config_request.max_tokens
+                # Convert float temperature to string for storage
+                existing_config.temperature = str(config_request.temperature) if config_request.temperature is not None else None
+                existing_config.enabled = 1 if config_request.enabled else 0
+                existing_config.updated_at = datetime.now(timezone.utc)
+
+                logger.info(
+                    f"Updated agent config for {config_request.agent_type.value}: "
+                    f"{config_request.provider.value}/{model_name}"
+                )
+            else:
+                # Create new config
+                new_config = AgentLLMConfigDB(
+                    agent_type=config_request.agent_type.value,
+                    provider=config_request.provider.value,
+                    model_name=model_name,
+                    max_tokens=config_request.max_tokens,
+                    temperature=str(config_request.temperature) if config_request.temperature is not None else None,
+                    enabled=1 if config_request.enabled else 0
+                )
+                db.add(new_config)
+
+                logger.info(
+                    f"Created agent config for {config_request.agent_type.value}: "
+                    f"{config_request.provider.value}/{model_name}"
+                )
+
+            await db.commit()
+
+            # Fetch and return updated config
+            result = await db.execute(
+                select(AgentLLMConfigDB).where(
+                    AgentLLMConfigDB.agent_type == config_request.agent_type.value
+                )
+            )
+            updated_config = result.scalar_one()
+
+            # Parse temperature back to float
+            temperature_float = float(updated_config.temperature) if updated_config.temperature else None
+
+            return AgentLLMConfigResponse(
+                id=updated_config.id,
+                agent_type=AgentType(updated_config.agent_type),
+                provider=LLMProvider(updated_config.provider),
+                model_name=updated_config.model_name,
+                max_tokens=updated_config.max_tokens,
+                temperature=temperature_float,
+                enabled=bool(updated_config.enabled),
+                created_at=updated_config.created_at,
+                updated_at=updated_config.updated_at
+            )
+
+        except ConfigurationError:
+            raise
+        except Exception as e:
+            logger.error(f"Error setting agent LLM config: {e}", exc_info=True)
+            await db.rollback()
             raise ConfigurationError(
-                f"Model '{config_request.model_name}' not available for provider '{provider_key}'",
-                details={
-                    "provider": provider_key,
-                    "model": config_request.model_name,
-                    "available_models": AVAILABLE_MODELS[provider_key]
-                }
+                "Failed to set agent LLM configuration",
+                details={"error": str(e)}
             )
-
-        # Check if config already exists
-        result = await db.execute(
-            select(AgentLLMConfigDB).where(
-                AgentLLMConfigDB.agent_type == config_request.agent_type.value
-            )
-        )
-        existing_config = result.scalar_one_or_none()
-
-        if existing_config:
-            # Update existing config
-            existing_config.provider = config_request.provider.value
-            existing_config.model_name = config_request.model_name
-            existing_config.api_key_google = config_request.api_key_google
-            existing_config.api_key_openrouter = config_request.api_key_openrouter
-            existing_config.ollama_base_url = config_request.ollama_base_url
-            existing_config.api_key_anthropic = config_request.api_key_anthropic
-            existing_config.api_key_openai = config_request.api_key_openai
-            existing_config.max_tokens = config_request.max_tokens
-            # Convert float temperature to string for storage
-            existing_config.temperature = str(config_request.temperature) if config_request.temperature is not None else None
-            existing_config.enabled = 1 if config_request.enabled else 0
-            existing_config.updated_at = datetime.now(timezone.utc)
-
-            logger.info(
-                f"Updated agent config for {config_request.agent_type.value}: "
-                f"{config_request.provider.value}/{config_request.model_name}"
-            )
-        else:
-            # Create new config
-            new_config = AgentLLMConfigDB(
-                agent_type=config_request.agent_type.value,
-                provider=config_request.provider.value,
-                model_name=config_request.model_name,
-                api_key_google=config_request.api_key_google,
-                api_key_openrouter=config_request.api_key_openrouter,
-                ollama_base_url=config_request.ollama_base_url,
-                api_key_anthropic=config_request.api_key_anthropic,
-                api_key_openai=config_request.api_key_openai,
-                max_tokens=config_request.max_tokens,
-                temperature=str(config_request.temperature) if config_request.temperature is not None else None,
-                enabled=1 if config_request.enabled else 0
-            )
-            db.add(new_config)
-
-            logger.info(
-                f"Created agent config for {config_request.agent_type.value}: "
-                f"{config_request.provider.value}/{config_request.model_name}"
-            )
-
-        await db.commit()
-
-        # Fetch and return updated config
-        result = await db.execute(
-            select(AgentLLMConfigDB).where(
-                AgentLLMConfigDB.agent_type == config_request.agent_type.value
-            )
-        )
-        updated_config = result.scalar_one()
-
-        # Parse temperature back to float
-        temperature_float = float(updated_config.temperature) if updated_config.temperature else None
-
-        return AgentLLMConfigResponse(
-            id=updated_config.id,
-            agent_type=AgentType(updated_config.agent_type),
-            provider=LLMProvider(updated_config.provider),
-            model_name=updated_config.model_name,
-            api_key_google_set=updated_config.api_key_google is not None,
-            api_key_openrouter_set=updated_config.api_key_openrouter is not None,
-            ollama_base_url=updated_config.ollama_base_url,
-            api_key_anthropic_set=updated_config.api_key_anthropic is not None,
-            api_key_openai_set=updated_config.api_key_openai is not None,
-            max_tokens=updated_config.max_tokens,
-            temperature=temperature_float,
-            enabled=bool(updated_config.enabled),
-            created_at=updated_config.created_at,
-            updated_at=updated_config.updated_at
-        )
-
-    except ConfigurationError:
-        raise
-    except Exception as e:
-        logger.error(f"Error setting agent LLM config: {e}", exc_info=True)
-        await db.rollback()
-        raise ConfigurationError(
-            "Failed to set agent LLM configuration",
-            details={"error": str(e)}
-        )
 
 
 async def delete_agent_llm_config(
@@ -597,30 +352,24 @@ async def get_all_llm_configs(db: AsyncSession) -> "AllLLMConfigsResponse":
 
     agent_configs = {}
     for config in agent_configs_db:
-        if config.enabled:
-            # Parse temperature back to float
-            temperature_float = float(config.temperature) if config.temperature else None
+        # Parse temperature back to float
+        temperature_float = float(config.temperature) if config.temperature else None
 
-            agent_configs[AgentType(config.agent_type)] = AgentLLMConfigResponse(
-                id=config.id,
-                agent_type=AgentType(config.agent_type),
-                provider=LLMProvider(config.provider),
-                model_name=config.model_name,
-                api_key_google_set=config.api_key_google is not None,
-                api_key_openrouter_set=config.api_key_openrouter is not None,
-                ollama_base_url=config.ollama_base_url,
-                api_key_anthropic_set=config.api_key_anthropic is not None,
-                api_key_openai_set=config.api_key_openai is not None,
-                max_tokens=config.max_tokens,
-                temperature=temperature_float,
-                enabled=bool(config.enabled),
-                created_at=config.created_at,
-                updated_at=config.updated_at
-            )
+        agent_configs[AgentType(config.agent_type)] = AgentLLMConfigResponse(
+            id=config.id,
+            agent_type=AgentType(config.agent_type),
+            provider=LLMProvider(config.provider),
+            model_name=config.model_name,
+            max_tokens=config.max_tokens,
+            temperature=temperature_float,
+            enabled=bool(config.enabled),
+            created_at=config.created_at,
+            updated_at=config.updated_at
+        )
 
     # Determine which agents use custom vs global
     all_agents = list(AgentType)
-    agents_with_overrides = list(agent_configs.keys())
+    agents_with_overrides = [agent for agent, config in agent_configs.items() if config.enabled]
     agents_using_global = [a for a in all_agents if a not in agents_with_overrides]
 
     return AllLLMConfigsResponse(
@@ -631,176 +380,53 @@ async def get_all_llm_configs(db: AsyncSession) -> "AllLLMConfigsResponse":
     )
 
 
-async def create_pydantic_ai_model_for_agent(
-    db: AsyncSession,
-    agent_type: "AgentType"
-) -> Model:
-    """
-    Factory method to create Pydantic-AI model for a specific agent.
+async def validate_model_connection(db: AsyncSession, agent_type: AgentType | None = None):
+    """Resolve the model settings and check that a connection is configured locally."""
+    override = await get_agent_llm_config(db, agent_type) if agent_type is not None else None
+    config = override if override is not None else await get_current_llm_config(db)
+    provider = config.provider
+    if not provider or not config.model_name:
+        raise NotConnectedError("No model selected. Connect a provider and choose a global model.", provider)
+    connection = resolve_connection(provider)
 
-    This function implements the configuration hierarchy:
-    1. Check for agent-specific config (if exists and enabled)
-    2. Fall back to global config (if no agent-specific config)
-
-    Args:
-        db: Database session
-        agent_type: Type of agent requesting the model
-
-    Returns:
-        Model: Configured Pydantic-AI model instance
-
-    Raises:
-        ConfigurationError: If configuration is invalid or API keys missing
-    """
-    from app.models import AgentType
-
-    # Try to get agent-specific config first
-    agent_config = await get_agent_llm_config(db, agent_type)
-
-    if agent_config:
-        # Use agent-specific configuration
-        logger.info(
-            f"Creating model for {agent_type.value} using agent-specific config: "
-            f"{agent_config.provider}/{agent_config.model_name}"
-        )
-
-        config_to_use = agent_config
-        # Fallback to global config for missing API keys
-        global_config = await get_current_llm_config(db)
-
+    if provider == "cliproxy":
+        configured = connection.source != "none" and bool(connection.base_url)
     else:
-        # Use global configuration
-        logger.info(
-            f"Creating model for {agent_type.value} using global config"
-        )
-        config_to_use = await get_current_llm_config(db)
-        global_config = config_to_use
+        configured = bool(connection.api_key)
+    if not configured:
+        raise NotConnectedError(f"Connection for provider '{provider}' is not configured", provider)
+    return config, connection
 
-    # Create model based on provider
+
+async def resolve_model(db: AsyncSession, agent_type: AgentType | None = None) -> Model:
+    """Build a model from the enabled override or global model and its shared connection."""
+    config, connection = await validate_model_connection(db, agent_type)
+    provider = config.provider
+
     try:
-        if config_to_use.provider == "google":
-            # Google Gemini
-            api_key = (
-                config_to_use.api_key_google or
-                global_config.api_key_google or
-                os.getenv("GEMINI_API_KEY")
-            )
-
-            if not api_key:
-                raise ConfigurationError(
-                    f"Google Gemini API key not configured for agent '{agent_type.value}'",
-                    details={"provider": "google", "agent_type": agent_type.value}
-                )
-
-            os.environ["GEMINI_API_KEY"] = api_key
-            logger.info(f"Creating Google model for {agent_type.value}: {config_to_use.model_name}")
-            return GoogleModel(model_name=config_to_use.model_name)
-
-        elif config_to_use.provider == "openrouter":
-            # OpenRouter
-            api_key = (
-                config_to_use.api_key_openrouter or
-                global_config.api_key_openrouter or
-                os.getenv("OPENROUTER_API_KEY")
-            )
-
-            if not api_key:
-                raise ConfigurationError(
-                    f"OpenRouter API key not configured for agent '{agent_type.value}'",
-                    details={"provider": "openrouter", "agent_type": agent_type.value}
-                )
-
-            os.environ["OPENROUTER_API_KEY"] = api_key
-            logger.info(f"Creating OpenRouter model for {agent_type.value}: {config_to_use.model_name}")
+        if provider == "google":
+            return GoogleModel(config.model_name, provider=GoogleProvider(api_key=connection.api_key))
+        if provider == "openrouter":
+            return OpenAIChatModel(config.model_name, provider=OpenRouterProvider(api_key=connection.api_key))
+        if provider == "anthropic":
+            return AnthropicModel(config.model_name, provider=AnthropicProvider(api_key=connection.api_key))
+        if provider == "openai":
             return OpenAIChatModel(
-                model_name=config_to_use.model_name,
-                provider="openrouter"
+                config.model_name,
+                provider=OpenAIProvider(api_key=connection.api_key, base_url="https://api.openai.com/v1"),
             )
 
-        elif config_to_use.provider == "ollama":
-            # Ollama
-            base_url = (
-                config_to_use.ollama_base_url or
-                global_config.ollama_base_url or
-                os.getenv("OLLAMA_BASE_URL") or
-                "http://localhost:11434/v1"
-            )
-
-            logger.info(f"Creating Ollama model for {agent_type.value}: {config_to_use.model_name}")
-            return OpenAIChatModel(
-                model_name=config_to_use.model_name,
-                base_url=base_url,
-                api_key="ollama"
-            )
-
-        elif config_to_use.provider == "anthropic":
-            api_key = (
-                config_to_use.api_key_anthropic or
-                global_config.api_key_anthropic or
-                os.getenv("ANTHROPIC_API_KEY")
-            )
-
-            if not api_key:
-                raise ConfigurationError(
-                    f"Anthropic API key not configured for agent '{agent_type.value}'",
-                    details={"provider": "anthropic", "agent_type": agent_type.value}
-                )
-
-            logger.info(f"Creating Anthropic model for {agent_type.value}: {config_to_use.model_name}")
-            return AnthropicModel(
-                model_name=config_to_use.model_name,
-                provider=AnthropicProvider(api_key=api_key),
-            )
-
-        elif config_to_use.provider == "openai":
-            api_key = (
-                config_to_use.api_key_openai or
-                global_config.api_key_openai or
-                os.getenv("OPENAI_API_KEY")
-            )
-
-            if not api_key:
-                raise ConfigurationError(
-                    f"OpenAI API key not configured for agent '{agent_type.value}'",
-                    details={"provider": "openai", "agent_type": agent_type.value}
-                )
-
-            logger.info(f"Creating OpenAI model for {agent_type.value}: {config_to_use.model_name}")
-            return OpenAIChatModel(
-                model_name=config_to_use.model_name,
-                provider=OpenAIProvider(api_key=api_key),
-            )
-
-        elif config_to_use.provider == "cliproxy":
-            # CLIProxyAPI — OpenAI-compatible local proxy for Claude/OpenAI subscriptions
-            base_url = (
-                config_to_use.ollama_base_url or
-                global_config.ollama_base_url or
-                os.getenv("CLIPROXY_BASE_URL") or
-                "http://localhost:8317/v1"
-            )
-
-            logger.info(f"Creating CLIProxy model for {agent_type.value}: {config_to_use.model_name} at {base_url}")
-            return OpenAIChatModel(
-                model_name=config_to_use.model_name,
-                provider=OpenAIProvider(base_url=base_url, api_key="not-needed"),
-            )
-
-        else:
-            raise ConfigurationError(
-                f"Unknown provider for agent '{agent_type.value}': {config_to_use.provider}",
-                details={"provider": config_to_use.provider}
-            )
-
-    except ConfigurationError:
-        raise
-    except Exception as e:
-        logger.error(f"Error creating model for agent '{agent_type.value}': {e}", exc_info=True)
-        raise ConfigurationError(
-            f"Failed to create LLM model for agent '{agent_type.value}'",
-            details={
-                "provider": config_to_use.provider,
-                "model": config_to_use.model_name,
-                "error": str(e)
-            }
+        # Local OpenAI-compatible servers may not require authentication.
+        return OpenAIChatModel(
+            config.model_name,
+            provider=OpenAIProvider(
+                api_key=connection.api_key or "not-needed",
+                base_url=connection.base_url,
+            ),
         )
+    except Exception as exc:
+        logger.error("Error creating model for provider '%s': %s", provider, type(exc).__name__)
+        raise ConfigurationError(
+            f"Failed to create model for provider '{provider}'",
+            details={"provider": provider, "model": config.model_name},
+        ) from exc

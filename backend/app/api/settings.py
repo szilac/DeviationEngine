@@ -3,20 +3,25 @@ Settings API endpoints.
 
 This module handles:
 - LLM provider configuration (global and per-agent)
-- Available LLM models listing
+- Provider model refresh and enabled models
 - API key management for different providers
 """
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
+import httpx
 import logging
-import os
 
+from app.config import get_config
+from app.api.secret_settings import SecretSettingsRoute
 from app.database import get_db
 from app.models import (
     LLMConfigResponse,
     LLMConfigRequest,
-    AvailableModelsResponse,
+    EnabledModelResponse,
+    EnabledModelsRequest,
+    ManualModelRequest,
+    ModelRefreshResponse,
     AllLLMConfigsResponse,
     AgentLLMConfigRequest,
     AgentLLMConfigResponse,
@@ -24,14 +29,64 @@ from app.models import (
     LLMProvider,
     DebugSettings,
     DebugSettingsUpdate,
+    ConnectionResponse,
+    ConnectionStatusResponse,
+    ConnectionTestResponse,
+    ConnectionUpdate,
+    ConnectionUpdateResponse,
+    ConnectionsClearedResponse,
 )
-from app.services import llm_service
+from app.services import connections, context_mode, diagnostics, llm_service, model_catalog
 from app.exceptions import ConfigurationError
 
 logger = logging.getLogger(__name__)
 
 # Create router with /api prefix
-router = APIRouter(prefix="/api", tags=["settings"])
+router = APIRouter(prefix="/api", tags=["settings"], route_class=SecretSettingsRoute)
+
+
+@router.get("/connections", response_model=dict[str, ConnectionResponse])
+async def get_connections():
+    return {provider: connections.connection_response(provider) for provider in connections.PROVIDER_ENV}
+
+
+@router.get("/connections/status", response_model=ConnectionStatusResponse)
+async def get_connection_status(db: AsyncSession = Depends(get_db)):
+    return await connections.get_connection_status(db)
+
+
+@router.put(
+    "/connections/{provider}",
+    response_model=ConnectionUpdateResponse,
+    response_model_exclude_unset=True,
+)
+async def update_connection(
+    provider: str, request: ConnectionUpdate, db: AsyncSession = Depends(get_db)
+):
+    _check_connection_provider(provider)
+    try:
+        return await connections.save_connection(db, provider, request)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Unsupported connection field for this provider",
+        ) from exc
+
+
+@router.delete("/connections/{provider}", response_model=ConnectionsClearedResponse)
+async def delete_connection(provider: str, db: AsyncSession = Depends(get_db)):
+    _check_connection_provider(provider)
+    return ConnectionsClearedResponse(environment_fallbacks=await connections.clear_connections(db, provider))
+
+
+@router.delete("/connections", response_model=ConnectionsClearedResponse)
+async def delete_connections(db: AsyncSession = Depends(get_db)):
+    return ConnectionsClearedResponse(environment_fallbacks=await connections.clear_connections(db))
+
+
+def _check_connection_provider(provider: str) -> None:
+    if provider not in connections.PROVIDER_ENV:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unknown connection provider")
 
 
 @router.get(
@@ -45,14 +100,14 @@ async def get_llm_configuration(db: AsyncSession = Depends(get_db)) -> LLMConfig
     Get the current LLM provider configuration.
 
     Returns:
-        LLMConfigResponse: Current provider, model, and API key status
+        LLMConfigResponse: Current provider and model
 
     Raises:
         HTTPException: If configuration cannot be retrieved
     """
     try:
         config = await llm_service.get_llm_config_response(db)
-        logger.info(
+        logger.debug(
             f"Retrieved LLM config: provider={config.provider}, model={config.model_name}"
         )
         return config
@@ -71,7 +126,7 @@ async def get_llm_configuration(db: AsyncSession = Depends(get_db)) -> LLMConfig
     "/llm-config",
     response_model=LLMConfigResponse,
     summary="Update LLM configuration",
-    description="Update the LLM provider, model, and API keys",
+    description="Update the LLM provider and model",
 )
 async def update_llm_configuration(
     config_request: LLMConfigRequest, db: AsyncSession = Depends(get_db)
@@ -80,7 +135,7 @@ async def update_llm_configuration(
     Update the LLM provider configuration.
 
     Args:
-        config_request: New configuration (provider, model, API keys)
+        config_request: New configuration (provider and model)
         db: Database session
 
     Returns:
@@ -104,34 +159,49 @@ async def update_llm_configuration(
         )
 
 
-@router.get(
-    "/llm-models",
-    response_model=AvailableModelsResponse,
-    summary="Get available LLM models",
-    description="Retrieve list of available models for each provider",
+async def catalog_client():
+    async with httpx.AsyncClient(timeout=10) as client:
+        yield client
+
+
+@router.post(
+    "/connections/{provider}/test", response_model=ConnectionTestResponse, response_model_exclude_none=True,
 )
-async def get_available_models() -> AvailableModelsResponse:
-    """
-    Get lists of available models for each LLM provider.
+async def test_provider_connection(
+    provider: str, db: AsyncSession = Depends(get_db), client: httpx.AsyncClient = Depends(catalog_client)
+):
+    _check_connection_provider(provider)
+    return await connections.test_connection(db, provider, client)
 
-    Returns:
-        AvailableModelsResponse: Available models per provider
 
-    Raises:
-        HTTPException: If model list cannot be retrieved
-    """
+@router.post("/models/refresh", response_model=dict[LLMProvider, ModelRefreshResponse])
+async def refresh_models(
+    provider: LLMProvider | None = None,
+    db: AsyncSession = Depends(get_db), client: httpx.AsyncClient = Depends(catalog_client),
+):
+    return await model_catalog.refresh_models(db, client, provider)
+
+
+@router.get("/models/enabled", response_model=dict[LLMProvider, list[EnabledModelResponse]])
+async def list_enabled_models(db: AsyncSession = Depends(get_db)):
+    return await model_catalog.list_enabled_models(db)
+
+
+@router.put("/models/enabled/{provider}", response_model=list[EnabledModelResponse])
+async def replace_enabled_models(
+    provider: LLMProvider, request: EnabledModelsRequest, db: AsyncSession = Depends(get_db)
+):
     try:
-        models = llm_service.get_available_models()
-        logger.debug(
-            f"Retrieved available models: {len(models.google)} Google, {len(models.openrouter)} OpenRouter"
-        )
-        return models
-    except Exception as e:
-        logger.error(f"Unexpected error getting available models: {e}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to retrieve available models",
-        )
+        return await model_catalog.replace_enabled_models(db, provider, request)
+    except model_catalog.ModelInUseError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+
+
+@router.post("/models/enabled/{provider}", response_model=EnabledModelResponse)
+async def add_manual_model(
+    provider: LLMProvider, request: ManualModelRequest, db: AsyncSession = Depends(get_db)
+):
+    return await model_catalog.add_manual_model(db, provider, request.model_id)
 
 
 # ============================================================================
@@ -157,7 +227,7 @@ async def get_all_llm_configurations(db: AsyncSession = Depends(get_db)):
     """
     try:
         configs = await llm_service.get_all_llm_configs(db)
-        logger.info(
+        logger.debug(
             f"Retrieved LLM configurations: global + {len(configs.agents_with_overrides)} agent overrides"
         )
         return configs
@@ -331,11 +401,6 @@ async def get_agent_llm_configuration(agent_type: str, db: AsyncSession = Depend
             agent_type=agent_type_enum,
             provider=LLMProvider(agent_config.provider),
             model_name=agent_config.model_name,
-            api_key_google_set=agent_config.api_key_google is not None,
-            api_key_openrouter_set=agent_config.api_key_openrouter is not None,
-            ollama_base_url=agent_config.ollama_base_url,
-            api_key_anthropic_set=agent_config.api_key_anthropic is not None,
-            api_key_openai_set=agent_config.api_key_openai is not None,
             max_tokens=agent_config.max_tokens,
             temperature=temperature_float,
             enabled=bool(agent_config.enabled),
@@ -364,7 +429,7 @@ async def get_agent_llm_configuration(agent_type: str, db: AsyncSession = Depend
     summary="Get debug settings",
     description="Retrieve current debug settings for RAG and agent prompts",
 )
-async def get_debug_settings() -> DebugSettings:
+async def get_debug_settings(db: AsyncSession = Depends(get_db)) -> DebugSettings:
     """
     Get current debug settings.
 
@@ -375,10 +440,10 @@ async def get_debug_settings() -> DebugSettings:
         HTTPException: If settings cannot be retrieved
     """
     try:
-        rag_debug = os.getenv("RAG_DEBUG_MODE", "false").lower() == "true"
-        agent_prompts_debug = os.getenv("DEBUG_AGENT_PROMPTS", "false").lower() == "true"
-        vector_store_enabled = os.getenv("VECTOR_STORE_ENABLED", "true").lower() == "true"
-        context_retrieval_mode = os.getenv("CONTEXT_RETRIEVAL_MODE", "rag").lower()
+        rag_debug = diagnostics.rag_debug_mode()
+        agent_prompts_debug = diagnostics.debug_agent_prompts()
+        vector_store_enabled = get_config().vector_store_enabled
+        context_retrieval_mode, _ = await context_mode.get_configured(db)
 
         settings = DebugSettings(
             rag_debug_mode=rag_debug,
@@ -402,14 +467,13 @@ async def get_debug_settings() -> DebugSettings:
     "/debug-settings",
     response_model=DebugSettings,
     summary="Update debug settings",
-    description="Update debug settings (requires restart for some changes to take effect)",
+    description="Update the diagnostics toggles and the default context mode (saved, no restart needed)",
 )
-async def update_debug_settings(settings_update: DebugSettingsUpdate) -> DebugSettings:
+async def update_debug_settings(
+    settings_update: DebugSettingsUpdate, db: AsyncSession = Depends(get_db)
+) -> DebugSettings:
     """
-    Update debug settings.
-
-    Note: Changes to these settings update environment variables but may require
-    a server restart for some components to pick up the changes.
+    Update debug settings: saved in app_settings and applied without a restart.
 
     Args:
         settings_update: New debug settings
@@ -421,41 +485,33 @@ async def update_debug_settings(settings_update: DebugSettingsUpdate) -> DebugSe
         HTTPException: If settings update fails
     """
     try:
-        # Update environment variables if values provided
         if settings_update.rag_debug_mode is not None:
-            os.environ["RAG_DEBUG_MODE"] = "true" if settings_update.rag_debug_mode else "false"
-            logger.info(f"Updated RAG_DEBUG_MODE to {settings_update.rag_debug_mode}")
+            await diagnostics.set_diagnostic(db, diagnostics.RAG_DEBUG_MODE, settings_update.rag_debug_mode)
+            logger.info(f"Saved RAG debug mode: {settings_update.rag_debug_mode}")
 
         if settings_update.debug_agent_prompts is not None:
-            os.environ["DEBUG_AGENT_PROMPTS"] = (
-                "true" if settings_update.debug_agent_prompts else "false"
-            )
-            logger.info(f"Updated DEBUG_AGENT_PROMPTS to {settings_update.debug_agent_prompts}")
-
-        if settings_update.vector_store_enabled is not None:
-            os.environ["VECTOR_STORE_ENABLED"] = (
-                "true" if settings_update.vector_store_enabled else "false"
-            )
-            logger.info(f"Updated VECTOR_STORE_ENABLED to {settings_update.vector_store_enabled}")
+            await diagnostics.set_diagnostic(db, diagnostics.DEBUG_AGENT_PROMPTS, settings_update.debug_agent_prompts)
+            logger.info(f"Saved agent prompt logging: {settings_update.debug_agent_prompts}")
 
         if settings_update.context_retrieval_mode is not None:
-            # Validate the value
-            if settings_update.context_retrieval_mode not in ["rag", "legacy"]:
+            if context_mode.normalize(settings_update.context_retrieval_mode) is None:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="context_retrieval_mode must be 'rag' or 'legacy'"
+                    detail="context_retrieval_mode must be 'auto', 'rag' or 'full'"
                 )
-            os.environ["CONTEXT_RETRIEVAL_MODE"] = settings_update.context_retrieval_mode
-            logger.info(f"Updated CONTEXT_RETRIEVAL_MODE to {settings_update.context_retrieval_mode}")
+            saved = await context_mode.set_configured(db, settings_update.context_retrieval_mode)
+            logger.info(f"Saved the default context mode: {saved}")
 
         # Return current settings
         return DebugSettings(
-            rag_debug_mode=os.getenv("RAG_DEBUG_MODE", "false").lower() == "true",
-            debug_agent_prompts=os.getenv("DEBUG_AGENT_PROMPTS", "false").lower() == "true",
-            vector_store_enabled=os.getenv("VECTOR_STORE_ENABLED", "true").lower() == "true",
-            context_retrieval_mode=os.getenv("CONTEXT_RETRIEVAL_MODE", "rag").lower(),
+            rag_debug_mode=diagnostics.rag_debug_mode(),
+            debug_agent_prompts=diagnostics.debug_agent_prompts(),
+            vector_store_enabled=get_config().vector_store_enabled,
+            context_retrieval_mode=(await context_mode.get_configured(db))[0],
         )
 
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Unexpected error updating debug settings: {e}", exc_info=True)
         raise HTTPException(

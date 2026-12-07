@@ -4,7 +4,9 @@
  * Provides type-safe interface for audio-related backend API calls.
  */
 
+import { API_BASE_URL } from './apiBase';
 import axios from 'axios';
+import { generationRequest, observeConnectionErrors, SYNCHRONOUS_LLM_TIMEOUT_MS } from './api';
 import type {
   ScriptPreset,
   AudioScript,
@@ -13,23 +15,23 @@ import type {
   ScriptGenerationRequest,
   ScriptUpdateRequest,
   AudioGenerationRequest,
+  GenerationJobAccepted,
   PresetCreateRequest,
   PresetUpdateRequest,
   ScriptStatus,
   NotebookLMGenerateRequest,
   NotebookLMJob,
-  NLMAvailabilityResponse,
 } from '../types';
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 600000, // 10 minutes for audio generation (can be slow)
+  timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
   },
 });
+
+observeConnectionErrors(api);
 
 // ===== PRESETS =====
 
@@ -80,13 +82,9 @@ export async function deletePreset(presetId: string): Promise<void> {
 /**
  * Generate audio script from generation content.
  */
-export async function generateScript(
-  request: ScriptGenerationRequest
-): Promise<AudioScript> {
-  const response = await api.post<AudioScript>('/api/audio/scripts/generate', request);
-  return response.data;
+export function generateScript(request: ScriptGenerationRequest, key: string) {
+  return generationRequest<GenerationJobAccepted>('post', '/api/audio/scripts/generate', request, key);
 }
-
 /**
  * List scripts with optional filters.
  */
@@ -120,8 +118,8 @@ export async function updateScript(
 /**
  * Approve script for audio generation.
  */
-export async function approveScript(scriptId: string): Promise<AudioScript> {
-  const response = await api.post<AudioScript>(`/api/audio/scripts/${scriptId}/approve`);
+export async function approveScript(scriptId: string, revision?: number): Promise<AudioScript> {
+  const response = await api.post<AudioScript>(`/api/audio/scripts/${scriptId}/approve`, undefined, { params: { revision } });
   return response.data;
 }
 
@@ -161,7 +159,11 @@ export const translateScript = async (
     method: 'deepl' | 'llm';
   }
 ): Promise<ScriptTranslation[]> => {
-  const response = await api.post(`/api/audio/scripts/${scriptId}/translate`, request);
+  const response = await api.post(
+    `/api/audio/scripts/${scriptId}/translate`,
+    request,
+    request.method === 'llm' ? { timeout: SYNCHRONOUS_LLM_TIMEOUT_MS } : undefined,
+  );
   return response.data;
 };
 
@@ -189,11 +191,13 @@ export async function getScriptTranslations(
  */
 export async function updateTranslation(
   translationId: string,
-  translatedContent: string
+  translatedContent: string,
+  revision?: number
 ): Promise<ScriptTranslation> {
   const response = await api.put<ScriptTranslation>(
     `/api/audio/translations/${translationId}`,
-    { script_content: translatedContent }
+    { script_content: translatedContent },
+    { params: { revision } }
   );
   return response.data;
 }
@@ -203,24 +207,12 @@ export async function updateTranslation(
 /**
  * Generate audio from approved script.
  */
-export async function generateAudio(
-  request: AudioGenerationRequest
-): Promise<AudioFile> {
-  const { script_id, language_code = 'en', voice_settings, voice_ids } = request;
-
-  const response = await api.post<AudioFile>(
-    '/api/audio/generate',
-    { voice_settings, voice_ids },
-    {
-      params: {
-        script_id,
-        language_code,
-      }
-    }
-  );
-  return response.data;
+export function generateAudio(request: AudioGenerationRequest, key: string) {
+  const { script_id, language_code = 'en', voice_settings, voice_ids, revision } = request;
+  const query = new URLSearchParams({ script_id, language_code });
+  return generationRequest<GenerationJobAccepted>('post', `/api/audio/generate?${query}`,
+    { voice_settings, voice_ids, revision }, key);
 }
-
 /**
  * Get all audio files for a script.
  */
@@ -248,14 +240,6 @@ export function getAudioFileUrl(audioFile: AudioFile): string {
 // ============================================================================
 // NotebookLM Studio Integration
 // ============================================================================
-
-/**
- * Check if nlm CLI is installed and authenticated.
- */
-export async function checkNLMAvailable(): Promise<NLMAvailabilityResponse> {
-  const response = await api.get<NLMAvailabilityResponse>('/api/notebooklm/available');
-  return response.data;
-}
 
 /**
  * Start a new NotebookLM generation job.

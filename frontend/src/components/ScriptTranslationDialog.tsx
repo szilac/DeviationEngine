@@ -1,3 +1,6 @@
+import { useCapabilities } from '../hooks/useCapabilities';
+import TranslationSetupNotice from './TranslationSetupNotice';
+import { useConnection } from '../hooks/useConnection';
 import { useState } from 'react';
 import { X, Zap, Brain } from 'lucide-react';
 import type { AudioScript, ScriptTranslation } from '../types';
@@ -27,8 +30,14 @@ export default function ScriptTranslationDialog({
     setSelectedLanguages(next);
   };
 
+  const { requireConnection } = useConnection();
+  const { capabilities } = useCapabilities();
+  const translation = capabilities?.translation;
+  const selectedAvailability = method === 'deepl' ? translation?.deepl : translation?.ai;
+
   const handleTranslate = async () => {
     if (selectedLanguages.size === 0) { setError('Select at least one language'); return; }
+    if (!selectedAvailability?.available || !(await requireConnection(method === 'deepl' ? 'deepl' : undefined))) return;
     setIsTranslating(true);
     setError(null);
     try {
@@ -79,25 +88,29 @@ export default function ScriptTranslationDialog({
             <div className="grid grid-cols-2 gap-3">
               {METHODS.map(({ id, icon, label, sub, time }) => {
                 const active = method === id;
+                const availability = id === 'deepl' ? translation?.deepl : translation?.ai;
                 return (
-                  <button
-                    key={id}
-                    onClick={() => setMethod(id)}
-                    className={[
-                      'text-left p-4 border transition-colors duration-150 cursor-pointer',
-                      active ? 'border-gold bg-surface' : 'border-border hover:border-gold-dim',
-                    ].join(' ')}
-                  >
-                    <div className="flex items-start justify-between mb-2">
-                      <div className={`flex items-center gap-2 font-mono text-[11px] tracking-widest uppercase ${active ? 'text-gold' : 'text-dim'}`}>
-                        {icon}
-                        {label}
+                  <div key={id} className="space-y-1">
+                    <button
+                      disabled={!availability?.available}
+                      onClick={() => setMethod(id)}
+                      className={[
+                        'w-full text-left p-4 border transition-colors duration-150 cursor-pointer disabled:opacity-60',
+                        active ? 'border-gold bg-surface' : 'border-border hover:border-gold-dim',
+                      ].join(' ')}
+                    >
+                      <div className="flex items-start justify-between mb-2">
+                        <div className={`flex items-center gap-2 font-mono text-[11px] tracking-widest uppercase ${active ? 'text-gold' : 'text-dim'}`}>
+                          {icon}
+                          {label}
+                        </div>
+                        {active && <div className="w-2 h-2 bg-gold shrink-0 mt-0.5" />}
                       </div>
-                      {active && <div className="w-2 h-2 bg-gold shrink-0 mt-0.5" />}
-                    </div>
-                    <p className="font-body text-xs text-dim">{sub}</p>
-                    <p className="font-mono text-[9px] text-faint mt-1">{time}</p>
-                  </button>
+                      <p className="font-body text-xs text-dim">{sub}</p>
+                      <p className="font-mono text-[9px] text-faint mt-1">{time}</p>
+                    </button>
+                    <TranslationSetupNotice method={id} />
+                  </div>
                 );
               })}
             </div>
@@ -146,10 +159,10 @@ export default function ScriptTranslationDialog({
           </button>
           <button
             onClick={handleTranslate}
-            disabled={selectedLanguages.size === 0 || isTranslating}
+            disabled={!selectedAvailability?.available || selectedLanguages.size === 0 || isTranslating}
             className={[
               'flex items-center gap-2 px-5 py-2 border font-mono text-[10px] tracking-widest uppercase transition-colors',
-              selectedLanguages.size > 0 && !isTranslating
+              selectedAvailability?.available && selectedLanguages.size > 0 && !isTranslating
                 ? 'border-gold text-gold hover:bg-gold/10 cursor-pointer'
                 : 'border-border text-faint cursor-not-allowed opacity-50',
             ].join(' ')}

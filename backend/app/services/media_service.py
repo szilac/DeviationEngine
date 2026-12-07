@@ -7,15 +7,22 @@ This module provides CRUD operations for:
 """
 
 import logging
+from urllib.parse import quote, urlencode
 from typing import List, Optional
 from uuid import UUID, uuid4
 from datetime import datetime, timezone
+from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, delete
+from sqlalchemy import select, delete, update
 from sqlalchemy.orm import selectinload
 
+from app.config import get_config
 from app.db_models import MediaDB, ImagePromptSkeletonDB, GenerationDB, TimelineDB
-from app.models import ImagePromptSkeletonStatus
+from app.agents.workflows import execute_image_prompt_generation
+from app.models import AgentType, ImagePromptSkeletonStatus
+from app.services import llm_service, timeline_service
+from app.exceptions import DraftChangedError
+from app.services.draft_approval import approve_draft, require_approval
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +30,128 @@ logger = logging.getLogger(__name__)
 # ============================================================================
 # Image Prompt Skeletons (Review-Before-Generate Workflow)
 # ============================================================================
+
+
+async def _prompt_inputs(db, timeline_id, generation_id):
+    timeline = await timeline_service.get_timeline_by_id(db, UUID(str(timeline_id)))
+    if timeline is None:
+        raise HTTPException(404, f"Timeline with ID {timeline_id} not found")
+    if generation_id:
+        generation = await db.get(GenerationDB, str(generation_id))
+        if generation is None or generation.timeline_id != str(timeline_id):
+            raise HTTPException(404, f"Generation {generation_id} not found in timeline {timeline_id}")
+    elif timeline.generations:
+        generation = timeline.generations[0]
+    else:
+        raise HTTPException(400, f"Timeline {timeline_id} has no generations")
+    return timeline, generation
+
+
+async def admit_prompt_generation(db, inputs):
+    timeline, generation = await _prompt_inputs(db, inputs["timeline_id"], inputs["generation_id"])
+    await llm_service.validate_model_connection(db, AgentType.ILLUSTRATOR)
+    return {
+        "timeline_id": timeline.id,
+        "generation_id": generation.id,
+        "label": timeline.timeline_name or timeline.root_deviation_description,
+    }
+
+
+async def run_prompt_generation(db, _target, request):
+    timeline, generation = await _prompt_inputs(db, request.timeline_id, request.generation_id)
+    deviation_year = int(timeline.root_deviation_date.split("-")[0])
+    timeline_data = {
+        "generation": {
+            name: getattr(generation, name) for name in (
+                "executive_summary", "political_changes", "conflicts_and_wars", "economic_impacts",
+                "social_developments", "technological_shifts", "key_figures", "long_term_implications",
+            )
+        },
+        "narrative": generation.narrative_prose,
+        "deviation_date": timeline.root_deviation_date,
+        "deviation_description": timeline.root_deviation_description,
+        "timeline_id": request.timeline_id,
+        "generation_id": generation.id,
+        "simulation_years": generation.end_year - deviation_year,
+        "generation_start_year": generation.start_year - deviation_year,
+    }
+    result = await execute_image_prompt_generation(
+        image_request=request, timeline_data=timeline_data, db_session=db,
+    )
+    prompts = [
+        {
+            "prompt_text": prompt.prompt_text,
+            "event_year": prompt.event_year,
+            "title": prompt.title,
+            "description": prompt.description,
+            "style_notes": prompt.style_notes,
+            "prompt_order": index,
+        }
+        for index, prompt in enumerate(result["illustrator_output"].prompts, start=1)
+    ]
+    skeleton = await create_image_prompt_skeleton(
+        db, request.timeline_id, request.generation_id, request.num_images, request.focus_areas,
+        prompts, result.get("illustrator_provider"), result.get("illustrator_model_name"),
+    )
+    return str(skeleton["id"])
+
+
+async def _approved_image_inputs(db, skeleton_id, revision):
+    skeleton = await get_image_prompt_skeleton(db, skeleton_id)
+    if skeleton is None:
+        raise HTTPException(404, f"Image prompt skeleton with ID {skeleton_id} not found")
+    require_approval(skeleton["revision"], skeleton["approved_revision"], revision)
+    if skeleton["status"] != ImagePromptSkeletonStatus.APPROVED.value:
+        raise HTTPException(
+            400, f"Image prompt skeleton must be approved before generating images. Current status: {skeleton['status']}",
+        )
+    timeline, generation = await _prompt_inputs(db, skeleton["timeline_id"], skeleton.get("generation_id"))
+    return skeleton, timeline, generation
+
+
+async def admit_image_generation(db, inputs):
+    skeleton_id = UUID(inputs["skeleton_id"])
+    skeleton, timeline, generation = await _approved_image_inputs(db, skeleton_id, inputs["revision"])
+    return {
+        "timeline_id": timeline.id,
+        "generation_id": generation.id,
+        "subject_id": str(skeleton_id),
+        "approved_revision": skeleton["revision"],
+        "label": timeline.timeline_name or timeline.root_deviation_description,
+    }
+
+
+async def run_image_generation(db, _target, request):
+    skeleton_id = request.skeleton_id
+    skeleton, _, generation = await _approved_image_inputs(db, skeleton_id, request.revision)
+    await mark_skeleton_generating(db, skeleton_id, skeleton["revision"])
+
+    # As in the gallery workflow, persist provider URLs for the browser to load.
+    params = {}
+    api_key = get_config().pollinations_api_key
+    if api_key:
+        params["key"] = api_key
+    params.update(width=1024, height=1024, model="flux")
+    query = urlencode(params)
+    for prompt in skeleton["prompts"]:
+        encoded_prompt = quote(prompt["prompt_text"])
+        image_url = f"https://gen.pollinations.ai/image/{encoded_prompt}?{query}"
+        await create_media(
+            db=db,
+            generation_id=generation.id,
+            media_type="image",
+            media_url=image_url,
+            media_order=prompt["prompt_order"],
+            prompt_text=prompt["prompt_text"],
+            event_year=prompt.get("event_year"),
+            title=prompt.get("title"),
+            description=prompt.get("description"),
+            is_user_added=False,
+            model_provider=skeleton.get("model_provider"),
+            model_name=skeleton.get("model_name"),
+        )
+    await mark_skeleton_completed(db, skeleton_id)
+    return str(skeleton_id)
 
 
 async def create_image_prompt_skeleton(
@@ -116,7 +245,7 @@ async def get_image_prompt_skeleton(
     result = await db.execute(
         select(ImagePromptSkeletonDB).where(
             ImagePromptSkeletonDB.id == str(skeleton_id)
-        )
+        ).execution_options(populate_existing=True)
     )
     skeleton = result.scalar_one_or_none()
 
@@ -129,6 +258,8 @@ async def get_image_prompt_skeleton(
         "timeline_id": UUID(skeleton.timeline_id),
         "generation_id": UUID(skeleton.generation_id) if skeleton.generation_id else None,
         "status": skeleton.status,
+        "revision": skeleton.revision,
+        "approved_revision": skeleton.approved_revision,
         "num_images": skeleton.num_images,
         "focus_areas": skeleton.focus_areas,
         "prompts": skeleton.prompts_json,
@@ -167,7 +298,7 @@ async def get_image_prompt_skeletons_by_timeline(
         if skeleton_data:
             responses.append(skeleton_data)
 
-    logger.info(f"Retrieved {len(responses)} image prompt skeletons for timeline {timeline_id}")
+    logger.debug(f"Retrieved {len(responses)} image prompt skeletons for timeline {timeline_id}")
     return responses
 
 
@@ -197,7 +328,7 @@ async def get_image_prompt_skeletons_by_generation(
         if skeleton_data:
             responses.append(skeleton_data)
 
-    logger.info(f"Retrieved {len(responses)} image prompt skeletons for generation {generation_id}")
+    logger.debug(f"Retrieved {len(responses)} image prompt skeletons for generation {generation_id}")
     return responses
 
 
@@ -206,7 +337,7 @@ async def update_image_prompts(
     skeleton_id: UUID,
     prompts_update: List[dict],
     deleted_prompt_indices: List[int]
-) -> dict:
+) -> Optional[dict]:
     """
     Update prompts in an image prompt skeleton (modify, add, delete).
 
@@ -220,21 +351,8 @@ async def update_image_prompts(
         dict: Updated skeleton
 
     Raises:
-        ValueError: If skeleton not found or already completed
+        ValueError: If generation is running or has completed
     """
-    result = await db.execute(
-        select(ImagePromptSkeletonDB).where(
-            ImagePromptSkeletonDB.id == str(skeleton_id)
-        )
-    )
-    skeleton = result.scalar_one_or_none()
-
-    if not skeleton:
-        raise ValueError(f"Image prompt skeleton not found: {skeleton_id}")
-
-    if skeleton.status == ImagePromptSkeletonStatus.COMPLETED.value:
-        raise ValueError("Cannot update skeleton after completion")
-
     # The frontend sends the COMPLETE list of prompts (not just changes)
     # So we replace the entire prompts_json with the new list
     # deleted_prompt_indices tells us which ones to explicitly exclude
@@ -262,88 +380,55 @@ async def update_image_prompts(
     # Sort by prompt_order
     updated_prompts = sorted(updated_prompts, key=lambda p: p.get("prompt_order", 0))
 
-    skeleton.prompts_json = updated_prompts
-    skeleton.status = ImagePromptSkeletonStatus.EDITING.value
-    skeleton.updated_at = datetime.now(timezone.utc)
-
-    await db.flush()
+    row_id = ImagePromptSkeletonDB.id == str(skeleton_id)
+    result = await db.execute(
+        update(ImagePromptSkeletonDB).where(
+            row_id,
+            ImagePromptSkeletonDB.status.not_in((
+                ImagePromptSkeletonStatus.COMPLETED.value, ImagePromptSkeletonStatus.GENERATING.value,
+            )),
+        ).values(
+            revision=ImagePromptSkeletonDB.revision + 1,
+            prompts_json=updated_prompts,
+            status=ImagePromptSkeletonStatus.EDITING.value,
+            updated_at=datetime.now(timezone.utc),
+        )
+    )
+    if not result.rowcount:
+        if await db.scalar(select(ImagePromptSkeletonDB.id).where(row_id)):
+            raise ValueError("Cannot update skeleton during or after image generation")
+        return None
 
     logger.info(
         f"Updated skeleton {skeleton_id}: {len(prompts_update)} prompts processed, "
         f"{len(deleted_prompt_indices)} deleted"
     )
 
-    # Expire the skeleton object to force a fresh load from database
-    # This ensures we get the latest prompts_json after updates
-    db.expire(skeleton)
-
     return await get_image_prompt_skeleton(db, skeleton_id)
 
 
-async def approve_image_prompt_skeleton(db: AsyncSession, skeleton_id: UUID) -> dict:
-    """
-    Approve an image prompt skeleton for generation.
-
-    Args:
-        db: Database session
-        skeleton_id: Skeleton UUID
-
-    Returns:
-        dict: Approved skeleton
-
-    Raises:
-        ValueError: If skeleton not found
-    """
-    # CRITICAL: Expire all objects to prevent loading stale cached skeleton
-    # This ensures we get the latest prompts_json from the database after any edits
-    db.expire_all()
-
-    result = await db.execute(
-        select(ImagePromptSkeletonDB).where(
-            ImagePromptSkeletonDB.id == str(skeleton_id)
-        )
-    )
-    skeleton = result.scalar_one_or_none()
-
-    if not skeleton:
-        raise ValueError(f"Image prompt skeleton not found: {skeleton_id}")
-
-    skeleton.status = ImagePromptSkeletonStatus.APPROVED.value
-    skeleton.approved_at = datetime.now(timezone.utc)
-    skeleton.updated_at = datetime.now(timezone.utc)
-
-    await db.flush()
+async def approve_image_prompt_skeleton(
+    db: AsyncSession, skeleton_id: UUID, revision: int | None = None,
+) -> Optional[dict]:
+    if not await approve_draft(db, ImagePromptSkeletonDB, skeleton_id, ImagePromptSkeletonStatus.APPROVED.value, revision):
+        return None
 
     logger.info(f"Approved image prompt skeleton {skeleton_id}")
-
-    # Reload from database to get fresh state
     return await get_image_prompt_skeleton(db, skeleton_id)
 
 
-async def mark_skeleton_generating(db: AsyncSession, skeleton_id: UUID) -> dict:
-    """
-    Mark skeleton as generating.
-
-    Args:
-        db: Database session
-        skeleton_id: Skeleton UUID
-
-    Returns:
-        dict: Updated skeleton
-    """
+async def mark_skeleton_generating(db: AsyncSession, skeleton_id: UUID, revision: int) -> None:
+    """Claim the same approved prompts that the generation endpoint read."""
     result = await db.execute(
-        select(ImagePromptSkeletonDB).where(
-            ImagePromptSkeletonDB.id == str(skeleton_id)
-        )
+        update(ImagePromptSkeletonDB).where(
+            ImagePromptSkeletonDB.id == str(skeleton_id),
+            ImagePromptSkeletonDB.revision == revision,
+            ImagePromptSkeletonDB.approved_revision == revision,
+            ImagePromptSkeletonDB.status == ImagePromptSkeletonStatus.APPROVED.value,
+        ).values(status=ImagePromptSkeletonStatus.GENERATING.value, updated_at=datetime.now(timezone.utc))
     )
-    skeleton = result.scalar_one_or_none()
-
-    if skeleton:
-        skeleton.status = ImagePromptSkeletonStatus.GENERATING.value
-        skeleton.updated_at = datetime.now(timezone.utc)
-        await db.flush()
-
-    return await get_image_prompt_skeleton(db, skeleton_id)
+    if not result.rowcount:
+        raise DraftChangedError()
 
 
 async def mark_skeleton_completed(db: AsyncSession, skeleton_id: UUID) -> dict:
@@ -554,7 +639,7 @@ async def get_media_by_generation(
         if media_data:
             responses.append(media_data)
 
-    logger.info(
+    logger.debug(
         f"Retrieved {len(responses)} media items for generation {generation_id}"
         + (f" (type: {media_type})" if media_type else "")
     )
@@ -588,7 +673,7 @@ async def get_media_by_timeline(
         )
         all_media.extend(media_list)
 
-    logger.info(
+    logger.debug(
         f"Retrieved {len(all_media)} media items for timeline {timeline_id}"
         + (f" (type: {media_type})" if media_type else "")
     )

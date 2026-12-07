@@ -13,7 +13,7 @@ from typing import List, Optional
 from uuid import UUID
 from datetime import datetime, timezone
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, delete, func
+from sqlalchemy import select, delete, func, update
 from sqlalchemy.orm import selectinload
 
 from app.db_models import TimelineDB, GenerationDB, MediaDB
@@ -27,6 +27,8 @@ from app.models import (
     NarrativeMode,
 )
 from app.agents.historian_agent import TimelineOutput
+from app.exceptions import TimelineNotFoundError
+from app.services.context_mode import ContextDecision
 
 logger = logging.getLogger(__name__)
 
@@ -142,6 +144,9 @@ async def create_timeline_with_initial_generation(
         narrative_prose=initial_generation_output.narrative_prose,
         narrative_custom_pov=first_gen.narrative_custom_pov,
         source_skeleton_id=str(first_gen.source_skeleton_id) if first_gen.source_skeleton_id else (str(source_skeleton_id) if source_skeleton_id else None),
+        context_mode_requested=first_gen.context_mode_requested,
+        context_mode_used=first_gen.context_mode_used,
+        context_fallback_reason=first_gen.context_fallback_reason,
         report_model_provider=model_provider,
         report_model_name=model_name,
         narrative_model_provider=narrative_model_provider,
@@ -165,6 +170,24 @@ async def create_timeline_with_initial_generation(
 # ============================================================================
 
 
+async def lock_extension_parent(db: AsyncSession, timeline_id: UUID) -> str | None:
+    """Reserve the SQLite writer before reading the current parent in this transaction."""
+    result = await db.execute(
+        update(TimelineDB)
+        .where(TimelineDB.id == str(timeline_id))
+        .values(updated_at=TimelineDB.updated_at)
+        .execution_options(synchronize_session=False)
+    )
+    if result.rowcount == 0:
+        raise TimelineNotFoundError(str(timeline_id))
+    return await db.scalar(
+        select(GenerationDB.id)
+        .where(GenerationDB.timeline_id == str(timeline_id))
+        .order_by(GenerationDB.generation_order.desc())
+        .limit(1)
+    )
+
+
 async def extend_timeline_with_new_generation(
     db: AsyncSession,
     timeline_id: UUID,
@@ -178,6 +201,7 @@ async def extend_timeline_with_new_generation(
     storyteller_model_name: Optional[str] = None,
     source_skeleton_id: Optional[UUID] = None,
     world_state_snapshot: Optional[dict] = None,
+    context_decision: Optional[ContextDecision] = None,
 ) -> Optional[GenerationDB]:
     """
     Add a new generation to an existing timeline (extension).
@@ -194,6 +218,7 @@ async def extend_timeline_with_new_generation(
         storyteller_provider: Provider used for narrative (optional)
         storyteller_model_name: Model name used for narrative (optional)
         source_skeleton_id: Skeleton used for generation (optional)
+        context_decision: Context mode requested and used (optional)
 
     Returns:
         GenerationDB: New extension generation if successful, None otherwise
@@ -220,25 +245,10 @@ async def extend_timeline_with_new_generation(
         logger.warning(f"Cannot extend timeline - not found: {timeline_id}")
         return None
 
-    # Calculate the new generation details
-    # Get max end_year from existing generations
-    max_year_result = await db.execute(
-        select(func.max(GenerationDB.end_year)).where(
-            GenerationDB.timeline_id == str(timeline_id)
-        )
-    )
-    current_max_year = max_year_result.scalar() or 0
-
-    new_start_year = current_max_year
-    new_end_year = current_max_year + additional_years
-
-    # Get next generation order
-    max_order_result = await db.execute(
-        select(func.max(GenerationDB.generation_order)).where(
-            GenerationDB.timeline_id == str(timeline_id)
-        )
-    )
-    next_order = (max_order_result.scalar() or 0) + 1
+    parent = max(timeline.generations, key=lambda g: g.generation_order, default=None)
+    new_start_year = parent.end_year if parent else 0
+    new_end_year = new_start_year + additional_years
+    next_order = parent.generation_order + 1 if parent else 1
 
     # Determine narrative model info
     has_narrative = extension_output.narrative_prose is not None
@@ -274,6 +284,9 @@ async def extend_timeline_with_new_generation(
         narrative_prose=extension_output.narrative_prose,
         narrative_custom_pov=narrative_custom_pov,
         source_skeleton_id=str(source_skeleton_id) if source_skeleton_id else None,
+        context_mode_requested=context_decision.requested if context_decision else None,
+        context_mode_used=context_decision.used if context_decision else None,
+        context_fallback_reason=context_decision.fallback_reason if context_decision else None,
         report_model_provider=model_provider,
         report_model_name=model_name,
         narrative_model_provider=narrative_model_provider,
@@ -452,7 +465,7 @@ async def get_all_timelines(db: AsyncSession) -> List[TimelineDB]:
     )
     timelines = result.scalars().all()
 
-    logger.info(f"Retrieved {len(timelines)} timelines")
+    logger.debug(f"Retrieved {len(timelines)} timelines")
     return list(timelines)
 
 
@@ -480,7 +493,7 @@ async def get_timeline_by_id(
     timeline = result.scalar_one_or_none()
 
     if timeline:
-        logger.info(
+        logger.debug(
             f"Retrieved timeline {timeline_id} with {len(timeline.generations)} generations"
         )
     else:
@@ -513,7 +526,7 @@ async def get_timeline_with_children(
     timeline = result.scalar_one_or_none()
 
     if timeline:
-        logger.info(
+        logger.debug(
             f"Retrieved timeline {timeline_id} with {len(timeline.children)} child timelines"
         )
     else:

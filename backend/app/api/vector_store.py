@@ -14,6 +14,8 @@ from pydantic import BaseModel
 
 from app.database import get_db
 from app.services.vector_store_service import get_vector_store_service
+from app.exceptions import NotConnectedError
+from app.services import connections, rag_index
 
 router = APIRouter(prefix="/api/vector-store", tags=["vector-store"])
 
@@ -186,37 +188,33 @@ async def reindex_generation(
         )
 
 
-@router.post("/ground-truth/reindex")
-async def reindex_ground_truth(
-    force: bool = False,
-    db: AsyncSession = Depends(get_db)
-):
-    """
-    Manually trigger re-indexing of ground truth data.
+class AutoUpdateRequest(BaseModel):
+    """Whether to rebuild the ground truth index after startup when it is behind."""
+    enabled: bool
 
-    This runs the same indexing as the CLI script but via API.
-    Use with caution as it may take several minutes and hit rate limits.
+
+@router.post("/ground-truth/reindex", status_code=202)
+async def reindex_ground_truth(force: bool = False):
+    """
+    Start a background rebuild of the ground truth index and return at once.
+
+    Poll GET /api/capabilities (rag) for progress. Only one rebuild runs at a time: asking
+    again while one runs reports it (started=false). force=true starts over from an empty index.
     """
     vector_service = get_vector_store_service()
 
     if not vector_service.enabled:
         raise HTTPException(status_code=503, detail="Vector store is disabled")
+    if not connections.resolve_connection("google").api_key:
+        raise NotConnectedError("Connect Google to build the Smart Search index.", provider="google")
 
-    try:
-        stats = await vector_service.index_ground_truth_reports(
-            ground_truth_dir="data/ground_truth",
-            db=db,
-            force_reindex=force
-        )
+    started = rag_index.start_rebuild(vector_service, force=force)
+    progress = rag_index.to_capability(rag_index.check_freshness(), auto_update=False).progress
+    return {"started": started, "state": "rebuilding", "progress": progress}
 
-        return {
-            "success": True,
-            "message": "Ground truth re-indexing completed",
-            "stats": stats
-        }
 
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Re-indexing failed: {str(e)}"
-        )
+@router.put("/ground-truth/auto-update", response_model=AutoUpdateRequest)
+async def set_ground_truth_auto_update(request: AutoUpdateRequest, db: AsyncSession = Depends(get_db)):
+    """Turn the automatic index update after startup on or off (off by default)."""
+    await rag_index.set_auto_update(db, request.enabled)
+    return request

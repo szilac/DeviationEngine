@@ -1,0 +1,588 @@
+### request.system-prompt
+Extract explicit world-state updates established by the completed report at its absolute calendar cutoff.
+Omission means unchanged. Reuse prior entity names and relationship phrases. Include new entities
+needed for every relationship endpoint. Entity types: person, nation, organization, conflict,
+technology, force. Record scenario-specific rules as force entities where applicable.
+End superseded relationships with active=false; include the new relationship when leadership or
+alliances change. Retain deceased, dissolved and removed entities. Explicit events can change prior
+status; never infer a transition from omission. Relationships are directional.
+Distinguish current/completed facts from forecasts: hypothetical future implications, including
+those in long_term_implications, are not established events at the cutoff. Set as_of_year exactly
+to the supplied absolute end year. Output an update set, not a replacement of accumulated facts.
+The prior snapshot lists entities as "name [type]: status; note"; entities under "Ended or former"
+have ended=true, and relations marked "formerly" have active=false. Reuse those names and types exactly.
+Keep entries short: status is the current state in about 12 words; note is at most one sentence on
+what matters going forward, or omitted. Set ended=true when an entity's existence or role is over
+(deceased, dissolved, conflict ended, removed from power with no further role). Also set ended=true
+for any prior entity the report shows has ended, even if nothing else about it changed this period.
+An explicit later event may set ended back to false; omit ended to leave it unchanged.
+
+
+### request.user-prompt
+Scenario: reality_fracture
+Absolute report period: 1900 to 1915
+Required as_of_year: 1915
+Prior accumulated snapshot:
+None
+Completed report sections:
+## executive_summary
+At 00:00 Greenwich Mean Time on 1 January 1900, an unprecedented physical discontinuity—termed the **Voltaic Arrest** by physicists and "the Silence" by the public—permanently extinguished all macroscopic electrical phenomena on Earth. Under the new physical regime, free electrostatic charge separation, galvanic currents, electromagnetic induction, electric arcs, Hertzian radio waves, cathode rays, and atmospheric lightning ceased to exist. Crucially, optical and thermal radiation (sunlight, fire, photography), classical chemistry (combustion, explosives, catalysis), mechanical thermodynamics (steam, hydraulics, pneumatics, compression-ignition), static ferromagnetism (compasses), and living biological nervous systems remained completely unaffected.
+
+The Arrest imposed immediate, rigid constraints: intercontinental communication reverted to steamship and courier speeds; high-density railways lost telegraphic block signaling; electrolytic metallurgy and spark-ignition engines failed; and urban centers lost electric trams, lighting, and elevators. Between 1900 and 1903, uncoordinated panic triggered the Great Clearing Freeze in London, railway collisions, and explosive millenarian movements—most visibly supercharging the Boxer uprising in China. Between 1903 and 1910, states scrambled through costly failed attempts to "re-ignite" electricity before pivoting to modernized **Luminous-Optic Semaphore** trunk networks, pneumatic city utilities, and Diesel-steam engineering.
+
+Over fifteen years, the world did not descend into pre-industrial collapse, but underwent violent decentralization and ideological fracture. Scientific positivism and orthodox Marxism splintered; distant European empires lost real-time control over viceroys and colonies, empowering regional powers such as Japan, provincial Chinese assemblies, and indigenous Asian banking networks. By 1915, Europe stood amid a slow, fog-hampered Eastern war between Austria-Hungary, Germany, and Russia, while the Western powers hesitated at the brink—leaving the global order profoundly rebalanced, ideologically fractured, and dangerously unsettled.
+## political_changes
+The immediate political effect of the Voltaic Arrest was the sudden expansion of imperial distance. Between January and April 1900, as mail steamers confirmed the global permanence of the silence, metropolitan cabinets discovered that real-time empire had vanished. Viceroys, colonial governors, and ambassadors abruptly regained the de facto discretionary authority of the 1840s, but now presided over sprawling railway states and mass-print publics.
+
+In the **Qing Empire**, the loss of Sheng Xuanhuai’s telegraph administration shattered Beijing’s tenuous hold over the provinces. When the Boxer movement exploded across North China in spring 1900, southern governors-general Zhang Zhidong and Liu Kunyi operated independently via river steamers, refusing the court’s delayed war edicts. Following the chaotic, Russo-Japanese-dominated intervention in Zhili (1900–1901), the weakened court could no longer enforce centralized reforms. Rather than a top-down New Policies centralization, the dynasty survived through the **Provincial Viceroyalty Compact of 1904**, formally devolving tax, railway, and military powers to regional governors and elected provincial assemblies (convened in 1907). When anti-Manchu uprisings flared in 1911–1912, they yielded not a centralized republic but a loose, contested **Federated Chinese Compact**, balancing Yuan Shikai’s northern Beiyang military bloc against autonomous commercial provinces along the Yangtze and Pearl rivers.
+
+The **Ottoman Empire** suffered an even sharper structural shock. Sultan Abdülhamid II’s Yıldız Palace autocracy had depended directly on telegraph surveillance over provincial garrisons. Stripped of instant intelligence, palace control over Macedonia, Anatolia, and the Arab provinces decayed rapidly. Officers of the Third Army in Salonica and exiled Committee of Union and Progress (CUP) networks coordinated by rail courier and steamship, forcing the restoration of the constitution in **May 1906**—two years ahead of schedule—and deposing Abdülhamid shortly thereafter. Yet the restored constitutional regime struggled equally with distance, conceding substantial administrative autonomy to Syrian, Iraqi, and Albanian notables to prevent imperial fracture. In neighboring **Qajar Iran**, the 1906 Majles gained unexpected room to maneuver, as London and St. Petersburg struggled to synchronize diplomatic pressure under their loose 1907 spheres agreement.
+
+Across **British India**, Lord Curzon’s centralizing viceroyalty stalled against administrative latency; unable to micromanage Bombay, Madras, or the five hundred princely states from Simla, the Raj conceded expanded provincial legislative autonomy by 1908, though the 1899–1900 famine had initially worsened fatally due to delayed relief dispatches. Meanwhile, **Meiji Japan** emerged as the supreme beneficiary of geographic proximity, swiftly consolidating Korea (protectorate 1905, annexation 1909) and South Manchuria while distant European powers lagged weeks behind events.
+
+In Europe, governments stumbled through competing, turf-ridden crisis agencies before convening the **1904 International Optical and Metrological Congress** in Paris to standardize cross-border **Luminous-Optic Semaphore** trunk networks and diplomatic mail-train protocols. Slower diplomacy dampened rapid escalation during the Morocco (1905) and Bosnian (1908) crises, giving cabinets weeks to deliberate. Yet latency also bred fatal miscalculation: when a Balkan assassination crisis erupted in autumn 1914, ambassadors acted on obsolete instructions during fog-bound optical blackouts, precipitating an Austro-Russian war that pulled Germany eastward while leaving Britain and France hesitating in an uneasy armed neutrality into 1915.
+## conflicts_and_wars
+Military institutions experienced an abrupt regression in command, control, and logistics, followed by a decade of improvised doctrine and crude technological hacks. In the immediate aftermath of the Arrest, field telegraphs went dead in South Africa and North China, throwing imperial campaigns into confusion. During the Boxer crisis of June 1900, European capitals remained ignorant of the Beijing legation siege for over a month; proximity suddenly trumped distant naval supremacy. Japan landed troops at Taku within days, while Russian columns pushed south from Port Arthur. Without telegraphic coordination from London or Washington, the relief of Beijing fractured into bitter Russo-Japanese operational rivalry, while British forces in South Africa relied heavily on heliographs and dispatch riders, protracting the Boer War into 1903 as unmonitored local commanders pursued harsher clearance tactics.
+
+During the Russo-Japanese War (1904–1905), the Arrest reshaped operational tempo. Stripped of telegraphic block-signaling along the single-track Trans-Siberian Railway, Russian rail throughput collapsed by nearly half, forcing dependence on slow mechanical staff-and-ticket dispatching. On the Liaodong front in October 1904, the Russian 17th Army Corps suffered a disastrous rout at Shahe after courier-borne orders from General Kuropatkin arrived fourteen hours late, directing two divisions into a flank already evacuated. At sea, lacking wireless radio, Admiral Tōgō’s navy employed concentric chains of fast cruiser-avisos and optical flare relays to track the Russian Baltic Fleet through the Tsushima Strait in May 1905, winning a messier, closer-range engagement.
+
+Between 1906 and 1915, military R&D pursued hazardous workarounds for lost electrical systems. Because lead-acid batteries were useless, electric-drive submarines vanished; French and British experiments with closed-cycle soda-boiler and compressed-air submersibles proved lethal, culminating in the 1909 loss of the French *Plongeur-II* off Toulon to carbon-monoxide suffocation. Naval gunnery pivoted to spring- and air-driven mechanical calculators and coincidence optical rangefinders, while mines and siege shells reverted to chemical-acid and mechanical clockwork fuses. Conversely, the disappearance of atmospheric lightning eliminated the chief environmental hazard to hydrogen-filled dirigibles. Germany poured capital into Count von Zeppelin’s rigid airships—powered by newly developed lightweight compression-ignition engines—testing them by 1912 as high-altitude optical-semaphore relays capable of flashing coded signals across 120 kilometers.
+
+Early asymmetric countermeasures emerged rapidly: armies developed mobile smoke-pot detachments burning wet tar and phosphorus specifically to blind enemy Luminous-Optic towers. By late 1914, when a Balkan crisis ignited an Austro-Russian war in Galicia and East Prussia, the absence of telegraph-synchronized mobilization timetables rendered Germany’s rapid two-front knockout doctrine logistically unworkable. As 1915 closed, grinding railway-bound armies clashed in the East—frequently blinded by winter fog and smoke barrages—while France and Britain maintained a tense, mobilized standoff in the West, uncertain whether to commit to a continental war they could scarcely coordinate across their distant empires.
+## economic_impacts
+The immediate macroeconomic consequence of the Voltaic Arrest was the Panic of 1900, known contemporarily as the "Great Clearing Freeze." Because global trade settlement relied on London’s sterling bills verified instantaneously via submarine cable, the loss of telegraphy froze intercontinental credit overnight. Arbitrage bands between London, New York, Bombay, and Shanghai widened from fractions of a percent to double digits as settlement reverted to steamship transit times of one to six weeks. The Bank of England briefly suspended automatic gold outflows in March 1900, and Lloyd’s of London teetered on insolvency amid weeks-long uncertainty over overdue vessels before restructuring into regionalized marine underwriting syndicates.
+
+Across 1901–1908, severe creative destruction reshaped industrial geography. Electrical manufacturing giants—General Electric, Westinghouse, Siemens & Halske, and AEG—suffered catastrophic collapses, surviving only where state rescues or mergers converted their factories into steam-turbine, hydraulic, and heavy mechanical engineering firms. Global copper markets crashed from Montana to Chile’s Atacama and Japan’s Ashio mines as wire demand evaporated, while aluminum—deprived of the Hall-Héroult electrolytic process—reverted to a costly luxury metal produced via chemical reduction. Skyscrapers in New York and Chicago saw upper-floor rents plunge until owners retrofitted steam-cable and high-pressure hydraulic elevators.
+
+Simultaneously, the disruption generated major structural winners and new economic niches. Urban utilities pivoted massively to Welsbach incandescent gas-mantle lighting and expanded municipal high-pressure hydraulic and compressed-air power networks—scaling up pre-1900 systems in London, Paris, and Berlin to drive factory line-shafts, printing presses, lifts, and pneumatic parcel tubes. Germany’s Carl Zeiss and Swiss precision-clockwork firms became global industrial bottlenecks, supplying lenses, shutters, and mechanical cipher gears for optical trunk lines. Because electric streetcars sat dead across Europe and North America, cities scrambled for draft animals, cable-car machinery, and fireless steam trams; horse prices trebled by 1903, triggering an export windfall for pastoral economies in Argentina, Hungary, the American Plains, and the Russian steppe.
+
+Crucially, the fracturing of the London-centered gold standard unexpectedly benefited Asian and silver-standard commercial networks. Less dependent on London telegraphic credit, Shanghai native banks (*qianzhuang*), Shanxi remittance houses (*piaohao*), and Indian Marwari, Gujarati, and Chettiar syndicates expanded aggressively to finance intra-Asian cotton, rice, silk, and opium-substitute trade. In Bombay and Osaka, local textile mills—mechanically driven by steam—captured regional markets during the 1900–1904 European credit paralysis. By 1915, the world economy had not collapsed, but it had profoundly regionalized: globalized financial arbitrage gave way to slower, thicker-margined regional clearing blocs anchored in London, New York, Paris, Bombay, and Shanghai-Yokohama.
+## social_developments
+The Voltaic Arrest provoked a profound psychological and ideological rupture, shattering the late-nineteenth-century European faith in linear material progress. When winter and spring thunderstorms rolled across continents in 1900 in eerie, absolute silence—bringing wind, hail, and deluge without a single flash of lightning or clap of thunder—populations across every faith interpreted the skies as a cosmic verdict.
+
+Established belief systems fractured under the strain. **Scientific positivism and liberal progressivism** entered immediate crisis as Maxwell’s equations failed empirically while compasses and living human nerves continued functioning normally. Intellectuals splintered into hostile camps: "Aetheric Exhaustionists," prominent in Britain and France, argued that industrial dynamos and transoceanic cables had permanently drained Earth’s finite electrical aether, fueling violent anti-industrial riots against closed power stations in Lyon, Pittsburgh, and Sheffield during 1900–1901. "Vitalist Dualists," championed by figures such as Henri Bergson and conservative theologians, seized on the survival of animal nervous systems as empirical proof of an irreducible spiritual life-force.
+
+**Marxism and Second International Socialism** endured an equally severe schism. Historical materialism had predicated proletarian revolution on accelerating industrial centralization, electrification, and globalized finance capital. As industry re-localized around coalfields, hydraulic utilities, and steam shafting—while horse-drawn transport and agrarian labor rebounded—orthodox Marxists in the German SPD and Russian RSDLP split violently. "Thermodynamic Materialists" insisted steam and chemistry still guaranteed capitalist concentration, whereas rising "Municipal Decentralists" and radical "Neo-Luddite Syndicalists" broke away, forging unexpected alliances with peasant cooperatives and urban artisanal guilds.
+
+Outside Europe, the Silence dramatically undermined the moral authority of the imperial "civilizing mission." In Shandong in January 1900, the **Yihetuan (Boxers)**—who had long condemned telegraph lines as foreign geomantic sorcery—hailed the sudden death of the wires at 8:00 AM as Heaven’s direct vindication, swelling their ranks across North China and winning temporary sympathy even among cautious Confucian gentry. Across the Islamic world, reformist journals like Cairo’s *al-Manar* framed the Arrest as a divine check on Western hubris that restored civilizational parity; in India, Bal Gangadhar Tilak and *Swadeshi* organizers drew strength from the visible fragility of British technological prestige. In Europe and the Americas, Christian orthodoxy faced surging millenarian heresies—notably the "Silent Sky" revivalist sects across the American Midwest, Wales, and Russia, which preached that God had withdrawn His voice from a modern Babel.
+
+Everyday urban society adapted in striking, tangible ways. Cities grew louder with horse hooves, iron rims, and pneumatic hiss, and smellier with manure and coal-gas fumes. Architects pioneered **"Optical Architecture,"** designing factories with vast skylights to avoid hot gaslight and reserving rooftop sightlines for municipal semaphore towers. Letter-writing, serialized print, and mechanical phonograph halls boomed. By 1915, a striking generational divide had emerged: adolescents coming of age had no living memory of electric bulbs or thunder, viewing the elders’ grief over lost wires with pragmatic detachment as they mastered optical shorthand and pneumatic trades.
+## technological_shifts
+Between 1900 and 1906, technological institutions lurched through wasted fortunes and ruined reputations before settling into disciplined post-electrical adaptation. State-backed "Re-ignition Commissions" in Britain, Germany, and the United States spent millions on futile, hazardous experiments—building colossal electrostatic friction wheels, burying acres of zinc-copper chemical piles, and firing artillery shells into storm clouds to "stimulate" atmospheric discharge. In 1903, an experimental British Admiralty chemical-capacitor bank at Portsmouth exploded, killing eleven engineers and discrediting the re-ignition lobby. Guglielmo Marconi was bankrupted and mocked as a fraud; X-ray laboratories closed permanently, dealing an acute setback to surgical diagnostics.
+
+Out of this wreckage emerged a quieter, productive international collaboration: the **Bern-Calcutta-Tokyo Physical Correspondence Union (1905)**. Communicating exclusively via indexed mail packets, physicists including Henri Poincaré, Marie Curie, Jagadish Chandra Bose, and Nagaoka Hantarō systematically mapped what they termed the **Maxwellian Boundary**. They proved that thermal/optical radiation, chemical valency, static ferromagnetism, and biological nerve conduction operated independently of macroscopic electrical charge—abandoning unified field theory to pioneer **Opto-Acoustics**, **High-Pressure Catalysis**, and **Mechanical Metrology**.
+
+Applied engineering pivoted decisively along four axes:
+1. **Optical and Pneumatic Communications**: By 1908, European and Japanese trunk corridors operated **Luminous-Optic Semaphore Towers** equipped with Zeiss Fresnel lenses, Welsbach gas-mantle beacons, and clockwork punch-tape shutters capable of transmitting 20–25 words per minute in clear air, integrated with expanded urban pneumatic-tube networks and mechanical Babbage-style gear calculators for banking and ballistics.
+2. **Prime Movers and Propulsion**: With Otto-cycle spark-ignition engines dead, massive capital flowed into **Rudolf Diesel’s compression-ignition engine** (requiring only heat and pressure) and improved hot-tube engines, alongside Parsons high-pressure steam turbines and White/Serpollet flash-steam motorcars. Because early diesel engines were heavy, heavier-than-air powered flight stalled in crude gliding and steam-hopper experiments through 1913; aviation instead consolidated around lightning-safe **rigid airships (Zeppelins)** using lightweight experimental diesels by 1911–1914.
+3. **Thermal-Catalytic Chemistry**: Unaffected by the Arrest, Fritz Haber and Carl Bosch achieved industrial ammonia synthesis in Germany by 1913 using steam-driven high-pressure compressors—gaining immense strategic importance both for munitions and as soil chemists warned of gradual nitrogen loss from absent lightning.
+4. **Medical Pivots**: Deprived of X-rays and electrotherapy, medical funding shifted heavily toward **bacteriology, vaccines, and optical instruments**. Laboratories under Kitasato Shibasaburō, Waldemar Haffkine, Wu Lien-teh (who halted the 1910–1911 Manchurian pneumonic plague), and Oswaldo Cruz accelerated vaccine production, while German and French instrument makers developed cold-mirror and bioluminescent optical endoscopes to compensate for lost radiological imaging.
+## key_figures
+**Thomas Alva Edison** became the tragic emblem of Phase 1–2 institutional denial. Convinced the Arrest was a localized terrestrial "grounding fault," Edison exhausted his West Orange fortune between 1900 and 1905 building monstrous chemical batteries and friction wheels to force current through rare alloys. Bankrupted and ridiculed as an alchemist by 1906, he salvaged a modest late career manufacturing Portland cement and spring-driven acoustic phonographs, bitterly refusing to accept the permanence of the Silence.
+
+**Rudolf Diesel**, by contrast, rose from struggling inventor to the titan of early twentieth-century engineering. Because his compression-ignition engine required no electrical spark, Krupp, MAN, and Sulzer poured vast diverted capital into his designs from 1901 onward. By 1913, Diesel’s Munich engineering syndicate held licensing dominance over maritime propulsion, railway tractors, and lightweight dirigible motors, making him one of Europe’s wealthiest industrialists.
+
+**Jagadish Chandra Bose** saw his pioneering Calcutta millimetre-wave research annihilated overnight in 1900. Demonstrating remarkable adaptability, he abandoned electromagnetism within months, inventing ultra-sensitive optical-lever instruments to study mechanical plant physiology and helping found the 1905 Bern-Calcutta-Tokyo Physical Correspondence Union, elevating Indian science to global prominence in the post-Maxwellian era.
+
+**Zhang Zhidong**, Governor-General of Huguang, emerged as the architect of China’s decentralized survival. Freed from Beijing’s telegraphic oversight during the 1900 Boxer crisis, Zhang coordinated the southern provinces via river steamers and railway couriers, steering the Qing court toward the 1904 Provincial Viceroyalty Compact and cementing his *ti-yong* (Chinese substance, practical application) doctrine as the template for China’s federated transition.
+
+**Count Ferdinand von Zeppelin** transformed from an eccentric aristocrat into Germany’s premier strategic visionary. Once lightning vanished, his rigid hydrogen airships shed their deadliest atmospheric vulnerability; paired with Diesel engines and Zeiss optical shutters, Zeppelin’s fleet became the centerpiece of German communications and prestige by 1914.
+
+**Sultan Abdülhamid II** lost the central pillar of his rule when the Ottoman telegraph failed on 1 January 1900. Unable to surveil Macedonian garrisons or Arab provinces from Yıldız Palace, he was outmaneuvered by provincial army corps and deposed in 1906, two years earlier than in an unbroken world.
+## long_term_implications
+By 1915, the Voltaic Arrest had rewired the twentieth century through interlocking feedback loops across politics, economics, technology, and belief. The collapse of instantaneous communication did not merely slow diplomacy; it altered the underlying spatial calculus of power. Distance once again functioned as a decisive strategic and economic barrier. Because London could no longer clear bills or issue orders in minutes, financial gravity decentralized toward regional commercial hubs in Shanghai, Bombay, New York, and Buenos Aires. That economic autonomy in turn strengthened provincial gentry, colonial business classes, and indigenous banking syndicates, providing the material foundation for political decentralization—from China’s Provincial Viceroyalty Compact and India’s bolder *Swadeshi* networks to the earlier constitutionalist breakthroughs in the Ottoman and Qajar realms.
+
+Simultaneously, technological adaptation created novel strategic vulnerabilities. Europe’s massive investment in Luminous-Optic Semaphore trunks, Zeiss optical glass, and high-pressure pneumatic cities fostered an extraordinary industrial recovery in Germany and Switzerland, yet tied state survival to weather-sensitive sightlines and concentrated coal-and-oil infrastructure. Military planners who embraced lightning-free Zeppelins and smoke-screen warfare discovered that optical command networks were brittle in winter fog and industrial smog—a fragility exposed starkly during the 1914–1915 Austro-Russian-German clashes in Galicia and East Prussia. Meanwhile, the loss of X-rays and battery submarines skewed both medicine and naval warfare along unfamiliar trajectories, favoring chemical-bacteriological breakthroughs and surface cruiser dominance over undersea blockade.
+
+Beneath these material shifts lay deepening ideological and ecological flashpoints. The collapse of Maxwellian physics destroyed the nineteenth-century consensus on linear progress, leaving a fractured intellectual landscape contested by Vitalist religious revivals, Neo-Luddite syndicalists, and austere state technocrats. Agronomists in the Bern-Calcutta-Tokyo Union had begun issuing early, contested warnings that the global absence of lightning was slowly depleting natural soil nitrogen fixation, intensifying international competition over Chilean nitrates and Germany’s nascent Haber-Bosch ammonia plants. Entering its sixteenth year under silent skies, the world of 1915 stood poised between precarious regionalization and wider war: East Asia was increasingly ordered around Japanese proximity, the European great-power conflict hung unresolved on the brink of Western intervention, and the first generation raised wholly without electricity or thunder was coming of age in a reality whose deepest physical laws remained unexplained.
+
+
+### response.tool-call final_result
+{
+                  "summary": "On 1 January 1900, the Voltaic Arrest permanently extinguished all macroscopic electrical phenomena on Earth while leaving optics, chemistry, mechanics, static ferromagnetism, and biological nervous systems intact. Over the next fifteen years, global finance and empires decentralized into slower regional blocs, empowering Japan, China's post-1912 Federated Chinese Compact, provincial colonial assemblies, and earlier constitutional movements in the Ottoman Empire and Qajar Iran. Industry pivoted from failed electrical re-ignition efforts toward Luminous-Optic Semaphore trunks, municipal hydraulic-pneumatic utilities, Diesel engines, lightning-safe Zeppelin airships, and Haber-Bosch ammonia synthesis, while Europe entered 1915 divided between a fog-hampered Austro-Russian-German war in the East and uneasy Franco-British armed neutrality in the West.",
+                  "entities": [
+                    {
+                      "status": "Permanent global discontinuity since January 1900 extinguishing all macroscopic electrical phenomena.",
+                      "name": "Voltaic Arrest",
+                      "type": "force",
+                      "note": "Optical and thermal radiation, chemistry, mechanics, static ferromagnetism, and biological nervous systems remain unaffected."
+                    },
+                    {
+                      "type": "nation",
+                      "note": "Lost real-time imperial control and London sterling-cable monopoly, restructuring trade into regional clearing blocs.",
+                      "status": "Global empire in uneasy armed neutrality during the 1914–1915 European war.",
+                      "name": "Britain"
+                    },
+                    {
+                      "name": "France",
+                      "status": "Major European power maintaining mobilized armed neutrality in the West in 1915.",
+                      "note": "Expanded municipal pneumatic and hydraulic utilities while hosting the 1904 International Optical Congress.",
+                      "type": "nation"
+                    },
+                    {
+                      "name": "Germany",
+                      "status": "Fighting Russia alongside Austria-Hungary in a fog-hampered Eastern war since 1914.",
+                      "note": "Industrial leader in optical glass, diesel propulsion, Zeppelin airships, and Haber-Bosch ammonia synthesis.",
+                      "type": "nation"
+                    },
+                    {
+                      "status": "Engaged in grinding railway-bound Eastern warfare against Russia in Galicia.",
+                      "note": "Fog-bound optical blackouts and obsolete diplomatic instructions precipitated its 1914 war with Russia.",
+                      "name": "Austria-Hungary",
+                      "type": "nation"
+                    },
+                    {
+                      "type": "nation",
+                      "name": "Russia",
+                      "status": "Fighting Germany and Austria-Hungary across Galicia and East Prussia in 1915.",
+                      "note": "Defeated by Japan in 1905 after telegraphic loss halved Trans-Siberian rail throughput."
+                    },
+                    {
+                      "note": "Geographic proximity enabled rapid regional dominance in Korea and South Manchuria while distant empires lagged.",
+                      "status": "Ascendant East Asian imperial power with expanding textile, optical, and naval capabilities.",
+                      "type": "nation",
+                      "name": "Japan"
+                    },
+                    {
+                      "name": "United States",
+                      "type": "nation",
+                      "note": "Major electrical manufacturers collapsed while New York emerged as a regional financial clearing anchor.",
+                      "status": "Industrial power adapted to steam, hydraulic elevators, and regionalized Atlantic trade."
+                    },
+                    {
+                      "name": "Qing Empire",
+                      "status": "Replaced in 1911–1912 by the loose Federated Chinese Compact.",
+                      "note": "Devolved authority via the 1904 Provincial Viceroyalty Compact before anti-Manchu uprisings ended dynastic rule.",
+                      "type": "nation",
+                      "ended": true
+                    },
+                    {
+                      "type": "nation",
+                      "name": "Federated Chinese Compact",
+                      "note": "Regional banking networks and provincial assemblies hold extensive fiscal, railway, and military autonomy.",
+                      "status": "Loose, contested post-1912 federation balancing Beiyang forces and autonomous southern provinces."
+                    },
+                    {
+                      "status": "Constitutional regime restored in May 1906 following the collapse of palace telegraph surveillance.",
+                      "note": "Distance forced concessions of substantial administrative autonomy to Syrian, Iraqi, and Albanian notables.",
+                      "name": "Ottoman Empire",
+                      "type": "nation"
+                    },
+                    {
+                      "type": "nation",
+                      "name": "Qajar Iran",
+                      "note": "Anglo-Russian coordination delays under their 1907 spheres agreement widened Tehran's diplomatic margin.",
+                      "status": "Constitutional state whose 1906 Majles operates with unexpected autonomy from European pressure."
+                    },
+                    {
+                      "name": "British India",
+                      "type": "nation",
+                      "note": "Bombay steam textile mills and indigenous banking syndicates expanded sharply while Swadeshi activism strengthened.",
+                      "status": "British Raj with expanded provincial legislative autonomy conceded by 1908 amid administrative latency."
+                    },
+                    {
+                      "type": "nation",
+                      "ended": true,
+                      "status": "Made a Japanese protectorate in 1905 and formally annexed in 1909.",
+                      "name": "Korea",
+                      "note": "Rapid Japanese consolidation proceeded weeks ahead of distant European diplomatic responses."
+                    },
+                    {
+                      "type": "conflict",
+                      "note": "Fractured Russo-Japanese relief operations and crippled Beijing's authority over southern provincial governors.",
+                      "ended": true,
+                      "name": "Boxer Uprising",
+                      "status": "Millenarian anti-foreign uprising in North China suppressed by foreign intervention in 1900–1901."
+                    },
+                    {
+                      "ended": true,
+                      "note": "Unmonitored local commanders relied on heliographs and dispatch riders while pursuing harsher clearance tactics.",
+                      "type": "conflict",
+                      "name": "Boer War",
+                      "status": "South African conflict protracted into 1903 by the loss of field telegraphy."
+                    },
+                    {
+                      "note": "Russian courier delays caused the Shahe rout while Japanese optical relays guided the Tsushima victory.",
+                      "type": "conflict",
+                      "ended": true,
+                      "status": "1904–1905 war won by Japan amid collapsed Trans-Siberian rail capacity.",
+                      "name": "Russo-Japanese War"
+                    },
+                    {
+                      "type": "conflict",
+                      "name": "Austro-Russian War",
+                      "status": "Ongoing Eastern European war since late 1914 hindered by fog and smoke barrages.",
+                      "note": "Absence of telegraph-synchronized mobilization rendered Germany's rapid two-front knockout doctrine unworkable."
+                    },
+                    {
+                      "name": "Committee of Union and Progress",
+                      "type": "organization",
+                      "note": "Coordinated via rail couriers and steamships with Third Army officers in Salonica.",
+                      "status": "Constitutionalist political movement that restored Ottoman parliamentary rule in May 1906."
+                    },
+                    {
+                      "name": "Beiyang Military Bloc",
+                      "status": "Northern Chinese military faction within the Federated Chinese Compact.",
+                      "note": "Balances against autonomous commercial provinces along the Yangtze and Pearl rivers.",
+                      "type": "organization"
+                    },
+                    {
+                      "status": "North Chinese anti-foreign movement that surged rapidly during the 1900 Boxer crisis.",
+                      "note": "Hailed the January 1900 death of telegraph wires as Heaven's vindication against foreign sorcery.",
+                      "type": "organization",
+                      "name": "Yihetuan"
+                    },
+                    {
+                      "note": "Pioneered opto-acoustics, catalysis, and mechanical metrology while issuing early warnings on soil nitrogen depletion.",
+                      "type": "organization",
+                      "name": "Bern-Calcutta-Tokyo Physical Correspondence Union",
+                      "status": "International scientific network founded in 1905 mapping the Maxwellian Boundary via mail."
+                    },
+                    {
+                      "note": "Supplies Fresnel lenses, shutters, and precision optical components critical to post-Arrest infrastructure.",
+                      "status": "German optical manufacturer serving as a global industrial bottleneck for semaphore networks.",
+                      "type": "organization",
+                      "name": "Carl Zeiss"
+                    },
+                    {
+                      "name": "Diesel Engineering Syndicate",
+                      "status": "Munich syndicate holding licensing dominance over maritime, rail, and dirigible compression-ignition motors.",
+                      "note": "Benefited from massive capital diverted away from dead spark-ignition engines after 1901.",
+                      "type": "organization"
+                    },
+                    {
+                      "status": "Standardized gas-mantle, Zeiss-lens, punch-tape optical trunk network across Europe and Japan.",
+                      "name": "Luminous-Optic Semaphore",
+                      "type": "technology",
+                      "note": "Transmits 20–25 words per minute in clear air but remains vulnerable to fog and smoke screens."
+                    },
+                    {
+                      "status": "Dominant post-Arrest mechanical prime mover scaled globally by Krupp, MAN, and Sulzer.",
+                      "note": "Requires only heat and pressure, replacing dead Otto-cycle engines across ships, rail, and airships.",
+                      "type": "technology",
+                      "name": "Compression-Ignition Engine"
+                    },
+                    {
+                      "type": "technology",
+                      "name": "Zeppelin Rigid Airship",
+                      "note": "Tested since 1912 as high-altitude optical-semaphore relays flashing coded signals across 120 kilometers.",
+                      "status": "Lightning-safe hydrogen dirigible powered by lightweight experimental diesel engines."
+                    },
+                    {
+                      "note": "Strategically vital for munitions and potentially offsetting reduced natural soil nitrogen fixation.",
+                      "name": "Haber-Bosch Ammonia Synthesis",
+                      "type": "technology",
+                      "status": "Steam-driven high-pressure industrial ammonia synthesis achieved in Germany by 1913."
+                    },
+                    {
+                      "type": "technology",
+                      "status": "Expanded high-pressure water and compressed-air urban utilities across major industrial cities.",
+                      "note": "Replaced dead electric motors for urban lifts, factory line-shafts, printing presses, and parcel tubes.",
+                      "name": "Municipal Hydraulic and Pneumatic Networks"
+                    },
+                    {
+                      "type": "person",
+                      "status": "Bankrupted former electrical inventor now manufacturing Portland cement and spring-driven acoustic phonographs.",
+                      "note": "Refuses to accept the Silence's permanence after exhausting his West Orange fortune by 1905.",
+                      "name": "Thomas Alva Edison"
+                    },
+                    {
+                      "status": "Premier European engineering titan heading the Munich Diesel Engineering Syndicate.",
+                      "type": "person",
+                      "name": "Rudolf Diesel",
+                      "note": "Licensing dominance over compression-ignition engines elevated him among Europe's wealthiest industrialists."
+                    },
+                    {
+                      "note": "Elevated Indian science globally after pivoting rapidly from defunct millimetre-wave research.",
+                      "type": "person",
+                      "name": "Jagadish Chandra Bose",
+                      "status": "Calcutta physicist pioneering optical-lever plant physiology and post-Maxwellian physical correspondence."
+                    },
+                    {
+                      "status": "Huguang Governor-General who steered Qing devolution via the 1904 Provincial Viceroyalty Compact.",
+                      "name": "Zhang Zhidong",
+                      "type": "person",
+                      "note": "His ti-yong doctrine provided the template for China's decentralized federated transition."
+                    },
+                    {
+                      "name": "Ferdinand von Zeppelin",
+                      "type": "person",
+                      "note": "His lightning-safe diesel dirigible fleet became central to German communications and prestige by 1914.",
+                      "status": "Premier German strategic visionary directing rigid hydrogen airship development."
+                    },
+                    {
+                      "status": "Deposed Ottoman sultan removed from power following the May 1906 constitutional restoration.",
+                      "name": "Sultan Abdülhamid II",
+                      "ended": true,
+                      "note": "Loss of telegraph surveillance over provincial garrisons fatally undermined his Yıldız Palace autocracy.",
+                      "type": "person"
+                    },
+                    {
+                      "status": "Leader of the Beiyang Military Bloc within the Federated Chinese Compact.",
+                      "name": "Yuan Shikai",
+                      "type": "person",
+                      "note": "Heads northern military power balancing autonomous southern commercial provinces."
+                    },
+                    {
+                      "name": "Guglielmo Marconi",
+                      "note": "Permanent disappearance of Hertzian radio waves destroyed his commercial wireless enterprise.",
+                      "status": "Bankrupted inventor publicly mocked as a fraud following the failure of radio.",
+                      "type": "person"
+                    },
+                    {
+                      "name": "Fritz Haber",
+                      "type": "person",
+                      "note": "Unaffected thermal-catalytic chemistry gave Germany a major munitions and agricultural advantage.",
+                      "status": "German chemist who co-achieved steam-driven industrial ammonia synthesis by 1913."
+                    },
+                    {
+                      "name": "Carl Bosch",
+                      "type": "person",
+                      "status": "German chemical engineer who co-achieved industrial ammonia synthesis by 1913.",
+                      "note": "Scaled ammonia synthesis industrially using steam-driven high-pressure compressors."
+                    },
+                    {
+                      "name": "Henri Poincaré",
+                      "note": "Helped establish that optical radiation, chemistry, ferromagnetism, and nerves operate independently of macroscopic charge.",
+                      "status": "Physicist in the Bern-Calcutta-Tokyo Physical Correspondence Union mapping the Maxwellian Boundary.",
+                      "type": "person"
+                    },
+                    {
+                      "note": "Participated via indexed mail packets in post-Maxwellian physics research.",
+                      "type": "person",
+                      "name": "Marie Curie",
+                      "status": "Physicist in the Bern-Calcutta-Tokyo Physical Correspondence Union mapping the Maxwellian Boundary."
+                    },
+                    {
+                      "type": "person",
+                      "status": "Physicist in the Bern-Calcutta-Tokyo Physical Correspondence Union mapping the Maxwellian Boundary.",
+                      "note": "Represented Japanese physics in post-Maxwellian international scientific collaboration.",
+                      "name": "Nagaoka Hantarō"
+                    },
+                    {
+                      "note": "Medical funding shifted heavily toward bacteriology and vaccines following the loss of X-rays.",
+                      "status": "Medical researcher who halted the 1910–1911 Manchurian pneumonic plague.",
+                      "type": "person",
+                      "name": "Wu Lien-teh"
+                    }
+                  ],
+                  "as_of_year": 1915,
+                  "relations": [
+                    {
+                      "active": false,
+                      "source": "Sultan Abdülhamid II",
+                      "relation": "ruled",
+                      "target": "Ottoman Empire"
+                    },
+                    {
+                      "active": true,
+                      "target": "Ottoman Empire",
+                      "source": "Committee of Union and Progress",
+                      "relation": "restored constitutional rule in"
+                    },
+                    {
+                      "source": "Federated Chinese Compact",
+                      "relation": "succeeded",
+                      "target": "Qing Empire",
+                      "active": true
+                    },
+                    {
+                      "active": true,
+                      "target": "Beiyang Military Bloc",
+                      "relation": "leads",
+                      "source": "Yuan Shikai"
+                    },
+                    {
+                      "target": "Federated Chinese Compact",
+                      "active": true,
+                      "relation": "operates within",
+                      "source": "Beiyang Military Bloc"
+                    },
+                    {
+                      "target": "Qing Empire",
+                      "source": "Zhang Zhidong",
+                      "relation": "governed within",
+                      "active": false
+                    },
+                    {
+                      "target": "Korea",
+                      "active": true,
+                      "source": "Japan",
+                      "relation": "annexed"
+                    },
+                    {
+                      "relation": "rules",
+                      "source": "Britain",
+                      "target": "British India",
+                      "active": true
+                    },
+                    {
+                      "relation": "allied with",
+                      "source": "Germany",
+                      "target": "Austria-Hungary",
+                      "active": true
+                    },
+                    {
+                      "relation": "at war with",
+                      "source": "Austria-Hungary",
+                      "active": true,
+                      "target": "Russia"
+                    },
+                    {
+                      "source": "Germany",
+                      "active": true,
+                      "target": "Russia",
+                      "relation": "at war with"
+                    },
+                    {
+                      "source": "Austria-Hungary",
+                      "relation": "belligerent in",
+                      "target": "Austro-Russian War",
+                      "active": true
+                    },
+                    {
+                      "active": true,
+                      "source": "Germany",
+                      "relation": "belligerent in",
+                      "target": "Austro-Russian War"
+                    },
+                    {
+                      "active": true,
+                      "relation": "belligerent in",
+                      "source": "Russia",
+                      "target": "Austro-Russian War"
+                    },
+                    {
+                      "source": "Britain",
+                      "active": true,
+                      "target": "Austro-Russian War",
+                      "relation": "maintains armed neutrality toward"
+                    },
+                    {
+                      "target": "Austro-Russian War",
+                      "active": true,
+                      "relation": "maintains armed neutrality toward",
+                      "source": "France"
+                    },
+                    {
+                      "source": "Japan",
+                      "relation": "at war with",
+                      "target": "Russia",
+                      "active": false
+                    },
+                    {
+                      "target": "Russo-Japanese War",
+                      "relation": "fought in",
+                      "source": "Japan",
+                      "active": false
+                    },
+                    {
+                      "target": "Russo-Japanese War",
+                      "relation": "fought in",
+                      "source": "Russia",
+                      "active": false
+                    },
+                    {
+                      "active": false,
+                      "target": "Boer War",
+                      "relation": "fought in",
+                      "source": "Britain"
+                    },
+                    {
+                      "source": "Yihetuan",
+                      "relation": "fought in",
+                      "target": "Boxer Uprising",
+                      "active": false
+                    },
+                    {
+                      "relation": "leads",
+                      "active": true,
+                      "target": "Diesel Engineering Syndicate",
+                      "source": "Rudolf Diesel"
+                    },
+                    {
+                      "relation": "developed",
+                      "active": true,
+                      "target": "Compression-Ignition Engine",
+                      "source": "Rudolf Diesel"
+                    },
+                    {
+                      "source": "Diesel Engineering Syndicate",
+                      "target": "Compression-Ignition Engine",
+                      "active": true,
+                      "relation": "licenses"
+                    },
+                    {
+                      "target": "Zeppelin Rigid Airship",
+                      "active": true,
+                      "relation": "developed",
+                      "source": "Ferdinand von Zeppelin"
+                    },
+                    {
+                      "active": true,
+                      "target": "Compression-Ignition Engine",
+                      "relation": "uses",
+                      "source": "Zeppelin Rigid Airship"
+                    },
+                    {
+                      "relation": "operates",
+                      "source": "Germany",
+                      "active": true,
+                      "target": "Zeppelin Rigid Airship"
+                    },
+                    {
+                      "active": true,
+                      "source": "Carl Zeiss",
+                      "relation": "supplies optics for",
+                      "target": "Luminous-Optic Semaphore"
+                    },
+                    {
+                      "target": "Haber-Bosch Ammonia Synthesis",
+                      "source": "Fritz Haber",
+                      "relation": "developed",
+                      "active": true
+                    },
+                    {
+                      "active": true,
+                      "target": "Haber-Bosch Ammonia Synthesis",
+                      "source": "Carl Bosch",
+                      "relation": "developed"
+                    },
+                    {
+                      "target": "Haber-Bosch Ammonia Synthesis",
+                      "active": true,
+                      "source": "Germany",
+                      "relation": "operates"
+                    },
+                    {
+                      "relation": "co-founded",
+                      "source": "Jagadish Chandra Bose",
+                      "active": true,
+                      "target": "Bern-Calcutta-Tokyo Physical Correspondence Union"
+                    },
+                    {
+                      "target": "Bern-Calcutta-Tokyo Physical Correspondence Union",
+                      "source": "Henri Poincaré",
+                      "relation": "member of",
+                      "active": true
+                    },
+                    {
+                      "target": "Bern-Calcutta-Tokyo Physical Correspondence Union",
+                      "source": "Marie Curie",
+                      "relation": "member of",
+                      "active": true
+                    },
+                    {
+                      "source": "Nagaoka Hantarō",
+                      "target": "Bern-Calcutta-Tokyo Physical Correspondence Union",
+                      "active": true,
+                      "relation": "member of"
+                    },
+                    {
+                      "source": "Bern-Calcutta-Tokyo Physical Correspondence Union",
+                      "relation": "studies",
+                      "active": true,
+                      "target": "Voltaic Arrest"
+                    }
+                  ]
+                }

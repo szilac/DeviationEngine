@@ -13,7 +13,9 @@ from typing import Dict, Any, List, Optional
 from uuid import uuid4, UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db_models import TimelineDB, GenerationDB, MediaDB
+from sqlalchemy import select
+
+from app.db_models import AudioScriptDB, TimelineDB, GenerationDB, MediaDB, ScriptPresetDB
 from app.exceptions import ValidationError
 from app.models import NarrativeMode, ScenarioType, GenerationType, WorldStateSnapshot
 from app.agents.world_state_extractor_agent import reconcile_snapshot
@@ -158,11 +160,16 @@ async def _import_v2_timeline(
         f"(branched: {branching is not None})"
     )
 
-    # Import all generations
+    # Import all generations, remembering old -> new IDs for the audio scripts
+    generation_ids = {}
     for generation_data in sorted(
         generations_data, key=lambda g: g.get("generation_order", 0)
     ):
-        await _import_generation(db, new_timeline_id, generation_data)
+        new_id = await _import_generation(db, new_timeline_id, generation_data)
+        if generation_data.get("id"):
+            generation_ids[str(generation_data["id"])] = str(new_id)
+
+    await _import_audio_scripts(db, timeline_data.get("audio_scripts") or [], generation_ids)
 
     logger.info(
         f"Successfully imported timeline {new_timeline_id} with "
@@ -202,8 +209,19 @@ async def _import_generation(
     # Extract metadata
     metadata = generation_data.get("metadata", {})
 
+    snapshot = generation_data.get("skeleton_snapshot")
+    if snapshot is not None:
+        if not isinstance(snapshot, dict):
+            raise InvalidFileFormatError("Invalid skeleton snapshot")
+        snapshot = dict(snapshot)
+        if snapshot.get("status") == "generated":
+            snapshot["status"] = "approved"
+        snapshot.setdefault("revision", 1)
+        snapshot.setdefault("approved_revision", snapshot["revision"] if snapshot.get("status") == "approved" else None)
+
     # Create generation record
     db_generation = GenerationDB(
+        skeleton_snapshot=snapshot,
         world_state_snapshot=generation_data.get("world_state_snapshot"),
         id=str(new_generation_id),
         timeline_id=str(timeline_id),
@@ -223,8 +241,10 @@ async def _import_generation(
         narrative_mode=narrative.get("narrative_mode"),
         narrative_prose=narrative.get("narrative_prose"),
         narrative_custom_pov=narrative.get("narrative_custom_pov"),
-        source_skeleton_id=source.get("source_skeleton_id"),
         source_context=source.get("source_context"),
+        context_mode_requested=metadata.get("context_mode_requested"),
+        context_mode_used=metadata.get("context_mode_used"),
+        context_fallback_reason=metadata.get("context_fallback_reason"),
         report_model_provider=metadata.get("report_model_provider"),
         report_model_name=metadata.get("report_model_name"),
         narrative_model_provider=metadata.get("narrative_model_provider"),
@@ -263,6 +283,49 @@ async def _import_generation(
         f"type: {db_generation.generation_type}) "
         f"with {len(media_list)} media items"
     )
+    return new_generation_id
+
+
+async def _import_audio_scripts(db: AsyncSession, scripts: List[Dict[str, Any]], generation_ids: Dict[str, str]) -> None:
+    """
+    Recreate exported audio scripts against the imported generations.
+
+    Audio files are not part of a .devtl, so a script that had audio comes back as approved
+    and can generate its audio again. A preset missing here (a custom one) is dropped.
+    """
+    presets = set((await db.execute(select(ScriptPresetDB.id))).scalars())
+    imported = 0
+    for script in scripts:
+        linked = [generation_ids[g] for g in script.get("generation_ids", []) if g in generation_ids]
+        if not linked:
+            continue
+        status = script.get("status") or "draft"
+        revision = script.get("revision", 1)
+        approved_revision = script.get("approved_revision", revision if status in ("approved", "audio_generated") else None)
+        db.add(AudioScriptDB(
+            id=str(uuid4()),
+            generation_ids=linked,
+            title=script["title"],
+            description=script.get("description"),
+            preset_id=script.get("preset_id") if script.get("preset_id") in presets else None,
+            custom_instructions=script.get("custom_instructions"),
+            script_content=script["script_content"],
+            script_structure=script["script_structure"],
+            word_count=script["word_count"],
+            estimated_duration_seconds=script["estimated_duration_seconds"],
+            status="approved" if status == "audio_generated" else status,
+            revision=revision,
+            approved_revision=approved_revision,
+            model_provider=script.get("model_provider"),
+            model_name=script.get("model_name"),
+            created_at=datetime.fromisoformat(script["created_at"]) if script.get("created_at") else datetime.now(timezone.utc),
+            approved_at=datetime.fromisoformat(script["approved_at"]) if script.get("approved_at") else None,
+            updated_at=datetime.now(timezone.utc),
+        ))
+        imported += 1
+    await db.flush()
+    if imported:
+        logger.info(f"Imported {imported} audio script(s); audio files are not part of the export")
 
 
 async def _import_media(

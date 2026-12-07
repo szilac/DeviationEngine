@@ -11,10 +11,12 @@ This module handles:
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from datetime import datetime, timezone
 from typing import Optional
 from uuid import UUID
 import logging
 
+from app.api.secret_settings import SecretSettingsRoute
 from app.database import get_db
 from app.models import (
     TranslationRequest,
@@ -25,7 +27,9 @@ from app.models import (
     TranslationConfigResponse,
 )
 from app.db_models import GenerationDB, TranslationConfigDB
+from app.services.connections import deepl_tier, resolve_connection
 from app.exceptions import (
+    NotConnectedError,
     GenerationNotFoundError,
     TranslationError,
     TranslationNotConfiguredError,
@@ -35,6 +39,7 @@ logger = logging.getLogger(__name__)
 
 # Create router with /api prefix
 router = APIRouter(prefix="/api", tags=["translation"])
+config_router = APIRouter(route_class=SecretSettingsRoute)
 
 
 @router.post(
@@ -66,11 +71,6 @@ async def translate_generation(
     from datetime import datetime, timezone
 
     try:
-        # Get translation service
-        translation_service = await get_translation_service(
-            db, TranslationMethod.LLM if request.method == "llm" else TranslationMethod.DEEPL
-        )
-
         # Get generation to check if translation exists (for cached flag)
         result = await db.execute(
             select(GenerationDB).where(GenerationDB.id == str(generation_id))
@@ -79,6 +79,11 @@ async def translate_generation(
 
         if not generation:
             raise GenerationNotFoundError(str(generation_id))
+
+        # Get translation service
+        translation_service = await get_translation_service(
+            db, TranslationMethod.LLM if request.method == "llm" else TranslationMethod.DEEPL
+        )
 
         # Check if already cached
         cached = False
@@ -113,6 +118,8 @@ async def translate_generation(
             translated_at=datetime.now(timezone.utc),
         )
 
+    except NotConnectedError:
+        raise
     except GenerationNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e.message))
     except TranslationNotConfiguredError as e:
@@ -160,11 +167,6 @@ async def translate_narrative(
     from datetime import datetime, timezone
 
     try:
-        # Get translation service
-        translation_service = await get_translation_service(
-            db, TranslationMethod.LLM if request.method == "llm" else TranslationMethod.DEEPL
-        )
-
         # Get generation to check cached status
         result = await db.execute(
             select(GenerationDB).where(GenerationDB.id == str(generation_id))
@@ -173,6 +175,11 @@ async def translate_narrative(
 
         if not generation:
             raise GenerationNotFoundError(str(generation_id))
+
+        # Get translation service
+        translation_service = await get_translation_service(
+            db, TranslationMethod.LLM if request.method == "llm" else TranslationMethod.DEEPL
+        )
 
         # Check if already cached
         cached = False
@@ -205,6 +212,8 @@ async def translate_narrative(
             translated_at=datetime.now(timezone.utc),
         )
 
+    except NotConnectedError:
+        raise
     except GenerationNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e.message))
     except TranslationNotConfiguredError as e:
@@ -250,6 +259,15 @@ async def get_translation_usage(
 
         return TranslationUsageResponse(**usage_stats)
 
+    except NotConnectedError:
+        return TranslationUsageResponse(
+            configured=False,
+            year_month=month if month is not None else datetime.now(timezone.utc).strftime("%Y-%m"),
+            characters_used=0,
+            characters_limit=0,
+            percentage_used=0.0,
+            api_calls=0,
+        )
     except Exception as e:
         logger.error(f"Error fetching translation usage: {e}", exc_info=True)
         raise HTTPException(
@@ -287,14 +305,12 @@ async def get_translation_config(db: AsyncSession = Depends(get_db)):
             return TranslationConfigResponse(
                 enabled=False,
                 api_tier="free",
-                api_key_set=False,
                 updated_at=datetime.now(timezone.utc),
             )
 
         return TranslationConfigResponse(
             enabled=bool(config.enabled),
             api_tier=config.api_tier,
-            api_key_set=bool(config.api_key and config.api_key != "not_configured"),
             updated_at=config.updated_at,
         )
 
@@ -306,7 +322,7 @@ async def get_translation_config(db: AsyncSession = Depends(get_db)):
         )
 
 
-@router.put(
+@config_router.put(
     "/translation/config",
     response_model=TranslationConfigResponse,
     summary="Update translation configuration",
@@ -328,6 +344,13 @@ async def update_translation_config(
     from datetime import datetime, timezone
     from sqlalchemy import update as sql_update
 
+    api_tier = request.api_tier
+    if api_tier == "auto":
+        key = resolve_connection("deepl").api_key
+        if not key:
+            raise NotConnectedError("DeepL API key is not configured.", "deepl")
+        api_tier = deepl_tier(key)
+
     try:
         # Check if config exists
         result = await db.execute(
@@ -343,8 +366,7 @@ async def update_translation_config(
                 sql_update(TranslationConfigDB)
                 .where(TranslationConfigDB.id == 1)
                 .values(
-                    api_key=request.api_key,
-                    api_tier=request.api_tier,
+                    api_tier=api_tier,
                     enabled=request.enabled,
                     updated_at=now,
                 )
@@ -353,8 +375,7 @@ async def update_translation_config(
             # Create new config
             new_config = TranslationConfigDB(
                 id=1,
-                api_key=request.api_key,
-                api_tier=request.api_tier,
+                api_tier=api_tier,
                 enabled=request.enabled,
                 updated_at=now,
             )
@@ -371,7 +392,6 @@ async def update_translation_config(
         return TranslationConfigResponse(
             enabled=bool(config.enabled),
             api_tier=config.api_tier,
-            api_key_set=bool(config.api_key and config.api_key != "not_configured"),
             updated_at=config.updated_at,
         )
 
@@ -381,3 +401,6 @@ async def update_translation_config(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to update configuration: {str(e)}",
         )
+
+
+router.include_router(config_router)

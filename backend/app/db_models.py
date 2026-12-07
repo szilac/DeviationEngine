@@ -9,6 +9,8 @@ This redesigned schema supports:
 - Future-proof audio features
 """
 
+import json
+
 from sqlalchemy import (
     Boolean,
     Column,
@@ -22,12 +24,38 @@ from sqlalchemy import (
     Index,
     JSON,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.orm import relationship, backref
 from datetime import datetime, timezone
 from uuid import uuid4
 
 from app.database import Base
+
+
+class GenerationJobDB(Base):
+    __tablename__ = "generation_jobs"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    kind = Column(String, nullable=False)
+    idempotency_key = Column(String(200), unique=True)
+    request = Column(JSON, nullable=False)
+    label = Column(Text, nullable=False)
+    status = Column(String, nullable=False, index=True)
+    stages = Column(JSON, nullable=False)
+    stage_outputs = Column(JSON, nullable=False)
+    # Keep result references even if the user later deletes the result.
+    timeline_id = Column(String(36))
+    generation_id = Column(String(36))
+    skeleton_id = Column(String(36))
+    subject_id = Column(String(36))
+    result_id = Column(String(36))
+    error = Column(JSON)
+    created_at = Column(DateTime(timezone=True), nullable=False, index=True)
+    started_at = Column(DateTime(timezone=True))
+    finished_at = Column(DateTime(timezone=True))
+    attempt_count = Column(Integer, nullable=False, default=0)
+    revision = Column(Integer, nullable=False, default=0)
 
 
 class TimelineDB(Base):
@@ -162,6 +190,11 @@ class GenerationDB(Base):
         source_skeleton_id: FK to skeleton used for generation (if any)
         source_context: Additional context used for generation
 
+        # Context mode
+        context_mode_requested: auto, rag or full, as asked for
+        context_mode_used: rag or full, as used
+        context_fallback_reason: Why Auto used full instead of rag (if it did)
+
         # Model tracking
         report_model_provider: LLM provider for structured report
         report_model_name: Model name for structured report
@@ -235,6 +268,12 @@ class GenerationDB(Base):
         nullable=True,
     )
     source_context = Column(Text, nullable=True)
+    skeleton_snapshot = Column(JSON, nullable=True)
+
+    # === CONTEXT MODE ===
+    context_mode_requested = Column(String(10), nullable=True)
+    context_mode_used = Column(String(10), nullable=True)
+    context_fallback_reason = Column(Text, nullable=True)
 
     # === MODEL TRACKING ===
     report_model_provider = Column(String(50), nullable=True)
@@ -283,6 +322,10 @@ class GenerationDB(Base):
 
     def __repr__(self) -> str:
         return f"<Generation {self.id}: Timeline {self.timeline_id} Years {self.start_year}-{self.end_year}>"
+
+    @property
+    def has_skeleton_snapshot(self) -> bool:
+        return self.skeleton_snapshot is not None
 
     @property
     def period_description(self) -> str:
@@ -393,6 +436,9 @@ class SkeletonDB(Base):
         deviation_date: Date of deviation (YYYY-MM-DD)
         deviation_description: What changed
         scenario_type: Type of scenario
+        context_mode, narrative_mode, narrative_custom_pov: settings its report starts from
+        expected_parent_generation_id: for extension drafts, the parent's latest generation
+            at draft time
 
         # For extension/branch drafts
         parent_timeline_id: FK to parent timeline
@@ -401,7 +447,7 @@ class SkeletonDB(Base):
         branch_point_year: Year where branch diverges (for branches)
         branch_deviation_description: What changed at branch point
 
-        status: Current status (pending, editing, approved, generated)
+        status: Current status (pending, editing, approved)
         model_provider: LLM provider used
         model_name: Model used
         generated_at: UTC timestamp of generation
@@ -439,6 +485,12 @@ class SkeletonDB(Base):
     deviation_date = Column(String(10), nullable=True)
     deviation_description = Column(Text, nullable=True)
     scenario_type = Column(String(50), nullable=True)
+    context_mode = Column(String(10), nullable=True)
+    # Narrative settings the draft's report starts from (editable on the draft page)
+    narrative_mode = Column(String(30), nullable=True)
+    narrative_custom_pov = Column(Text, nullable=True)
+    # Extension drafts: the parent's latest generation when the draft was made
+    expected_parent_generation_id = Column(String(36), nullable=True)
 
     # For extension/branch drafts
     parent_timeline_id = Column(
@@ -452,6 +504,9 @@ class SkeletonDB(Base):
     branch_deviation_description = Column(Text, nullable=True)
 
     # Status tracking
+    revision = Column(Integer, nullable=False, default=1)
+    approved_revision = Column(Integer, nullable=True)
+
     status = Column(String(20), nullable=False, default="pending", index=True)
 
     # Model metadata
@@ -497,7 +552,7 @@ class SkeletonDB(Base):
             name="valid_skeleton_type",
         ),
         CheckConstraint(
-            "status IN ('pending', 'editing', 'approved', 'generated')",
+            "status IN ('pending', 'editing', 'approved')",
             name="valid_skeleton_status",
         ),
     )
@@ -614,6 +669,8 @@ class ImagePromptSkeletonDB(Base):
     )
 
     # Status tracking
+    revision = Column(Integer, nullable=False, default=1)
+    approved_revision = Column(Integer, nullable=True)
     status = Column(String(20), nullable=False, default="pending", index=True)
 
     # Configuration
@@ -659,19 +716,45 @@ class ImagePromptSkeletonDB(Base):
         return f"<ImagePromptSkeleton {self.id}: {self.num_images} images [{self.status}]>"
 
 
+class ProviderConnectionDB(Base):
+    """Saved connection for a single provider."""
+
+    __tablename__ = "provider_connections"
+
+    provider = Column(String(50), primary_key=True)
+    api_key = Column(Text, nullable=True)
+    base_url = Column(Text, nullable=True)
+    updated_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+
+    __table_args__ = (
+        CheckConstraint(
+            "provider IN ('google', 'openrouter', 'anthropic', 'openai', 'cliproxy', 'deepl')",
+            name="valid_connection_provider",
+        ),
+    )
+
+
+class ConnectionCheckDB(Base):
+    """Last explicit test of a provider, including environment connections."""
+
+    __tablename__ = "connection_checks"
+
+    provider = Column(String(50), primary_key=True)
+    checked_at = Column(DateTime, nullable=False)
+    ok = Column(Boolean, nullable=False)
+    error = Column(Text, nullable=True)
+
+
 class LLMConfigDB(Base):
     """
     Singleton table for global LLM configuration.
 
-    No changes from old schema.
+    Connections are shared by provider.
 
     Attributes:
         id: Primary key (always 1)
-        provider: LLM provider (google, openrouter, ollama)
+        provider: LLM provider
         model_name: Specific model identifier
-        api_key_google: Google API key (optional)
-        api_key_openrouter: OpenRouter API key (optional)
-        ollama_base_url: Ollama server URL (optional)
         created_at: UTC timestamp of creation
         updated_at: UTC timestamp of last update
     """
@@ -682,15 +765,8 @@ class LLMConfigDB(Base):
     id = Column(Integer, primary_key=True)
 
     # Provider configuration
-    provider = Column(String(50), nullable=False)
-    model_name = Column(String(100), nullable=False)
-
-    # API keys and URLs
-    api_key_google = Column(Text, nullable=True)
-    api_key_openrouter = Column(Text, nullable=True)
-    api_key_anthropic = Column(Text, nullable=True)
-    api_key_openai = Column(Text, nullable=True)
-    ollama_base_url = Column(Text, nullable=True)
+    provider = Column(String(50), nullable=True)
+    model_name = Column(String(100), nullable=True)
 
     # Metadata
     created_at = Column(
@@ -707,7 +783,7 @@ class LLMConfigDB(Base):
     __table_args__ = (
         CheckConstraint("id = 1", name="singleton_constraint"),
         CheckConstraint(
-            "provider IN ('google', 'openrouter', 'ollama', 'anthropic', 'openai', 'cliproxy')",
+            "provider IN ('google', 'openrouter', 'anthropic', 'openai', 'cliproxy')",
             name="valid_provider",
         ),
     )
@@ -716,20 +792,39 @@ class LLMConfigDB(Base):
         return f"<LLMConfig provider={self.provider} model={self.model_name}>"
 
 
+class EnabledModelDB(Base):
+    """A model the user enabled for a provider."""
+
+    __tablename__ = "enabled_models"
+
+    provider = Column(String(50), primary_key=True)
+    model_id = Column(String(100), primary_key=True)
+    is_default = Column(Boolean, nullable=False, default=False)
+    source = Column(String(7), nullable=False)
+    last_seen_at = Column(DateTime)
+    retired_at = Column(DateTime)
+
+    __table_args__ = (
+        CheckConstraint(
+            "provider IN ('google', 'openrouter', 'anthropic', 'openai', 'cliproxy')",
+            name="valid_model_provider",
+        ),
+        CheckConstraint("source IN ('fetched', 'manual')", name="valid_model_source"),
+        Index("one_default_per_provider", "provider", unique=True, sqlite_where=text("is_default = 1")),
+    )
+
+
 class AgentLLMConfigDB(Base):
     """
     Per-agent LLM configuration overrides.
 
-    No changes from old schema.
+    Connections are shared by provider.
 
     Attributes:
         id: Primary key
         agent_type: Agent identifier
         provider: LLM provider
         model_name: Model identifier
-        api_key_google: Google API key override (optional)
-        api_key_openrouter: OpenRouter API key override (optional)
-        ollama_base_url: Ollama URL override (optional)
         max_tokens: Max tokens override (optional)
         temperature: Temperature override (optional)
         enabled: Enable/disable flag
@@ -748,13 +843,6 @@ class AgentLLMConfigDB(Base):
     # Provider configuration
     provider = Column(String(50), nullable=False)
     model_name = Column(String(100), nullable=False)
-
-    # Optional overrides
-    api_key_google = Column(Text, nullable=True)
-    api_key_openrouter = Column(Text, nullable=True)
-    api_key_anthropic = Column(Text, nullable=True)
-    api_key_openai = Column(Text, nullable=True)
-    ollama_base_url = Column(Text, nullable=True)
 
     # Model settings overrides
     max_tokens = Column(Integer, nullable=True)
@@ -781,7 +869,7 @@ class AgentLLMConfigDB(Base):
             name="valid_agent_type",
         ),
         CheckConstraint(
-            "provider IN ('google', 'openrouter', 'ollama', 'anthropic', 'openai', 'cliproxy')",
+            "provider IN ('google', 'openrouter', 'anthropic', 'openai', 'cliproxy')",
             name="valid_agent_provider",
         ),
         CheckConstraint("enabled IN (0, 1)", name="valid_enabled"),
@@ -800,7 +888,6 @@ class TranslationConfigDB(Base):
 
     Attributes:
         id: Primary key (always 1)
-        api_key: DeepL API authentication key
         api_tier: API tier ('free' or 'pro')
         enabled: Whether translation service is active
         created_at: UTC timestamp of creation
@@ -813,7 +900,6 @@ class TranslationConfigDB(Base):
     id = Column(Integer, primary_key=True)
 
     # API configuration
-    api_key = Column(Text, nullable=False)
     api_tier = Column(String(20), nullable=False, default="free")
 
     # Enable/disable
@@ -1044,6 +1130,8 @@ class AudioScriptDB(Base):
     estimated_duration_seconds = Column(Integer, nullable=False)
 
     # Status workflow
+    revision = Column(Integer, nullable=False, default=1)
+    approved_revision = Column(Integer, nullable=True)
     status = Column(String(20), nullable=False, default="draft", index=True)
 
     # Model tracking
@@ -1082,6 +1170,13 @@ class AudioScriptDB(Base):
             name="valid_script_status",
         ),
     )
+
+    @property
+    def source_generation_ids(self) -> list[str]:
+        # Earlier script writers stored a JSON string inside the JSON column.
+        if isinstance(self.generation_ids, str):
+            return json.loads(self.generation_ids)
+        return self.generation_ids
 
     def __repr__(self) -> str:
         return f"<AudioScript {self.id}: '{self.title}' [{self.status}]>"
@@ -1265,16 +1360,16 @@ class AudioFileDB(Base):
 
 class VectorStoreIndexDB(Base):
     """
-    Track indexed content in vector store for cache management.
+    Track generated content (reports, narratives) indexed in the vector store.
 
-    This table maintains a record of what content has been indexed into the
-    ChromaDB vector store, enabling incremental indexing and cache invalidation.
+    The ground truth index keeps its own bookkeeping in ground_truth_manifest.json
+    beside the store (see app/services/rag_index.py); it has no rows here.
 
     Attributes:
         id: UUID primary key
-        content_type: Type of content ('ground_truth' | 'report' | 'narrative')
-        content_id: ID of the content (generation_id for reports/narratives, filename for ground_truth)
-        timeline_id: FK to timeline (null for ground_truth)
+        content_type: Type of content ('report' | 'narrative')
+        content_id: ID of the content (the generation_id)
+        timeline_id: The timeline the content belongs to
         indexed_at: UTC timestamp when content was indexed
         chunk_count: Number of chunks created from this content
         embedding_model: Name of the embedding model used
@@ -1296,19 +1391,35 @@ class VectorStoreIndexDB(Base):
         DateTime, nullable=False, default=lambda: datetime.now(timezone.utc), index=True
     )
     chunk_count = Column(Integer, nullable=False)
-    embedding_model = Column(String(100), nullable=False, default="all-MiniLM-L6-v2")
+    embedding_model = Column(String(100), nullable=False, default="gemini-embedding-001")
     source_hash = Column(String(32), nullable=False)
 
     # Table constraints
     __table_args__ = (
         CheckConstraint(
-            "content_type IN ('ground_truth', 'report', 'narrative')",
+            "content_type IN ('report', 'narrative')",
             name="valid_content_type",
         ),
     )
 
     def __repr__(self) -> str:
         return f"<VectorStoreIndex {self.content_type}:{self.content_id} [{self.chunk_count} chunks]>"
+
+
+class AppSettingDB(Base):
+    """
+    Small persisted application settings as key/value text.
+
+    Keys in use: rag_auto_update ("true" / "false").
+    """
+
+    __tablename__ = "app_settings"
+
+    key = Column(String(100), primary_key=True)
+    value = Column(Text, nullable=False)
+
+    def __repr__(self) -> str:
+        return f"<AppSetting {self.key}={self.value!r}>"
 
 
 # ============================================================================

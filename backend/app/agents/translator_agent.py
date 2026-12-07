@@ -10,6 +10,7 @@ from typing import Dict, Any, Optional
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent
 from pydantic_ai.models import Model
+from app.agents.agent_run import run_agent
 from app.prompt_templates.template_loader import render_prompt
 import logging
 
@@ -78,7 +79,8 @@ async def translate_with_llm(
     source_language: str = 'en',
     content_type: ContentType = ContentType.GENERIC,
     metadata: Optional[Dict[str, Any]] = None,
-    model: Optional[Model] = None
+    *,
+    model: Model
 ) -> str:
     """
     Translate text using LLM agent.
@@ -92,7 +94,7 @@ async def translate_with_llm(
         source_language: Source language code (default: 'en')
         content_type: Type of content for context-aware translation
         metadata: Optional metadata for additional context
-        model: Optional model override (uses default if not provided)
+        model: Pydantic-AI model instance
 
     Returns:
         Translated text
@@ -104,17 +106,14 @@ async def translate_with_llm(
         >>> translated = await translate_with_llm(
         ...     text="Hello world",
         ...     target_language='hu',
-        ...     content_type=ContentType.PODCAST_SCRIPT
+        ...     content_type=ContentType.PODCAST_SCRIPT,
+        ...     model=model,
         ... )
     """
     logger.info(
         f"Starting LLM translation: {source_language} -> {target_language}, "
         f"content_type={content_type.value}, length={len(text)} chars"
     )
-
-    # Get model configuration
-    if model is None:
-        raise ValueError("Database session is required to get LLM model configuration")
 
     agent = create_translator_agent(model)
 
@@ -138,10 +137,7 @@ async def translate_with_llm(
 
     # Run translation without output_type to get raw text response
     # Avoids Gemini's MALFORMED_FUNCTION_CALL errors with section markers
-    result = await agent.run(prompt)
-
-    # For pydantic-ai agents without output_type, use result.output
-    translated = result.output
+    translated = await run_agent(agent, prompt)
 
     logger.info(
         f"Translation complete: {len(translated)} chars"

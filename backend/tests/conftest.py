@@ -4,15 +4,18 @@ Pytest configuration and fixtures for DeviationEngine tests.
 Provides shared fixtures for database testing with the redesigned schema.
 """
 
+from shutil import copyfile
+
 import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
-from sqlalchemy.pool import StaticPool
-from sqlalchemy import select
+from sqlalchemy.pool import NullPool, StaticPool
+from sqlalchemy import create_engine, select
 from sqlalchemy.orm import selectinload
 from datetime import datetime, timezone, date
 from uuid import uuid4
 
+from app.config import get_config
 from app.database import Base
 from app.db_models import (
     TimelineDB,
@@ -24,6 +27,21 @@ from app.db_models import (
     AgentLLMConfigDB,
 )
 from app.models import ScenarioType, GenerationType, SkeletonType, SkeletonStatus
+from app.services import diagnostics
+
+
+@pytest.fixture(autouse=True)
+def isolate_diagnostics(monkeypatch):
+    """A toggle saved by one test must not leak into the next through the in-process snapshot."""
+    monkeypatch.setattr(diagnostics, "_saved", {})
+
+
+@pytest.fixture(autouse=True)
+def isolate_config():
+    """Let each test sample its own environment."""
+    get_config.cache_clear()
+    yield
+    get_config.cache_clear()
 
 
 # ============================================================================
@@ -31,25 +49,42 @@ from app.models import ScenarioType, GenerationType, SkeletonType, SkeletonStatu
 # ============================================================================
 
 
+@pytest.fixture(scope="session")
+def job_schema(tmp_path_factory):
+    """Build the empty schema once for the file databases used by concurrent job tests."""
+    path = tmp_path_factory.mktemp("job-schema") / "api.db"
+    engine = create_engine(f"sqlite:///{path}")
+    try:
+        with engine.begin() as conn:
+            Base.metadata.create_all(conn)
+            conn.exec_driver_sql("PRAGMA journal_mode=WAL")
+    finally:
+        engine.dispose()
+    return path
+
+
 @pytest_asyncio.fixture
-async def async_engine():
-    """Create an in-memory SQLite database engine for testing."""
-    engine = create_async_engine(
-        "sqlite+aiosqlite:///:memory:",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-        echo=False,
-    )
+async def async_engine(tmp_path, request, job_schema):
+    """Give each test an isolated database, with separate connections for jobs."""
+    runs_jobs = "job_db" in request.fixturenames
+    if runs_jobs:
+        path = tmp_path / "api.db"
+        copyfile(job_schema, path)
+        engine = create_async_engine(f"sqlite+aiosqlite:///{path}", poolclass=NullPool)
+    else:
+        engine = create_async_engine(
+            "sqlite+aiosqlite:///:memory:",
+            connect_args={"check_same_thread": False},
+            poolclass=StaticPool,
+        )
 
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-
-    yield engine
-
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.drop_all)
-
-    await engine.dispose()
+    try:
+        if not runs_jobs:
+            async with engine.begin() as conn:
+                await conn.run_sync(Base.metadata.create_all)
+        yield engine
+    finally:
+        await engine.dispose()
 
 
 @pytest_asyncio.fixture
@@ -293,7 +328,6 @@ async def llm_config(db_session: AsyncSession):
         id=1,
         provider="google",
         model_name="gemini-pro",
-        api_key_google="test-api-key",
     )
     db_session.add(config)
     await db_session.commit()
@@ -314,3 +348,39 @@ async def agent_llm_config(db_session: AsyncSession):
     await db_session.commit()
     await db_session.refresh(config)
     return config
+
+
+def pytest_configure(config):
+    """
+    Keep the real data folder out of reach. Anything that bypasses the test fixtures
+    (a client without the database override, a service using its default vector store)
+    gets a throwaway database and vector store instead. Skipped when only `live` tests
+    are selected (`pytest -m live`), which use the real data folder on purpose.
+    """
+    if (config.getoption("markexpr") or "").strip() == "live":
+        return
+    import os
+    import tempfile
+    from app import database
+
+    from app.services.connections import PROVIDER_ENV
+
+    # Keys from backend/.env must not turn "not connected" tests into connected ones.
+    # Blank, not removed, so a later load_dotenv() cannot fill them in again.
+    for name in {var for fields in PROVIDER_ENV.values() for var in fields.values()} | {"POLLINATIONS_API_KEY"}:
+        os.environ[name] = ""
+
+    scratch = tempfile.mkdtemp(prefix="deviation-tests-")
+    os.environ["VECTOR_STORE_PATH"] = os.path.join(scratch, "vector_store")
+    get_config.cache_clear()
+    database.engine = create_async_engine(f"sqlite+aiosqlite:///{scratch}/timelines.db")
+    database.AsyncSessionLocal = async_sessionmaker(database.engine, class_=AsyncSession, expire_on_commit=False)
+
+
+def pytest_addoption(parser):
+    parser.addoption(
+        "--update-goldens",
+        action="store_true",
+        default=False,
+        help="Rewrite tests/goldens/*.txt from the current prompts instead of comparing.",
+    )

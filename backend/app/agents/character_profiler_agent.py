@@ -6,53 +6,38 @@ enabling the Impersonator Agent to convincingly portray historical figures.
 The output includes chunks suitable for vectorization and RAG retrieval.
 """
 
-import os
 from typing import Any, Optional
 from pydantic_ai import Agent
 from pydantic_ai.models import Model
 import logging
 
+from app.agents.agent_run import generation_error, run_agent
 from app.models import CharacterProfileOutput
-from app.exceptions import ConfigurationError, AIGenerationError
+from app.exceptions import ConfigurationError
 from app.prompt_templates import render_prompt
 
 logger = logging.getLogger(__name__)
 
 
 def create_character_profiler_agent(
-    model: Optional[Model] = None,
+    model: Model,
 ) -> Agent[Any, CharacterProfileOutput]:
     """
     Create the character profiler agent.
 
     Args:
-        model: Optional Pydantic-AI model instance. If None, uses default Gemini.
+        model: Pydantic-AI model instance.
 
     Returns:
         Configured Agent for character profile generation.
-
-    Raises:
-        ConfigurationError: If model is None and default config unavailable.
     """
-    if model is None:
-        from pydantic_ai.models.google import GoogleModel
-
-        api_key = os.getenv("GEMINI_API_KEY")
-        if not api_key:
-            raise ConfigurationError(
-                "GEMINI_API_KEY environment variable is required",
-                details={"missing_config": "GEMINI_API_KEY"},
-            )
-        model = GoogleModel(model_name="gemini-2.5-flash")
-        logger.warning("Using legacy default model for character profiler.")
-
     system_prompt = render_prompt("character_profiler/system.jinja2")
 
     agent = Agent(
         model=model,
         system_prompt=system_prompt,
         model_settings={
-            "max_tokens": 8192,
+            "max_tokens": 16000,
             "temperature": 0.7,
         },
         retries=3,
@@ -71,7 +56,8 @@ async def generate_character_profile(
     deviation_description: str,
     scenario_type: str,
     existing_biography: Optional[str] = None,
-    model: Optional[Model] = None,
+    *,
+    model: Model,
 ) -> CharacterProfileOutput:
     """
     Generate a structured character profile with chunks for vectorization.
@@ -86,7 +72,7 @@ async def generate_character_profile(
         scenario_type: Type of scenario.
         existing_biography: Biography text from the nearest existing profile,
             used as a consistency reference. None if no prior profile exists.
-        model: Optional Pydantic-AI model instance.
+        model: Pydantic-AI model instance.
 
     Returns:
         CharacterProfileOutput with chunks, short_bio, role_summary, etc.
@@ -113,8 +99,7 @@ async def generate_character_profile(
 
         logger.debug(f"Character profile prompt length: {len(prompt)} chars")
 
-        result = await agent.run(prompt, output_type=CharacterProfileOutput)
-        output = result.output
+        output = await run_agent(agent, prompt, output_type=CharacterProfileOutput)
 
         logger.info(
             f"Generated profile for {character_name}: "
@@ -127,8 +112,7 @@ async def generate_character_profile(
     except ConfigurationError:
         raise
     except Exception as e:
-        logger.error(f"Error generating character profile for {character_name}: {e}", exc_info=True)
-        raise AIGenerationError(
+        raise generation_error(
+            logger, e, f"Error generating character profile for {character_name}",
             f"Failed to generate character profile for {character_name}",
-            details={"error": str(e), "error_type": type(e).__name__},
         ) from e

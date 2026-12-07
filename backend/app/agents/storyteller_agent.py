@@ -5,15 +5,16 @@ This module implements a specialized storyteller agent that takes structured
 historical analysis and transforms it into engaging narrative prose.
 """
 
-import os
 from typing import Optional
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent
 from pydantic_ai.models import Model
 import logging
+from functools import partial
 
+from app.agents.agent_run import generation_error, run_agent
 from app.models import StructuredReport, TimelineCreationRequest
-from app.exceptions import ConfigurationError, AIGenerationError
+from app.exceptions import ConfigurationError
 from app.prompt_templates import render_prompt
 
 # Configure logging
@@ -51,39 +52,20 @@ class NovellaOutput(BaseModel):
 
 def create_storyteller_agent(
     use_custom_pov: bool = False,
-    model: Optional[Model] = None
+    *,
+    model: Model
 ) -> Agent[None, NarrativeOutput]:
     """
     Create and configure the storyteller agent.
 
     Args:
         use_custom_pov: If True, use custom POV system prompt; otherwise omniscient
-        model: Optional Pydantic-AI model instance. If None, will use default configuration.
-               Typically provided by llm_service.create_pydantic_ai_model().
+        model: Pydantic-AI model instance.
+               Typically provided by llm_service.resolve_model().
 
     Returns:
         Configured Agent instance for narrative generation
-
-    Raises:
-        ConfigurationError: If model is None and default configuration is unavailable
     """
-    if model is None:
-        # Fallback to legacy behavior for backward compatibility
-        from pydantic_ai.models.google import GoogleModel
-
-        api_key = os.getenv("GEMINI_API_KEY")
-        if not api_key:
-            logger.error("GEMINI_API_KEY environment variable not set")
-            raise ConfigurationError(
-                "GEMINI_API_KEY environment variable is required",
-                details={"missing_config": "GEMINI_API_KEY"}
-            )
-
-        # Create default Gemini model instance
-        # Note: GoogleModel reads API key from GEMINI_API_KEY environment variable
-        model = GoogleModel(model_name="gemini-2.5-flash-lite")
-        logger.warning("Using legacy default model configuration. Consider using llm_service.")
-
     # Render appropriate system prompt from Jinja2 template
     template_name = "storyteller/system_custom_pov.jinja2" if use_custom_pov else "storyteller/system_omniscient.jinja2"
     system_prompt = render_prompt(template_name)
@@ -100,31 +82,20 @@ def create_storyteller_agent(
     )
 
     mode = "custom POV" if use_custom_pov else "omniscient"
-    logger.info(f"Storyteller agent created successfully (mode: {mode}, model: {type(model).__name__})")
+    logger.debug(f"Storyteller agent created successfully (mode: {mode}, model: {type(model).__name__})")
     return agent
 
 
-def create_novella_agent(model: Optional[Model] = None) -> Agent[None, NovellaOutput]:
+def create_novella_agent(model: Model) -> Agent[None, NovellaOutput]:
     """
     Create and configure the novella storyteller agent.
 
     Args:
-        model: Optional Pydantic-AI model instance.
+        model: Pydantic-AI model instance.
 
     Returns:
         Configured Agent instance for novella generation
     """
-    if model is None:
-        from pydantic_ai.models.google import GoogleModel
-        api_key = os.getenv("GEMINI_API_KEY")
-        if not api_key:
-            raise ConfigurationError(
-                "GEMINI_API_KEY environment variable is required",
-                details={"missing_config": "GEMINI_API_KEY"},
-            )
-        model = GoogleModel(model_name="gemini-2.5-flash-lite")
-        logger.warning("Using legacy default model for novella agent.")
-
     system_prompt = render_prompt("storyteller/system_novella.jinja2")
 
     agent = Agent(
@@ -136,7 +107,7 @@ def create_novella_agent(model: Optional[Model] = None) -> Agent[None, NovellaOu
         },
         retries=3,
     )
-    logger.info(f"Novella agent created (model: {type(model).__name__})")
+    logger.debug(f"Novella agent created (model: {type(model).__name__})")
     return agent
 
 
@@ -188,7 +159,8 @@ async def generate_novella_prose(
     previous_novella_title: Optional[str] = None,
     previous_novella_content: Optional[str] = None,
     series_order: int = 1,
-    model: Optional[Model] = None,
+    *,
+    model: Model,
 ) -> NovellaOutput:
     """
     Generate novella prose from structured generation data.
@@ -203,7 +175,8 @@ async def generate_novella_prose(
 
     try:
         agent = create_novella_agent(model=model)
-        prompt = construct_novella_prompt(
+        prompt = partial(
+            construct_novella_prompt,
             generations=generations,
             deviation_date=deviation_date,
             deviation_description=deviation_description,
@@ -213,17 +186,16 @@ async def generate_novella_prose(
             previous_novella_content=previous_novella_content,
             series_order=series_order,
         )
-        result = await agent.run(prompt, output_type=NovellaOutput)
-        logger.info(f"Novella generated: '{result.output.title}' ({len(result.output.content)} chars)")
-        return result.output
+        output = await run_agent(agent, prompt, output_type=NovellaOutput)
+        logger.info(f"Novella generated: '{output.title}' ({len(output.content)} chars)")
+        return output
 
     except ConfigurationError:
         raise
     except Exception as e:
-        logger.error(f"Novella generation failed: {e}", exc_info=True)
-        raise AIGenerationError(
+        raise generation_error(
+            logger, e, "Novella generation failed",
             "Failed to generate novella",
-            details={"error": str(e), "error_type": type(e).__name__},
         ) from e
 
 
@@ -267,7 +239,8 @@ async def generate_narrative(
     structured_report: StructuredReport,
     deviation_request: TimelineCreationRequest,
     custom_pov: Optional[str] = None,
-    model: Optional[Model] = None
+    *,
+    model: Model
 ) -> str:
     """
     Generate narrative prose from structured analysis.
@@ -276,7 +249,7 @@ async def generate_narrative(
         structured_report: The structured report to narrativize
         deviation_request: Original deviation parameters
         custom_pov: Optional custom perspective instructions
-        model: Optional Pydantic-AI model instance. If None, will use default configuration.
+        model: Pydantic-AI model instance.
 
     Returns:
         Generated narrative prose string
@@ -284,7 +257,7 @@ async def generate_narrative(
     Raises:
         AIGenerationError: If narrative generation fails
     """
-    logger.info(
+    logger.debug(
         f"Generating narrative for {deviation_request.deviation_date}: "
         f"{'custom POV' if custom_pov else 'omniscient'}"
     )
@@ -303,12 +276,11 @@ async def generate_narrative(
         logger.debug(f"Storyteller prompt constructed. Length: {len(prompt)} chars")
 
         # Run agent
-        logger.info("Calling Gemini API to generate narrative...")
-        result = await agent.run(prompt, output_type=NarrativeOutput)
+        logger.debug("Calling Gemini API to generate narrative...")
+        output = await run_agent(agent, prompt, output_type=NarrativeOutput)
+        narrative = output.narrative_prose
 
-        narrative = result.output.narrative_prose
-
-        logger.info(
+        logger.debug(
             f"Successfully generated narrative. Length: {len(narrative)} chars",
             extra={
                 "narrative_length": len(narrative),
@@ -322,18 +294,11 @@ async def generate_narrative(
     except ConfigurationError:
         raise
     except Exception as e:
-        logger.error(
-            f"Error generating narrative: {e}",
-            exc_info=True,
-            extra={
+        raise generation_error(
+            logger, e, "Error generating narrative",
+            "Failed to generate narrative with storyteller agent",
+            log_extra={
                 "deviation_date": str(deviation_request.deviation_date),
                 "has_custom_pov": custom_pov is not None
-            }
-        )
-        raise AIGenerationError(
-            "Failed to generate narrative with storyteller agent",
-            details={
-                "error": str(e),
-                "error_type": type(e).__name__
-            }
+            },
         ) from e

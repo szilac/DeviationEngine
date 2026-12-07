@@ -8,22 +8,21 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sess
 from sqlalchemy.orm import declarative_base
 from sqlalchemy import select, event, text
 from sqlalchemy.pool import NullPool
-from pathlib import Path
-import os
 import logging
+from app.config import get_config
+from app.paths import DATA_DIR, DATABASE_FILE
 
 logger = logging.getLogger(__name__)
 
 # Database file path
-DB_DIR = Path(__file__).parent.parent / "data"
-DB_DIR.mkdir(exist_ok=True)
-DATABASE_URL = f"sqlite+aiosqlite:///{DB_DIR}/timelines.db"
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+DATABASE_URL = f"sqlite+aiosqlite:///{DATABASE_FILE}"
 
 # Create async engine with foreign key enforcement
 # For aiosqlite, we use connect_args to enable foreign keys
 engine = create_async_engine(
     DATABASE_URL,
-    echo=os.getenv("DEBUG", "false").lower() == "true",  # Log SQL queries in debug mode
+    # SQL statements are logged by the sqlalchemy.engine logger at LOG_LEVEL=DEBUG (logging_config).
     future=True,
     poolclass=NullPool,  # Disable connection pooling for SQLite
     connect_args={
@@ -80,37 +79,33 @@ async def get_db() -> AsyncSession:
             await session.close()
 
 
-async def _ensure_world_state_column(conn) -> None:
-    result = await conn.exec_driver_sql("PRAGMA table_info(generations)")
-    if "world_state_snapshot" not in {row[1] for row in result.fetchall()}:
-        await conn.exec_driver_sql("ALTER TABLE generations ADD COLUMN world_state_snapshot JSON")
+# Bump with every schema change. A database recording any other version is refused at
+# startup: there are no migrations (pre-rework databases are version 0).
+SCHEMA_VERSION = 10
 
 
-async def _rebuild_agent_llm_configs_if_stale(conn) -> None:
-    # SQLite can't alter CHECK constraints, so rebuild the table when its stored
-    # constraints predate the model's (e.g. a newly added provider or agent type).
-    # ponytail: hand-rolled migration; move to Alembic if schema changes keep coming
-    from sqlalchemy import CheckConstraint
-    from app.db_models import AgentLLMConfigDB
+class SchemaVersionError(RuntimeError):
+    """The database was created by another version of the app."""
 
-    table = AgentLLMConfigDB.__table__
-    result = await conn.exec_driver_sql(
-        "SELECT sql FROM sqlite_master WHERE type='table' AND name='agent_llm_configs'"
-    )
-    row = result.fetchone()
-    expected = [str(c.sqltext) for c in table.constraints if isinstance(c, CheckConstraint)]
-    if row is None or all(e in row[0] for e in expected):
+
+async def _check_schema(conn) -> None:
+    """Create the schema in an empty database; refuse one from another version."""
+    tables = (await conn.exec_driver_sql(
+        "SELECT count(*) FROM sqlite_master WHERE type='table'"
+    )).scalar()
+    if tables == 0:
+        await conn.run_sync(Base.metadata.create_all)
+        await conn.exec_driver_sql(f"PRAGMA user_version = {int(SCHEMA_VERSION)}")
+        logger.info(f"Created database schema version {SCHEMA_VERSION}")
         return
-
-    columns = ", ".join(c.name for c in table.columns)
-    await conn.exec_driver_sql("ALTER TABLE agent_llm_configs RENAME TO agent_llm_configs_old")
-    await conn.exec_driver_sql("DROP INDEX IF EXISTS ix_agent_llm_configs_agent_type")
-    await conn.run_sync(table.create)
-    await conn.exec_driver_sql(
-        f"INSERT INTO agent_llm_configs ({columns}) SELECT {columns} FROM agent_llm_configs_old"
-    )
-    await conn.exec_driver_sql("DROP TABLE agent_llm_configs_old")
-    logger.info("Rebuilt agent_llm_configs table with updated constraints")
+    version = (await conn.exec_driver_sql("PRAGMA user_version")).scalar()
+    if version != SCHEMA_VERSION:
+        raise SchemaVersionError(
+            f"This data folder is from another version of Deviation Engine "
+            f"(schema {version}, this version needs {SCHEMA_VERSION}). Back up {DATA_DIR}, move it "
+            f"aside, and start again for a fresh profile; carry timelines over with .devtl "
+            f"export/import. The database was not changed."
+        )
 
 
 async def init_db():
@@ -124,14 +119,11 @@ async def init_db():
         await conn.execute(text("PRAGMA foreign_keys=ON"))
         await conn.execute(text("PRAGMA journal_mode=WAL"))
 
-        # Create all tables
-        await conn.run_sync(Base.metadata.create_all)
-        await _ensure_world_state_column(conn)
-        await _rebuild_agent_llm_configs_if_stale(conn)
+        await _check_schema(conn)
 
-    logger.info("Database initialized with foreign key enforcement enabled")
+    logger.debug("Database initialized with foreign key enforcement enabled")
 
-    # Seed default LLM configuration if not exists
+    # Create an empty LLM configuration if it does not exist
     await _seed_llm_config()
 
     # Seed default translation configuration if not exists
@@ -140,20 +132,16 @@ async def init_db():
     # Seed system audio presets if not exists
     await _seed_audio_presets()
 
+    from app.services.connections import load_connections
+    from app.services.diagnostics import load_diagnostics
+
+    async with AsyncSessionLocal() as session:
+        await load_connections(session)
+        await load_diagnostics(session)
+
 
 async def _seed_llm_config():
-    """
-    Seed default LLM configuration from environment variables.
-
-    Creates the singleton LLM config row if it doesn't exist.
-    Uses environment variables for default values:
-    - DEFAULT_LLM_PROVIDER (default: "google")
-    - DEFAULT_LLM_MODEL (default: "gemini-2.5-flash")
-    - GEMINI_API_KEY (optional, can be None)
-    - OPENROUTER_API_KEY (optional, can be None)
-    - ANTHROPIC_API_KEY (optional, can be None)
-    - OPENAI_API_KEY (optional, can be None)
-    """
+    """Create the singleton LLM config without a model selection."""
     # Import here to avoid circular imports
     from app.db_models import LLMConfigDB
     from datetime import datetime, timezone
@@ -165,20 +153,8 @@ async def _seed_llm_config():
             existing_config = result.scalar_one_or_none()
 
             if existing_config is None:
-                # Create default configuration
-                default_provider = os.getenv("DEFAULT_LLM_PROVIDER", "google")
-                default_model = os.getenv("DEFAULT_LLM_MODEL", "gemini-2.5-flash")
-                api_key_google = os.getenv("GEMINI_API_KEY")
-                api_key_openrouter = os.getenv("OPENROUTER_API_KEY")
-
                 default_config = LLMConfigDB(
                     id=1,
-                    provider=default_provider,
-                    model_name=default_model,
-                    api_key_google=api_key_google,
-                    api_key_openrouter=api_key_openrouter,
-                    api_key_anthropic=os.getenv("ANTHROPIC_API_KEY"),
-                    api_key_openai=os.getenv("OPENAI_API_KEY"),
                     created_at=datetime.now(timezone.utc),
                     updated_at=datetime.now(timezone.utc)
                 )
@@ -186,10 +162,7 @@ async def _seed_llm_config():
                 session.add(default_config)
                 await session.commit()
 
-                logger.info(
-                    f"Seeded default LLM config: provider={default_provider}, "
-                    f"model={default_model}"
-                )
+                logger.info("Initialized LLM config without a model selection")
             else:
                 logger.debug("LLM config already exists, skipping seed")
 
@@ -205,7 +178,6 @@ async def _seed_translation_config():
 
     Creates the singleton translation config row if it doesn't exist.
     Uses environment variables for default values:
-    - DEEPL_API_KEY (optional, can be empty string if not configured)
     - DEEPL_API_TIER (default: "free")
     - DEEPL_ENABLED (default: "false")
     """
@@ -222,15 +194,12 @@ async def _seed_translation_config():
             existing_config = result.scalar_one_or_none()
 
             if existing_config is None:
-                # Get configuration from environment
-                api_key = os.getenv("DEEPL_API_KEY", "")
-                api_tier = os.getenv("DEEPL_API_TIER", "free")
-                enabled_str = os.getenv("DEEPL_ENABLED", "false").lower()
-                enabled = 1 if enabled_str in ("true", "1", "yes") and api_key else 0
+                config = get_config()
+                api_tier = config.deepl_api_tier
+                enabled = int(config.deepl_enabled)
 
                 default_config = TranslationConfigDB(
                     id=1,
-                    api_key=api_key if api_key else "not_configured",
                     api_tier=api_tier,
                     enabled=enabled,
                     created_at=datetime.now(timezone.utc),
@@ -242,8 +211,7 @@ async def _seed_translation_config():
 
                 logger.info(
                     f"Seeded default translation config: tier={api_tier}, "
-                    f"enabled={bool(enabled)}, "
-                    f"api_key_set={bool(api_key)}"
+                    f"enabled={bool(enabled)}"
                 )
             else:
                 logger.debug("Translation config already exists, skipping seed")

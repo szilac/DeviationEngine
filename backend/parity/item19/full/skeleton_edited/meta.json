@@ -1,0 +1,47 @@
+{
+  "case": "skeleton_edited",
+  "mode": "full",
+  "git_sha": "0b46603",
+  "context_mode": "full",
+  "premise": {
+    "deviation_date": "1347-10-01",
+    "deviation_description": "The Genoese galleys fleeing Caffa are turned away from Messina and sink in a storm; the Black Death does not reach Europe by sea in 1347.",
+    "simulation_years": 15,
+    "scenario_type": "global_deviation",
+    "narrative_mode": "basic",
+    "edit_description": "A second plague wave reaches Venice overland from the Black Sea in 1351, but quarantine stations contain it within the lagoon.",
+    "added_event": {
+      "event_date": "1355-05-01",
+      "location": "Florence",
+      "description": "Florentine bankers fund a network of quarantine stations along the trade routes."
+    }
+  },
+  "model": "gemini-4-neon-xhigh",
+  "proxy": "http://localhost:8317/v1",
+  "seconds": 603.6,
+  "error": null,
+  "rag_fallbacks": [],
+  "warnings": [
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index report section executive_summary: Google connection is not configured",
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index report section political_changes: Google connection is not configured",
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index report section conflicts_and_wars: Google connection is not configured",
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index report section economic_impacts: Google connection is not configured",
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index report section social_developments: Google connection is not configured",
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index report section technological_shifts: Google connection is not configured",
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index report section key_figures: Google connection is not configured",
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index report section long_term_implications: Google connection is not configured",
+    "app.services.vector_store_service: Failed to generate embeddings: Google connection is not configured",
+    "app.services.vector_store_service: Failed to index narrative: Google connection is not configured",
+    "app.services.vector_store_service: Generation 93bbf326-01d3-42d2-9739-24f1e4f8a4b0: Indexed 0 sections, failed: executive_summary, political_changes, conflicts_and_wars, economic_impacts, social_developments, technological_shifts, key_figures, long_term_implications, narrative",
+    "app.services.generation_jobs: Generation job ef0b56a9-13c8-47a9-8e02-04468d1e41fe: indexing failed"
+  ],
+  "valid": true
+}

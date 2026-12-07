@@ -52,32 +52,6 @@ export const SCENARIO_ICONS = {
 } as const;
 
 /**
- * Workflow type configuration
- */
-export const WORKFLOW_CONFIG = {
-  direct: {
-    title: 'Direct Generation',
-    description: 'Faster generation with immediate results',
-    estimatedTime: '1-2 minutes',
-    features: [
-      'Structured analysis report',
-      'Optional narrative generation',
-      'Immediate results',
-    ],
-  },
-  skeleton: {
-    title: 'Skeleton Workflow',
-    description: 'Editable timeline with more control',
-    estimatedTime: '2-5 minutes total',
-    features: [
-      'Generate series of editable events',
-      'Review and modify events',
-      'Approve for final generation',
-    ],
-  },
-} as const;
-
-/**
  * Narrative mode configuration
  */
 export const NARRATIVE_MODE_CONFIG = {

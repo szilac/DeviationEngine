@@ -1,46 +1,26 @@
-"""
-In-memory SSE progress event queue for timeline generation.
+"""Live notifications for generation jobs. The database supplies the replay snapshot."""
 
-Maps progress_token → asyncio.Queue. The backend publishes step events
-as generation proceeds; the SSE endpoint drains the queue and streams
-to the frontend.
-"""
+from asyncio import Queue
+from collections import defaultdict
+from contextlib import contextmanager
 
-import asyncio
-import logging
-from typing import AsyncIterator, Optional
+from app.models import GenerationJob
 
-logger = logging.getLogger(__name__)
-
-# Module-level registry: token -> Queue
-_queues: dict[str, asyncio.Queue] = {}
+_subscribers: dict[str, set[Queue]] = defaultdict(set)
 
 
-async def publish(token: Optional[str], event: dict) -> None:
-    """Publish a progress event for the given token. No-op if token is None."""
-    if not token:
-        return
-    if token not in _queues:
-        _queues[token] = asyncio.Queue()
-    await _queues[token].put(event)
+def publish(job: GenerationJob, revision: int, step: str | None = None) -> None:
+    for subscriber in _subscribers.get(str(job.id), ()):
+        subscriber.put_nowait((revision, job, step))
 
 
-async def subscribe(token: str) -> AsyncIterator[dict]:
-    """
-    Yield progress events for the given token until a 'done' event is received.
-    Creates the queue if it does not exist yet (handles subscribe-before-publish).
-    Cleans up the queue after the done event is consumed.
-    """
-    if token not in _queues:
-        _queues[token] = asyncio.Queue()
-    queue = _queues[token]
+@contextmanager
+def subscribe(job_id: str):
+    queue = Queue()
+    _subscribers[job_id].add(queue)
     try:
-        while True:
-            event = await queue.get()
-            if event.get("step") == "done":
-                _queues.pop(token, None)
-                yield event
-                break
-            yield event
+        yield queue
     finally:
-        _queues.pop(token, None)
+        _subscribers[job_id].remove(queue)
+        if not _subscribers[job_id]:
+            del _subscribers[job_id]

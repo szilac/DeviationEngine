@@ -16,12 +16,13 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 import logging
 import re
-import os
 
-from app.exceptions import HistoricalContextError
+from app.exceptions import ContextRetrievalError, HistoricalContextError
+from app.paths import GROUND_TRUTH_DIR
 
 # Configure logging
 logger = logging.getLogger(__name__)
+REPORT_FILENAME = re.compile(r"^(\d{4})-(\d{4})\.md$")
 
 # Cache for loaded reports to avoid repeated file I/O
 _reports_cache: Dict[str, str] = {}
@@ -47,8 +48,7 @@ class HistoryService:
                      If None, uses default path relative to this file.
         """
         if data_dir is None:
-            # Default: backend/data/ground_truth/
-            self.data_dir = Path(__file__).parent.parent.parent / "data" / "ground_truth"
+            self.data_dir = GROUND_TRUTH_DIR
         else:
             self.data_dir = Path(data_dir)
 
@@ -80,12 +80,9 @@ class HistoryService:
 
         periods = []
 
-        # Pattern to match YYYY-YYYY.md files
-        filename_pattern = re.compile(r"^(\d{4})-(\d{4})\.md$")
-
         try:
             for file_path in self.data_dir.glob("*.md"):
-                match = filename_pattern.match(file_path.name)
+                match = REPORT_FILENAME.fullmatch(file_path.name)
                 if match:
                     start_year = int(match.group(1))
                     end_year = int(match.group(2))
@@ -103,7 +100,7 @@ class HistoryService:
             # Cache the results
             _periods_cache = periods
 
-            logger.info(
+            logger.debug(
                 f"Scanned {len(periods)} ground truth reports from {self.data_dir}",
                 extra={"report_count": len(periods), "data_dir": str(self.data_dir)}
             )
@@ -147,7 +144,7 @@ class HistoryService:
 
             # Cache the content
             _reports_cache[filename] = content
-            logger.info(
+            logger.debug(
                 f"Loaded and cached report: {filename}",
                 extra={"report_file": filename, "content_length": len(content)}
             )
@@ -255,11 +252,8 @@ class HistoryService:
         Returns:
             Combined text of all relevant historical reports
         """
-        end_date = date(
-            deviation_date.year + simulation_years,
-            deviation_date.month,
-            deviation_date.day
-        )
+        # Reports match by year only; 31 December avoids rebuilding 29 February in a non-leap year.
+        end_date = date(deviation_date.year + simulation_years, 12, 31)
 
         # Get all relevant reports
         reports = self.get_reports_for_date_range(deviation_date, end_date)
@@ -320,21 +314,16 @@ class HistoryService:
         vector_service = get_vector_store_service()
 
         if not vector_service.enabled:
-            raise Exception("Vector store is not enabled")
+            raise ContextRetrievalError("The vector store is disabled.")
 
         year_start = deviation_date.year
         year_end = deviation_date.year + simulation_years
 
-        # Use safe retrieval with fallback
-        context, debug_info = await vector_service.retrieve_relevant_ground_truth_safe(
+        context, debug_info = await vector_service.retrieve_relevant_ground_truth(
             deviation_description=deviation_description,
             scenario_type=scenario_type,
             year_start=year_start,
             year_end=year_end,
-            fallback_loader=lambda y1, y2: self.get_context_for_deviation_legacy(
-                date(y1, 1, 1),
-                y2 - y1
-            ),
             debug=True
         )
 
@@ -361,7 +350,7 @@ class HistoryService:
         extension_start_year: int,
         deviation_description: str,
         scenario_type: str,
-        use_rag: bool = True,
+        context_mode: str = "full",
         db = None
     ) -> Tuple[str, Dict]:
         """
@@ -370,38 +359,28 @@ class HistoryService:
         This retrieves relevant chunks from previous generations in the SAME timeline,
         not from ground truth. This provides continuity for the alternate history.
 
-        Respects CONTEXT_RETRIEVAL_MODE setting:
-        - 'rag': Uses vector search on previous generations
-        - 'legacy': Returns empty context (no previous generation retrieval)
-
         Args:
             timeline_id: UUID of the timeline being extended
             extension_start_year: Year where the extension begins
             deviation_description: Original deviation description
             scenario_type: Type of scenario
+            context_mode: 'full' returns no extra context (the last report is passed separately and
+                the vector store is not touched); 'rag' searches the previous generations and
+                raises ContextRetrievalError when it cannot
             db: Optional database session
 
         Returns:
             Tuple of (context_string, debug_info)
         """
+        if context_mode == "full":
+            return "", {"mode": "full", "final_chunks": 0, "total_tokens": 0}
+
         from app.services.vector_store_service import get_vector_store_service
-
-        # NEW: Respect use_rag parameter
-        if not use_rag:
-            logger.info("use_rag=False, skipping previous generation context")
-            return "", {"mode": "user_disabled", "final_chunks": 0, "total_tokens": 0}
-
-        # Check context retrieval mode
-        context_mode = os.getenv("CONTEXT_RETRIEVAL_MODE", "rag").lower()
-        if context_mode == "legacy":
-            logger.info("Context retrieval mode set to LEGACY, skipping previous generation context")
-            return "", {"mode": "legacy_mode", "final_chunks": 0, "total_tokens": 0}
 
         vector_service = get_vector_store_service()
 
         if not vector_service.enabled:
-            logger.warning("Vector store disabled, cannot retrieve previous generation context")
-            return "", {"mode": "disabled", "final_chunks": 0, "total_tokens": 0}
+            raise ContextRetrievalError("The vector store is disabled.")
 
         try:
             context, debug_info = await vector_service.retrieve_previous_generation_context(
@@ -412,28 +391,24 @@ class HistoryService:
                 top_k=8,
                 debug=True
             )
-
-            if not context:
-                logger.warning(
-                    f"No previous generation context found for timeline {timeline_id}, "
-                    f"this might be the first generation"
-                )
-                return "", {"mode": "empty", "final_chunks": 0, "total_tokens": 0}
-
-            logger.info(
-                f"Retrieved previous generation context for timeline {timeline_id}: "
-                f"{debug_info.get('final_chunks', 0)} chunks, "
-                f"~{debug_info.get('total_tokens', 0):.0f} tokens"
-            )
-
-            return context, debug_info
-
         except Exception as e:
-            logger.error(
-                f"Failed to retrieve previous generation context: {e}",
-                exc_info=True
+            logger.error(f"Failed to retrieve previous generation context: {e}", exc_info=True)
+            raise ContextRetrievalError(str(e) or type(e).__name__) from e
+
+        if not context:
+            logger.warning(
+                f"No previous generation context found for timeline {timeline_id}, "
+                f"this might be the first generation"
             )
-            return "", {"mode": "error", "error": str(e), "final_chunks": 0, "total_tokens": 0}
+            return "", {"mode": "empty", "final_chunks": 0, "total_tokens": 0}
+
+        logger.debug(
+            f"Retrieved previous generation context for timeline {timeline_id}: "
+            f"{debug_info.get('final_chunks', 0)} chunks, "
+            f"~{debug_info.get('total_tokens', 0):.0f} tokens"
+        )
+
+        return context, debug_info
 
     async def get_context_for_skeleton_rag(
         self,
@@ -441,7 +416,7 @@ class HistoryService:
         scenario_type: str,
         deviation_date: date,
         skeleton_events: list,
-        use_rag: bool = True,
+        context_mode: str = "full",
         db = None
     ) -> Tuple[str, Dict]:
         """
@@ -450,9 +425,8 @@ class HistoryService:
         This method creates specialized queries based on the skeleton events
         to retrieve highly relevant historical context from ground truth.
 
-        Respects CONTEXT_RETRIEVAL_MODE setting:
-        - 'rag': Uses custom queries based on skeleton events
-        - 'legacy': Falls back to standard legacy retrieval
+        context_mode 'rag' uses custom queries based on the skeleton events and raises
+        ContextRetrievalError when retrieval fails; 'full' loads the full reports.
 
         Args:
             deviation_description: Description of the deviation
@@ -464,75 +438,7 @@ class HistoryService:
         Returns:
             Tuple of (context_string, debug_info)
         """
-        # NEW: Respect use_rag parameter
-        if not use_rag:
-            logger.info("use_rag=False, using legacy mode for skeleton")
-            # Calculate years from skeleton events
-            event_years = []
-            for event in skeleton_events:
-                try:
-                    if hasattr(event, 'event_date'):
-                        if isinstance(event.event_date, str):
-                            event_year = int(event.event_date.split('-')[0])
-                        else:
-                            event_year = event.event_date.year
-                        event_years.append(event_year)
-                except Exception as e:
-                    logger.warning(f"Failed to parse event date: {e}")
-
-            year_start = min(event_years) if event_years else deviation_date.year
-            year_end = max(event_years) if event_years else deviation_date.year + 10
-
-            # Use legacy retrieval
-            legacy_context = self.get_context_for_deviation_legacy(
-                deviation_date=deviation_date,
-                simulation_years=year_end - year_start
-            )
-            return legacy_context, {
-                "mode": "user_disabled_legacy",
-                "final_chunks": 0,
-                "total_tokens": len(legacy_context.split()) * 1.3
-            }
-
-        # Check context retrieval mode
-        context_mode = os.getenv("CONTEXT_RETRIEVAL_MODE", "rag").lower()
-        if context_mode == "legacy":
-            logger.info("Context retrieval mode set to LEGACY for skeleton generation")
-            # Calculate years from skeleton events
-            event_years = []
-            for event in skeleton_events:
-                try:
-                    if hasattr(event, 'event_date'):
-                        if isinstance(event.event_date, str):
-                            event_year = int(event.event_date.split('-')[0])
-                        else:
-                            event_year = event.event_date.year
-                        event_years.append(event_year)
-                except Exception as e:
-                    logger.warning(f"Failed to parse event date: {e}")
-
-            year_start = min(event_years) if event_years else deviation_date.year
-            year_end = max(event_years) if event_years else deviation_date.year + 10
-
-            # Use legacy retrieval
-            legacy_context = self.get_context_for_deviation_legacy(
-                deviation_date=deviation_date,
-                simulation_years=year_end - year_start
-            )
-            return legacy_context, {
-                "mode": "legacy_mode",
-                "final_chunks": 0,
-                "total_tokens": len(legacy_context.split()) * 1.3
-            }
-
-        from app.services.vector_store_service import get_vector_store_service
-
-        vector_service = get_vector_store_service()
-
-        if not vector_service.enabled:
-            raise Exception("Vector store is not enabled")
-
-        # Extract year range from skeleton events
+        # Year range covered by the skeleton events
         event_years = []
         for event in skeleton_events:
             try:
@@ -548,6 +454,24 @@ class HistoryService:
 
         year_start = min(event_years) if event_years else deviation_date.year
         year_end = max(event_years) if event_years else deviation_date.year + 10
+
+        if context_mode == "full":
+            full_context = self.get_context_for_deviation_legacy(
+                deviation_date=deviation_date,
+                simulation_years=year_end - year_start
+            )
+            return full_context, {
+                "mode": "full",
+                "final_chunks": 0,
+                "total_tokens": len(full_context.split()) * 1.3
+            }
+
+        from app.services.vector_store_service import get_vector_store_service
+
+        vector_service = get_vector_store_service()
+
+        if not vector_service.enabled:
+            raise ContextRetrievalError("The vector store is disabled.")
 
         # Create queries based on skeleton events
         # Extract key terms from skeleton events for better queries
@@ -618,14 +542,7 @@ class HistoryService:
                 f"Failed to retrieve ground truth context for skeleton: {e}",
                 exc_info=True
             )
-            # Fallback to standard deviation context
-            return await self.get_context_for_deviation_rag(
-                deviation_description=deviation_description,
-                scenario_type=scenario_type,
-                deviation_date=deviation_date,
-                simulation_years=year_end - year_start,
-                db=db
-            )
+            raise ContextRetrievalError(str(e) or type(e).__name__) from e
 
     async def get_context_for_deviation(
         self,
@@ -633,67 +550,41 @@ class HistoryService:
         simulation_years: int,
         deviation_description: str = "",
         scenario_type: str = "local_deviation",
-        use_rag: Optional[bool] = None,
+        context_mode: str = "full",
         db = None
     ) -> str:
         """
         Get historical context for a deviation point.
-
-        Automatically uses RAG if available, falls back to legacy mode if not.
 
         Args:
             deviation_date: Date of the historical deviation
             simulation_years: Number of years being simulated forward
             deviation_description: Description of the deviation (for RAG)
             scenario_type: Type of scenario (for RAG)
-            use_rag: Force RAG (True) or legacy (False). None = auto-detect
+            context_mode: 'full' loads the full reports and never touches the vector store; 'rag'
+                retrieves relevant chunks and raises ContextRetrievalError when it cannot
             db: Optional database session (for RAG)
 
         Returns:
             Historical context string
         """
-        # Determine whether to use RAG
-        if use_rag is None:
-            # Auto-detect: check both vector store enabled AND context retrieval mode
-            vector_store_enabled = os.getenv("VECTOR_STORE_ENABLED", "true").lower() == "true"
-            context_mode = os.getenv("CONTEXT_RETRIEVAL_MODE", "rag").lower()
-            use_rag = vector_store_enabled and context_mode == "rag"
+        if context_mode == "full":
+            return self.get_context_for_deviation_legacy(deviation_date, simulation_years)
 
-            if vector_store_enabled and context_mode == "legacy":
-                logger.info("Context retrieval mode set to LEGACY (user preference)")
-            elif not vector_store_enabled:
-                logger.debug("Vector store disabled, using legacy mode")
-
-        # Try RAG mode
-        if use_rag and deviation_description:
-            try:
-                # Call async RAG method directly (we're in async context)
-                context, debug_info = await self.get_context_for_deviation_rag(
-                    deviation_description=deviation_description,
-                    scenario_type=scenario_type,
-                    deviation_date=deviation_date,
-                    simulation_years=simulation_years,
-                    db=db
-                )
-
-                # If fallback was used, log it
-                if debug_info and debug_info.get("mode") == "legacy_fallback":
-                    logger.warning(
-                        f"RAG failed, used legacy fallback: {debug_info.get('reason', 'unknown')}",
-                        extra={"reason": debug_info.get("reason")}
-                    )
-
-                return context
-
-            except Exception as e:
-                logger.warning(
-                    f"RAG mode failed: {e}, falling back to legacy mode",
-                    extra={"error": str(e)}
-                )
-                # Fall through to legacy mode
-
-        # Legacy mode (fallback or explicit)
-        return self.get_context_for_deviation_legacy(deviation_date, simulation_years)
+        try:
+            context, _ = await self.get_context_for_deviation_rag(
+                deviation_description=deviation_description,
+                scenario_type=scenario_type,
+                deviation_date=deviation_date,
+                simulation_years=simulation_years,
+                db=db
+            )
+        except ContextRetrievalError:
+            raise
+        except Exception as e:
+            logger.warning(f"Smart Search retrieval failed: {e}", extra={"error": str(e)})
+            raise ContextRetrievalError(str(e) or type(e).__name__) from e
+        return context
 
     def clear_cache(self) -> None:
         """

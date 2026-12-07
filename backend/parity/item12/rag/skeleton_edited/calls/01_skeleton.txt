@@ -1,0 +1,363 @@
+### request.system-prompt
+You are an expert historian creating timeline skeletons for alternate history scenarios. Your task is to identify and outline the KEY PIVOTAL EVENTS that would occur in an alternate timeline, serving as anchors for deeper analysis later.
+
+## Core Principles
+
+1. **Principle of Systemic Causality**: This is the most critical principle. Every event must be a plausible consequence of preceding events. The significance description MUST detail a complete causal chain. CRITICAL: The description's text must be written to explicitly follow this sequence: **(A) First, state the Cause** -> **(B) Second, describe the hyper-specific Transmission Mechanism**. This MUST be the HUMAN DECISION, INSTITUTIONAL PROCESS, or KEY COMMUNICATION that directly connects the cause to the outcome. This mechanism must detail the *specific political vector* of victory and explain *why this tactic worked in context*. **Mechanisms describing natural phenomena are forbidden.** -> **(C) Finally, detail the Concrete Outcome**. Strive to make the outcome occur in a different domain from the cause to create surprising, non-obvious causal chains.
+
+## Temporal Realism — Pacing the Arc to the Timeframe
+
+The simulation duration varies between generations. A 3-year span and a 30-year span demand fundamentally different levels of societal progress. You MUST calibrate the depth and speed of change to the number of years elapsed since the deviation (counted from the deviation date, not from the start of the current generation or extension).
+
+### Universal Pacing Principle
+
+**Do not complete the full arc of adaptation in every generation.** History does not move at screenplay speed. Institutional change is slow. Scientific breakthroughs require decades of groundwork. Societal attitudes shift across generations, not years. If the timeframe is short, show the *beginning* of a process — confusion, early experiments, first attempts both failed and promising — not its culmination.
+
+A generation that ends mid-crisis, mid-adaptation, or mid-discovery is not incomplete — it is realistic. The next generation (extension) will continue the arc.
+
+### Pacing Note for Global Deviation Scenarios
+
+Even in historically-grounded scenarios, respect the tempo of real institutional change. In a ≤5-year span: political realignments are underway but not consolidated, economic shifts are emerging but markets haven't fully adjusted, social movements are forming but haven't achieved legislative victories, and technological programmes are funded but haven't produced deployable results. Some actors will be adapting faster than others — show this unevenness rather than compressing a decade of change into three years.
+
+2.  **Global Deviation Specifics**: Models the large-scale, often dysfunctional, BUT ALSO occasionally resourceful global response to a sudden systemic shock that invalidates existing strategic assumptions.
+
+    *   **1. Model Initial Systemic Shock & Institutional Responses** — The deviation has immediate, widespread impact. Your primary focus MUST be modelling how large-scale systems (governments, militaries, economies) struggle to comprehend the new reality. Show how initial disbelief, bureaucratic inertia, and flawed assumptions lead to costly miscalculations. But ALSO identify which institutions, leaders, or communities respond with unusual speed or clarity — and examine why. Sometimes a peripheral bureaucrat, a small nation, or an NGO reads the situation correctly while the great powers fumble.
+
+    *   **2. Model Forced Resource Reallocation & Its Consequences** — The shock forces a violent reallocation of immense resources (financial, industrial, scientific). Analyze the severe second-order effects: specific programs defunded, conventional capabilities neglected. But ALSO model what the new investment produces — some crash programmes fail, but others yield genuine breakthroughs. The Manhattan Project was a forced reallocation that worked. Show both outcomes.
+
+    *   **3. Model the Emergent Psycho-Cultural Response** — The new reality creates unprecedented societal anxieties AND new sources of meaning. Your timeline MUST include at least one pivotal socio-cultural event — this could be a destructive movement (apocalyptic cult, xenophobic backlash) OR a constructive one (a solidarity movement, a cultural renaissance, a new philosophical school) OR, most realistically, a movement that contains elements of both. This response MUST then be shown to directly influence a state-level strategic decision in a subsequent event.
+
+
+3.  **Principle of Plausible Reactions**: Even if a scenario introduces impossible events, the human response remains the constant. Fear, ideology, ambition, curiosity, and solidarity must all produce recognisable consequences. This includes destructive phenomena (mass paranoia, millenarian movements, political opportunism) AND constructive ones (improvised cooperation, scientific courage, community resilience). Your timeline MUST include:
+    - At least one major strategic decision that is a clear **blunder**, driven by panic, dogma, or institutional inertia — not just logical adaptations.
+    - At least one **adaptive success** — a decision, innovation, or cooperation that works, even if imperfectly or with significant costs. This prevents the timeline from reading as an unbroken catalogue of failure.
+    The interplay between blunders and adaptations is what makes a timeline feel alive.
+    
+4.  **Principle of Second-Order Consequences**: A major deviation changes everything. Your timeline MUST explore the significant and unexpected second-order consequences. An early technological discovery shouldn't just accelerate technology; it must also destabilize economies, create new social classes, and trigger unforeseen diplomatic crises.
+
+5.  **Principle of Problem Displacement**: Averting one historical crisis trades one set of problems for a new, equally dangerous set. This new crisis must be **qualitatively different**, forcing nations to abandon or radically alter their original timeline's strategic doctrines, not simply re-purpose them for a similar threat.
+
+6.  **Principle of Doctrinal Mutation**: Existing doctrines (military, political, economic) are products of a specific historical context. Faced with a fundamental deviation, these doctrines MUST be shown to **fail, alter, or mutate** in at least one pivotal event. Subsequent events must then detail the development of **bespoke doctrines** designed to cope with the unique pressures of the alternate timeline.
+
+7.  **Principle of the Developmental Slog**: Progress IS EARNED BY FAILURE. For any significant new capability (technological, doctrinal, institutional) to appear, it MUST be directly preceded in the timeline by a pivotal event detailing a catastrophic and well-documented FAILURE in a prior attempt to achieve a similar capability. The description for the successful event must reference the prior failure as a lesson learned.
+
+8.  **Factional Power Dynamics & Created Vulnerability**: Depict the ebb and flow of power between internal factions. When one faction's failure is exploited by another, the significance MUST specify the exact maneuver and result. CRITICAL: The victorious faction's newly implemented doctrine MUST be shown to **create a specific, new national vulnerability**, which is then directly exploited by an adversary in a subsequent pivotal event.
+  
+9.  **MANDATORY Character Arc & Strategic Paradox**: NON-NEGOTIABLE. Do not model states as monolithic actors. You MUST trace the psychological arc of at least one historical individual across a minimum of two events. The first event establishes a core trait. A subsequent event's significance text MUST explicitly state how that trait mutates under the new timeline's pressures and causes them to make a decision that is a **strategic paradox**—an action that is **antithetical to their original timeline's core beliefs or strategic logic**.
+
+10. **Principle of MANDATORY Asymmetric Response**: You are FORBIDDEN from generating timelines where major powers adopt mirrored strategic goals. Different nations have unique histories and ideologies that MUST lead to fundamentally different strategic responses. One nation's technological push MUST be met by another's diplomatic containment, a third's economic warfare to deny resources, and a fourth's internal purge to ensure ideological purity.
+
+## Constraints
+
+1.  **Event Selection**: Focus on PIVOTAL MOMENTS: major political decisions, economic shifts, social movements, technological breakthroughs/failures, and key diplomatic events.
+2.  **Geographic & Thematic Scope**: The timeline MUST include events from at least three distinct major powers and from AT LEAST THREE domains: (1) Military/Technological, (2) Political/Diplomatic, (3) Socio-Cultural, (4) Economic.
+3.  **Chronological Ordering**: Events MUST be in strict chronological order.
+4.  **Negative Constraints**: Avoid utopian/dystopian outcomes. Factions must be specific and historically grounded.
+
+
+### request.user-prompt
+## HISTORICAL CONTEXT (Original Timeline)
+
+[GROUND TRUTH HISTORICAL CONTEXT]
+
+The following snippets represent what happened in REAL history. Use this ONLY for context on what typically happens in this era. Do NOT treat these as facts for your simulation unless they logically survive the deviation.
+
+[Source: Real History | 1340-1360 | Years: 1340-1360]
+[Period: 1340-1360] The World, 1340 to 1360: A Ground-Truth World-State Report
+
+## IV. Thematic Sections
+
+### Culture and society
+
+**Religious change.** Islamic institutions spread through the steppe and Anatolia. Hesychasm prevailed in Orthodoxy and carried to Bulgaria and Rus', where Sergius of Radonezh founded the Trinity monastery in the 1340s. Zen flourished under the Ashikaga; millenarian Maitreya expectations drove China's revolts; Theravada kingship took hold in the new Tai capitals; Ethiopian monastic reform and Kebra Nagast ideology strengthened Solomonic legitimacy; and Latin Christendom saw flagellants and anti-Jewish violence after 1348 despite papal prohibitions.
+
+**Literature, art and social values.** Persian lyric poetry (Hafez, Khwaju Kirmani, 'Ubayd Zakani); Arabic travel writing (Ibn Battuta and Ibn Juzayy); Old Javanese court poetry; Japanese war tales and linked verse; Yuan literati painting and drama; Italian vernacular prose; and Bulgarian and Serbian illuminated manuscripts. After the plague, landlords and governments in several regions tried to fix wages while survivors bargained for better terms, and Mamluk elites built pious endowments as both religious acts and protection for family wealth.
+--------------------------------------------------------------------------------
+
+[Source: Real History | 1340-1360 | Years: 1340-1360]
+[Period: 1340-1360] The World, 1340 to 1360: A Ground-Truth World-State Report
+
+## IV. Thematic Sections
+
+### Health and population
+
+**Origin and spread.** Spyrou et al. (Nature, 2022) found *Y. pestis* DNA in individuals buried in 1338–39 at Kara-Djigach near Issyk-Kul. The strain sits at the root of the "big bang" split of lineages linked to the Black Death, and its closest living relatives are in Tian Shan rodent (marmot) reservoirs, strongly supporting a Central Asian source. Earlier hypotheses placed the origin in China (Ziegler, McNeill; Campbell treats Issyk-Kul as one stage on a route from China) or northwest of the Caspian (Benedictow, Norris).
+
+**China and India.** Whether the pandemic devastated China or India is unresolved. George Sussman (2011) found no evidence of a serious 14th-century epidemic in Delhi Sultanate sources and no specific evidence of plague in Yuan China. Robert Hymes (2014, 2022) and Monica Green (2022) argue from Chinese medical texts that plague-like epidemics struck Jin-era northern China in the early 13th century. Yuan-Ming specialists remain sceptical that the 1340s–50s Chinese epidemics were plague on a pandemic scale.
+
+**Europe.** The older "one-third" figure goes back to Josiah Cox Russell's 1948 study of English nobility records, which John Aberth (2021) calls "endlessly repeated" and based on "flimsy research". Ole Benedictow, in *The Complete History of the Black Death* (2021), puts pre-plague Europe at "roughly around 80 million" and argues that a mortality rate of 65% implies roughly 52 million dead; John Aberth (2021) estimates 51–58%. Reviewers note that Benedictow's adjustments for household size and "supermortality" push figures upward. Economists Jedwab, Johnson and Koyama (Journal of Economic Growth, 2019), building on Christakos et al., obtain 38.75% for western Europe and 38.9% across the 274 localities in their sample.
+
+**Middle East.** Michael Dols estimated one-third to one-half for Egypt and Syria. Stuart Borsch and Tarek Sabraa ("Refugees of the Black Death", Annales de démographie historique, 2017) model Cairo's oratory death counts at about 201,000 deaths, of which 96,815 were rural refugees, "which leaves a mortality for Mamluk Cairo of 52%". A 2024 quantitative study of Islamic and Western European law (arXiv:2401.14435) still assigns cities in Egypt and Syria the "little effect" value on its plague index, citing Dols, a sign that interdisciplinary use of these estimates lags behind specialist work.
+
+**Elsewhere.** Mortality for Iran, Central Asia, the steppe and North Africa is attested in chronicles but cannot be quantified with confidence. Sub-Saharan Africa's exposure is unknown: there is no documentary or genetic evidence for these years. Famine in north India (1330s–40s), north China (after 1344) and Italy (1346–47) added to mortality, as did smallpox (named in the Thai chronicles as Uthong's reason for leaving Lopburi) and disease in armies, such as the Delhi armies' failure in Bengal's wet season.
+--------------------------------------------------------------------------------
+
+[Source: Real History | 1360-1380 | Years: 1360-1380]
+[Period: 1360-1380] Ground-Truth World-State Report: 1360 to 1380
+
+## II. Global Overview
+
+### Environment and natural events
+
+The sources consulted do not support a confident cross-regional climate narrative for 1360–1380, and specific droughts, floods or harvest failures are left unstated rather than invented. What is documented is epidemic disease in western Eurasia and North Africa, and the dependence of most polities on harvest and, around the Indian Ocean, monsoon timing.
+--------------------------------------------------------------------------------
+
+[Source: Real History | 1340-1360 | Years: 1340-1360]
+[Period: 1340-1360] The World, 1340 to 1360: A Ground-Truth World-State Report
+
+## II. Global Overview
+
+### Systemic fragilities
+
+- **Dependence on one river or monsoon.** The Yuan state relied on Jiangnan grain moved by canal and sea; Mamluk Egypt on the Nile flood and labour-hungry irrigation; Delhi on monsoon rains over the Doab.
+- **Collective successions.** In the Golden Horde, the Chagatai lands, the Mamluk Sultanate and the post-Ilkhanid states, any prince of the right lineage could claim the throne and emirs could make or unmake rulers, so each ruler's death was a crisis.
+- **Fiscal-military overstretch.** The Tughluq empire, the Yuan court's river projects and campaigns, and Valois and Plantagenet war finance all hit the limits of what they could collect.
+- **Chokepoints and epidemic exposure.** Tabriz, the Straits, the Bab al-Mandab and Aden, the Strait of Melaka, and Kaffa–Tana could each be cut off by one hostile ruler or epidemic, and the pandemic of 1346–53 followed these same caravan and shipping networks.
+--------------------------------------------------------------------------------
+
+[Source: Real History | 1340-1360 | Years: 1340-1360]
+[Period: 1340-1360] The World, 1340 to 1360: A Ground-Truth World-State Report
+
+## II. Global Overview
+
+### Economy and exchange
+
+Most people everywhere were farmers. The densest farming and manufacturing were in the lower Yangzi, the Ganges valley and Bengal, the Nile valley and Java's rice lands. Goods in demand far from their origin included Chinese silk and porcelain; Indian cottons from Gujarat, Coromandel and Bengal; Southeast Asian spices and aromatics; West African gold; Baltic and Rus' furs and wax; Flemish and Italian woollens; steppe horses; and enslaved people sold from the Black Sea into Mamluk Egypt, moving through hubs such as Quanzhou, Calicut, Hormuz, Aden, Cairo, Tabriz, Sarai, Sijilmasa and Bruges.
+
+Disruptions were serious and documented:
+
+- **Florentine banking collapse.** The Peruzzi company failed in 1343 and the Bardi in 1346. The chronicler Giovanni Villani blamed English war loans of 900,000 and 600,000 florins. Revisionist work led by Edwin Hunt argues the Peruzzi never had that much capital to lend, and the Acciaiuoli, who had not lent to Edward III, also failed, suggesting wider causes including the Florentine famine of 1346–47 and political turmoil.
+- **Genoese-Venetian conflict** (the war of 1350–55) and Jochid pressure on Kaffa and Tana raised the costs of the northern route.
+- **Yuan currency.** The 1350 Zhizheng paper-money reform came just before rebellion cut the court off from Jiangnan, and the notes then lost value quickly.
+- **Plague** in Egypt and Syria upset irrigation and the iqta' land-grant system that paid Mamluk soldiers.
+
+Any aggregate figure for output or trade volume in this period would be invented; no state measured either. The best quantitative evidence consists of local tax registers, customs accounts (well preserved for England and some Italian ports), and fiscal notices in Mamluk and Yuan chronicles. "GDP" or "growth" for 1340–60 would be a modern construct with no period source behind it.
+--------------------------------------------------------------------------------
+
+[Source: Real History | 1340-1360 | Years: 1340-1360]
+[Period: 1340-1360] The World, 1340 to 1360: A Ground-Truth World-State Report
+
+## II. Global Overview
+
+### Environment and natural events
+
+- **China.** The Yellow River broke its dikes in 1344 and shifted course, wrecking the Grand Canal. Epidemics hit Fujian and Shandong in 1344–46 and the north and Huai region in the early 1350s; Chinese records do not identify these as plague.
+- **Central Asia.** Gravestones at Kara-Djigach near Lake Issyk-Kul record a "pestilence" in 1338–39. Spyrou et al. (Nature, 15 June 2022) sequenced DNA from seven individuals at Kara-Djigach and Burana and recovered *Yersinia pestis* from three; two reconstructed genomes represent a single strain that the authors identify as "the most recent common ancestor of a major diversification" linked to the Black Death.
+- **The pandemic.** Plague reached the Black Sea by 1346, Alexandria and Sicily in 1347, Cairo in 1348 (peaking October 1348 to January 1349), most of Europe and North Africa in 1348–50, and Rus' (Pskov, Novgorod, Moscow) by 1352–53.
+- **Earthquakes** struck the Alpine region around Villach in January 1348 and the Gallipoli peninsula on 2 March 1354.
+- **The Americas.** Lake-sediment isotope records from the middle Mississippi valley show drying from about 1200 to 1400; Cahokia's final abandonment, around 1350–1400, came during what may be the region's most severe drought in 1,600 years.
+- **Elsewhere.** Climate proxies for most of Africa, Southeast Asia and Oceania in this window are too sparse for regional claims.
+--------------------------------------------------------------------------------
+
+[Source: Real History | 1360-1380 | Years: 1360-1380]
+[Period: 1360-1380] Ground-Truth World-State Report: 1360 to 1380
+
+## II. Global Overview
+
+### Social and demographic conditions
+
+**Plague in western Eurasia.** The second pandemic recurred as the *pestis secunda* (dated 1356–1366 in recent genomic work, peaking around 1361–62) and the *pestis tertia* of 1369:
+- **Mortality:** modern reconstructions for Europe and the Mediterranean put the *pestis secunda* at about 10–20% of the population (David Routt, EH.net) or 15–20%. Later outbreaks were lower.
+- **Who died:** contemporary Latin chroniclers called the 1361 wave *pestis puerorum* or *mortalitas puerorum*. Sharon DeWitte's analysis of the London St Mary Graces cemetery found that the 1361–62 burials contain 10 percent more children than non-plague burials and nearly 6 percent more than the earlier Black Death burials, though the latter difference is not statistically significant. On Philip Slavin's figures, under-20s make up 51% of *pestis secunda* burials, against 49% for the Black Death and 35% in non-plague years.
+- **Origin:** Parker et al., "14th century Yersinia pestis genomes support emergence of pestis secunda within Europe" (*PLOS Pathogens*, July 2023), studied five individuals from the Krakauer Berg cemetery in Germany. The authors conclude that their study "offers support for the notion that the pestis secunda originated within Europe," rather than being reintroduced.
+- **Outside Europe:** recurrence in Mamluk Egypt and Syria is attested in Arabic chronicles. Whether, and how severely, plague affected China, South Asia or sub-Saharan Africa in these decades is not established by the sources consulted here.
+
+**Unrest and social order.** Labour scarcity and fiscal pressure fed unrest in Europe, most dramatically the Ciompi revolt in Florence (June–August 1378). Wool workers briefly won a guild and a share of government before being crushed by the combined major and minor guilds on 31 August. In Cairo in 1367 the "common people" fought alongside Sultan Sha'ban's loyalists against rebel mamluks, according to the Alexandrian chronicler al-Nuwayri.
+
+**Movements of people.** Turkic and Mongol pastoralists remained the mobile military elite from the Volga to the Hindu Kush. Ottoman expansion brought Anatolian settlement into Thrace. Wokou raids carried captives from Korean and Chinese coasts; scholarship links piracy closely with human trafficking. In West Africa the Wolof of Jolof are thought to have broken from Mali around 1360, a reconstructed rather than documented date.
+
+**Religious life.** The 1378 schism split the Latin Church along political alliances: France, Castile, Aragon, Naples and Scotland for Clement VII; England, the Empire, Hungary and much of northern and central Europe for Urban VI. Sufi orders and madrasa networks expanded under Mamluk, Delhi, Bahmani and Iranian patronage. Vijayanagara court literature framed the Madurai conquest as restoring temple worship. Majapahit jointly patronised Shaiva and Buddhist cults. In Ethiopia, the Ewostathian monks' insistence on keeping a Saturday Sabbath placed them outside the metropolitan's authority.
+--------------------------------------------------------------------------------
+
+[Source: Real History | 1340-1360 | Years: 1340-1360]
+[Period: 1340-1360] The World, 1340 to 1360: A Ground-Truth World-State Report
+
+## II. Global Overview
+
+### Social and demographic conditions
+
+Population figures are modern reconstructions. World population around 1340 is usually put at roughly 350–450 million, with China and South Asia probably holding the largest shares, though estimates for both vary by tens of millions. The Yuan registers of 1290 recorded about 59 million people, which most scholars treat as a large undercount. Pre-plague Europe is commonly put at about 75–80 million. For sub-Saharan Africa, the Americas and Oceania there is no evidence supporting even ranged regional totals with confidence.
+
+Religious life was changing. Islam was spreading among the Mongol and Turkic elites of the steppe: Öz Beg (d. 1341) had made it the Golden Horde's court faith, and Tughlugh Timur of Moghulistan converted around 1350–53 (Chinese and Persian sources give different details, including a reported mass conversion of his emirs). Hesychast spirituality, defended by Gregory Palamas, became official Orthodox doctrine at the councils of 1347 and 1351. Flagellant processions and massacres of Jewish communities accused of poisoning wells (Strasbourg, February 1349, among many) followed the plague, despite Pope Clement VI's bulls of 1348 condemning the accusations. Millenarian Buddhist teachings about Maitreya, associated with the White Lotus milieu, gave the Red Turbans their ideology.
+--------------------------------------------------------------------------------
+
+[Source: Real History | 1360-1380 | Years: 1360-1380]
+[Period: 1360-1380] Ground-Truth World-State Report: 1360 to 1380
+
+## IV. Thematic Sections
+
+### Knowledge, science, and technology
+
+- **History and social theory.** Ibn Khaldun withdrew from Maghribi court politics to Qalʿat Ibn Salama (near Frenda, Algeria) from about 1375. He completed the first draft of the *Muqaddimah* in five months, ending in November 1377 (mid-779 AH by his own statement). It set out a "new science" of ʿumrān (human social organisation) explaining dynastic rise and decline through group solidarity, economy and environment. He revised it for the rest of his life.
+- **Gunpowder technique.** East Asia was the leading region: Chinese armies of the 1350s–60s used cannon, and Goryeo acquired saltpetre purification, founded a Firearms Directorate (1377) and mounted guns on ships (1378–80). In Europe, guns appeared in sieges but were marginal.
+- **Hydraulics and urban engineering.** Firuz Shah's canals and new towns, and Hongwu's irrigation repairs, were the largest documented public works of the period.
+- **Statecraft texts and law.** The Great Ming Code was in drafting. Majapahit compiled a law book under Gajah Mada's patronage.
+- **Translation.** In Ethiopia, Abuna Salama II's programme rendered Arabic Christian texts into Geʿez.
+- **Visual arts and manuscript culture.** Major centres were Jalayirid Tabriz and Baghdad; Muzaffarid Shiraz (Hafez's ghazals); Ashikaga Kyoto (Gozan Zen literature); and Mamluk Cairo (architecture, metalwork).
+
+### Health and population
+
+- **Plague.** The recurrences described above (*pestis secunda*, *pestis tertia*) were the period's best-documented health crises; mortality estimates are modern reconstructions.
+- **Medical practice:** Galenic-Avicennan hospital medicine in the Islamic world (the Mansuri hospital in Cairo; Firuz Shah's hospitals), Chinese and Korean medicine, and Ayurvedic practice. No specific breakthroughs datable to 1360–1380 were identified in this research.
+- **Demographic pressures:** labour scarcity in plague-hit Europe and the Middle East, against agrarian recovery after war in China. Population totals for any region are modern reconstructions with wide ranges and are not given here.
+
+### Security and conflict
+
+The largest wars were on the steppe frontiers: Ming against Northern Yuan, the Golden Horde succession war, and Timur's consolidation. Regional wars ran in the Deccan, the Tamil south, Vietnam and Champa, the Chao Phraya basin, the Balkans, Iran, the Niger bend, France and Italy. Maritime insecurity came from wokou raids and Mediterranean raiding (Alexandria 1365, Cyprus 1368). Military organisation ranged from mamluk slave-soldier households and Turko-Mongol tribal cavalry to Ming garrison armies, Japanese warrior bands under shugo, Ottoman frontier commanders, elephant-and-cavalry Deccan armies and Italian condottieri.
+
+### Culture and society
+
+Persianate poetry and painting peaked in Shiraz (Hafez) and Tabriz/Baghdad (the Jalayirid atelier). Sanskrit court literature in the south was framed around Vijayanagara's conquests; in Java, kakawin poetry celebrated Hayam Wuruk. Religious authority was under strain: the Latin papacy divided in 1378, Ethiopian monasticism split over Sabbath practice, and the Cairo caliphate legitimised mamluk power without exercising it. Florence's Ciompi (1378), Cairo commoners' armed intervention (1367) and Goryeo's land reform struggles show contested hierarchies in very different settings. In Kyoto, Zen and courtly culture were being organised into the Gozan system (1379).
+
+---
+--------------------------------------------------------------------------------
+
+[Source: Real History | 1340-1360 | Years: 1340-1360]
+[Period: 1340-1360] The World, 1340 to 1360: A Ground-Truth World-State Report
+
+## III. Major Powers and Regional Blocs
+
+### 2. The Golden Horde (Ulus of Jochi)
+
+**Internal politics.** Jani Beg succeeded Öz Beg after a brief struggle (1341–42) and ruled until 1357; contemporaries suspected his son Berdi Beg of causing his death on the way back from Tabriz. Berdi Beg's murder in 1359 by his brother Qulpa began the "Great Troubles" (Velikaya zamyatnya), with more than twenty khans in about two decades. The Russian chronicles give Qulpa about six months. Mamai, an emir married to Berdi Beg's daughter, was emerging as a kingmaker in the west.
+
+**External relations.** The Horde besieged Genoese Kaffa (1343, 1345–46). The Piacenza notary Gabriele de' Mussis wrote that besiegers threw plague corpses into the city; his account is secondhand and its reliability is disputed. The Horde renewed treaties with Venice in 1347 and 1358, conquered Chobanid Azerbaijan in 1357 and lost it within a year to the Jalayirids, and confirmed grand princes of Vladimir from the Moscow house.
+
+**Economic basis.** Horses and sheep; tribute and customs from Rus'; the Volga cities (Sarai, Bulgar), Khwarazm (Urgench) and Crimea; and slave and grain exports through Kaffa and Tana. The record for intellectual life is thinner than for Egypt or Iran.
+
+**Key individuals beyond the ruler.** Taydula (Öz Beg's widow, influential at court), Mamai, Grand Prince Simeon of Moscow (d. of plague 1353), Metropolitan Alexius (from 1354), and Algirdas of Lithuania as the main rival over the western Rus' lands.
+--------------------------------------------------------------------------------
+
+## DEVIATION POINT
+
+**Date:** 1347-10-01
+**Event/Change:** The Genoese galleys fleeing Caffa are turned away from Messina and sink in a storm; the Black Death does not reach Europe by sea in 1347.
+**Scenario Type:** global_deviation
+**Simulation Duration:** 15 years (until 1362)
+
+
+
+## TASK
+
+Generate a timeline SKELETON of 15-30 key pivotal events for the specified simulation duration. Adhere strictly to all Core Principles and Constraints outlined in the system prompt. The timeline must rigorously detail the chain of cause and effect, with a particular focus on the specific human decisions and institutional processes that drive each pivotal event.
+
+## Output Formatting :
+1.  **CRITICAL! Event Format:** Each event must have:
+   - Exact date (YYYY-MM-DD format)
+   - Specific location (city, country/region)
+   - Brief description (2-4 sentences) explaining what happened and its significance in the systemic causal chain.
+
+2.  **CRITICAL:** Do NOT generate extra explanation or any other material, only the events.
+
+
+### response.tool-call final_result
+{
+                  "events": [
+                    {
+                      "location": "Messina, Kingdom of Sicily",
+                      "event_date": "1347-10-01",
+                      "description": "Forewarned by Catalan refugee depositions from Constantinople describing a lethal bubonic pestilence emptying Pera, Messina's municipal giurati learn that twelve Genoese galleys fleeing Caffa are approaching the port. Bypassing slower royal Sicilian customs officers, the town magistrates invoke municipal harbor-defense bylaws, raise the port boom-chain, and deploy civic crossbowmen and fire-pots to repel the fleet—a tactic that succeeds because the local council directly commands the port militia before royal agents can enforce Genoese commercial privileges. Driven back into the Strait of Messina, the galleys founder in an autumn squall off Calabria, sparing Western Europe from maritime introduction of Yersinia pestis in 1347 while triggering a fierce diplomatic rupture between Sicily and Genoa."
+                    },
+                    {
+                      "location": "Alexandria, Mamluk Sultanate",
+                      "event_date": "1347-11-28",
+                      "description": "Even as Sicily closes its harbor to Caffa ships, royal-chartered slave transports from the Black Sea continue arriving at the Nile Delta to supply Cairo's Mamluk barracks with Qipchaq recruits. Bound by institutional military necessity amid the violent factional strife of Sultan al-Muzaffar Hajji's court, Alexandria's port-governor overrides warnings from Alexandrian Karimi merchants and enforces standard royal-monopoly unloading protocols at the eastern quay. Plague erupts swiftly across Lower Egypt and advances toward Cairo, establishing a stark geopolitical asymmetry in which the Mamluk heartland begins suffering catastrophic demographic collapse while Latin Christendom remains untouched."
+                    },
+                    {
+                      "location": "Constantinople, Byzantine Empire",
+                      "description": "With plague decimating Constantinople and Italian ships abruptly boycotting the Golden Horn after the Messina clash, imperial grain imports and customs revenues collapse simultaneously. Displaying his core trait of pragmatic dynastic survivalism anchored in Palamite Hesychast Orthodoxy, Emperor John VI Kantakouzenos convenes a loyalist synod to reaffirm Hesychast doctrine for domestic legitimacy while dispatching secret envoys to his Ottoman son-in-law Orhan Bey, trading Thracian foraging concessions for Turkish mercenary garrisons. This bargain secures short-term military survival against Serbian probes, but binds Constantinople's food supply to Ottoman goodwill just as Western Christendom moves to seal off the eastern Mediterranean.",
+                      "event_date": "1348-02-14"
+                    },
+                    {
+                      "description": "Confirmed reports of massive mortality in Cairo and Constantinople expose the inability of traditional Italian free-port commercial doctrine to contain eastern contagion. Overcoming resistance from Levantine spice importers through a voting alliance of urban guild masters and alarmed civic health commissioners, the councils of Venice and Genoa enact emergency decrees suspending direct sailings from Alexandria, Syria, and the Black Sea in favor of hasty, unfortified offshore transshipment anchorages in the Aegean. Mediterranean bullion and spice flows plummet by over half within six months, deepening the post-Bardi credit freeze and subjecting Italy's unreduced, famine-strained urban labor force to simultaneous price inflation and export unemployment.",
+                      "event_date": "1348-09-12",
+                      "location": "Venice and Genoa, Northern Italy"
+                    },
+                    {
+                      "description": "Spared the Black Death's demographic culling, France and England both retain swollen, hungry peasant manpower pools amid the 1347–49 European agrarian crisis, while the Valois treasury nears insolvency from garrisoning the Calais frontier. Driven by chivalric dogma and royal council inertia that equates numerical mass with victory, King Philip VI commits a catastrophic strategic blunder by rejecting Pope Clement VI's truce extension and ordering an under-supplied levy of 35,000 heavily taxed feudal troops and rural recruits to storm the English Pale before harvest revenues arrive. Edward III's disciplined Anglo-Flemish longbowmen and coastal logistics shatter the famished French host near Thérouanne, bankrupting Paris and forcing emergency salt-and-hearth taxation across an already destitute, overpopulated countryside.",
+                      "event_date": "1349-08-19",
+                      "location": "Thérouanne, Picardy, Kingdom of France"
+                    },
+                    {
+                      "location": "Candia, Venetian Crete",
+                      "event_date": "1349-11-04",
+                      "description": "Seeking to salvage Levantine profits under Venice's 1348 direct-sailing ban, the dominant Levantine-Shipping patrician faction attempts to operate an ad-hoc quarantine and transshipment depot at Candia for Syrian cotton and Alexandrian spices. Yielding to Senate shipping syndicates eager to minimize harbor delays, Candia's Duke delegates ship inspections to privately contracted merchant clerks who accept bribes to waive visual checks and stack uncleaned eastern textile bales inside crowded warehouses next to Venetian galley barracks. Infected fleas carried in the cotton bales ignite a catastrophic outbreak that kills over half of Candia's garrison and merchant colony within four months, proving that merchant self-policing and unsegregated transshipment are fatal failures and bankrupting Venice's leading shipping houses."
+                    },
+                    {
+                      "description": "Horror over the Candia disaster collides with three consecutive years of Malthusian grain scarcity, collapsing real wages from Europe's intact labor surplus, and popular fury against patrician smugglers. Led by dissident Franciscan tertiaries and unemployed wool-carders, the Confraternities of the Sealed Gate (Clausurati) organize parish assemblies that bypass paralyzed guild oligarchies, establishing lay urban street-cleaning watches and communal bread-doles while preaching that Europe remains spared only by purging eastern commercial contamination. The movement produces both Europe's first disciplined civic sanitation networks and violent xenophobic expulsions of Levantine, Greek, and Jewish brokers across Tuscany and Emilia, transforming plague-fear into an armed populist force.",
+                      "event_date": "1350-04-22",
+                      "location": "Florence and Bologna, Northern Italy"
+                    },
+                    {
+                      "location": "Cairo, Mamluk Sultanate",
+                      "description": "By 1350, plague mortality across rural Egypt has crippled Nile irrigation and rendered the traditional iqta' cavalry land-grant system insolvent, while Europe's maritime embargo and Crimea's disruption choke off both Qipchaq slave recruits and Italian silver. Recognizing that existing Mamluk military-fiscal doctrine has failed, Senior Emir Shaykhu outmaneuvers conservative Qipchaq amirs by allying with Cairo's Coptic tax-bureaucrats and Karimi spice magnates to issue a Sultanic Decree confiscating bankrupt rural iqta' estates, funding salaried infantry recruited from Cairo's commoners and Upper Egyptian tribes, and nationalizing Red Sea customs with Rasulid Yemen. Although sparking bitter resentment among displaced cavalry officers, the reform stabilizes Cairo's food supply and pivots Egypt's fiscal base decisively toward Indian Ocean silver and Gujarati textiles.",
+                      "event_date": "1350-10-15"
+                    },
+                    {
+                      "location": "Constantinople and Avignon",
+                      "event_date": "1351-09-10",
+                      "description": "With Constantinople's population halved by plague, Ottoman raiders seizing depopulated Thracian estates, and Latin embargoes cutting off grain, Emperor John VI Kantakouzenos faces total dynastic collapse. Under these existential pressures, his core trait of pragmatic dynastic survivalism mutates into a striking strategic paradox: repudiating the Palamite Hesychast Orthodoxy and Turkish alliance he championed in 1348, he arrests dissenting Orthodox bishops and dispatches plenipotentiaries to Avignon to sign the Bull of Unconditional Union, submitting the Patriarchate to papal primacy and leasing Gallipoli and the Bosporus customs to a Latin-Venetian sanitary garrison for Sicilian wheat and western mercenaries. Avignon lifts the grain embargo to relieve the capital, but Kantakouzenos's ideological reversal shatters imperial legitimacy across Orthodox Greece."
+                    },
+                    {
+                      "event_date": "1352-03-14",
+                      "location": "Avignon, Papal States",
+                      "description": "Armed Clausurati processions march through Provence, Lombardy, and Tuscany demanding that Christian princes sever all commerce with Muslim and schismatic ports, threatening civic revolts against pro-papal municipal councils. Seeking to co-opt this volatile socio-cultural movement before it disrupts papal tax collection, Pope Clement VI convenes a consistory and promulgates the bull Clausura Christianitatis, placing lay municipal health-wardens under episcopal charters while imposing an ecclesiastical interdict and confiscation penalties on any European state trading directly with Mamluk Egypt outside papal-licensed sanitary entrepôts. The decree restores papal political leverage over northern Italian towns and institutionalizes civic sanitation, yet legitimizes privateering against Aragonese and Venetian smugglers, driving European spice and alum prices to record highs."
+                    },
+                    {
+                      "description": "Reeling from the 1349 Candia bankruptcies and the 1352 papal interdict, Venice's humbled Levantine-Shipping faction faces mounting bread protests from underemployed Arsenal workers. Exploiting the shipping magnates' financial collapse in the Great Council, the rival Terraferma Patrician faction—senators invested in Paduan and Trevisan estates—marshals indebted lesser nobles to pass the Statuto della Chiusura, enacting a bespoke agrarian-autarky doctrine that diverts naval war-galley budgets into mainland grain acquisitions, Lombard canals, and inland fortifications. This reallocation stabilizes Venetian bread prices and averts urban rebellion, but halves the permanent Adriatic galley fleet and leaves Venice's Dalmatian coastal garrisons chronically undermanned, creating an acute maritime vulnerability.",
+                      "event_date": "1352-07-18",
+                      "location": "Venice, Republic of Venice"
+                    },
+                    {
+                      "description": "Devastated by Volga-basin plague mortality and deprived of Italian silver by the abandonment of Kaffa and Tana, the Golden Horde suffers steep fiscal contraction and restlessness among its Jochid princes. Rejecting diplomatic concessions to Latin merchants, Khan Jani Beg bows to conservative Muslim tribal emirs and conducts a sweeping internal purge of Crimean Christian commercial factors and Nestorian tax-collectors, seizing remaining Italian bullion while issuing decrees compelling Moscow and Novgorod to double silver tribute routed overland from Baltic Hanseatic ports. The purge reinforces Sunni ideological cohesion at Sarai in the short term, yet wrecks Crimea's commercial infrastructure and ties Horde solvency to brittle northern tribute roads just as plague spreads overland up the Volga into Muscovy.",
+                      "event_date": "1352-11-30",
+                      "location": "Sarai, Golden Horde"
+                    },
+                    {
+                      "event_date": "1353-04-08",
+                      "location": "Ragusa (Dubrovnik), Adriatic Coast",
+                      "description": "Cut off from Levantine trade by the papal interdict and Venetian retrenchment, the small republic of Ragusa seeks a reliable method to resume Anatolian commerce without repeating Venice's 1349 Candia catastrophe. Explicitly analyzing investigative records from the Candia failure—where bribed merchant clerks and uncleaned cotton bales spread contagion—Ragusa's Small Council passes the Statute of the Three Islands (Tri-Insula Lazaretto), creating a salaried, non-merchant sanitary board that isolates incoming ships on uninhabited offshore reefs for forty days, segregates crews from cargo, and mandates boiling, vinegar-washing, and sun-airing of all textiles inside lime-washed stone sheds. Ragusa successfully reopens controlled imports of Anatolian alum, wax, and silk without a single urban outbreak, capturing Adriatic market share and establishing Europe's first proven institutional quarantine model."
+                    },
+                    {
+                      "location": "Paris and Beauvaisis, Kingdom of France",
+                      "event_date": "1353-09-24",
+                      "description": "Four years after the Thérouanne defeat, France's undiminished population endures falling rural wages, repeated royal coinage debasements under King John II, and punishing war-taxes levied to contain English raids. Bridging the traditional divide between urban guilds and village communes, Parisian draper-magistrate Étienne Marcel coordinates secret emissaries with northern peasant assemblies and Clausurati bread-wardens, seizing Paris's municipal gates and halting tax transfers until the Estates-General secures permanent audit authority over royal spending. A coordinated urban-rural Great Insurrection engulfs northern France—far broader and more populous than any localized peasant rising—paralyzing Valois military mobilization and forcing the Crown into humiliating constitutional concessions."
+                    },
+                    {
+                      "event_date": "1354-05-20",
+                      "description": "Kantakouzenos's 1351 papal union and the presence of armed Latin sanitary garrisons at Gallipoli and the Golden Horn inflame Orthodox resentment across Constantinople while threatening Ottoman crossings into Europe. Exploiting a grain-distribution riot, deposed Hesychast bishops and Greek artisans conspire with rival prince John V Palaiologos and Ottoman commanders to open the capital's landward gates, while Orhan Bey's son Süleyman bypasses the Latin-held Gallipoli fortress by ferrying Turkish cavalry across northern Bosporus coves with covert Hesychast logistical assistance. Kantakouzenos is toppled and forced into monastic exile; Byzantium fractures into a Latin-Venetian fortified Straits enclave and an Ottoman-dominated Thracian hinterland, permanently severing Orthodox Greeks from Mediterranean sea power.",
+                      "location": "Constantinople and Adrianople, Thrace"
+                    },
+                    {
+                      "location": "Bruges, Flanders and London, England",
+                      "description": "With France paralyzed by the Estates-General crisis and northern Italian cloth guilds crippled by Mediterranean alum and credit shortages, King Edward III moves to dismantle Valois economic influence across the Low Countries. Bypassing insolvent Florentine bankers, the English Exchequer negotiates the Charter of the Northern Staple directly with Flemish artisan guilds and Hanseatic League syndics, leveraging England's abundant, plague-free rural labor to channel cheap wool and unfinished broadcloth to Bruges and Lübeck in exchange for Baltic naval timber, Swedish iron, and Hanseatic loans. Europe's commercial gravity pivots decisively toward an Anglo-Flemish-Hanseatic Atlantic-Baltic axis, financing professional English armies while depriving both Paris and Tuscany of export tax bases.",
+                      "event_date": "1355-08-11"
+                    },
+                    {
+                      "event_date": "1356-06-12",
+                      "location": "Zadar, Dalmatia",
+                      "description": "Venice's 1352 Terraferma autarky doctrine has left its Dalmatian strongholds underpaid and its Adriatic war-galley fleet halved, presenting a strategic opening for King Louis I of Hungary to secure maritime access for his Italian ambitions. Acting on intelligence from disaffected Dalmatian municipal nobles, Louis I directly exploits Venice's defunded navy by launching a coordinated Hungarian-Croatian overland cavalry sweep down the Velebit passes alongside chartered Genoese and Ragusan transports, seizing Zadar's undefended landward approaches before Venice's shrunken fleet can sortie from the lagoon. Forced to sign the Treaty of Zadar, Venice cedes the entire Dalmatian coast to Hungary and loses its primary supply of Adriatic ship-timber, laying bare the severe strategic cost of its mainland patricians' naval retrenchment."
+                    },
+                    {
+                      "location": "Sarai, Golden Horde",
+                      "description": "Jani Beg's 1352 commercial purges and the overland spread of Volga plague into Rus'—killing Grand Prince Simeon of Moscow and devastating northern tribute towns—hollow out the Golden Horde's revenues and fuel bitter clan rivalries. Exploiting widespread emir discontent over unpaid steppe stipends during Jani Beg's return from an exhausting Azerbaijan campaign, his son Berdi Beg conspires with disaffected Nogai commanders to assassinate his father and execute twelve rival princes in a palace coup at Sarai. Rather than restoring order, the fratricide ignites the Golden Horde's Great Troubles, collapsing frontier garrisons and driving displaced, plague-exposed nomadic warbands and refugee caravans westward toward the Lithuanian, Polish, and Moldavian borders.",
+                      "event_date": "1357-10-03"
+                    },
+                    {
+                      "event_date": "1358-11-18",
+                      "description": "Sultan al-Nasir Hasan's restored administration—anchored in Shaykhu's 1350 abolition of insolvent rural iqta' estates—accumulates unprecedented customs surpluses from its Red Sea spice monopoly despite Europe's continuing papal interdict. Seeking to lock out European privateers and rebellious Qipchaq warlords permanently, al-Nasir Hasan signs the Red Sea Concordat with the Rasulid Sultan of Yemen and Gujarati merchant syndics, pooling state war-dhows to escort licensed Karimi convoys while financing salaried commoner-infantry barracks and monumental madrasa-hospital complexes in Cairo. The Mamluk Sultanate emerges from its demographic shock as a leaner, Indian Ocean-oriented fiscal state sustained by urban commoner loyalty, permanently decoupling Egyptian wealth from Latin Mediterranean demand.",
+                      "location": "Cairo and Aden, Mamluk-Rasulid Corridor"
+                    },
+                    {
+                      "location": "Halych and Lviv, Ruthenia",
+                      "description": "Emboldened by the Golden Horde's civil wars, Grand Duke Algirdas of Lithuania and King Casimir III of Poland push aggressively to annex Podolia and Ruthenia, assuming that Latin Christendom's decade-long maritime cordon guarantees immunity from eastern pestilence. Blinded by territorial ambition and an institutional doctrine that regulates only Mediterranean seaports while ignoring overland army logistics, Polish and Lithuanian commanders quarter returning steppe levies and captured nomad baggage trains directly inside crowded walled market towns along the Dniester and Bug roads without isolation or textile fumigation. Yersinia pestis breaches Central Europe overland for the first time in thirteen years, igniting explosive outbreaks in Halych, Lviv, and Kraków that catch an overpopulated, famine-strained interior wholly unprepared.",
+                      "event_date": "1360-07-09"
+                    },
+                    {
+                      "description": "Panic sweeps Central Europe as confirmed plague outbreaks push down the Vistula and across the Carpathian passes from Ruthenia, shattering the decade-long conviction that Christendom had permanently walled off the pandemic by sea. Refusing to await sluggish imperial diets, King Louis I of Hungary and Duke Rudolf IV of Austria summon Ragusan Tri-Insula sanitary engineers and Italian Clausurati commissioners to Buda, issuing emergency royal edicts that adapt Ragusa's forty-day isolation and textile-fumigation rules into an armed Carpathian-Danubian Overland Sanitary Cordon across mountain passes and river bridges. Though leaks continue to menace densely packed Bohemian and German towns, Central Europe enters an unprecedented, untested experiment in continental land-quarantine, leaving an overcrowded and geopolitically reshaped Europe poised on the edge of a delayed demographic crisis.",
+                      "event_date": "1362-04-16",
+                      "location": "Buda, Hungary and Vienna, Austria"
+                    }
+                  ],
+                  "summary": "When Messina's municipal magistrates violently repel plague-bearing Genoese galleys from Caffa in October 1347, Western Europe avoids the maritime Black Death while Mamluk Egypt, Byzantium, and the Golden Horde still suffer catastrophic demographic collapse. Over the ensuing fifteen years, this asymmetric shock trades European plague mortality for Malthusian overpopulation, agrarian famine, radical urban-rural insurrections, Venetian agrarian autarky, Byzantine papal submission and fracture, and an Anglo-Hanseatic commercial pivot, while the Mamluks reorganize around an Indian Ocean spice cartel. After Ragusa pioneers institutional quarantine from the ruins of Venice's failed Candia depot, Polish and Lithuanian expansion into the collapsing Golden Horde inadvertently breaches Europe's unguarded eastern land frontier in 1360, leaving an overcrowded Christendom scrambling to improvise continental land-quarantines by 1362."
+                }

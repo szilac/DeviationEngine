@@ -5,14 +5,14 @@ This module implements the AI agent that generates plausible alternate
 historical timelines using LLM
 """
 
-import os
-from typing import Any, Optional
+from typing import Any
 from pydantic_ai import Agent, ToolOutput
 from pydantic_ai.models import Model
 import logging
 
+from app.agents.agent_run import generation_error, run_agent
 from app.models import TimelineOutput, TimelineCreationRequest, Timeline, TimelineExtensionRequest
-from app.exceptions import ConfigurationError, AIGenerationError
+from app.exceptions import ConfigurationError
 from app.prompt_templates import render_prompt
 
 # Configure logging
@@ -22,41 +22,20 @@ logger = logging.getLogger(__name__)
 
 
 def create_historian_agent(
-    model: Optional[Model] = None,
+    model: Model,
     scenario_type: str = "local_deviation"
 ) -> Agent[Any, TimelineOutput]:
     """
     Create and configure the Pydantic-AI historian agent.
 
     Args:
-        model: Optional Pydantic-AI model instance. If None, will use default configuration.
-               Typically provided by llm_service.create_pydantic_ai_model().
+        model: Pydantic-AI model instance.
+               Typically provided by llm_service.resolve_model().
         scenario_type: Type of scenario (local_deviation, global_deviation, reality_fracture, geological_shift, external_intervention)
 
     Returns:
         Configured Agent instance for timeline generation
-
-    Raises:
-        ConfigurationError: If model is None and default configuration is unavailable
     """
-    if model is None:
-        # Fallback to legacy behavior for backward compatibility
-        from pydantic_ai.models.google import GoogleModel
-
-        api_key = os.getenv("GEMINI_API_KEY")
-        if not api_key:
-            logger.error("GEMINI_API_KEY environment variable not set")
-            raise ConfigurationError(
-                "GEMINI_API_KEY environment variable is required. "
-                "Please set it in your .env file.",
-                details={"missing_config": "GEMINI_API_KEY"}
-            )
-
-        # Create default Gemini model instance
-        # Note: GoogleModel reads API key from GEMINI_API_KEY environment variable
-        model = GoogleModel(model_name="gemini-2.5-flash")
-        logger.warning("Using legacy default model configuration. Consider using llm_service.")
-
     # Render system prompt from Jinja2 template
     system_prompt = render_prompt(
         "historian/system_main.jinja2",
@@ -69,13 +48,13 @@ def create_historian_agent(
         model=model,
         system_prompt=system_prompt,
         model_settings={
-            'max_tokens': 8192,  # Increase output token limit
+            'max_tokens': 16000,  # Increase output token limit
             'temperature': 0.7,   # Consistent creativity
         },
         retries=3,  # Increase retries for complex structured output validation
     )
 
-    logger.info(
+    logger.debug(
         f"Historian agent created successfully with model: {type(model).__name__}, "
         f"scenario_type: {scenario_type}"
     )
@@ -123,7 +102,7 @@ def construct_generation_prompt(
 async def generate_timeline(
     deviation_request: TimelineCreationRequest,
     historical_context: str,
-    model: Optional[Model] = None,
+    model: Model,
 ) -> TimelineOutput:
     """
     Generate an alternate history timeline using the AI agent.
@@ -131,7 +110,7 @@ async def generate_timeline(
     Args:
         deviation_request: User's deviation parameters
         historical_context: Historical ground truth context
-        model: Optional Pydantic-AI model instance. If None, will use default configuration.
+        model: Pydantic-AI model instance.
 
     Returns:
         Generated timeline output with all sections
@@ -139,7 +118,7 @@ async def generate_timeline(
     Raises:
         Exception: If AI generation fails
     """
-    logger.info(
+    logger.debug(
         f"Generating timeline for deviation on {deviation_request.deviation_date}: "
         f"{deviation_request.deviation_description[:50]}..."
     )
@@ -198,17 +177,14 @@ async def generate_timeline(
             logger.error(f"Failed to save prompt for debugging: {e}", exc_info=True)
 
         # Run agent with structured output type (using await since we're in async context)
-        logger.info("Calling LLM API to generate timeline...")
-        result = await agent.run(prompt, output_type=ToolOutput(TimelineOutput))
-
-        # Extract data from AgentRunResult - the actual output is in result.output
-        output_data = result.output
+        logger.debug("Calling LLM API to generate timeline...")
+        output_data = await run_agent(agent, prompt, output_type=ToolOutput(TimelineOutput))
 
         # Log the timeline_name to verify it's being generated
-        logger.info(f"Generated timeline_name: '{output_data.timeline_name}'")
+        logger.debug(f"Generated timeline_name: '{output_data.timeline_name}'")
 
         narrative_length = len(output_data.narrative_prose) if output_data.narrative_prose else 0
-        logger.info(
+        logger.debug(
             f"Successfully generated timeline. "
             f"Timeline name: '{output_data.timeline_name}', "
             f"Narrative length: {narrative_length} chars",
@@ -234,20 +210,13 @@ async def generate_timeline(
         # Re-raise configuration errors
         raise
     except Exception as e:
-        logger.error(
-            f"Error generating timeline: {e}",
-            exc_info=True,
-            extra={
+        raise generation_error(
+            logger, e, "Error generating timeline",
+            "Failed to generate timeline with AI agent",
+            log_extra={
                 "deviation_date": str(deviation_request.deviation_date),
                 "simulation_years": deviation_request.simulation_years
-            }
-        )
-        raise AIGenerationError(
-            "Failed to generate timeline with AI agent",
-            details={
-                "error": str(e),
-                "error_type": type(e).__name__
-            }
+            },
         ) from e
 
 
@@ -281,7 +250,7 @@ def construct_extension_prompt(
 
     original_end_year = (
         deviation_date.year +
-        original_timeline.total_years_simulated
+        original_timeline.extension_start_year
     )
     new_end_year = original_end_year + extension_request.additional_years
 
@@ -304,7 +273,7 @@ def construct_extension_prompt(
         original_deviation_description=original_timeline.root_deviation_description,
         original_deviation_date=deviation_date,
         scenario_type=original_timeline.scenario_type.value if hasattr(original_timeline.scenario_type, 'value') else original_timeline.scenario_type,
-        total_simulation_years=original_timeline.total_years_simulated,
+        total_simulation_years=original_timeline.extension_start_year,
         original_end_year=original_end_year,
         new_end_year=new_end_year,
         additional_years=extension_request.additional_years,
@@ -328,7 +297,8 @@ async def extend_timeline(
     original_timeline: Timeline,
     extension_request: TimelineExtensionRequest,
     historical_context: str = "",
-    model: Optional[Model] = None,
+    *,
+    model: Model,
     previous_world_state: str = "",
 ) -> TimelineOutput:
     """
@@ -338,7 +308,7 @@ async def extend_timeline(
         original_timeline: The existing timeline to extend
         extension_request: Extension parameters
         historical_context: Optional historical context for extension period
-        model: Optional Pydantic-AI model instance. If None, will use default configuration.
+        model: Pydantic-AI model instance.
 
     Returns:
         Generated extension output with all sections
@@ -356,31 +326,17 @@ async def extend_timeline(
 
     original_end_year = (
         deviation_date.year +
-        original_timeline.total_years_simulated
+        original_timeline.extension_start_year
     )
     new_end_year = original_end_year + extension_request.additional_years
 
-    logger.info(
+    logger.debug(
         f"Extending timeline {extension_request.timeline_id} from {original_end_year} "
         f"to {new_end_year} (+{extension_request.additional_years} years)"
     )
 
     try:
         # Create extension agent with specialized prompt
-        if model is None:
-            # Fallback to legacy behavior for backward compatibility
-            from pydantic_ai.models.google import GoogleModel
-
-            api_key = os.getenv("GEMINI_API_KEY")
-            if not api_key:
-                raise ConfigurationError(
-                    "GEMINI_API_KEY environment variable is required",
-                    details={"missing_config": "GEMINI_API_KEY"}
-                )
-
-            model = GoogleModel(model_name="gemini-2.5-flash")
-            logger.warning("Using legacy default model for timeline extension. Consider using llm_service.")
-
         # Render extension system prompt from Jinja2 template
         system_prompt = render_prompt(
             "historian/system_extension.jinja2",
@@ -391,7 +347,7 @@ async def extend_timeline(
             model=model,
             system_prompt=system_prompt,
             model_settings={
-                'max_tokens': 8192,  # Increase output token limit
+                'max_tokens': 16000,  # Increase output token limit
                 'temperature': 0.7,   # Consistent creativity
             },
             retries=3,  # Increase retries for complex structured output validation
@@ -437,13 +393,11 @@ async def extend_timeline(
             logger.debug(f"Failed to save extension prompt for debugging: {e}")
 
         # Run agent with structured output
-        logger.info("Calling LLM API to extend timeline...")
-        result = await agent.run(prompt, output_type=ToolOutput(TimelineOutput))
-
-        output_data = result.output
+        logger.debug("Calling LLM API to extend timeline...")
+        output_data = await run_agent(agent, prompt, output_type=ToolOutput(TimelineOutput))
 
         narrative_length = len(output_data.narrative_prose) if output_data.narrative_prose else 0
-        logger.info(
+        logger.debug(
             f"Successfully extended timeline. "
             f"Extension narrative length: {narrative_length} chars",
             extra={
@@ -459,36 +413,12 @@ async def extend_timeline(
     except ConfigurationError:
         raise
     except Exception as e:
-        logger.error(
-            f"Error extending timeline: {e}",
-            exc_info=True,
-            extra={
+        raise generation_error(
+            logger, e, "Error extending timeline",
+            "Failed to extend timeline with AI agent",
+            log_extra={
                 "timeline_id": str(extension_request.timeline_id),
                 "extension_years": extension_request.additional_years
-            }
-        )
-        raise AIGenerationError(
-            "Failed to extend timeline with AI agent",
-            details={
-                "error": str(e),
-                "error_type": type(e).__name__,
-                "timeline_id": str(extension_request.timeline_id)
-            }
+            },
+            error_details={"timeline_id": str(extension_request.timeline_id)},
         ) from e
-
-
-# Global agent instance (optional, for reuse)
-_agent_instance: Agent[Any, TimelineOutput] | None = None
-
-
-def get_agent() -> Agent[Any, TimelineOutput]:
-    """
-    Get or create the global agent instance (singleton pattern).
-
-    Returns:
-        Configured historian agent
-    """
-    global _agent_instance
-    if _agent_instance is None:
-        _agent_instance = create_historian_agent()
-    return _agent_instance

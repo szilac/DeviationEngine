@@ -1,15 +1,15 @@
 """
 Prompt logging utility for debugging agent prompts.
 
-When DEBUG_AGENT_PROMPTS=true, saves the exact prompts sent to LLMs
+When prompt logging is on (Settings → Diagnostics, or DEBUG_AGENT_PROMPTS=true), saves the exact prompts sent to LLMs
 to individual files for analysis.
 """
 
-import os
-from pathlib import Path
 from datetime import datetime
 from typing import Optional, Dict, Any
 import logging
+from app.paths import AGENT_PROMPTS_DIR
+from app.services import diagnostics
 
 logger = logging.getLogger(__name__)
 
@@ -36,12 +36,12 @@ def save_agent_prompt(
         metadata: Optional dict with timeline_id, generation_id, etc.
     """
     # Check if debug mode is enabled
-    if not os.getenv("DEBUG_AGENT_PROMPTS", "false").lower() == "true":
+    if not diagnostics.debug_agent_prompts():
         return
 
     try:
         # Create directory if it doesn't exist
-        prompts_dir = Path(__file__).parent.parent.parent / "data" / "agent_prompts"
+        prompts_dir = AGENT_PROMPTS_DIR
         prompts_dir.mkdir(parents=True, exist_ok=True)
 
         # Create filename
@@ -106,4 +106,4 @@ def save_agent_prompt(
 
 def is_prompt_logging_enabled() -> bool:
     """Check if prompt logging is enabled."""
-    return os.getenv("DEBUG_AGENT_PROMPTS", "false").lower() == "true"
+    return diagnostics.debug_agent_prompts()

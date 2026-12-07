@@ -1,9 +1,11 @@
 import React from 'react';
 import { getCharacterCountStyle } from '../../styles/wizard';
 import { InfoIcon } from '../Tooltip';
+import type { DeviationDateRange } from '../../types';
 import ManuscriptDatePicker from './ManuscriptDatePicker';
 
 interface DeviationInputsProps {
+  dateRange?: DeviationDateRange;
   deviationDate: string;
   deviationDescription: string;
   simulationYears: number;
@@ -17,6 +19,7 @@ interface DeviationInputsProps {
 }
 
 const DeviationInputs: React.FC<DeviationInputsProps> = ({
+  dateRange,
   deviationDate,
   deviationDescription,
   simulationYears,
@@ -38,14 +41,13 @@ const DeviationInputs: React.FC<DeviationInputsProps> = ({
             <label htmlFor="deviation-date" className="font-mono text-[9px] tracking-widest uppercase text-dim">
               Deviation Date
             </label>
-            <InfoIcon content="Select the historical date when the deviation occurs. Must be between AD 1 and 2025 for accurate historical context." maxWidth="360px" />
+            <InfoIcon content="Select the historical date when the deviation occurs." maxWidth="360px" />
           </div>
 
           <ManuscriptDatePicker
             value={deviationDate}
             onChange={onDateChange}
-            min="0001-01-01"
-            max="2025-12-31"
+            range={dateRange}
             hasError={!!errors?.date}
           />
 
@@ -53,7 +55,9 @@ const DeviationInputs: React.FC<DeviationInputsProps> = ({
             <p className="font-mono text-[10px] text-rubric mt-1">{errors.date}</p>
           )}
 
-          <p className="font-body text-xs text-faint italic mt-1">AD 1–2025</p>
+          {dateRange && (
+            <p className="font-body text-xs text-faint italic mt-1">{dateRange.min} – {dateRange.max}</p>
+          )}
         </div>
       </div>
 

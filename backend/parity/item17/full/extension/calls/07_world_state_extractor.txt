@@ -1,0 +1,994 @@
+### request.system-prompt
+Extract explicit world-state updates established by the completed report at its absolute calendar cutoff.
+Omission means unchanged. Reuse prior entity names and relationship phrases. Include new entities
+needed for every relationship endpoint. Entity types: person, nation, organization, conflict,
+technology, force. Record scenario-specific rules as force entities where applicable.
+End superseded relationships with active=false; include the new relationship when leadership or
+alliances change. Retain deceased, dissolved and removed entities. Explicit events can change prior
+status; never infer a transition from omission. Relationships are directional.
+Distinguish current/completed facts from forecasts: hypothetical future implications, including
+those in long_term_implications, are not established events at the cutoff. Set as_of_year exactly
+to the supplied absolute end year. Output an update set, not a replacement of accumulated facts.
+The prior snapshot lists entities as "name [type]: status; note"; entities under "Ended or former"
+have ended=true, and relations marked "formerly" have active=false. Reuse those names and types exactly.
+Keep entries short: status is the current state in about 12 words; note is at most one sentence on
+what matters going forward, or omitted. Set ended=true when an entity's existence or role is over
+(deceased, dissolved, conflict ended, removed from power with no further role). Also set ended=true
+for any prior entity the report shows has ended, even if nothing else about it changed this period.
+An explicit later event may set ended back to false; omit ended to leave it unchanged.
+
+
+### request.user-prompt
+Scenario: local_deviation
+Absolute report period: 1977 to 1984
+Required as_of_year: 1984
+Prior accumulated snapshot:
+- 1975 Angolan Civil War [conflict]: African proxy conflict straining Soviet logistics without Cuban expeditionary support.; Cuba's break with Moscow forced reliance on East German advisers and costly Soviet airlifts.
+- 1977 Horn of Africa Crisis [conflict]: Active regional crisis requiring direct Soviet arms transfers and East German advisers.; Continues straining Soviet logistics as Havana refuses expeditionary proxy deployments.
+- Multipolar Proliferation Trap [force]: Intensified by India's 1970 nuclear test, Pakistan's covert program, and Israeli brinkmanship.; The 1974–1975 Geneva Nuclear Suppliers Group slowed overt enrichment transfers without reversing South Asian or Israeli nuclearization.
+- Post-Taboo Deterrence System [force]: Institutionalized superpower custody and naval restraint protocols prevented clashes in 1973.; CTBT verification disputes and precision cruise missiles now strain the 1972 arms-control equilibrium.
+- Bangladesh [nation]: Independent nation formerly East Pakistan, secured by Indian intervention in December 1971.; Emergence fractured Pakistan and accelerated Islamabad's covert nuclear weapons drive.
+- China [nation]: Opened triangular diplomacy with Washington in 1972; deployed dispersed intermediate missiles.; Provides covert nuclear technical aid to Pakistan while facing Sino-Vietnamese border friction since 1975.
+- Cuba [nation]: Stabilizing independent economy via hard-currency sugar trade outside Comecon subsidies.; Refused Soviet proxy roles in 1975 Angola and 1977 Horn of Africa conflicts.
+- France [nation]: Led by Valéry Giscard d'Estaing; lifted UK EEC veto and joined export cartel.; Continues non-signatory nuclear testing while advancing European defense and monetary autonomy.
+- India [nation]: Demonstrated nuclear power since November 1970 Rajasthan test; secured Bangladeshi independence.; Its demonstrated nuclear capability deterred US and Chinese intervention during the 1971 war.
+- Indonesia [nation]: Underwent a 1965 anti-communist military upheaval backed indirectly by the United States.; CIA intensified indirect backing for anti-communist officers as superpower rivalry shifted covert.
+- Israel [nation]: Maintains covert nuclear arsenal placed on high alert during October 1973 war.; Its 1973 nuclear brinkmanship terrified Arab capitals and helped trigger the OPEC oil embargo.
+- Japan [nation]: Absorbed the 1973 oil shock by pivoting to fuel-efficient autos, robotics, and microelectronics.; Co-founded the Geneva Nuclear Suppliers Group while expanding industrial exports.
+- Pakistan [nation]: Lost East Pakistan in 1971; ruled by General Zia-ul-Haq's military regime.; Crash covert bomb program launched by Bhutto in 1972 continues with Chinese and Gulf backing.
+- Poland [nation]: Comecon state under Edward Gierek facing heavy foreign debt and 1976 worker unrest.; Borrowing from Western banks after 1970 riots left Warsaw indebted during 1974–1975 stagflation.
+- Soviet Union [nation]: Signed 1972 Moscow and 1975 Helsinki accords while facing gathering economic stagnation.; Relies on Western grain imports and Siberian oil amid Brezhnev's declining health and CTBT verification disputes.
+- United Kingdom [nation]: Admitted to the EEC in January 1973; led by Labour Prime Minister James Callaghan.; Early North Sea commercial crude since 1974–1975 cushioned its post-embargo balance-of-payments crisis.
+- United States [nation]: Led by President Jimmy Carter since 1977; ended dollar-gold convertibility in 1974.; Passed 1975 intelligence-oversight reforms after Nixon's surveillance scandal and leads precision-weapons development.
+- Vietnam [nation]: Unified under Hanoi after 1968, consolidating an Indochinese sphere amid Sino-Vietnamese friction.; Regional dominance alienated Beijing by 1975, pushing Hanoi cautiously back toward Moscow for backing.
+- West Germany [nation]: Completed Ostpolitik normalization treaties with Moscow and Warsaw and backed 1975 Helsinki Accords.; Joined the Geneva Nuclear Suppliers Group while facing grassroots protests against civilian nuclear power.
+- Brezhnev–Kosygin–Suslov Directorate [organization]: Collective Soviet leadership managing détente trade, domestic censorship, and gathering bureaucratic inertia.; Brezhnev's declining health by 1976–1977 increased reliance on Suslov and defense chief Ustinov.
+- Campaign for Nuclear Disarmament [organization]: Pressing British Labour governments over modernization of Britain's Polaris nuclear deterrent.
+- Comecon [organization]: Soviet economic bloc strained by Western bank debt and brittle collective agriculture.; Global stagflation exposed indebted Eastern European satellites like Poland to renewed labor unrest.
+- European Economic Community [organization]: Enlarged in January 1973 with admission of United Kingdom, Ireland, and Denmark.; Moving steadily toward monetary integration following the 1974 collapse of dollar-gold convertibility.
+- Franco-German Crisis Consultation Directorate [organization]: Bilateral European defense consultation body formed under the Élysée Treaty after 1962.
+- Geneva Nuclear Suppliers Group [organization]: Multilateral nuclear export cartel formed in 1974–1975 by six major industrial powers.; Ties strict controls on enrichment and reprocessing plant exports to international financing.
+- International Monetary Fund [organization]: Expanded Special Drawing Rights after 1971 Zurich Accord and 1974 gold-peg collapse.; Expanded SDRs cushioned post-1973 oil shocks within an emerging hybrid multi-currency monetary order.
+- International Radiological Medical Corps [organization]: Expanded longitudinal Caribbean fallout studies into international leukemia and oncology networks by 1975.; Conducts epidemiological monitoring of Caribbean fallout victims and advances clinical radiation medicine.
+- NASA [organization]: Achieved manned lunar landing in July 1972; pivoted in 1974 to Skylab and shuttle.; Prioritizes reusable shuttle launches for hardened verification and communications satellites.
+- NATO [organization]: Structurally looser alliance after France left its integrated military command in 1964.; European distrust of unilateral US nuclear decision-making weakened alliance cohesion.
+- Non-Aligned Movement [organization]: Ideologically fractured between regional denuclearization advocates and nuclear-deterrence nationalists.; Latin America and Africa backed denuclearization while India and Egypt looked toward sovereign deterrence.
+- OPEC [organization]: Arab members imposed 1973–1974 oil embargo and quadrupled crude prices, shattering Bretton Woods.; Petrodollar surpluses reshaped global finance and funded developing-world borrowing and Pakistani nuclear efforts.
+- Soviet Helsinki Monitoring Groups [organization]: Civic dissident groups led by Andrei Sakharov linking human rights to test-ban verification.; Their samizdat appeals resonate with Western scientists and complicate unconditional Soviet technology trade.
+- Standing Consultative Crisis Commission [organization]: Permanent US-Soviet crisis body in Geneva created by May 1972 Moscow Accords.; Successfully maintained US-Soviet naval separation zones during the October 1973 Mediterranean crisis.
+- World Bank [organization]: Expanded disaster-and-stabilization arm under Robert McNamara recycles OPEC petrodollars.; Uses stabilization lending to cushion oil-importing developing states and reinforce global non-proliferation norms.
+- Alexei Kosygin [person]: Co-leader of the Soviet Brezhnev–Kosygin–Suslov Directorate since April 1963.; His Comecon managerial reforms were shelved by 1966 for centralized military allocation.
+- Andrei Sakharov [person]: Soviet physicist leading Helsinki monitoring groups linking human rights to nuclear verification.; Argues that closed societies cannot credibly uphold international nuclear arms-control treaties.
+- Dmitri Ustinov [person]: Soviet defense chief gaining influence alongside Suslov as Brezhnev's health declined by 1976.
+- Edward Gierek [person]: Polish leader struggling with Western bank debt and renewed worker unrest in 1976.
+- Enrico Berlinguer [person]: Italian Communist Party leader behind 1976 Eurocommunist electoral gains endorsing democratic pluralism.
+- Fidel Castro [person]: Leader of independent Cuba after breaking bitterly with Moscow's 1962 capitulation.; Purged pro-Soviet cadres and championed non-aligned radicalism while permitting radiological medical clinics.
+- General Zia-ul-Haq [person]: Head of Pakistan's military regime continuing Islamabad's covert nuclear weapons program in 1977.
+- James Callaghan [person]: British Labour Prime Minister facing CND pressure over Polaris nuclear deterrent modernization.
+- Jimmy Carter [person]: US President since January 1977; former Navy nuclear submarine engineer who defeated Ford.; Prioritizes dismantling the 1962 security state, export controls, and intrusive CTBT seismic verification.
+- John F. Kennedy [person]: Former two-term US President (1961–1969); survived 1963 after FBI security sweeps.; Championed nuclear custody reforms, the 1964 Test Ban Treaty, and avoiding a Vietnam ground war.
+- Lee Harvey Oswald [person]: Detained and placed under surveillance during late-1962 FBI security sweeps in Dallas.; His November 1962 disruption prevented a 1963 assassination of President Kennedy.
+- Leonid Brezhnev [person]: Dominant Soviet Directorate leader who negotiated 1972 Moscow and 1975 Helsinki accords.; Declining health since 1976 left him reliant on Suslov and Ustinov as arms talks stalled.
+- Mao Zedong [person]: Chinese leader who opened strategic diplomacy with Washington in 1972 amid Soviet nuclear threats.; Denounced Moscow as nuclear capitulationists, driving open Sino-Soviet party warfare by mid-1963.
+- Mikhail Suslov [person]: Chief Soviet ideologist who backed 1972 arms talks amid bloc unrest.; Gained growing influence over Soviet policy by 1976–1977 as Brezhnev's health declined.
+- Nelson Rockefeller [person]: New York Governor and 1964 Republican presidential nominee defeated by John F. Kennedy.
+- Paul Baran [person]: RAND researcher whose 1964 packet-switched communications blueprint received urgent Pentagon backing.; His work enabled a hardened military-academic ARPANET prototype ahead of schedule in 1968.
+- Robert F. Kennedy [person]: US Senator and opposition leader after losing 1972 presidential rematch to Nixon.; Championed 1975 intelligence-oversight reforms and helped broker Jimmy Carter's 1976 Democratic coalition.
+- Robert McNamara [person]: World Bank head leveraging stabilization lending to recycle petrodollars and back non-proliferation.; Imposed Navy PAL locks, ousted hawkish commanders, and spearheaded the 1963 Geneva Restraint Protocol.
+- Valéry Giscard d'Estaing [person]: French President who brought Paris into the Geneva Nuclear Suppliers Group in 1974–1975.
+- Vasili Arkhipov [person]: Soviet naval adviser who served on the Standing Consultative Crisis Commission (1972–1976).; Helped institutionalize naval separation protocols that prevented a superpower clash in October 1973.
+- Willy Brandt [person]: West German Chancellor whose Ostpolitik treaties paved the way for 1975 Helsinki Accords.
+- ARPANET [technology]: Expanded by 1974–1977 across US defense hubs, universities, and transatlantic financial clearinghouses.; Accelerated by urgent Pentagon backing for Paul Baran's nuclear-survivable communications architecture.
+- Automated Global Seismic-Monitoring Networks [technology]: Accelerated US verification networks policing the 1964 CTBT against suspected decoupled tests.
+- Cray-Class Vector Supercomputers [technology]: Accelerated 1974–1976 by US nuclear-physics simulation needs under the 1964 test ban.; Created major commercial spillovers in semiconductor lithography, aerospace, and industrial design.
+- Hardened Crisis-Communications Satellites [technology]: Link the Geneva Standing Consultative Crisis Commission and proved vital during 1973 crisis.; Includes radiation-hardened INTELSAT, DSCS relays, and a dedicated US-Soviet crisis hotline.
+- Kazbek Precursor Launch-Authorization System [technology]: Centralized Soviet electronic nuclear launch-authorization codes deployed to missiles and submarines by 1968.; Built with Vasili Arkhipov's technical input to prevent unauthorized field nuclear launches.
+- NAVSTAR Satellite Navigation [technology]: Early US satellite-navigation prototypes accelerated 1975–1977 to improve strategic weapon accuracy.
+- Permissive Action Links [technology]: Electronic nuclear launch-enable locks deployed across all US military services by 1965.; Cryptographic locks enforced strict civilian national command authority over tactical and submarine warheads.
+- Project Sanguine [technology]: Scaled back to dual-site ELF installation after 1971–1975 Wisconsin and Michigan protests.; Local opposition prompted early US research into blue-green satellite laser submarine links.
+- Radiation Oncology and Bone-Marrow Transplantation [technology]: Entered mainstream hospital practice across North America, Europe, and Japan by 1975.; Longitudinal treatment of 18,000 fallout victims advanced compatibility typing, chelation, and field dosimetry.
+- Real-Time Electro-Optical Reconnaissance Satellites [technology]: Deployed by Washington in 1976 to police arms-control treaties via instant digital telemetry.
+- SS-9 and SS-11 ICBMs [technology]: Silo-based Soviet strategic missiles that achieved launcher parity with Washington by 1969.; Crash deployment erased Moscow's 1962 strategic inferiority at severe domestic economic cost.
+- Salyut and Almaz Orbital Stations [technology]: Soviet orbital reconnaissance stations prioritized alongside robotic Venera probes after N1 cancellation.
+- Skylab and Orbital Shuttle Program [technology]: NASA post-Apollo programs since 1974 prioritized for launching hardened verification and communications satellites.
+- Terrain-Contour Matching Cruise Missiles [technology]: Accelerated US long-range precision delivery systems by 1975–1977 to offset test-ban limits.; Exploit a precision-delivery loophole outside the 1972 Moscow launcher freeze.
+- 1971 Indo-Pakistani War — secured independence of → Bangladesh [active]
+- Alexei Kosygin — co-leads → Brezhnev–Kosygin–Suslov Directorate [active]
+- Andrei Sakharov — leads → Soviet Helsinki Monitoring Groups [active]
+- Brezhnev–Kosygin–Suslov Directorate — leads → Soviet Union [active]
+- Caribbean Nuclear Exchange — established → Post-Taboo Deterrence System [active]
+- China — engaged in border friction with → Vietnam [active]
+- China — provides covert nuclear technical aid to → Pakistan [active]
+- Dmitri Ustinov — serves as defense chief of → Soviet Union [active]
+- Edward Gierek — leads → Poland [active]
+- Fidel Castro — leads → Cuba [active]
+- France — co-leads → Franco-German Crisis Consultation Directorate [active]
+- France — member of → European Economic Community [active]
+- France — member of → Geneva Nuclear Suppliers Group [active]
+- General Zia-ul-Haq — leads → Pakistan [active]
+- International Radiological Medical Corps — advances → Radiation Oncology and Bone-Marrow Transplantation [active]
+- International Radiological Medical Corps — monitors fallout victims in → Cuba [active]
+- International Radiological Medical Corps — monitors fallout victims in → United States [active]
+- James Callaghan — leads → United Kingdom [active]
+- Japan — member of → Geneva Nuclear Suppliers Group [active]
+- Jimmy Carter — leads → United States [active]
+- Leonid Brezhnev — co-leads → Brezhnev–Kosygin–Suslov Directorate [active]
+- Mao Zedong — leads → China [active]
+- Mikhail Suslov — co-leads → Brezhnev–Kosygin–Suslov Directorate [active]
+- NASA — operates → Skylab and Orbital Shuttle Program [active]
+- Paul Baran — designed blueprint for → ARPANET [active]
+- Poland — member of → Comecon [active]
+- Post-Taboo Deterrence System — drives → Multipolar Proliferation Trap [active]
+- Robert McNamara — heads disaster-financing arm of → World Bank [active]
+- Robert McNamara — mandated deployment of → Permissive Action Links [active]
+- Soviet Union — co-established → Standing Consultative Crisis Commission [active]
+- Soviet Union — deployed → Kazbek Precursor Launch-Authorization System [active]
+- Soviet Union — deployed → SS-9 and SS-11 ICBMs [active]
+- Soviet Union — engaged in border standoff with → China [active]
+- Soviet Union — member of → Geneva Nuclear Suppliers Group [active]
+- Soviet Union — operates → Salyut and Almaz Orbital Stations [active]
+- Standing Consultative Crisis Commission — prevented superpower clash during → October 1973 Arab-Israeli War [active]
+- United Kingdom — member of → European Economic Community [active]
+- United Kingdom — member of → Geneva Nuclear Suppliers Group [active]
+- United Kingdom — member of → NATO [active]
+- United States — bound by nuclear restraint treaties with → Soviet Union [active]
+- United States — co-established → Standing Consultative Crisis Commission [active]
+- United States — deployed → ARPANET [active]
+- United States — deployed → Automated Global Seismic-Monitoring Networks [active]
+- United States — deployed → Hardened Crisis-Communications Satellites [active]
+- United States — deployed → Permissive Action Links [active]
+- United States — deployed → Real-Time Electro-Optical Reconnaissance Satellites [active]
+- United States — developed → Cray-Class Vector Supercomputers [active]
+- United States — developing → NAVSTAR Satellite Navigation [active]
+- United States — developing → Project Sanguine [active]
+- United States — developing → Terrain-Contour Matching Cruise Missiles [active]
+- United States — member of → Geneva Nuclear Suppliers Group [active]
+- United States — member of → NATO [active]
+- United States — opened triangular diplomacy with → China [active]
+- United States — operates → NASA [active]
+- Valéry Giscard d'Estaing — leads → France [active]
+- Vasili Arkhipov — advises submarine command protocols for → Soviet Union [active]
+- Vasili Arkhipov — contributed to development of → Kazbek Precursor Launch-Authorization System [active]
+- Vietnam — seeks economic and military backing from → Soviet Union [active]
+- West Germany — co-leads → Franco-German Crisis Consultation Directorate [active]
+- West Germany — member of → European Economic Community [active]
+- West Germany — member of → Geneva Nuclear Suppliers Group [active]
+- West Germany — member of → NATO [active]
+- Willy Brandt — pursues Ostpolitik for → West Germany [active]
+Ended or former (do not present as current unless a report explains a return):
+- 1962 Sino-Indian Border War [conflict] (Ended after China's unopposed November…)
+- 1971 Indo-Pakistani War [conflict] (Ended December 1971 with Indian victory…)
+- Caribbean Nuclear Exchange [conflict] (Ended after 48 hours on October 28…)
+- June 1967 Arab-Israeli War [conflict] (Ended without direct US-Soviet naval…)
+- October 1973 Arab-Israeli War [conflict] (Ended after Israeli covert nuclear…)
+- Vietnam Conflict [conflict] (Ended after 1966 French-brokered…)
+- South Vietnam [nation] (Fractured and collapsed in 1968 into…)
+- Charles de Gaulle [person] (Deceased former French President…)
+- Curtis LeMay [person] (Former US Air Force general forced into…)
+- Frol Kozlov [person] (Briefly Soviet First Secretary after…)
+- George Anderson [person] (Former Chief of Naval Operations forced…)
+- Georges Pompidou [person] (Former French President who lifted…)
+- Gerald Ford [person] (Former US President (1974–1977) who…)
+- Harold Wilson [person] (Former British Labour Prime Minister…)
+- Homi J. Bhabha [person] (Retired architect of India's November…)
+- Ivan Maslennikov [person] (Deceased; B-59 political officer killed…)
+- Nikita Khrushchev [person] (Deposed in December 1962 and held under…)
+- Richard Nixon [person] (Former US President who resigned in…)
+- Valentin Savitsky [person] (Deceased; B-59 captain killed when his…)
+- Zulfikar Ali Bhutto [person] (Former Pakistani Prime Minister who…)
+- Apollo Program [technology] (Completed first manned lunar landing in…)
+- Soviet N1 Lunar Rocket [technology] (Canceled outright in 1968 due to Soviet…)
+- formerly: Charles de Gaulle — leads → France
+- formerly: Cuba — allied with → Soviet Union
+- formerly: Curtis LeMay — served as Air Force commander in → United States
+- formerly: France — participates in integrated military command of → NATO
+- formerly: Frol Kozlov — leads → Soviet Union
+- formerly: George Anderson — served as Chief of Naval Operations of → United States
+- formerly: Georges Pompidou — leads → France
+- formerly: Gerald Ford — leads → United States
+- formerly: Harold Wilson — leads → United Kingdom
+- formerly: Homi J. Bhabha — leads nuclear program of → India
+- formerly: India — fought in → 1971 Indo-Pakistani War
+- formerly: Israel — fought in → October 1973 Arab-Israeli War
+- formerly: John F. Kennedy — leads → United States
+- formerly: NASA — operates → Apollo Program
+- formerly: Nikita Khrushchev — leads → Soviet Union
+- formerly: Pakistan — fought in → 1971 Indo-Pakistani War
+- formerly: Richard Nixon — leads → United States
+- formerly: Robert McNamara — serves as Defense Secretary of → United States
+- formerly: Soviet Union — allied with → China
+- formerly: Soviet Union — develops → Soviet N1 Lunar Rocket
+- formerly: Soviet Union — fought in → Caribbean Nuclear Exchange
+- formerly: United States — fought in → Caribbean Nuclear Exchange
+- formerly: United States — supports → South Vietnam
+- formerly: Vasili Arkhipov — represented Soviet Union on → Standing Consultative Crisis Commission
+- formerly: Zulfikar Ali Bhutto — leads → Pakistan
+Completed report sections:
+## executive_summary
+Between 1977 and 1984, the post-Caribbean international order underwent its most severe structural test since 1962, fracturing the 1972 launcher-counting détente before forging a more resilient, technologically verified arms-control regime. The period opened with acute systemic strain across both blocs. Deprived of Cuban expeditionary proxies by Havana's 1962 rupture, Moscow overextended itself in the November 1977 Ethiopian airlift and blundered catastrophically into Afghanistan in December 1979, while Dmitri Ustinov's October 1979 "Fortress-Parity" military diversion starved Comecon civilian industry and helped trigger Poland's August 1980 Solidarity crisis. Simultaneously, President Jimmy Carter's insistence on intrusive verification and public human-rights linkage stalled the June 1978 Vienna talks, and a rushed Automated Unattended Seismic Observatory (AUSO) trial collapsed in October 1978 due to rigid KGB signal-masking procedures and unverified Pentagon alert software.
+
+The January 1979 Iranian Revolution more than doubled oil prices, reigniting Western stagflation and propelling Margaret Thatcher (1979) and Ronald Reagan (1980) to power—the latter aided by Senator Robert F. Kennedy's exposure of Carter's covert April 1980 transfer of nuclear custody locks to Pakistan and India. Reagan's 1981 COCOM microelectronics and credit embargo exploited Soviet technological bottlenecks while Japan dominated commercial semiconductors and China pivoted toward Deng Xiaoping's Four Modernizations (February 1978). Strategic confrontation peaked during the September 26, 1983 Serpukhov false-alarm crisis, when Stanislav Petrov's adherence to Vasili Arkhipov's Kazbek verification protocol and real-time Geneva Crisis Commission telemetry averted nuclear war. Shaken by the near-miss and Soviet economic stagnation under Yuri Andropov and Konstantin Chernenko, Washington and Moscow signed the June 14, 1984 Geneva Precision-Delivery and Custody Framework, leaving the global order mid-transition entering 1985.
+## political_changes
+The seven years following 1977 reshaped domestic coalitions and alliance structures across both Cold War blocs as the institutional consensus of 1972–1975 fractured under verification failures, energy shocks, and leadership transitions. In Washington, President Jimmy Carter entered the June 14, 1978 Vienna summit guided by a nuclear-submarine engineer's demand for absolute technical certainty and his campaign rejection of Nixon-era secret executive deals. By rejecting Leonid Brezhnev's informal test moratorium and publicly tying grain credits to intrusive seismic monitoring and Helsinki human-rights compliance, Carter handed Soviet ideologist Mikhail Suslov and KGB hardliners political cover to portray verification as espionage. When the rushed October 19, 1978 Automated Unattended Seismic Observatory (AUSO) trial misfired and triggered a false Congressional treaty-violation alert, classical launcher-counting détente collapsed.
+
+Executive-legislative tensions inherited from the 1975 post-Nixon intelligence reforms further reshaped US politics. Statutory limits on covert CIA action constrained Washington as the Pahlavi monarchy collapsed in Tehran on January 16, 1979. Paradoxically, Carter's dread of an unauthorized "South Asian B-59" prompted him on April 14, 1980 to bypass those same Congressional oversight committees, secretly waive Geneva Nuclear Suppliers Group penalties, and transfer stripped-down electronic custody locks to Pakistan and India. When whistleblowers briefed Senate staff, Senator Robert F. Kennedy spearheaded explosive oversight hearings that shattered the 1976 Democratic coalition, enabling Ronald Reagan's November 4, 1980 Electoral College landslide amid stagflation and the Iranian hostage crisis. Reagan abandoned verification-first diplomacy for coercive economic and technological pressure, though following the September 1983 nuclear near-miss and his November 6, 1984 re-election, Kennedy forged a bipartisan Senate coalition linking funding for the new Tri-Modal Verification Network to statutory guardrails preventing space-defense tests from breaching the 1972 ABM and June 14, 1984 Geneva accords.
+
+Within the Soviet bloc, Brezhnev's advancing incapacity allowed Defense Chief Dmitri Ustinov and Suslov to sideline Alexei Kosygin's economic pragmatists on October 22, 1979 under the "Fortress-Parity" doctrine, culminating in the fateful December 1979 Afghan intervention. Only after Brezhnev's November 12, 1982 death did Yuri Andropov elevate younger technocrats—including Mikhail Gorbachev—and reopen Geneva arms-control channels, which Gorbachev advanced under Konstantin Chernenko's interim leadership to conclude the June 1984 Geneva Precision-Delivery and Custody Framework. Meanwhile, Poland's August 31, 1980 legalization of Solidarity and General Wojciech Jaruzelski's December 13, 1981 martial law triggered Italian Communist leader Enrico Berlinguer's final Eurocommunist break with Moscow. Across Eurasia, multipolar diplomacy deepened: following Mao Zedong's December 1977 death, Deng Xiaoping consolidated power on February 9, 1978 around pragmatic modernization, while France's Valéry Giscard d'Estaing and West German Social Democrats institutionalized the March 13, 1979 European Monetary System and expanded Franco-German crisis diplomacy to buffer Europe against both Soviet pressure and Washington's transatlantic volatility—a divergence heightened by Margaret Thatcher's May 4, 1979 hawkish realignment in London.
+## conflicts_and_wars
+Between 1977 and 1984, armed conflict demonstrated both the durability of post-1962 superpower nuclear restraint and the severe logistical costs borne by Moscow due to its permanent rift with Havana. In the Horn of Africa Crisis, Cuba's refusal to deploy expeditionary forces left Ethiopia's Marxist regime facing collapse against Somali advances. On November 18, 1977, Defense Chief Dmitri Ustinov overrode Gosplan objections via the Politburo Defense Council to mount a direct Soviet airlift supported by East German logistical advisers. While Soviet intervention stabilized Addis Ababa by early 1978, it highlighted Comecon's overstretch and established a dangerous precedent of direct Kremlin military commitment in peripheral theaters.
+
+In East Asia, Sino-Vietnamese border tensions erupted into conventional war after Hanoi signed a late-1978 defense pact with Moscow and toppled Beijing's Khmer Rouge allies in Cambodia. On February 17, 1979, Deng Xiaoping launched a time-limited People's Liberation Army punitive incursion across northern Vietnam around Lạng Sơn. Crucially, Beijing transmitted backchannel assurances through Washington and Geneva guaranteeing strict sub-nuclear escalation caps. Although veteran Vietnamese forces inflicted steep casualties on poorly modernized PLA units, Moscow confined its response to naval patrols rather than risking northern border escalation, reaffirming the post-Caribbean reluctance of nuclear powers to cross strategic thresholds.
+
+The period's gravest military blunder occurred on December 25, 1979, when the Ustinov-dominated Directorate invaded Afghanistan to oust Hafizullah Amin and install Babrak Karmal. Acting on rigid Warsaw Pact armored-intervention SOPs, sanitized KGB assurances of pacification within three months, and fear of Islamist contagion from revolutionary Iran—compounded by the absence of Cuban proxy troops—Soviet airborne and motorized divisions entered a protracted, unwinnable insurgency. The war drew Western grain and technology sanctions and elevated General Zia-ul-Haq's Pakistan into Washington's indispensable front-line staging partner, even as covert South Asian nuclearization raised acute escalation risks during April 1980 Indian troop deployments along the Pakistani border.
+
+In Europe, theater tensions escalated sharply without direct combat. Ustinov's October 1979 Fortress-Parity deployment of mobile SS-20 missiles was answered by NATO's 1983 rollout of Pershing II and TERCOM cruise missiles, while Polish General Wojciech Jaruzelski's December 13, 1981 domestic martial-law crackdown narrowly averted a Warsaw Pact invasion of Poland. Strategic rivalry peaked on September 26, 1983, amid NATO Arctic naval exercises and Reagan's orbital-defense initiative, when a malfunctioning Soviet early-warning satellite falsely signaled five incoming US missiles at Serpukhov. Only duty officer Stanislav Petrov's disciplined adherence to Vasili Arkhipov's Kazbek multi-source verification protocol—and immediate telemetry verification through the Geneva Standing Consultative Crisis Commission—prevented accidental thermonuclear war.
+## economic_impacts
+Global economic evolution between 1977 and 1984 was defined by a second major energy shock, Western industrial divergence, China's integration into world markets, and an accelerating structural crisis inside Comecon. The January 16, 1979 Iranian Revolution abruptly halted Tehran's crude exports and more than doubled global oil prices within months. Although the expanded IMF Special Drawing Rights cushion established after the 1974 collapse of dollar-gold convertibility initially absorbed liquidity shocks, renewed stagflation battered Western manufacturing, eroded James Callaghan's British government, and undermined Jimmy Carter's presidency.
+
+Western powers responded asymmetrically. On March 13, 1979, France and West Germany anchored the EEC's European Monetary System and European Currency Unit basket to insulate intra-European trade from volatile US interest rates while quietly advancing long-term Siberian natural-gas pipelines. Conversely, after her May 4, 1979 election victory, Margaret Thatcher deployed revenues from Britain's early North Sea oil—commercially flowing since 1974–1975—to finance monetarist deflation, trade-union restructuring, and strategic defense modernization, sharpening budgetary disputes within the EEC. In East Asia, Deng Xiaoping's February 9, 1978 Four Modernizations opened Chinese Special Economic Zones to Western and Japanese capital, redirecting Asian investment patterns, while Tokyo capitalized on Western energy shocks and defense-export constraints by consolidating global leadership in commercial robotics, memory semiconductors, and civilian seismic-verification electronics following Washington's June 1981 trade realignment.
+
+For the Soviet bloc, pre-existing systemic fragility—reliance on Western grain, Siberian oil revenues, and heavily indebted satellite economies like Poland—cascaded into crisis. Direct intervention in Ethiopia (November 1977) drained over $1.5 billion in scarce hard currency and aviation fuel, while Ustinov's October 22, 1979 Fortress-Parity doctrine starved Comecon civilian manufacturing and microelectronics to fund SS-20s and heavy ICBMs. When post-Iranian energy costs and cutbacks in Soviet subsidies left Edward Gierek's Poland unable to service Western bank loans without steep meat and fuel price hikes, the August 31, 1980 Gdańsk strikes shattered Comecon's creditworthiness. Western banks sharply curtailed lending, and on June 18, 1981, the Reagan administration mobilized COCOM and Treasury diplomacy to bar Cray supercomputers, semiconductor lithography equipment, and syndicated credit from the bloc. Combined with Afghan war costs, Polish martial-law bailouts, and softening oil prices after 1982, these chokepoints stalled Soviet growth—a reality confirmed by Yuri Andropov's late-1982 Gosplan audit—while cheaper oil and high-technology investment buoyed US recovery by November 1984.
+## social_developments
+Social and cultural movements between 1977 and 1984 reflected the deep psychological legacy of the 1962 Caribbean nuclear exchange, intersecting with economic dislocation, religious mobilization, and anti-authoritarian civic organizing across both hemispheres. Most distinctively, a decade of longitudinal epidemiological studies by the International Radiological Medical Corps (IRMC) tracking the 18,000 victims of 1962 Caribbean fallout had transformed public perceptions of low-dose radiation across North America and Western Europe. When operator error caused a partial core meltdown at Three Mile Island on March 28, 1979, activists did not rely on abstract fear; grassroots coalitions in the United States, West Germany, and Britain's Campaign for Nuclear Disarmament (CND) deployed hard Caribbean clinical data in court injunctions, parliamentary inquiries, and mass demonstrations. Civilian reactor construction stalled across North America and West Germany, West German Green activists entered mainstream electoral politics, and anti-nuclear protests mounted formidable civic resistance to NATO's 1983 Pershing II and TERCOM cruise-missile deployments.
+
+Inside the Soviet sphere, economic stagnation and ideological exhaustion catalyzed historic civic ruptures. Carter's June 1978 Vienna linkage prompted harsh KGB crackdowns against Andrei Sakharov's Soviet Helsinki Monitoring Groups, suppressing overt Soviet dissent even as samizdat critiques of secrecy resonated abroad. In Poland, however, austerity driven by Ustinov's Fortress-Parity subsidy cuts and Western debt ignited a mass working-class movement. Beginning at Gdańsk's Lenin Shipyard on August 31, 1980, Lech Wałęsa's inter-factory strike committee—backed by Catholic clergy and dissident intellectuals—grew into Solidarity, a ten-million-member independent union that dismantled Communist moral legitimacy before General Jaruzelski's December 13, 1981 martial law drove it underground. In Western Europe, Polish repression extinguished remaining Marxist-Leninist orthodoxy as Enrico Berlinguer formally declared the Soviet model exhausted.
+
+Across the Middle East and Asia, rapid modernization produced starkly divergent social trajectories. In Iran, post-1973 petrodollar inflation, rapid urban migration, and SAVAK repression fueled Ayatollah Ruhollah Khomeini's clerical network, whose coordinated bazaar shutdowns and oil strikes toppled the Shah on January 16, 1979 and galvanized political Islam from the Persian Gulf to Afghanistan and Soviet Central Asia. Conversely, China's post-Mao transition under Deng Xiaoping after February 1978 dismantled Maoist ideological mass campaigns, fostering pragmatic coastal entrepreneurship in Special Economic Zones. Meanwhile, an adaptive humanitarian milestone emerged on April 22, 1982, when the IRMC linked transatlantic oncology centers across ARPANET to launch the world's first international HLA bone-marrow donor registry, transforming a trauma born of 1962 nuclear fallout into life-saving global medical solidarity.
+## technological_shifts
+Technological competition between 1977 and 1984 shifted decisively from sheer warhead yield toward microelectronics, precision delivery, orbital sensing, and verification architecture—exposing a widening asymmetry between Western/Japanese innovation and Soviet central planning. The early years illustrated the hazards of premature automation. On October 19, 1978, the rushed bilateral trial of Automated Unattended Seismic Observatories (AUSO) failed catastrophically when rigid KGB signal-masking SOPs degraded calibration during a Siberian mining blast and unverified Pentagon software misclassified the waveform as a clandestine decoupled nuclear detonation, discrediting unilateral "black-box" monitoring for half a decade.
+
+Thereafter, post-1962 US investments in supercomputing, nuclear-survivable networking, and spaceflight converged into decisive strategic and commercial leads. Accelerated to simulate weapons under the 1964 test ban, Cray-class vector supercomputers powered US precision-guidance design, TERCOM cruise missiles, and the orbital-laser modeling behind Reagan's March 23, 1983 Space-Based Ballistic Defense and Precision-Strike Research Initiative. Concurrently, NASA's reusable Orbital Shuttle achieved operational maturity on April 22, 1982, deploying next-generation real-time electro-optical verification satellites alongside blue-green laser submarine communications links developed after Project Sanguine's mid-1970s scaleback. That same milestone demonstrated dual-use synergy as Paul Baran's packet-switched ARPANET connected transatlantic financial, academic, and medical clearinghouses to operate the International Radiological Medical Corps' real-time HLA bone-marrow registry.
+
+Washington weaponized this widening gap through its June 18, 1981 COCOM embargo barring Cray supercomputers and semiconductor lithography equipment from Comecon. Because Ustinov's October 1979 Fortress-Parity doctrine had already starved Soviet civilian microelectronics, Moscow's precision-guidance, anti-cruise, and early-warning electronics fell years behind—a vulnerability laid bare both by Yuri Andropov's late-1982 Gosplan and Academy of Sciences audit and by the September 26, 1983 Serpukhov orbital-sensor malfunction. Japan meanwhile pursued an asymmetric civilian path, capturing global leadership in commercial robotics, memory semiconductors, and neutral seismic-verification hardware. By June 14, 1984, these disparate technological streams enabled the Geneva Precision-Delivery and Custody Framework: abandoning flawed bilateral black boxes, negotiators combined Japanese commercial seismic arrays, multi-spectral satellite cross-checks, neutral Swiss and Swedish inspectors, and cryptographic tags distinguishing nuclear from conventional cruise missiles into a resilient Tri-Modal Verification Network.
+## key_figures
+**Jimmy Carter** embodied the contradictions of post-1962 American nuclear governance. Drawing on his nuclear-submarine engineering ethos, he demanded absolute technical verification at Vienna (June 1978), inadvertently empowering Kremlin hardliners; yet his dread of a "South Asian B-59" drove his April 1980 covert waiver of Geneva Nuclear Suppliers Group sanctions to supply custody locks to Islamabad and New Delhi, triggering the oversight scandal that doomed his presidency.
+
+**Robert F. Kennedy**, champion of the 1975 intelligence-oversight laws, served as the Senate's institutional counterweight across two administrations. His 1980 hearings exposed Carter's covert Pakistani transfers, fracturing the Democratic coalition, before he forged a November 1984 bipartisan Senate coalition tying verification funding to statutory limits on Reagan's space-defense testing.
+
+**Ronald Reagan** captured the White House in November 1980 by promising technological leverage over legalistic compromise. His 1981 COCOM embargo and March 1983 orbital-defense initiative squeezed Soviet economic fragilities, yet the September 1983 near-miss persuaded him to endorse the June 1984 Geneva verification accord ahead of his November 1984 re-election.
+
+**Dmitri Ustinov** and **Mikhail Suslov** engineered Moscow's hardline turn after Brezhnev's decline, directing the costly 1977 Ethiopian airlift, the October 1979 Fortress-Parity doctrine, and the calamitous December 1979 Afghan invasion that hollowed out Comecon's economy.
+
+**Yuri Andropov** and **Mikhail Gorbachev** confronted the resulting stagnation after Leonid Brezhnev's November 1982 death. Andropov's classified economic audit exposed Moscow's microelectronics deficit and opened Geneva backchannels, which Gorbachev expanded during Konstantin Chernenko's 1984 interim leadership to secure the June 1984 framework.
+
+**Stanislav Petrov**, applying **Vasili Arkhipov's** Kazbek protocol at Serpukhov on September 26, 1983, prevented accidental nuclear war. Globally, **Deng Xiaoping** reoriented post-Mao China toward Western capital and sub-nuclear pragmatism, **Margaret Thatcher** and **Valéry Giscard d'Estaing** reshaped European defense and monetary alignments, **Lech Wałęsa** and **Wojciech Jaruzelski** defined Poland's systemic rupture, and **Enrico Berlinguer** formalized Eurocommunism's break with Moscow.
+## long_term_implications
+Entering 1985, twenty-two years after the Caribbean Nuclear Exchange, the international system stood unmistakably mid-transition rather than settled—having survived a dangerous breakdown in deterrence while leaving profound structural contradictions unresolved. Most constructively, the June 14, 1984 Geneva Precision-Delivery and Custody Framework demonstrated that superpower arms control could adapt beyond obsolete 1972 launcher-counting formulas. By embedding cryptographic cruise-missile tagging, neutral Swiss and Swedish on-site inspectors, Japanese commercial seismic arrays, and a multilateral Custody Assistance Forum—backed by Senator Robert F. Kennedy's November 1984 bipartisan statutory limits—Washington and Moscow restored verifiable guardrails to the precision-delivery era and salvaged the 1964 Comprehensive Test Ban Treaty.
+
+Yet three major fault lines threatened long-term stability. First, strategic competition had been displaced rather than eliminated. Reagan's March 1983 orbital-defense research initiative remained fiercely contested in Geneva and Congress, ensuring that outer space, missile-defense testing thresholds, and anti-satellite capabilities would dominate late-1980s diplomacy. Second, the Soviet Union entered the post-Brezhnev succession structurally weakened. The cumulative drag of Ustinov's Fortress-Parity capital misallocation, the Afghan quagmire, Western COCOM semiconductor and credit embargoes, Polish martial-law subsidies, and permanent ideological estrangement from Eurocommunism and Cuba left Mikhail Gorbachev's emerging reformist cohort facing a widening technological chasm with the West and Japan. Whether Soviet institutions could modernize computing and economic management without fracturing single-party control remained an open question.
+
+Third, the multipolar proliferation trap deepened beyond superpower reach. China's Four Modernizations promised a far wealthier, technologically capable independent nuclear power outside the 1964 test ban, while Pakistan's covert nuclear maturation and India's established arsenal—partially stabilized by Carter's controversial 1980 custody hardware—remained excluded from Geneva verification treaties. Combined with Western Europe's accelerating monetary and diplomatic autonomy under the EMS and Green-influenced anti-nuclear politics, the global order of 1985 was steadily decentralizing: superpower crisis protocols were more sophisticated than ever, yet Washington and Moscow's capacity to dictate outcomes across Eurasia and the Global South was visibly receding.
+
+
+### response.tool-call final_result
+{
+                  "as_of_year": 1984,
+                  "summary": "Between 1977 and 1984, the 1972 launcher-counting détente collapsed under verification failures, energy shocks, and military overstretch before Washington and Moscow forged the June 14, 1984 Geneva Precision-Delivery and Custody Framework. Leadership shifted across major powers—Deng Xiaoping consolidated power in China (1978), Ayatollah Khomeini led the 1979 Iranian Revolution, Margaret Thatcher (1979) and Ronald Reagan (1980) took office in Britain and the United States, Wojciech Jaruzelski imposed martial law in Poland (1981) after Solidarity's surge, and the Soviet Union transitioned from Brezhnev through Andropov to Chernenko's 1984 interim leadership with Mikhail Gorbachev rising. Moscow's Fortress-Parity militarization, December 1979 Afghan invasion, Polish bailouts, and Reagan's 1981 COCOM embargo deepened Comecon stagnation while Japan led commercial semiconductors and NASA's operational Shuttle and ARPANET expanded US technological leads. After Stanislav Petrov and Geneva Crisis Commission telemetry averted accidental war during the September 26, 1983 Serpukhov false alarm, both superpowers established the multilateral Tri-Modal Verification Network and Custody Assistance Forum, backed by November 1984 bipartisan US Senate guardrails on orbital-defense testing.",
+                  "entities": [
+                    {
+                      "note": "Direct Soviet intervention drained over $1.5 billion and set a precedent for Kremlin overstretch.",
+                      "name": "1977 Horn of Africa Crisis",
+                      "status": "Stabilized by early 1978 following a November 1977 Soviet airlift to Ethiopia.",
+                      "ended": true,
+                      "type": "conflict"
+                    },
+                    {
+                      "name": "1979 Sino-Vietnamese Border War",
+                      "note": "Beijing issued sub-nuclear escalation assurances through Washington and Geneva, and Moscow avoided border intervention.",
+                      "ended": true,
+                      "status": "Time-limited February 1979 Chinese incursion into northern Vietnam repelled with heavy PLA losses.",
+                      "type": "conflict"
+                    },
+                    {
+                      "note": "Ongoing insurgency drains Soviet resources, drew Western sanctions, and elevated Pakistan as a US staging partner.",
+                      "status": "Protracted anti-Soviet insurgency triggered by Moscow's December 25, 1979 invasion of Afghanistan.",
+                      "type": "conflict",
+                      "name": "Soviet-Afghan War"
+                    },
+                    {
+                      "note": "China's modernization and South Asian nuclear programs remain outside Geneva verification treaties.",
+                      "type": "force",
+                      "status": "Deepened by South Asian nuclear maturation despite covert 1980 US custody-lock transfers.",
+                      "name": "Multipolar Proliferation Trap"
+                    },
+                    {
+                      "note": "The Tri-Modal Verification Network and Custody Assistance Forum restored guardrails while orbital-defense disputes persist.",
+                      "name": "Post-Taboo Deterrence System",
+                      "status": "Adapted via the June 1984 Geneva Framework after surviving the September 1983 Serpukhov near-miss.",
+                      "type": "force"
+                    },
+                    {
+                      "type": "nation",
+                      "name": "Afghanistan",
+                      "note": "Protracted insurgency has entangled Soviet divisions and drawn Western sanctions against Moscow.",
+                      "status": "Occupied by Soviet forces under Babrak Karmal since Moscow's December 1979 invasion."
+                    },
+                    {
+                      "name": "China",
+                      "note": "Sub-nuclear pragmatism and opening to Western and Japanese capital reshaped East Asian alignments.",
+                      "status": "Led by Deng Xiaoping since February 1978 under Four Modernizations and Special Economic Zones.",
+                      "type": "nation"
+                    },
+                    {
+                      "note": "Its stabilization demonstrated Moscow's costly reliance on direct airlifts without Cuban proxy forces.",
+                      "type": "nation",
+                      "status": "Marxist regime stabilized against Somali advances in early 1978 by Soviet airlifts.",
+                      "name": "Ethiopia"
+                    },
+                    {
+                      "type": "nation",
+                      "status": "Co-anchored the March 1979 European Monetary System and expanded Franco-German crisis diplomacy.",
+                      "note": "Quietly advances Siberian natural-gas pipelines while buffering Europe against superpower and US-rate volatility.",
+                      "name": "France"
+                    },
+                    {
+                      "type": "nation",
+                      "status": "Received covert US electronic custody locks in April 1980 amid border tensions with Pakistan.",
+                      "name": "India",
+                      "note": "Remains outside Geneva verification treaties even after receiving controversial US custody hardware."
+                    },
+                    {
+                      "status": "Islamic republic established after the January 16, 1979 revolution toppled the Pahlavi monarchy.",
+                      "note": "Halting Tehran's crude exports doubled oil prices, triggered a US hostage crisis, and energized political Islam.",
+                      "name": "Iran",
+                      "type": "nation"
+                    },
+                    {
+                      "name": "Japan",
+                      "note": "Its neutral commercial seismic arrays became a pillar of the 1984 Tri-Modal Verification Network.",
+                      "status": "Global leader in commercial robotics, memory semiconductors, and seismic-verification electronics by 1984.",
+                      "type": "nation"
+                    },
+                    {
+                      "name": "Pakistan",
+                      "type": "nation",
+                      "status": "Indispensable US front-line staging partner under General Zia-ul-Haq following the Afghan invasion.",
+                      "note": "Covert nuclear maturation continues outside Geneva treaties despite receiving 1980 US custody locks."
+                    },
+                    {
+                      "note": "Martial law averted Warsaw Pact invasion while leaving Comecon creditworthiness severely damaged.",
+                      "status": "Ruled by General Wojciech Jaruzelski under martial-law repression after crushing the 1980 Solidarity surge.",
+                      "type": "nation",
+                      "name": "Poland"
+                    },
+                    {
+                      "type": "nation",
+                      "status": "Structurally strained by Fortress-Parity spending, Afghanistan, Polish bailouts, and the 1981 COCOM embargo.",
+                      "note": "Signed the June 1984 Geneva Framework under Chernenko and Gorbachev while lagging badly in microelectronics.",
+                      "name": "Soviet Union"
+                    },
+                    {
+                      "type": "nation",
+                      "status": "Led by Conservative Prime Minister Margaret Thatcher since May 1979 on a hawkish monetarist course.",
+                      "note": "North Sea oil finances domestic restructuring and defense modernization while sharpening EEC budget disputes.",
+                      "name": "United Kingdom"
+                    },
+                    {
+                      "note": "Re-elected Reagan in November 1984 alongside bipartisan Senate statutory limits on space-defense testing.",
+                      "status": "Led by President Ronald Reagan since 1981; combined COCOM pressure with the June 1984 Geneva accord.",
+                      "type": "nation",
+                      "name": "United States"
+                    },
+                    {
+                      "type": "nation",
+                      "name": "Vietnam",
+                      "note": "Its Soviet defense pact and Cambodian intervention hardened Sino-Vietnamese strategic rivalry.",
+                      "status": "Allied with Moscow by a late-1978 defense pact after toppling Cambodia's Khmer Rouge."
+                    },
+                    {
+                      "name": "West Germany",
+                      "type": "nation",
+                      "status": "Co-anchored the 1979 European Monetary System while facing mass protests over 1983 NATO missiles.",
+                      "note": "Post-Three Mile Island anti-nuclear politics stalled civilian reactors and brought Greens into electoral politics."
+                    },
+                    {
+                      "ended": true,
+                      "status": "Dissolved following Leonid Brezhnev's November 12, 1982 death and Soviet leadership succession.",
+                      "note": "Collective rule gave way to Yuri Andropov in late 1982 and Konstantin Chernenko in 1984.",
+                      "name": "Brezhnev–Kosygin–Suslov Directorate",
+                      "type": "organization"
+                    },
+                    {
+                      "name": "Campaign for Nuclear Disarmament",
+                      "status": "Mobilized mass British protests against Three Mile Island fallout risks and 1983 NATO missiles.",
+                      "type": "organization",
+                      "note": "Caribbean clinical radiation data strengthened public opposition to civilian reactors and NATO deployments."
+                    },
+                    {
+                      "type": "organization",
+                      "name": "COCOM",
+                      "note": "Chokepoints exposed widening Soviet deficits in precision guidance, computing, and early-warning electronics.",
+                      "status": "Western export-control body mobilized in June 1981 to bar supercomputers, lithography, and credit from Comecon."
+                    },
+                    {
+                      "name": "Comecon",
+                      "type": "organization",
+                      "status": "Locked in structural crisis by Fortress-Parity military diversions, Polish debt, and technology embargoes.",
+                      "note": "Western bank lending contracted sharply after the 1980 Gdańsk strikes and 1981 COCOM sanctions."
+                    },
+                    {
+                      "status": "Multilateral forum created under the June 14, 1984 Geneva Precision-Delivery and Custody Framework.",
+                      "note": "Institutionalizes multilateral nuclear custody cooperation alongside the Tri-Modal Verification Network.",
+                      "name": "Custody Assistance Forum",
+                      "type": "organization"
+                    },
+                    {
+                      "type": "organization",
+                      "name": "European Economic Community",
+                      "note": "Monetary autonomy advanced even as Britain contested budgetary arrangements.",
+                      "status": "Anchored by the March 1979 European Monetary System amid sharp budget disputes with Thatcher's Britain."
+                    },
+                    {
+                      "name": "European Monetary System",
+                      "status": "Intra-European monetary framework launched March 13, 1979 by France and West Germany to buffer US rate volatility.",
+                      "type": "organization",
+                      "note": "Introduced the European Currency Unit basket to deepen Western European monetary autonomy."
+                    },
+                    {
+                      "name": "Franco-German Crisis Consultation Directorate",
+                      "note": "Reinforces European diplomatic autonomy alongside the European Monetary System.",
+                      "type": "organization",
+                      "status": "Expanded bilateral crisis diplomacy to buffer Europe against Soviet pressure and US volatility."
+                    },
+                    {
+                      "type": "organization",
+                      "note": "Carter's unilateral sanctions waiver sparked explosive US Senate intelligence-oversight hearings in 1980.",
+                      "name": "Geneva Nuclear Suppliers Group",
+                      "status": "Export-control credibility strained by Carter's covert April 1980 custody-lock transfers to Pakistan and India."
+                    },
+                    {
+                      "type": "organization",
+                      "name": "International Monetary Fund",
+                      "note": "Liquidity buffers could not prevent renewed Western stagflation and political upheaval after 1979.",
+                      "status": "Expanded Special Drawing Rights initially absorbed liquidity strains from the 1979 Iranian oil shock."
+                    },
+                    {
+                      "type": "organization",
+                      "note": "Its Caribbean epidemiological data shaped anti-nuclear court injunctions and protests after Three Mile Island.",
+                      "name": "International Radiological Medical Corps",
+                      "status": "Launched the world's first international HLA bone-marrow donor registry over ARPANET in April 1982."
+                    },
+                    {
+                      "note": "Supports next-generation arms-control verification satellites and laser submarine communications.",
+                      "name": "NASA",
+                      "status": "Achieved operational maturity of its reusable Orbital Shuttle on April 22, 1982.",
+                      "type": "organization"
+                    },
+                    {
+                      "status": "Deployed Pershing II and TERCOM cruise missiles in Europe in 1983 amid mass protests.",
+                      "type": "organization",
+                      "note": "Arctic naval exercises in September 1983 heightened tensions prior to the Serpukhov false alarm.",
+                      "name": "NATO"
+                    },
+                    {
+                      "type": "organization",
+                      "status": "Independent Polish trade union led by Lech Wałęsa, legalized August 1980 and driven underground in December 1981.",
+                      "note": "Its repression eroded Communist legitimacy in Poland and triggered Eurocommunism's final break with Moscow.",
+                      "name": "Solidarity"
+                    },
+                    {
+                      "note": "Samizdat critiques of Soviet secrecy continue resonating abroad despite domestic suppression.",
+                      "status": "Suppressed by harsh KGB crackdowns following Carter's June 1978 Vienna human-rights linkage.",
+                      "type": "organization",
+                      "name": "Soviet Helsinki Monitoring Groups"
+                    },
+                    {
+                      "type": "organization",
+                      "status": "Provided immediate verification telemetry that helped avert nuclear war during the September 1983 Serpukhov crisis.",
+                      "note": "Demonstrated the life-saving value of real-time crisis telemetry and paved the way for June 1984 accords.",
+                      "name": "Standing Consultative Crisis Commission"
+                    },
+                    {
+                      "name": "Alexei Kosygin",
+                      "status": "Sidelined by Ustinov and Suslov in October 1979 as the collective Directorate fractured.",
+                      "type": "person",
+                      "note": "Economic pragmatism lost out to military allocation until post-Brezhnev audits revived reform pressure."
+                    },
+                    {
+                      "note": "Dissident critiques of closed-society secrecy continue influencing international arms-control debates.",
+                      "name": "Andrei Sakharov",
+                      "status": "Soviet dissident whose Helsinki Monitoring Groups suffered severe KGB crackdowns after June 1978.",
+                      "type": "person"
+                    },
+                    {
+                      "status": "Iranian clerical leader whose revolution toppled the Pahlavi monarchy on January 16, 1979.",
+                      "name": "Ayatollah Ruhollah Khomeini",
+                      "note": "His clerical movement galvanized political Islam from the Persian Gulf to Afghanistan and Soviet Central Asia.",
+                      "type": "person"
+                    },
+                    {
+                      "name": "Babrak Karmal",
+                      "note": "Relies on Soviet military occupation amid an unwinnable nationwide insurgency.",
+                      "type": "person",
+                      "status": "Afghan leader installed by Soviet forces following the December 25, 1979 invasion."
+                    },
+                    {
+                      "note": "Balanced market-oriented modernization with strict sub-nuclear limits during the February 1979 Vietnam incursion.",
+                      "name": "Deng Xiaoping",
+                      "type": "person",
+                      "status": "Consolidated power in post-Mao China on February 9, 1978 around the Four Modernizations."
+                    },
+                    {
+                      "name": "Dmitri Ustinov",
+                      "note": "His military diversions hollowed out Comecon civilian industry and microelectronics capacity.",
+                      "status": "Soviet defense chief who drove the 1977 Ethiopian airlift, Fortress-Parity doctrine, and 1979 Afghan invasion.",
+                      "type": "person"
+                    },
+                    {
+                      "ended": true,
+                      "status": "Former Polish leader ousted after debt-driven austerity ignited the August 1980 Gdańsk strikes.",
+                      "name": "Edward Gierek",
+                      "type": "person",
+                      "note": "His inability to service Western loans without steep price hikes triggered Poland's systemic rupture."
+                    },
+                    {
+                      "name": "Enrico Berlinguer",
+                      "status": "Italian Communist leader who declared the Soviet model exhausted after December 1981 Polish martial law.",
+                      "type": "person",
+                      "note": "Formalized permanent ideological estrangement between Western European Eurocommunists and Moscow."
+                    },
+                    {
+                      "status": "Pakistani military ruler elevated into Washington's indispensable staging partner after December 1979.",
+                      "note": "Leveraged Afghan war centrality while continuing Islamabad's covert nuclear maturation.",
+                      "name": "General Zia-ul-Haq",
+                      "type": "person"
+                    },
+                    {
+                      "ended": true,
+                      "status": "Former British Labour Prime Minister defeated on May 4, 1979 amid renewed stagflation.",
+                      "name": "James Callaghan",
+                      "type": "person",
+                      "note": "Defeat ended Labour governance and ushered in Margaret Thatcher's monetarist realignment."
+                    },
+                    {
+                      "ended": true,
+                      "type": "person",
+                      "note": "His covert April 1980 South Asian custody-lock waiver shattered the Democratic coalition in Senate hearings.",
+                      "status": "Former US President (1977–1981) defeated by Ronald Reagan amid stagflation, Iran, and oversight scandals.",
+                      "name": "Jimmy Carter"
+                    },
+                    {
+                      "type": "person",
+                      "name": "Konstantin Chernenko",
+                      "note": "Permitted Mikhail Gorbachev to advance Geneva arms-control talks during his interim tenure.",
+                      "status": "Interim Soviet leader in 1984 overseeing Moscow's signing of the June 1984 Geneva Framework."
+                    },
+                    {
+                      "status": "Polish labor leader who organized the August 1980 Gdańsk strikes and ten-million-member Solidarity union.",
+                      "type": "person",
+                      "name": "Lech Wałęsa",
+                      "note": "Remains the symbolic leader of Poland's underground democratic labor movement."
+                    },
+                    {
+                      "note": "His death enabled Yuri Andropov's economic audit and reopening of Geneva arms-control channels.",
+                      "ended": true,
+                      "status": "Deceased Soviet leader who died November 12, 1982 after prolonged incapacity empowered hardliners.",
+                      "type": "person",
+                      "name": "Leonid Brezhnev"
+                    },
+                    {
+                      "note": "His death opened the way for Deng Xiaoping's pragmatic economic modernization.",
+                      "type": "person",
+                      "status": "Deceased Chinese leader who died in December 1977.",
+                      "name": "Mao Zedong",
+                      "ended": true
+                    },
+                    {
+                      "status": "British Conservative Prime Minister since May 4, 1979 pursuing monetarist deflation and defense modernization.",
+                      "type": "person",
+                      "name": "Margaret Thatcher",
+                      "note": "Sharpened EEC budget disputes while strengthening Britain's hawkish transatlantic defense alignment."
+                    },
+                    {
+                      "status": "Rising Soviet technocrat elevated by Andropov who secured the June 1984 Geneva Framework under Chernenko.",
+                      "note": "Leads Moscow's emerging reformist cohort confronting widening Western and Japanese technological leads.",
+                      "name": "Mikhail Gorbachev",
+                      "type": "person"
+                    },
+                    {
+                      "type": "person",
+                      "status": "Soviet ideologist who partnered with Ustinov in engineering Moscow's 1979 Fortress-Parity turn.",
+                      "name": "Mikhail Suslov",
+                      "note": "Exploited Carter's Vienna human-rights linkage to block intrusive verification and consolidate hardline policy."
+                    },
+                    {
+                      "type": "person",
+                      "status": "US Senator who exposed Carter's 1980 custody-lock transfers and forged November 1984 verification guardrails.",
+                      "note": "Acts as the Senate's institutional counterweight enforcing statutory limits on executive and space-defense overreach.",
+                      "name": "Robert F. Kennedy"
+                    },
+                    {
+                      "note": "Re-elected November 6, 1984; balances orbital-defense research against bipartisan Senate treaty guardrails.",
+                      "name": "Ronald Reagan",
+                      "status": "US President since 1981 who paired COCOM sanctions with the June 1984 Geneva verification accord.",
+                      "type": "person"
+                    },
+                    {
+                      "name": "Stanislav Petrov",
+                      "status": "Soviet duty officer at Serpukhov who averted accidental nuclear war on September 26, 1983.",
+                      "type": "person",
+                      "note": "His restraint underscored the value of human multi-source verification over automated warning systems."
+                    },
+                    {
+                      "type": "person",
+                      "name": "Valéry Giscard d'Estaing",
+                      "note": "Continues advancing European monetary and diplomatic autonomy amid transatlantic volatility.",
+                      "status": "French President who co-anchored the March 1979 European Monetary System and expanded Franco-German diplomacy."
+                    },
+                    {
+                      "status": "Soviet naval verification architect whose Kazbek procedures guided Stanislav Petrov's September 1983 restraint.",
+                      "name": "Vasili Arkhipov",
+                      "note": "His Kazbek multi-source protocol proved decisive in preventing accidental war at Serpukhov in September 1983.",
+                      "type": "person"
+                    },
+                    {
+                      "type": "person",
+                      "note": "Presides over a debt-burdened Poland reliant on Soviet bailouts while Solidarity operates underground.",
+                      "name": "Wojciech Jaruzelski",
+                      "status": "Polish general and ruler who imposed December 13, 1981 martial law to crush Solidarity."
+                    },
+                    {
+                      "name": "Yuri Andropov",
+                      "status": "Former Soviet leader (1982–1984) who elevated Mikhail Gorbachev and reopened Geneva arms-control channels.",
+                      "ended": true,
+                      "note": "His classified Gosplan audit exposed Soviet microelectronics lag before Chernenko assumed interim leadership in 1984.",
+                      "type": "person"
+                    },
+                    {
+                      "status": "Links transatlantic financial, academic, and medical clearinghouses including the April 1982 IRMC donor registry.",
+                      "type": "technology",
+                      "name": "ARPANET",
+                      "note": "Demonstrated dual-use civilian synergy by hosting the world's first international HLA bone-marrow donor registry."
+                    },
+                    {
+                      "type": "technology",
+                      "name": "Automated Global Seismic-Monitoring Networks",
+                      "note": "Discredited bilateral black-box monitoring until replaced by multilateral Japanese arrays in June 1984.",
+                      "status": "Rushed October 1978 AUSO bilateral trial collapsed due to KGB signal-masking and software errors."
+                    },
+                    {
+                      "note": "Widening US computing lead underpins precision-delivery, simulation, and orbital-laser research advantages.",
+                      "name": "Cray-Class Vector Supercomputers",
+                      "status": "Power US precision-guidance and orbital-laser modeling; barred from Comecon under the June 1981 COCOM embargo.",
+                      "type": "technology"
+                    },
+                    {
+                      "type": "technology",
+                      "note": "Validated multi-source human verification standards incorporated into post-1983 superpower crisis doctrine.",
+                      "name": "Kazbek Precursor Launch-Authorization System",
+                      "status": "Its multi-source verification protocol prevented accidental nuclear war during the September 1983 Serpukhov false alarm."
+                    },
+                    {
+                      "status": "Stripped-down electronic custody locks secretly transferred by Carter to Pakistan and India in April 1980.",
+                      "type": "technology",
+                      "note": "Unofficial proliferation of custody hardware partially stabilized South Asian arsenals while undermining export-control consensus.",
+                      "name": "Permissive Action Links"
+                    },
+                    {
+                      "status": "US theater ballistic missiles deployed in Western Europe by NATO in 1983 against Soviet SS-20s.",
+                      "type": "technology",
+                      "name": "Pershing II Missiles",
+                      "note": "Heightened European theater tensions and catalyzed mass anti-nuclear demonstrations across Western Europe."
+                    },
+                    {
+                      "type": "technology",
+                      "note": "Spurred development of blue-green laser submarine links deployed via NASA's Shuttle in April 1982.",
+                      "name": "Project Sanguine",
+                      "status": "Scaled-back US ELF project supplemented by blue-green satellite laser submarine links in April 1982."
+                    },
+                    {
+                      "type": "technology",
+                      "status": "Integrated into the world's first international HLA bone-marrow donor registry over ARPANET in April 1982.",
+                      "name": "Radiation Oncology and Bone-Marrow Transplantation",
+                      "note": "Transformed 1962 fallout medicine into permanent transatlantic clinical infrastructure."
+                    },
+                    {
+                      "name": "Real-Time Electro-Optical Reconnaissance Satellites",
+                      "note": "Multi-spectral satellite cross-checks form a core tier of the 1984 Tri-Modal Verification Network.",
+                      "type": "technology",
+                      "status": "Next-generation verification satellites deployed via NASA's operational Orbital Shuttle starting April 1982."
+                    },
+                    {
+                      "status": "Reusable Orbital Shuttle reached operational maturity on April 22, 1982, launching verification satellites.",
+                      "type": "technology",
+                      "note": "Gives Washington rapid reusable launch capability for hardened verification and communications infrastructure.",
+                      "name": "Skylab and Orbital Shuttle Program"
+                    },
+                    {
+                      "type": "technology",
+                      "note": "Remains contested in Geneva and bound by November 1984 Senate statutory limits protecting 1972 and 1984 accords.",
+                      "name": "Space-Based Ballistic Defense and Precision-Strike Research Initiative",
+                      "status": "US orbital-defense research program launched by Reagan on March 23, 1983 using Cray supercomputers."
+                    },
+                    {
+                      "status": "Mobile Soviet theater missiles deployed under Dmitri Ustinov's October 1979 Fortress-Parity doctrine.",
+                      "name": "SS-20 Mobile Missiles",
+                      "note": "Their Fortress-Parity deployment drained Soviet civilian industry and provoked NATO's 1983 missile rollout.",
+                      "type": "technology"
+                    },
+                    {
+                      "type": "technology",
+                      "note": "Covered by cryptographic nuclear-conventional tagging under the June 14, 1984 Geneva Framework.",
+                      "name": "Terrain-Contour Matching Cruise Missiles",
+                      "status": "Deployed in Western Europe by NATO in 1983 alongside Pershing II missiles amid anti-nuclear protests."
+                    },
+                    {
+                      "name": "Tri-Modal Verification Network",
+                      "note": "Backed by November 1984 bipartisan US Senate funding tied to space-defense testing guardrails.",
+                      "type": "technology",
+                      "status": "Multilateral verification system combining Japanese seismic arrays, satellites, neutral inspectors, and cryptographic missile tags."
+                    }
+                  ],
+                  "relations": [
+                    {
+                      "target": "Soviet Union",
+                      "relation": "leads",
+                      "source": "Brezhnev–Kosygin–Suslov Directorate",
+                      "active": false
+                    },
+                    {
+                      "target": "Brezhnev–Kosygin–Suslov Directorate",
+                      "active": false,
+                      "relation": "co-leads",
+                      "source": "Alexei Kosygin"
+                    },
+                    {
+                      "target": "Brezhnev–Kosygin–Suslov Directorate",
+                      "source": "Leonid Brezhnev",
+                      "relation": "co-leads",
+                      "active": false
+                    },
+                    {
+                      "source": "Mikhail Suslov",
+                      "active": false,
+                      "target": "Brezhnev–Kosygin–Suslov Directorate",
+                      "relation": "co-leads"
+                    },
+                    {
+                      "relation": "leads",
+                      "target": "Soviet Union",
+                      "active": false,
+                      "source": "Yuri Andropov"
+                    },
+                    {
+                      "relation": "leads",
+                      "source": "Konstantin Chernenko",
+                      "target": "Soviet Union",
+                      "active": true
+                    },
+                    {
+                      "relation": "leads",
+                      "target": "Poland",
+                      "active": false,
+                      "source": "Edward Gierek"
+                    },
+                    {
+                      "relation": "leads",
+                      "source": "Wojciech Jaruzelski",
+                      "active": true,
+                      "target": "Poland"
+                    },
+                    {
+                      "active": false,
+                      "relation": "leads",
+                      "source": "James Callaghan",
+                      "target": "United Kingdom"
+                    },
+                    {
+                      "active": true,
+                      "target": "United Kingdom",
+                      "relation": "leads",
+                      "source": "Margaret Thatcher"
+                    },
+                    {
+                      "source": "Jimmy Carter",
+                      "relation": "leads",
+                      "target": "United States",
+                      "active": false
+                    },
+                    {
+                      "source": "Ronald Reagan",
+                      "active": true,
+                      "relation": "leads",
+                      "target": "United States"
+                    },
+                    {
+                      "active": false,
+                      "relation": "leads",
+                      "target": "China",
+                      "source": "Mao Zedong"
+                    },
+                    {
+                      "target": "China",
+                      "relation": "leads",
+                      "source": "Deng Xiaoping",
+                      "active": true
+                    },
+                    {
+                      "source": "Ayatollah Ruhollah Khomeini",
+                      "target": "Iran",
+                      "relation": "leads",
+                      "active": true
+                    },
+                    {
+                      "relation": "leads",
+                      "target": "Afghanistan",
+                      "active": true,
+                      "source": "Babrak Karmal"
+                    },
+                    {
+                      "source": "Lech Wałęsa",
+                      "active": true,
+                      "target": "Solidarity",
+                      "relation": "leads"
+                    },
+                    {
+                      "source": "Solidarity",
+                      "relation": "opposes Communist rule in",
+                      "target": "Poland",
+                      "active": true
+                    },
+                    {
+                      "active": false,
+                      "source": "Vietnam",
+                      "target": "Soviet Union",
+                      "relation": "seeks economic and military backing from"
+                    },
+                    {
+                      "relation": "allied by defense pact with",
+                      "target": "Soviet Union",
+                      "source": "Vietnam",
+                      "active": true
+                    },
+                    {
+                      "relation": "fought in",
+                      "active": false,
+                      "target": "1979 Sino-Vietnamese Border War",
+                      "source": "China"
+                    },
+                    {
+                      "target": "1979 Sino-Vietnamese Border War",
+                      "relation": "fought in",
+                      "active": false,
+                      "source": "Vietnam"
+                    },
+                    {
+                      "source": "Soviet Union",
+                      "target": "1977 Horn of Africa Crisis",
+                      "relation": "intervened in",
+                      "active": false
+                    },
+                    {
+                      "relation": "stabilized regime of",
+                      "target": "Ethiopia",
+                      "source": "Soviet Union",
+                      "active": true
+                    },
+                    {
+                      "active": true,
+                      "relation": "invaded",
+                      "source": "Soviet Union",
+                      "target": "Afghanistan"
+                    },
+                    {
+                      "target": "Soviet-Afghan War",
+                      "source": "Soviet Union",
+                      "active": true,
+                      "relation": "fights in"
+                    },
+                    {
+                      "relation": "site of",
+                      "source": "Afghanistan",
+                      "target": "Soviet-Afghan War",
+                      "active": true
+                    },
+                    {
+                      "active": true,
+                      "target": "United States",
+                      "source": "Pakistan",
+                      "relation": "serves as front-line staging partner for"
+                    },
+                    {
+                      "relation": "co-founded",
+                      "source": "France",
+                      "active": true,
+                      "target": "European Monetary System"
+                    },
+                    {
+                      "relation": "co-founded",
+                      "active": true,
+                      "source": "West Germany",
+                      "target": "European Monetary System"
+                    },
+                    {
+                      "source": "United States",
+                      "active": true,
+                      "target": "COCOM",
+                      "relation": "mobilized"
+                    },
+                    {
+                      "target": "Comecon",
+                      "relation": "embargoes high technology and credit to",
+                      "active": true,
+                      "source": "COCOM"
+                    },
+                    {
+                      "source": "United States",
+                      "relation": "developing",
+                      "active": false,
+                      "target": "Terrain-Contour Matching Cruise Missiles"
+                    },
+                    {
+                      "target": "Terrain-Contour Matching Cruise Missiles",
+                      "relation": "deployed",
+                      "active": true,
+                      "source": "United States"
+                    },
+                    {
+                      "target": "Terrain-Contour Matching Cruise Missiles",
+                      "source": "NATO",
+                      "relation": "deployed",
+                      "active": true
+                    },
+                    {
+                      "target": "Pershing II Missiles",
+                      "relation": "deployed",
+                      "source": "NATO",
+                      "active": true
+                    },
+                    {
+                      "relation": "deployed",
+                      "active": true,
+                      "source": "Soviet Union",
+                      "target": "SS-20 Mobile Missiles"
+                    },
+                    {
+                      "source": "United States",
+                      "active": true,
+                      "relation": "developing",
+                      "target": "Space-Based Ballistic Defense and Precision-Strike Research Initiative"
+                    },
+                    {
+                      "target": "Tri-Modal Verification Network",
+                      "source": "United States",
+                      "relation": "co-established",
+                      "active": true
+                    },
+                    {
+                      "active": true,
+                      "relation": "co-established",
+                      "source": "Soviet Union",
+                      "target": "Tri-Modal Verification Network"
+                    },
+                    {
+                      "relation": "supplies commercial seismic arrays to",
+                      "target": "Tri-Modal Verification Network",
+                      "source": "Japan",
+                      "active": true
+                    },
+                    {
+                      "source": "United States",
+                      "relation": "co-established",
+                      "active": true,
+                      "target": "Custody Assistance Forum"
+                    },
+                    {
+                      "relation": "co-established",
+                      "source": "Soviet Union",
+                      "active": true,
+                      "target": "Custody Assistance Forum"
+                    },
+                    {
+                      "relation": "operates HLA bone-marrow donor registry over",
+                      "target": "ARPANET",
+                      "active": true,
+                      "source": "International Radiological Medical Corps"
+                    },
+                    {
+                      "active": true,
+                      "relation": "leads reformist cohort in",
+                      "target": "Soviet Union",
+                      "source": "Mikhail Gorbachev"
+                    }
+                  ]
+                }

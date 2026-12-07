@@ -9,27 +9,61 @@ This service handles:
 """
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, update
 from typing import List, Optional, Dict, Any
 from uuid import UUID, uuid4
 from datetime import datetime, timezone
 import logging
-import json
 
-from app.db_models import AudioScriptDB, GenerationDB, ScriptTranslationDB
+from fastapi import HTTPException
+
+from app.db_models import AudioScriptDB, GenerationDB, ScriptTranslationDB, TimelineDB
 from app.models import (
-    AudioScript, ScriptGenerationRequest, ScriptUpdateRequest,
+    AgentType, AudioScript, ScriptGenerationRequest, ScriptUpdateRequest,
     ScriptStatus, ScriptTranslation
 )
 from app.agents.script_writer_agent import generate_script, estimate_duration_from_word_count, count_words
 from app.services import llm_service
 from app.services import preset_service
-from app.exceptions import ValidationError, NotFoundError, AIGenerationError
+from app.services.draft_approval import approve_draft
+from app.exceptions import DraftChangedError, ValidationError, NotFoundError, AIGenerationError
+from app.paths import from_stored_path
 
 logger = logging.getLogger(__name__)
 
 
 # ===== SCRIPT GENERATION =====
+
+
+async def audio_job_context(db: AsyncSession, generation_ids: list[str]) -> dict:
+    # Multi-generation scripts can use more than one timeline. Anchor them to the
+    # first surviving source in request order, like other audio attachments.
+    rows = (await db.execute(
+        select(GenerationDB.id, TimelineDB.id, TimelineDB.timeline_name, TimelineDB.root_deviation_description)
+        .join(TimelineDB, GenerationDB.timeline_id == TimelineDB.id)
+        .where(GenerationDB.id.in_(generation_ids))
+    )).all()
+    by_generation = {row[0]: row for row in rows}
+    for generation_id in generation_ids:
+        if generation_id in by_generation:
+            _, timeline_id, name, premise = by_generation[generation_id]
+            return {"timeline_id": timeline_id, "generation_id": generation_id, "label": name or premise}
+    return {}
+
+
+async def admit_generation(db, inputs):
+    try:
+        await _fetch_generations_content(db, inputs["generation_ids"])
+        await preset_service.get_preset_by_id(db, inputs["preset_id"])
+    except ValidationError as exc:
+        raise HTTPException(400, exc.message) from exc
+    await llm_service.validate_model_connection(db, AgentType.SCRIPT_WRITER)
+    return await audio_job_context(db, inputs["generation_ids"])
+
+
+async def run_generation(db, _target, request):
+    script = await generate_audio_script(db, request)
+    return str(script.id)
 
 
 async def generate_audio_script(
@@ -82,8 +116,7 @@ async def generate_audio_script(
     preset_dict = preset.model_dump()
 
     # 3. Get appropriate LLM model
-    from app.models import AgentType
-    model = await llm_service.create_pydantic_ai_model_for_agent(
+    model = await llm_service.resolve_model(
         db,
         agent_type=AgentType.SCRIPT_WRITER
     )
@@ -111,7 +144,7 @@ async def generate_audio_script(
 
     db_script = AudioScriptDB(
         id=str(uuid4()),
-        generation_ids=json.dumps([str(gid) for gid in request.generation_ids]),
+        generation_ids=[str(gid) for gid in request.generation_ids],
         title=request.title or script_output.suggested_title,
         description=None,
         preset_id=str(request.preset_id),
@@ -238,6 +271,27 @@ async def get_script_by_id(
     return await _db_script_to_pydantic(db, db_script)
 
 
+async def advance_script_revision(
+    db: AsyncSession, script_id: UUID | str, expected_revision: int | None = None,
+) -> int:
+    """Invalidate approval in the same transaction as a script or translation edit."""
+    row_id = AudioScriptDB.id == str(script_id)
+    statement = update(AudioScriptDB).where(row_id)
+    if expected_revision is not None:
+        statement = statement.where(AudioScriptDB.revision == expected_revision)
+    revision = await db.scalar(statement.values(
+        revision=AudioScriptDB.revision + 1,
+        status=ScriptStatus.DRAFT.value,
+        approved_at=None,
+        updated_at=datetime.now(timezone.utc),
+    ).returning(AudioScriptDB.revision))
+    if revision is not None:
+        return revision
+    if expected_revision is not None and await db.scalar(select(AudioScriptDB.id).where(row_id)):
+        raise DraftChangedError()
+    raise NotFoundError(f"Script not found: {script_id}")
+
+
 async def update_script_content(
     db: AsyncSession,
     script_id: UUID,
@@ -261,22 +315,8 @@ async def update_script_content(
     Raises:
         NotFoundError: If script doesn't exist
     """
-    # Get script
-    result = await db.execute(
-        select(AudioScriptDB).where(AudioScriptDB.id == str(script_id))
-    )
-    db_script = result.scalar_one_or_none()
-
-    if not db_script:
-        raise NotFoundError(f"Script not found: {script_id}")
-
-    # If script was approved or audio_generated, reset to draft
-    # (user must re-approve after editing)
-    was_approved = db_script.status in ('approved', 'audio_generated')
-    if was_approved:
-        db_script.status = 'draft'
-        db_script.approved_at = None
-        logger.info(f"Script was '{db_script.status}', resetting to 'draft' after edit")
+    await advance_script_revision(db, script_id)
+    db_script = await db.get(AudioScriptDB, str(script_id), populate_existing=True)
 
     # Update content
     db_script.script_content = update_data.script_content
@@ -289,10 +329,10 @@ async def update_script_content(
     db_script.word_count = count_words(update_data.script_content)
 
     # Get preset to determine pacing
-    preset = await preset_service.get_preset_by_id(db, db_script.preset_id)
+    preset = await preset_service.get_preset_by_id(db, db_script.preset_id) if db_script.preset_id else None
     db_script.estimated_duration_seconds = estimate_duration_from_word_count(
         db_script.word_count,
-        pacing=preset.pacing.value
+        pacing=preset.pacing.value if preset else "medium"
     )
 
     db_script.updated_at = datetime.now(timezone.utc)
@@ -304,43 +344,14 @@ async def update_script_content(
 
 
 async def approve_script(
-    db: AsyncSession,
-    script_id: UUID
+    db: AsyncSession, script_id: UUID, revision: int | None = None,
 ) -> AudioScript:
-    """
-    Approve script for audio generation.
-
-    Status: draft → approved (or re-approve if already approved)
-
-    Args:
-        db: Database session
-        script_id: Script to approve
-
-    Returns:
-        Approved AudioScript
-
-    Raises:
-        NotFoundError: If script doesn't exist
-    """
-    # Get script
-    result = await db.execute(
-        select(AudioScriptDB).where(AudioScriptDB.id == str(script_id))
-    )
-    db_script = result.scalar_one_or_none()
-
-    if not db_script:
+    """Approve the saved script for audio generation."""
+    if not await approve_draft(db, AudioScriptDB, script_id, ScriptStatus.APPROVED.value, revision):
         raise NotFoundError(f"Script not found: {script_id}")
 
-    # Allow approving from draft or re-approving already approved scripts
-    # (useful after editing and needing to re-approve)
-    db_script.status = 'approved'
-    db_script.approved_at = datetime.now(timezone.utc)
-    db_script.updated_at = db_script.approved_at
-    await db.flush()
-
     logger.info(f"Approved script: {script_id}")
-
-    return await _db_script_to_pydantic(db, db_script)
+    return await get_script_by_id(db, script_id)
 
 
 async def mark_script_audio_generated(
@@ -443,7 +454,7 @@ async def get_scripts_for_generation(
     target_id = str(generation_id)
 
     for script in all_scripts:
-        gen_ids = json.loads(script.generation_ids)
+        gen_ids = script.source_generation_ids
         if target_id in gen_ids:
             matching_scripts.append(script)
 
@@ -497,7 +508,7 @@ async def translate_script(
     from app.db_models import ScriptTranslationDB
     from app.models import ScriptTranslation
     from app.services.translation_service import get_translation_service
-    from app.exceptions import TranslationError
+    from app.exceptions import NotConnectedError, TranslationError
 
     # Normalize language code to lowercase
     lang_code = language_code.lower()
@@ -557,7 +568,7 @@ async def translate_script(
 
         try:
             # Create translator model
-            translator_model = await llm_service.create_pydantic_ai_model_for_agent(
+            translator_model = await llm_service.resolve_model(
                 db,
                 agent_type=AgentType.TRANSLATOR
             )
@@ -577,6 +588,8 @@ async def translate_script(
                 metadata={'tone': 'casual'} if content_type == 'podcast_script' else {},
                 model=translator_model
             )
+        except NotConnectedError:
+            raise
         except Exception as e:
             logger.error(f"LLM translation error: {e}", exc_info=True)
             raise TranslationError(
@@ -591,6 +604,8 @@ async def translate_script(
         # Use DeepL translation
         try:
             translation_service = await get_translation_service(db)
+        except NotConnectedError:
+            raise
         except Exception as e:
             logger.error(f"Failed to get translation service: {e}")
             raise TranslationError(
@@ -616,6 +631,7 @@ async def translate_script(
             )
 
     # 5. Create translation record
+    await advance_script_revision(db, script_id, db_script.revision)
     now = datetime.now(timezone.utc)
     word_count = len(translated_content.split())
 
@@ -685,7 +701,8 @@ async def list_translations_for_script(
 async def update_translation(
     db: AsyncSession,
     translation_id: UUID,
-    translated_content: str
+    translated_content: str,
+    revision: int | None = None,
 ) -> 'ScriptTranslation':
     """
     Update the content of an existing script translation.
@@ -722,8 +739,11 @@ async def update_translation(
     if not db_translation:
         raise NotFoundError(f"Translation not found: {translation_id}")
 
+    script_revision = await advance_script_revision(db, db_translation.script_id, revision)
+
     # Update content and metadata
     db_translation.translated_content = translated_content
+    db_translation.word_count = count_words(translated_content)
     db_translation.updated_at = datetime.now(timezone.utc)
 
     # Mark as human-modified if it was previously AI-translated
@@ -734,7 +754,7 @@ async def update_translation(
 
     logger.info(f"Translation updated: {translation_id}")
 
-    return _db_translation_to_pydantic(db_translation)
+    return _db_translation_to_pydantic(db_translation).model_copy(update={"script_revision": script_revision})
 
 
 # ===== DELETE =====
@@ -757,7 +777,6 @@ async def delete_script(
     Raises:
         NotFoundError: If script doesn't exist
     """
-    from pathlib import Path
     from app.db_models import AudioFileDB
 
     result = await db.execute(
@@ -777,7 +796,7 @@ async def delete_script(
     # Delete physical audio files from filesystem
     for audio_file in audio_files:
         try:
-            file_path = Path(audio_file.audio_local_path)
+            file_path = from_stored_path(audio_file.audio_local_path)
             if file_path.exists():
                 file_path.unlink()
                 logger.info(f"Deleted audio file from filesystem: {file_path}")
@@ -819,7 +838,7 @@ async def _db_script_to_pydantic(
             logger.warning(f"Preset not found for script: {db_script.preset_id}")
 
     # Parse generation_ids from JSON
-    generation_ids = [UUID(gid) for gid in json.loads(db_script.generation_ids)]
+    generation_ids = [UUID(gid) for gid in db_script.source_generation_ids]
 
     return AudioScript(
         id=UUID(db_script.id),
@@ -834,6 +853,8 @@ async def _db_script_to_pydantic(
         word_count=db_script.word_count,
         estimated_duration_seconds=db_script.estimated_duration_seconds,
         status=ScriptStatus(db_script.status),
+        revision=db_script.revision,
+        approved_revision=db_script.approved_revision,
         model_provider=db_script.model_provider,
         model_name=db_script.model_name,
         created_at=db_script.created_at,

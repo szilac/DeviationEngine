@@ -45,7 +45,7 @@ class PromptTemplateLoader:
             )
 
             self._initialized = True
-            logger.info(f"PromptTemplateLoader initialized with template dir: {self.template_dir}")
+            logger.debug(f"PromptTemplateLoader initialized with template dir: {self.template_dir}")
 
     def render(
         self,

@@ -5,23 +5,19 @@ Provides CRUD and generation endpoints for timeline ripple maps.
 One ripple map per timeline; grows as generations are added.
 """
 
-import logging
-from typing import List
-
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
-from app.exceptions import AIGenerationError, NotFoundError, ValidationError
+from app.services.generation_jobs import IdempotencyKey, submit_operation
 from app.models import (
     AddGenerationsRequest,
     CausalEdge,
     CausalNode,
+    GenerationJobAccepted,
     RippleMapGenerateRequest,
     RippleMapResponse,
 )
-
-logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["ripple-maps"])
 
@@ -49,41 +45,19 @@ def _to_response(ripple_map) -> RippleMapResponse:
 
 @router.post(
     "/api/timelines/{timeline_id}/ripple-map",
-    response_model=RippleMapResponse,
-    status_code=status.HTTP_201_CREATED,
+    response_model=GenerationJobAccepted,
+    status_code=202,
     summary="Generate ripple map",
     description="Generate a causal web visualization for a timeline from selected generations.",
 )
 async def generate_ripple_map(
     timeline_id: str,
     request: RippleMapGenerateRequest,
+    background: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
-) -> RippleMapResponse:
-    """Generate a new ripple map for a timeline."""
-    from app.services import ripple_map_service
-
-    try:
-        ripple_map = await ripple_map_service.generate_ripple_map(
-            db=db,
-            timeline_id=timeline_id,
-            generation_ids=request.generation_ids,
-        )
-        return _to_response(ripple_map)
-
-    except NotFoundError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
-    except ValidationError as e:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
-    except AIGenerationError as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)
-        )
-    except Exception as e:
-        logger.error(f"Unexpected error generating ripple map: {e}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to generate ripple map",
-        )
+    idempotency_key: str | None = IdempotencyKey,
+) -> GenerationJobAccepted:
+    return await submit_operation(db, background, "generate-ripple-map", request, idempotency_key, timeline_id=timeline_id)
 
 
 @router.get(
@@ -110,40 +84,19 @@ async def get_ripple_map(
 
 @router.post(
     "/api/timelines/{timeline_id}/ripple-map/add-generations",
-    response_model=RippleMapResponse,
+    response_model=GenerationJobAccepted,
+    status_code=202,
     summary="Add generations to ripple map",
     description="Extend an existing ripple map with additional timeline generations.",
 )
 async def add_generations(
     timeline_id: str,
     request: AddGenerationsRequest,
+    background: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
-) -> RippleMapResponse:
-    """Add new generations to an existing ripple map."""
-    from app.services import ripple_map_service
-
-    try:
-        ripple_map = await ripple_map_service.add_generations(
-            db=db,
-            timeline_id=timeline_id,
-            generation_ids=request.generation_ids,
-        )
-        return _to_response(ripple_map)
-
-    except NotFoundError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
-    except ValidationError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
-    except AIGenerationError as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)
-        )
-    except Exception as e:
-        logger.error(f"Unexpected error adding generations to ripple map: {e}", exc_info=True)
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to add generations to ripple map",
-        )
+    idempotency_key: str | None = IdempotencyKey,
+) -> GenerationJobAccepted:
+    return await submit_operation(db, background, "extend-ripple-map", request, idempotency_key, timeline_id=timeline_id)
 
 
 @router.delete(

@@ -4,16 +4,70 @@ Pytest configuration and fixtures for API endpoint tests.
 Provides FastAPI TestClient and mock services for testing routers.
 """
 
+from contextlib import asynccontextmanager
+from types import SimpleNamespace
+
 import pytest
 import pytest_asyncio
 from fastapi.testclient import TestClient
 from httpx import AsyncClient, ASGITransport
-from sqlalchemy.ext.asyncio import AsyncSession
+from pydantic_ai.models.test import TestModel
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from typing import AsyncGenerator
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from app.main import app
 from app.database import get_db
+from app.services import llm_service, vector_store_service
+from tests.api.generation_helpers import OUTPUTS
+
+
+@pytest.fixture
+def job_db(async_engine, monkeypatch):
+    """Keep the request session separate from the generation worker's session."""
+    from app.services import generation_jobs
+
+    factory = async_sessionmaker(async_engine, expire_on_commit=False)
+    monkeypatch.setattr(generation_jobs, "AsyncSessionLocal", factory)
+
+    async def request_db():
+        async with factory() as session:
+            yield session
+            await session.commit()
+
+    app.dependency_overrides[get_db] = request_db
+    try:
+        yield
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+
+
+@asynccontextmanager
+async def _job_lifespan(_app):
+    from app.services.generation_jobs import stop_jobs
+
+    try:
+        yield
+    finally:
+        await stop_jobs()
+
+
+@pytest.fixture
+def job_client(job_db, monkeypatch):
+    monkeypatch.setattr(app.router, "lifespan_context", _job_lifespan)
+    with TestClient(app) as client:
+        yield client
+
+
+@pytest_asyncio.fixture
+async def async_job_client(job_db):
+    from app.services.generation_jobs import stop_jobs
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        try:
+            yield client
+        finally:
+            await stop_jobs()
 
 
 # ============================================================================
@@ -29,6 +83,11 @@ def override_get_db(db_session: AsyncSession):
     return _override_get_db
 
 
+@asynccontextmanager
+async def _test_lifespan(_app):
+    yield
+
+
 @pytest.fixture
 def test_client(override_get_db, monkeypatch):
     """
@@ -38,8 +97,7 @@ def test_client(override_get_db, monkeypatch):
     """
     app.dependency_overrides[get_db] = override_get_db
 
-    monkeypatch.setattr(app.router, "on_startup", [])
-    monkeypatch.setattr(app.router, "on_shutdown", [])
+    monkeypatch.setattr(app.router, "lifespan_context", _test_lifespan)
     try:
         with TestClient(app) as client:
             yield client
@@ -66,6 +124,17 @@ async def async_test_client(override_get_db) -> AsyncGenerator[AsyncClient, None
 # ============================================================================
 # Mock Service Fixtures
 # ============================================================================
+
+
+@pytest.fixture
+def mocked_agents(monkeypatch):
+    async def model_for(db, agent_type, *args, **kwargs):
+        return TestModel(custom_output_args=OUTPUTS[getattr(agent_type, "value", agent_type)])
+
+    monkeypatch.setattr(llm_service, "resolve_model", model_for)
+    monkeypatch.setattr(llm_service, "validate_model_connection", AsyncMock())
+    store = SimpleNamespace(enabled=False)
+    monkeypatch.setattr(vector_store_service, "get_vector_store_service", lambda: store)
 
 
 @pytest.fixture

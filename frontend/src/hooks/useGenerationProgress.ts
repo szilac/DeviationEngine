@@ -1,64 +1,61 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { generationJobEventsUrl, getGenerationJob } from '../services/api';
+import type { GenerationJob } from '../types';
 
-export interface StepState {
-  key: string;
-  label: string;
-  status: 'pending' | 'active' | 'completed';
-}
-
-// Ordered step definitions — drives display order regardless of event arrival order
-const STEP_DEFINITIONS = [
-  { key: 'context_retrieval', label: 'Retrieving historical context' },
-  { key: 'historian',         label: 'Analysing historical deviation' },
-  { key: 'storyteller',       label: 'Generating narrative prose' },
-  { key: 'saving',            label: 'Saving to library' },
-];
-
-export function useGenerationProgress(progressToken: string | null) {
-  const [steps, setSteps] = useState<StepState[]>(
-    STEP_DEFINITIONS.map(s => ({ ...s, status: 'pending' }))
-  );
-  const [isDone, setIsDone] = useState(false);
+export function useGenerationProgress(jobId: string) {
+  const [job, setJob] = useState<GenerationJob | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [reconnecting, setReconnecting] = useState(false);
+  const [revision, setRevision] = useState(0);
 
   useEffect(() => {
-    if (!progressToken) return;
+    if (!jobId) return;
+    let disposed = false;
+    let events: EventSource | undefined;
+    let retryTimer: number | undefined;
 
-    const es = new EventSource(`/api/timelines/progress/${progressToken}`);
-
-    es.onmessage = (e) => {
-      const event = JSON.parse(e.data) as {
-        step: string;
-        status?: 'started' | 'completed';
-        label?: string;
+    function connect() {
+      events = new EventSource(generationJobEventsUrl(jobId));
+      events.onmessage = ({ data }) => {
+        if (disposed) return;
+        const { job: updated } = JSON.parse(data) as { job: GenerationJob };
+        setJob(updated);
+        setReconnecting(false);
+        if (updated.status !== 'queued' && updated.status !== 'running') events?.close();
       };
+      events.onerror = () => {
+        if (disposed) return;
+        setReconnecting(true);
+        if (events?.readyState === EventSource.CLOSED) {
+          retryTimer = window.setTimeout(connect, 3000);
+        }
+      };
+    }
 
-      if (event.step === 'done') {
-        setSteps(prev =>
-          prev.map(s => s.status === 'active' ? { ...s, status: 'completed' } : s)
-        );
-        setIsDone(true);
-        es.close();
-        return;
+    async function load() {
+      const response = await getGenerationJob(jobId);
+      if (disposed) return;
+      setError(response.error?.message ?? null);
+      if (response.data) {
+        setJob(response.data);
+        if (response.data.status === 'queued' || response.data.status === 'running') connect();
       }
+    }
 
-      setSteps(prev =>
-        prev.map(s => {
-          if (s.key !== event.step) return s;
-          if (event.status === 'started') return { ...s, status: 'active', label: event.label ?? s.label };
-          if (event.status === 'completed') return { ...s, status: 'completed', label: event.label ?? s.label };
-          return s;
-        })
-      );
-    };
-
-    es.onerror = () => {
-      es.close();
-    };
-
+    void load();
     return () => {
-      es.close();
+      disposed = true;
+      events?.close();
+      window.clearTimeout(retryTimer);
     };
-  }, [progressToken]);
+  }, [jobId, revision]);
 
-  return { steps, isDone };
+  function refresh(queued?: GenerationJob) {
+    if (queued) setJob(queued);
+    setError(null);
+    setReconnecting(false);
+    setRevision(previous => previous + 1);
+  }
+
+  return { job, error, reconnecting, refresh };
 }

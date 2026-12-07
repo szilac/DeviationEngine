@@ -1,31 +1,11 @@
 import pytest
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import database
 from app.db_models import GenerationDB
 from app.models import Generation, ScenarioType, TimelineOutput, WorldStateSnapshot
 from app.services import timeline_service
 from tests.test_timeline_service import _make_timeline
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize('fresh', [False, True])
-async def test_idempotent_migration(tmp_path, fresh):
-    engine = create_async_engine(f'sqlite+aiosqlite:///{tmp_path}/migration.db')
-    async with engine.begin() as conn:
-        if fresh:
-            await conn.run_sync(database.Base.metadata.create_all)
-        else:
-            await conn.exec_driver_sql('CREATE TABLE generations (id TEXT PRIMARY KEY)')
-            await conn.exec_driver_sql("INSERT INTO generations (id) VALUES ('sentinel')")
-        await database._ensure_world_state_column(conn)
-        await database._ensure_world_state_column(conn)
-        columns = (await conn.exec_driver_sql('PRAGMA table_info(generations)')).fetchall()
-        assert [r[1] for r in columns].count('world_state_snapshot') == 1
-        if not fresh:
-            assert (await conn.exec_driver_sql('SELECT id, world_state_snapshot FROM generations')).one() == ('sentinel', None)
-    await engine.dispose()
 
 
 @pytest.mark.asyncio

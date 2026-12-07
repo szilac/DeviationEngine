@@ -1,0 +1,1053 @@
+### request.system-prompt
+Extract explicit world-state updates established by the completed report at its absolute calendar cutoff.
+Omission means unchanged. Reuse prior entity names and relationship phrases. Include new entities
+needed for every relationship endpoint. Entity types: person, nation, organization, conflict,
+technology, force. Record scenario-specific rules as force entities where applicable.
+End superseded relationships with active=false; include the new relationship when leadership or
+alliances change. Retain deceased, dissolved and removed entities. Explicit events can change prior
+status; never infer a transition from omission. Relationships are directional.
+Distinguish current/completed facts from forecasts: hypothetical future implications, including
+those in long_term_implications, are not established events at the cutoff. Set as_of_year exactly
+to the supplied absolute end year. Output an update set, not a replacement of accumulated facts.
+The prior snapshot lists entities as "name [type]: status; note"; entities under "Ended or former"
+have ended=true, and relations marked "formerly" have active=false. Reuse those names and types exactly.
+Keep entries short: status is the current state in about 12 words; note is at most one sentence on
+what matters going forward, or omitted. Set ended=true when an entity's existence or role is over
+(deceased, dissolved, conflict ended, removed from power with no further role). Also set ended=true
+for any prior entity the report shows has ended, even if nothing else about it changed this period.
+An explicit later event may set ended back to false; omit ended to leave it unchanged.
+
+
+### request.user-prompt
+Scenario: local_deviation
+Absolute report period: 1977 to 1984
+Required as_of_year: 1984
+Prior accumulated snapshot:
+- Angolan Civil War [conflict]: Ongoing proxy conflict pitting Soviet-backed MPLA against South African incursions since 1975.; Cuba refused combat deployment, leaving Moscow reliant on Eastern European advisors.
+- Vietnam-Cambodia Border Clashes [conflict]: Armed clashes beginning by 1976 between unified Vietnam and Beijing-aligned Cambodian factions.
+- Franco-German Defense Protocol [force]: Independent Western European defense framework linking France and West Germany outside superpower treaties.
+- Geneva Comprehensive Test Ban Protocol [force]: 1974 US-Soviet-UK test ban establishing low-yield seismic verification stations.
+- Helsinki Naval Nuclear Restraint Accord [force]: June 1971 US-Soviet pact banning peacetime submarine nuclear torpedoes and mandating acoustic signaling.; Directly addresses the Savitsky Threshold and ended dangerous North Atlantic and Caribbean submarine chases.
+- Helsinki Security Conference Framework [force]: 1975 European accord trading border recognition for Soviet arms transparency and human rights pledges.; Emboldened Soviet human-rights monitoring circles led by Andrei Sakharov against Kremlin censorship.
+- Multipolar Nuclear Proliferation [force]: Seven-power nuclear landscape resisting bilateral US-Soviet arms-control management.; France, China, India, Israel, and covert Pakistani and South African programs operate outside bilateral treaties.
+- Post-1973 Stagflation [force]: Severe global inflation exceeding 11 percent and rising unemployment triggered by the 1973 oil shock.; Ended the post-1945 era of cheap energy and contributed to Edmund Muskie's 1976 election defeat.
+- Radiological Safety Skepticism [force]: Lingering post-1962 fallout anxiety stalling civilian nuclear reactor construction in the US and West Germany.
+- Savitsky Threshold [force]: Post-1962 risk of peacetime naval nuclear escalation mitigated by the 1971 Helsinki Naval Accord.
+- Shelter Generation [force]: Post-1962 grassroots anti-ABM movement maturing into Western environmental and radiation-monitoring coalitions.; Anti-nuclear activists in West Germany and Scandinavia are coalescing into formal ecological political movements.
+- Vienna Accords [force]: May 1972 US-Soviet accords freezing ICBM launchers, dismantling suburban ABMs, and legalizing satellite verification.; Landmark operational-safety treaty framework now strained by MIRVs, SS-20s, and cruise missiles.
+- Angola [nation]: Southern African conflict theater contested by Soviet-backed MPLA and South African forces.
+- Bangladesh [nation]: Independent South Asian nation established after the December 1971 Indo-Pakistani War.
+- Brazil [nation]: Constitutional, reformist Latin American power anchoring an independent regional commercial corridor.; Partners with Mexico in a resilient Latin American trading bloc despite rising external debt.
+- Cambodia [nation]: Indochinese state where Beijing-aligned factions engage in border clashes with unified Vietnam.
+- China [nation]: Nuclear power in post-Mao transition after Mao Zedong's 1976 death and radical purge.; Operates outside superpower arms treaties while maintaining a frosty, pragmatic backchannel with Washington since 1973.
+- Cuba [nation]: Strained island state under Fidel Castro, estranged from Moscow and isolated post-Mao.; Persistent 1962 fallout exclusion belts and leukemia rates push young technocrats toward Mexico and Brazil ties.
+- Egypt [nation]: Arab state that launched the October 1973 war and regained Suez navigation.; Suez Canal reopened in 1975 under a Henry Kissinger-brokered agreement.
+- France [nation]: Independent nuclear power under Valéry Giscard d'Estaing expanding state-directed nuclear electricity.; Refuses to fold its independent nuclear deterrent into US-Soviet arms-control frameworks.
+- India [nation]: Regional nuclear power that rapidly liberated Bangladesh in the December 1971 war.; Operates its nuclear capability entirely outside US-Soviet arms-control treaties.
+- Israel [nation]: Middle Eastern nuclear-capable state that fought Egypt and Syria in October 1973.; Maintains undeclared Dimona nuclear warheads and Jericho missiles outside superpower arms treaties.
+- Italy [nation]: European democracy governed under a 1976 parliamentary Historic Compromise including the PCI.; Autonomous Eurocommunist participation proceeded without American obstruction.
+- Japan [nation]: Major industrial exporter pivoting toward fuel-efficient automobiles, consumer electronics, and semiconductors.; Yen anchors regional trade while industrial automation and electronics widen surpluses with North America.
+- Mexico [nation]: Middle-income Latin American state boosted by mid-1970s Gulf oil discoveries.; Coordinates import-substitution banking with Brazil in an independent Latin American commercial corridor.
+- Pakistan [nation]: South Asian state pursuing a covert crash uranium-enrichment program since early 1972.; Covert nuclear program operates outside international arms-control verification regimes.
+- Poland [nation]: Warsaw Pact state whose 1970 Baltic strikes forced emergency Western European credits.; Worker unrest continues to pressure Warsaw Pact fiscal stability and Soviet economic concessions.
+- South Africa [nation]: Regional power intervening in Angola and accelerating covert nuclear weapons research since 1975.; Covert nuclear weapons research operates outside international arms-control treaties.
+- Soviet Union [nation]: Superpower at rough strategic parity facing economic stagnation, drought recovery, and Brezhnev's decline.; Relies on Western grain imports and European gas-pipeline credits while deploying MIRVs and mobile SS-20 missiles.
+- Syria [nation]: Arab state that joined Egypt in launching the October 1973 Middle East War.
+- United Kingdom [nation]: Nuclear power and signatory to the 1974 Geneva Comprehensive Test Ban Protocol.; British universities and firms participate in CIVNET networking and PAL-derived commercial hardware encryption.
+- United States [nation]: Superpower led by President Gerald Ford amid post-1973 stagflation and arms-control strains.; Avoided Vietnam and Watergate, but faces stalled SALT II talks over MIRVs and stalled civilian nuclear power.
+- Vietnam [nation]: Unified Indochinese state clashing with Beijing-aligned Cambodian factions by 1976.
+- West Germany [nation]: European economic power balancing Ostpolitik normalization treaties with the Franco-German Defense Protocol.; Deutsche Mark anchors a regional monetary cluster while radiological anxiety stalls civilian nuclear power.
+- Bilateral Command-Security Technical Commission [organization]: US-Soviet commission established in May 1972 comparing PAL and Kavkaz cryptographic safety principles.; Technical exchanges spurred tamper-resistant microelectronics and commercial banking encryption by 1976.
+- Geneva Nuclear Risk Reduction Center [organization]: Permanent US-Soviet crisis-management center and diplomatic scaffold for operational arms control.; Continuous military-to-military channel that contained the 1970 Sino-Soviet scare and 1973 Middle East War.
+- Italian Communist Party (PCI) [organization]: Autonomous Eurocommunist party participating in Italy's 1976 parliamentary Historic Compromise.
+- MPLA [organization]: Angolan faction backed by Soviet airlifts and Eastern European advisors against South Africa.
+- NASA [organization]: US space agency focused on orbital stations and verification after shelving crewed lunar missions.
+- OAPEC [organization]: Arab oil exporters' organization whose 1973 embargo tripled crude prices and triggered stagflation.
+- Warsaw Pact [organization]: Soviet-led Eastern bloc alliance strained by economic austerity and 1970 Polish labor unrest.
+- World Health Organization [organization]: Global health agency that certified worldwide smallpox eradication in October 1975.; Surging international prestige accelerates state and philanthropic funding for oncology and tropical medicine.
+- Alexei Kosygin [person]: Soviet Premier supporting arms-control relief amid Warsaw Pact economic austerity.
+- Andrei Grechko [person]: Soviet Defense Minister who drafted shelved 1970 preemptive strike plans against China.
+- Andrei Gromyko [person]: Soviet Foreign Minister managing pragmatic bilateral arms control and Western trade.; Key architect of Soviet participation in the Vienna Accords and Western energy-and-grain diplomacy.
+- Andrei Sakharov [person]: Soviet thermonuclear physicist, leading dissident, and 1975 Nobel Peace Prize laureate.; Uses the 1975 Helsinki framework to link nuclear command safety to open scrutiny and human rights.
+- Angelina Guskova [person]: Medical pioneer who advanced clinical bone-marrow transplantation and immunosuppressive regimens by 1976.
+- D. A. Henderson [person]: American epidemiologist who co-led the WHO campaign achieving 1975 global smallpox eradication.
+- E. Donnall Thomas [person]: Medical pioneer who refined bone-marrow transplantation from Havana Triage research collaborations.
+- Edmund Muskie [person]: Former US President (1973–1977), defeated by Gerald Ford amid stagflation and MIRV disputes.; Oversaw Nike-X dismantlement, 1973 Geneva crisis diplomacy, and the 1974 Geneva Test Ban Protocol.
+- Enrico Berlinguer [person]: Leader of Italy's autonomous Eurocommunist PCI, which entered the 1976 Historic Compromise.
+- Fidel Castro [person]: Cuban leader estranged from Moscow and diplomatically stranded after Mao Zedong's death.; Refused to send Cuban troops to Angola in 1975–1976 despite Soviet airlifts for the MPLA.
+- Georges Pompidou [person]: Former President of France who kept French nuclear forces outside superpower treaties.
+- Gerald Ford [person]: President of the United States after narrowly defeating Edmund Muskie in November 1976.; Enters office amid resurgent defense skepticism and stalled SALT II negotiations over MIRVs.
+- Golda Meir [person]: Prime Minister of Israel who authorized visible nuclear readiness during the October 1973 war.
+- Henry Kissinger [person]: Former US National Security Advisor and bipartisan diplomatic envoy.; Brokered the 1975 Suez Canal reopening agreement as a bipartisan envoy under Muskie.
+- Indira Gandhi [person]: Prime Minister of India who directed the limited 1971 war liberating Bangladesh.
+- John F. Kennedy [person]: Former US President operating as an elder statesman for multilateral nuclear restraint.; Chaired the Commission on Multipolar Nuclear Restraint (1973–1975) and secured Senate treaty ratifications.
+- Leonid Brezhnev [person]: Soviet leader in declining health since 1975 after pivoting to pragmatic arms control.; Declining physical health weakens Kremlin restraint against MIRV and SS-20 missile deployments.
+- Nelson Rockefeller [person]: Former US President who completed his second term in January 1973.; Co-engineered the operational-safety arms-control pivot and May 1972 Vienna Accords.
+- Valéry Giscard d'Estaing [person]: President of France since 1974, leading European monetary coordination and nuclear energy expansion.
+- Viktor Zhdanov [person]: Soviet virologist who co-led the WHO campaign achieving 1975 global smallpox eradication.
+- Willy Brandt [person]: West German Chancellor reconciling Ostpolitik treaties with the Franco-German Defense Protocol.
+- Apollo-Soyuz Orbital Docking System [technology]: Standardized international docking collars and emergency orbital communications demonstrated in 1975.
+- Bone-Marrow Transplantation [technology]: Mainstream clinical therapy for leukemia and aplastic anemia by 1976, derived from Havana Triage.
+- CIVNET [technology]: Unclassified packet-switched civilian research network launched in 1972 from the military SURVNET backbone.; Accelerates standardized networking protocols, electronic mail, and distributed computing across international research labs.
+- Cruise Missiles [technology]: Compact terrain-guided missiles emerging by 1975–1977 that outpace launcher-based treaties.; Small terrain-guided American missiles complicate satellite-verified arms-control limits.
+- Digital Electro-Optical Reconnaissance Satellites [technology]: US satellites deployed by 1975 transmitting near-real-time treaty verification imagery to analysts and Geneva.
+- MIRV Missiles [technology]: Multiple-warhead ballistic missiles deployed by the US and USSR between 1975 and 1977.; Threaten to render satellite-counted launcher ceilings obsolete and stalled SALT II talks in 1975–1976.
+- Nike-X and Galosh ABM Systems [technology]: Suburban US and Soviet ABM networks largely dismantled under the May 1972 Vienna Accords.; US dismantlement saved roughly twenty billion dollars over five years for domestic redirection.
+- PAL and Kavkaz Cryptographic Locks [technology]: Tamper-resistant US and Soviet nuclear warhead safety electronics compared via bilateral commission.; Civilian banking and telecom firms in the US, UK, and Japan adapted hardware encryption by 1976.
+- Seismic and Radionuclide Verification Network [technology]: Global automated borehole seismometers and atmospheric sniffers enforcing the 1974 Geneva Test Ban.
+- Soviet SS-20 Missiles [technology]: Mobile Soviet intermediate-range ballistic missiles deployed by Moscow by 1975–1977.; Challenge existing bilateral arms-control ceilings alongside MIRVs and cruise missiles.
+- Alexei Kosygin — serves_as_premier_of → Soviet Union [active]
+- Andrei Grechko — serves_as_defense_minister_of → Soviet Union [active]
+- Andrei Gromyko — serves_as_foreign_minister_of → Soviet Union [active]
+- Andrei Sakharov — challenges_censorship_using → Helsinki Security Conference Framework [active]
+- Andrei Sakharov — opposes_censorship_in → Soviet Union [active]
+- Angelina Guskova — developed → Bone-Marrow Transplantation [active]
+- Bilateral Command-Security Technical Commission — compares → PAL and Kavkaz Cryptographic Locks [active]
+- Cambodia — fought_in → Vietnam-Cambodia Border Clashes [active]
+- China — drives → Multipolar Nuclear Proliferation [active]
+- Cruise Missiles — strains → Vienna Accords [active]
+- Cuba — estranged_from → Soviet Union [active]
+- D. A. Henderson — co_led_smallpox_eradication_for → World Health Organization [active]
+- E. Donnall Thomas — developed → Bone-Marrow Transplantation [active]
+- Enrico Berlinguer — leads → Italian Communist Party (PCI) [active]
+- Fidel Castro — leads → Cuba [active]
+- France — drives → Multipolar Nuclear Proliferation [active]
+- France — participates_in → Franco-German Defense Protocol [active]
+- Geneva Nuclear Risk Reduction Center — contained → 1970 Sino-Soviet Nuclear Scare [active]
+- Geneva Nuclear Risk Reduction Center — contained → October 1973 Middle East War [active]
+- Gerald Ford — leads → United States [active]
+- Golda Meir — leads → Israel [active]
+- Helsinki Naval Nuclear Restraint Accord — mitigates → Savitsky Threshold [active]
+- India — drives → Multipolar Nuclear Proliferation [active]
+- India — liberated → Bangladesh [active]
+- Indira Gandhi — leads → India [active]
+- Israel — drives → Multipolar Nuclear Proliferation [active]
+- Italian Communist Party (PCI) — participates_in_government_of → Italy [active]
+- Japan — connected_to → CIVNET [active]
+- Leonid Brezhnev — leads → Soviet Union [active]
+- MIRV Missiles — strains → Vienna Accords [active]
+- MPLA — operates_in → Angolan Civil War [active]
+- Mexico — formed_commercial_corridor_with → Brazil [active]
+- NASA — co_developed → Apollo-Soyuz Orbital Docking System [active]
+- OAPEC — triggered → Post-1973 Stagflation [active]
+- Pakistan — drives → Multipolar Nuclear Proliferation [active]
+- Poland — member_of → Warsaw Pact [active]
+- Radiological Safety Skepticism — stalls_civilian_nuclear_power_in → United States [active]
+- Radiological Safety Skepticism — stalls_civilian_nuclear_power_in → West Germany [active]
+- Seismic and Radionuclide Verification Network — verifies → Geneva Comprehensive Test Ban Protocol [active]
+- South Africa — drives → Multipolar Nuclear Proliferation [active]
+- South Africa — intervenes_in → Angolan Civil War [active]
+- Soviet SS-20 Missiles — strains → Vienna Accords [active]
+- Soviet Union — bound_by → Geneva Comprehensive Test Ban Protocol [active]
+- Soviet Union — bound_by → Helsinki Naval Nuclear Restraint Accord [active]
+- Soviet Union — bound_by → Helsinki Security Conference Framework [active]
+- Soviet Union — bound_by → Vienna Accords [active]
+- Soviet Union — co_developed → Apollo-Soyuz Orbital Docking System [active]
+- Soviet Union — deploys → MIRV Missiles [active]
+- Soviet Union — deploys → Soviet SS-20 Missiles [active]
+- Soviet Union — leads → Warsaw Pact [active]
+- Soviet Union — operates → Bilateral Command-Security Technical Commission [active]
+- Soviet Union — operates → Geneva Nuclear Risk Reduction Center [active]
+- Soviet Union — supports → MPLA [active]
+- United Kingdom — bound_by → Geneva Comprehensive Test Ban Protocol [active]
+- United Kingdom — connected_to → CIVNET [active]
+- United States — bound_by → Geneva Comprehensive Test Ban Protocol [active]
+- United States — bound_by → Helsinki Naval Nuclear Restraint Accord [active]
+- United States — bound_by → Helsinki Security Conference Framework [active]
+- United States — bound_by → Vienna Accords [active]
+- United States — connected_to → CIVNET [active]
+- United States — deploys → Cruise Missiles [active]
+- United States — deploys → Digital Electro-Optical Reconnaissance Satellites [active]
+- United States — deploys → MIRV Missiles [active]
+- United States — maintains_pragmatic_backchannel_with → China [active]
+- United States — operates → Bilateral Command-Security Technical Commission [active]
+- United States — operates → Geneva Nuclear Risk Reduction Center [active]
+- Valéry Giscard d'Estaing — leads → France [active]
+- Vienna Accords — dismantled_most_of → Nike-X and Galosh ABM Systems [active]
+- Vietnam — fought_in → Vietnam-Cambodia Border Clashes [active]
+- Viktor Zhdanov — co_led_smallpox_eradication_for → World Health Organization [active]
+- West Germany — connected_to → CIVNET [active]
+- West Germany — maintains_ostpolitik_and_energy_ties_with → Soviet Union [active]
+- West Germany — normalized_relations_with → Poland [active]
+- West Germany — participates_in → Franco-German Defense Protocol [active]
+- Willy Brandt — leads → West Germany [active]
+- World Health Organization — connected_to → CIVNET [active]
+Ended or former (do not present as current unless a report explains a return):
+- 1970 Polish Shipyard Strikes [conflict] (December 1970 Baltic labor unrest…)
+- 1970 Sino-Soviet Nuclear Scare [conflict] (Summer 1970 frontier crisis ended when…)
+- 1971 Indo-Pakistani War [conflict] (Thirteen-day December 1971 war ending…)
+- October 1973 Middle East War [conflict] (Twelve-day Arab-Israeli war halted by…)
+- Anti-Revisionist Front [organization] (Beijing-led ideological alignment…)
+- Commission on Multipolar Nuclear Restraint [organization] (Bipartisan US body chaired by John F.…)
+- Mao Zedong [person] (Deceased Chairman of China, died in…)
+- Richard Nixon [person] (Hawkish 1972 Republican presidential…)
+- formerly: Cuba — allied_with → Anti-Revisionist Front
+- formerly: Edmund Muskie — leads → United States
+- formerly: Egypt — fought_in → October 1973 Middle East War
+- formerly: Georges Pompidou — leads → France
+- formerly: Henry Kissinger — advised → Nelson Rockefeller
+- formerly: India — fought_in → 1971 Indo-Pakistani War
+- formerly: Israel — fought_in → October 1973 Middle East War
+- formerly: John F. Kennedy — chaired → Commission on Multipolar Nuclear Restraint
+- formerly: Mao Zedong — leads → China
+- formerly: Nelson Rockefeller — leads → United States
+- formerly: Pakistan — fought_in → 1971 Indo-Pakistani War
+- formerly: Syria — fought_in → October 1973 Middle East War
+Completed report sections:
+## executive_summary
+Between 1977 and 1984, the post-1962 operational-safety arms-control order survived its severest structural crisis, evolving from fragile satellite-monitored launcher ceilings into intrusive on-site cryptographic verification. At the outset of 1977, the 1972 Vienna Accords were already buckling under MIRVs, mobile Soviet SS-20s, American cruise missiles, and persistent post-1973 stagflation. President Gerald Ford's June 1977 directive mass-producing dual-capable cruise missiles broke satellite-only verification, while a March 1978 Kremlin hardline ascendancy under Yuri Andropov, Dmitri Ustinov, and Mikhail Suslov severed Soviet academic ties to global data networks, exiled Andrei Sakharov, and locked Moscow into aggressive theater-nuclear deployments. Following the May 1979 Argus remote-seal espionage fiasco and the August 1979 Iranian oil shock, hardliners committed a catastrophic blunder on December 26, 1979 by invading Afghanistan while pushing unnotified SS-20s into Belarus.
+
+Rather than collapsing detente permanently, that overreach exposed the Soviet bloc's acute dependence on Western European pipeline credits, grain, and sovereign debt refinancing. After former nuclear submarine officer Jimmy Carter narrowly defeated Ford in November 1980, Washington coordinated with Bonn and Tokyo in September 1981 to weaponize $12 billion in pipeline and Polish debt leverage, deterring a Soviet invasion of Solidarity-era Poland. Concurrently, Geneva's crisis machinery adapted to multipolar flashpoints—containing the 1979 Sino-Vietnamese War, exposing South Africa's clandestine 1979 nuclear test via CIVNET, and brokering the 1982 Muscat India–Pakistan nuclear non-attack hotline. A harrowing November 1982 Soviet early-warning false alarm finally convinced General Secretary Andropov to embrace the Bilateral Commission's passive Two-Key Portal Seal and sign the September 1983 Vienna II Treaty, admitting permanent resident factory inspectors. Yet Andropov's February 1984 death left Soviet succession deadlocked, Afghan withdrawal incomplete, and multipolar nuclear restraint unresolved.
+## political_changes
+The political trajectory of 1977–1984 was defined by the breakdown and painful reconstruction of bipolar arms-control diplomacy alongside accelerating European, Asian, and Latin American strategic autonomy. Already strained in early 1977 by stalled SALT II negotiations and Senate distrust of Muskie-era restraint, US-Soviet relations fractured on June 14, 1977, when President Gerald Ford—urged on by Defense Secretary Donald Rumsfeld and Pentagon procurement hawks—signed National Security Decision Memorandum 348 authorizing mass production of compact air- and sea-launched cruise missiles. Because satellites could not distinguish nuclear from conventional variants, Moscow immediately denounced the directive as a breach of the 1972 Vienna Accords' verification architecture.
+
+Simultaneously, Western European governments hedged against both Soviet SS-20 deployments and unilateral American doctrine. Invoking the Franco-German Defense Protocol, West German Chancellor Willy Brandt and French President Valéry Giscard d'Estaing signed the November 8, 1977 Strasbourg-Mannheim Accord, establishing a shared Franco-German reconnaissance satellite program alongside monetary and energy integration. In Moscow, institutional paralysis following Defense Minister Andrei Grechko's death and Leonid Brezhnev's worsening strokes enabled a March 22, 1978 hardline coup inside a closed Politburo plenum. KGB Chairman Yuri Andropov, new Defense Minister Dmitri Ustinov, and ideologue Mikhail Suslov sidelined Premier Alexei Kosygin's trade-oriented faction, exiled dissident Andrei Sakharov to Gorky, and imposed a rigid Forward Theater Deterrence mandate.
+
+Diplomatic collapse accelerated after the May 11, 1979 Argus verification scandal sank SALT II talks under Secretary of State Elliot Richardson and Foreign Minister Andrei Gromyko, and culminated in the Kremlin's December 26, 1979 Afghan intervention. That dual-track blunder drove an informal containment alignment spanning Washington, Beijing—where Deng Xiaoping had consolidated power at the December 18, 1978 Third Plenum—Islamabad, and Gulf monarchies. Domestic political realignments soon transformed Western statecraft: on November 4, 1980, former nuclear submarine officer Jimmy Carter narrowly defeated Ford on an "Operational Safety and Energy Discipline" platform, while Helmut Schmidt succeeded the retiring Brandt in Bonn and François Mitterrand defeated Giscard in France in 1981.
+
+Rather than repeating unilateral American embargoes, Carter, Schmidt, and Japanese Prime Minister Zenko Suzuki executed coordinated financial diplomacy on September 10, 1981, leveraging pipeline credits and Polish debt relief to forestall a Soviet invasion of Poland after the August 31, 1980 Gdańsk Agreement legalized Solidarity. In the Western Hemisphere, Cuba's diplomatic estrangement from Moscow and persistent post-1962 fallout crises led Fidel Castro to sign the April 16, 1981 Veracruz Compact with Mexico and Brazil, trading verifiable demilitarization for regional reintegration. Following Brezhnev's November 1982 death and a sobering false-alarm crisis, General Secretary Andropov overruled Ustinov to sign the September 14, 1983 Vienna II Treaty, trading SS-20 dismantlement for cruise-missile limits and permanent mutual factory inspections at Votkinsk and in Utah. Yet Andropov's February 1984 death left Moscow deadlocked between Mikhail Gorbachev and Grigory Romanov by June 1984, even as Deng and Mitterrand stationed permanent observer missions—without warhead-reduction commitments—at the expanded Geneva Nuclear Risk Reduction Center.
+## conflicts_and_wars
+Between 1977 and 1984, armed conflict shifted from direct superpower naval brinkmanship—successfully damped since the 1971 Helsinki Naval Accord—toward volatile regional wars and high-speed theater-nuclear crises that tested operational restraint. The first major test erupted after unified Vietnam toppled Beijing-aligned Cambodian factions in December 1978, escalating the border clashes active since 1976. On February 17, 1979, Deng Xiaoping launched a 200,000-troop punitive offensive into northern Vietnam around Lang Son. Mindful of Moscow's mutual defense pact with Hanoi, Deng paired fierce conventional attrition with unprecedented restraint, relaying explicit operational ceilings—forbidding air strikes on Hanoi, disavowing nuclear alerts, and pledging a thirty-day withdrawal—through a newly opened third-party desk at the Geneva Nuclear Risk Reduction Center. Soviet Siberian nuclear forces remained stood down, proving Geneva's verification protocols could contain proxy wars involving non-signatory nuclear powers.
+
+In southern Africa, Soviet-backed MPLA advances in the ongoing Angolan Civil War—still fought without Cuban expeditionary troops—drove South Africa toward nuclear escalation. Pretoria's clandestine low-yield detonation near the Prince Edward Islands on September 22, 1979, was rapidly exposed by 1974 Geneva Test Ban seismometers and radionuclide sniffers cross-referenced via CIVNET, provoking UN Security Council embargoes that degraded South African conventional projection without ending the Angolan stalemate.
+
+The period's gravest military miscalculation occurred on December 26, 1979, when Kremlin hardliners overruled General Staff Chief Nikolai Ogarkov and dispatched airborne divisions into Kabul while moving unnotified SS-20s into western Belarus. Intended to prevent Afghan Marxist collapse from opening Soviet Central Asia to American and Iranian listening posts, the invasion became a grinding counterinsurgency supplied covertly by Washington, Beijing, Islamabad, and Gulf capitals. Simultaneously, Pakistani sanctuary roles granted Islamabad tacit wartime tolerance as its covert Kahuta uranium-enrichment complex neared weapons-grade output. When Prime Minister Indira Gandhi weighed a preventive air strike in early 1982, Geneva analysts relayed American orbital imagery via British and Swiss channels to broker the February 8, 1982 Muscat accord, creating a New Delhi–Islamabad military hotline and a mutual non-attack pledge on nuclear facilities.
+
+Finally, compressed theater-nuclear timelines nearly triggered accidental global war on November 18, 1982. Amid autumn NATO naval exercises and an unnotified American submarine cruise-missile test, rigid Soviet early-warning procedures failed to filter a false Oko satellite telemetry spike. Command bunkers endured a nineteen-minute launch panic until duty officer Lt. Col. Stanislav Petrov flagged the anomaly and Geneva liaisons confirmed via live orbital feeds that American silos remained closed—a close call that directly accelerated the 1983 Vienna II disarmament breakthrough.
+## economic_impacts
+The 1977–1984 period extended and deepened the post-1973 structural break from cheap energy, rearranging global trade, currency architecture, and financial leverage across three distinct blocs. In Western Europe, persistent radiological skepticism toward domestic reactors in West Germany converged with American monetary drift and Soviet missile pressure to produce the November 8, 1977 Strasbourg-Mannheim Accord. By linking state-run French nuclear electricity exports across the Rhine to Deutsche Mark backing for a joint European Currency Unit, Paris and Bonn transformed West German anti-nuclear sentiment into a guaranteed export market for French utilities while insulating continental finance from dollar volatility.
+
+Global macroeconomic fragility worsened sharply on August 29, 1979, when the collapse of Iran's Pahlavi monarchy halved Iranian crude exports. Combined with OAPEC production ceilings and panic hoarding on European spot exchanges, President Ford's hesitant preference for regional fuel allocations over price deregulation pushed crude past $38 per barrel and American inflation above fourteen percent. While Western manufacturing employment slumped, the surge delivered Moscow a deceptive Siberian oil windfall that briefly masked structural agricultural and industrial decline.
+
+Simultaneously, commercial technology reshaped international finance. On July 19, 1978, Japanese consortia led by NEC and Fujitsu—backed by MITI export credits—partnered with London merchant banks to deploy hardware-encrypted clearing terminals across CIVNET using microelectronics derived from the 1972–1976 PAL and Kavkaz safety exchanges. This accelerated Japan's semiconductor and automation trade surpluses with North America while shielding cross-border financial traffic from intelligence surveillance. Meanwhile, China's December 18, 1978 Third Plenum anchored the Four Modernizations in Japanese industrial credits, drawing East Asia into tighter capital integration. In the Western Hemisphere, the April 16, 1981 Veracruz Compact linked Cuba to the Mexico–Brazil commercial corridor, trading demilitarization for Mexican Gulf oil credits and Brazilian industrial goods.
+
+Ultimately, sovereign debt and energy infrastructure proved decisive strategic weapons against the Eastern bloc. Diverting Warsaw Pact capital into SS-20 production and Afghan war logistics triggered harsh Polish austerity and the August 31, 1980 Gdańsk strikes; Polish bankers warned Edward Gierek that violent suppression would prompt West German and French creditors to call $24 billion in sovereign debt. Exploiting this systemic vulnerability—worsened by a third poor Soviet grain harvest and compressor shortages—President Carter, Chancellor Helmut Schmidt, and Prime Minister Zenko Suzuki jointly conditioned $12 billion in Siberian pipeline-turbine credits and Polish debt rescheduling on September 10, 1981. This unified financial choke point forced Moscow away from autarkic confrontation and made European pipeline financing and American grain credits the economic linchpin of the September 1983 Vienna II Treaty.
+## social_developments
+Social developments between 1977 and 1984 demonstrated how the long shadow of the 1962 Cuban nuclear exchange and post-1973 economic strain reshaped civic identity, public health solidarity, and political mobilization across ideological divides. In Western democracies, the "Shelter Generation"—forged by post-1962 radiological monitoring and anti-ABM grassroots activism—transitioned from single-issue protest into durable electoral coalitions. In the United States, ecological and radiation-conscious voters joined fiscally anxious business moderates to lift Jimmy Carter into the White House on November 4, 1980. Across Northern Europe, anger over Soviet SS-20 deployments, American cruise missiles, and post-1979 energy shocks fused civic radiation-watchdog groups in West Germany, the Netherlands, and Scandinavia into the Federation of European Ecological Parties on June 15, 1982. Capturing over nine percent in key West German state elections, ecological parties used coalition arithmetic to block ground-launched American nuclear missiles on German soil and institutionalize mandatory industrial energy-efficiency standards, fundamentally altering European parliamentary culture.
+
+Behind the Iron Curtain, the 1975 Helsinki Security Conference framework collided violently with Kremlin ideological orthodoxy. Fearing that Western scientific exchanges and CIVNET-relayed dissident testimonies were eroding Communist monopoly, the Andropov–Ustinov–Suslov bloc exiled Andrei Sakharov to Gorky on March 22, 1978 and isolated Soviet universities from international data networks. While internal repression briefly contained Soviet intellectual dissent, austerity driven by SS-20 and Afghan spending ignited mass working-class mobilization in Poland. Using underground presses and West German labor broadcasts, shipyard workers led by Lech Wałęsa organized nationwide occupation strikes culminating in the August 31, 1980 Gdańsk Agreement, establishing Solidarity as an independent civil-society counterweight that survived without Soviet military suppression due to Western financial leverage.
+
+Meanwhile, transnational public health and radiological legacies fostered pragmatic cross-bloc cooperation. Building on the World Health Organization's 1975 smallpox-eradication prestige and the Havana Triage clinical breakthroughs in bone-marrow transplantation, the April 16, 1981 Veracruz Compact directly addressed nearly two decades of elevated leukemia rates and western Cuban fallout exclusion belts. By linking Cuban hospitals via CIVNET to American hematologists under WHO administration, the compact transformed a site of nuclear trauma into a hub of hematological diplomacy. By January 24, 1984, WHO oncology leaders helped shepherd thirty-four nations into ratifying the Geneva Open Packet-Protocol Charter, embedding global cancer registries and citizen-accessible radiation monitoring into everyday scientific culture even as authoritarian governments struggled to contain decentralized cross-border information flows.
+## technological_shifts
+Technological evolution from 1977 to 1984 was shaped by an intense dialectic between destabilizing delivery systems, cryptographic verification engineering, and the rapid commercialization of packet-switched networking. Early in the period, weaponization outpaced oversight: compact terrain-guided American cruise missiles authorized under NSDM 348 on June 14, 1977 and mobile Soviet SS-20s defeated the satellite-only verification paradigm established in 1972. An initial attempt to restore automated oversight failed catastrophically on May 11, 1979 at Nevada and Semipalatinsk, when CIA red-team engineers and GRU cryptanalysts independently uncovered electromagnetic side-channel leaks in the unmanned "Argus" optical-cryptographic canister seal, proving that adversaries could spoof readiness signals and extract covert telemetry.
+
+That humbling failure forced a disciplined engineering pivot. Following the November 18, 1982 Oko early-warning satellite false alarm—which highlighted the limits of automated sensors and even PAL/Kavkaz warhead locks under compressed timelines—the Bilateral Command-Security Technical Commission unveiled the passive, zero-leakage "Two-Key Portal Seal" on March 29, 1983. Combining tamper-evident fiber-optic micro-tags with mandatory human perimeter inspections at missile final-assembly plants, and validated through open adversarial red-teaming witnessed by Swedish and Canadian observers, this "Cryptographic Custody and Portal Verification" architecture unlocked the Vienna II Treaty. Concurrently, global geophysical verification matured: automated borehole seismometers and radionuclide sniffers from the 1974 Geneva Test Ban network, networked over CIVNET, exposed South Africa's September 22, 1979 maritime nuclear test within hours, while France and West Germany pursued independent orbital reconnaissance under the 1977 Strasbourg-Mannheim Accord.
+
+In the civilian sphere, security-derived microelectronics propelled an accelerated information revolution. On July 19, 1978, Japanese firms led by NEC and Fujitsu teamed with London merchant banks to commercialize PAL- and Kavkaz-derived hardware encryption across CIVNET financial terminals, establishing robust commercial cryptography decades ahead of historical baselines while eroding US and Soviet signals-intelligence visibility. Conversely, Andropov's March 1978 decision to sever Soviet academic access to Western networks proved a severe technological self-inflicted wound: by 1984, Soviet Academy of Sciences warnings that domestic computing lagged a decade behind forced Moscow to seek read-only biomedical and geophysical gateways when thirty-four nations signed the January 24, 1984 Geneva Open Packet-Protocol Charter. Simultaneously, European ecological mandates after June 1982 propelled West German and Scandinavian industry into early leadership in low-energy manufacturing and renewable research.
+## key_figures
+**Yuri Andropov** defined the period's central strategic paradox. As KGB Chairman in March 1978, his institutional paranoia drove the purge of Premier Kosygin's trade faction, Sakharov's exile to Gorky, the CIVNET cutoff, and the disastrous December 1979 Afghan intervention. Yet after succeeding Leonid Brezhnev in November 1982 and witnessing the nineteen-minute Oko false alarm, his obsession with controlling systemic risk mutated into radical pragmatism, leading him to overrule Defense Minister Ustinov and sign the intrusive Vienna II Treaty before dying of renal failure in February 1984.
+
+**Jimmy Carter**, a former nuclear submarine officer elected in November 1980 without the political trauma of an American Vietnam defeat, translated engineering-minded caution into his "Operational Safety and Energy Discipline" agenda. By replacing unilateral embargoes with coordinated Western financial leverage alongside Helmut Schmidt and Zenko Suzuki, Carter salvaged verification diplomacy and concluded Vienna II, though domestic campaign critics questioned his concessions by 1984.
+
+**Gerald Ford** and **Donald Rumsfeld** catalyzed the 1977–1979 arms-control crisis through NSDM 348's cruise-missile offset, while Ford's cautious fuel allocations during the 1979 Iranian oil shock sealed his 1980 electoral defeat.
+
+**Deng Xiaoping** engineered China's December 1978 Four Modernizations pivot, abandoning Maoist autarky for Japanese-financed modernization and demonstrating calculated operational restraint via Geneva during the February 1979 Sino-Vietnamese War.
+
+**Willy Brandt**, **Helmut Schmidt**, **Valéry Giscard d'Estaing**, and **François Mitterrand** anchored Western Europe's strategic autonomy, moving from the 1977 Strasbourg-Mannheim Accord to coordinated Ostpolitik credit leverage and French observer participation at Geneva.
+
+**Lech Wałęsa**, **Andrei Sakharov**, **Fidel Castro**, **Indira Gandhi**, and **Lt. Col. Stanislav Petrov** embodied the era's varied agency—from Polish labor mobilization and dissident human-rights pressure to Cuban hemispheric normalization, South Asian crisis restraint, and disciplined human judgment during automated early-warning failure.
+## long_term_implications
+As 1984 closes—twenty-two years after the B-59 torpedo exchange—the international system stands midway through a profound institutional transition whose ultimate outcome remains fiercely contested. The most durable achievement of the 1977–1984 period is the maturation of operational arms control from remote orbital observation into "Cryptographic Custody and Portal Verification." The 1983 Vienna II Treaty and the Bilateral Command-Security Technical Commission's Two-Key Portal Seal establish an unprecedented precedent: permanent American inspectors inside Soviet missile plants at Votkinsk and Soviet teams in Utah. Even amid 1984 American presidential campaign skepticism, technical verification has become deeply embedded in military bureaucracy, while the Geneva Nuclear Risk Reduction Center has evolved into a quasi-multilateral clearinghouse housing Chinese and French observers alongside proven crisis protocols for South Asia and East Asia.
+
+Yet severe structural tensions remain unresolved. Inside the Soviet Union, Andropov's February 1984 death froze both domestic economic reform and disengagement from Afghanistan, pitting reformist protégé Mikhail Gorbachev against Leningrad hardliner Grigory Romanov in a bitter Politburo deadlock. Poland's legalized Solidarity union and $24 billion debt overhang continue to destabilize Warsaw Pact governance, while Moscow's six-year disconnection from CIVNET has opened a widening technological chasm in computing and industrial automation that read-only biomedical gateways cannot quickly close.
+
+Globally, multipolar nuclear proliferation remains only partially managed. While South Africa faces binding embargoes and India and Pakistan maintain a Muscat non-attack hotline, neither China, France, Israel, India, nor Pakistan has accepted binding warhead ceilings. Simultaneously, Western Europe's institutionalized ecological parties, Franco-German monetary and satellite integration, and the Veracruz-anchored Latin American commercial corridor point toward an increasingly multipolar economic order. Finally, the January 1984 Geneva Open Packet-Protocol Charter embeds encrypted, decentralized civilian networking into global finance, oncology, and environmental monitoring years ahead of historical baselines—creating an informational ecosystem that authoritarian regimes will find progressively harder to police without inflicting crippling technological self-harm.
+
+
+### response.tool-call final_result
+{
+                  "relations": [
+                    {
+                      "relation": "serves_as_defense_minister_of",
+                      "active": false,
+                      "source": "Andrei Grechko",
+                      "target": "Soviet Union"
+                    },
+                    {
+                      "active": true,
+                      "source": "Dmitri Ustinov",
+                      "target": "Soviet Union",
+                      "relation": "serves_as_defense_minister_of"
+                    },
+                    {
+                      "target": "United States",
+                      "relation": "leads",
+                      "active": false,
+                      "source": "Gerald Ford"
+                    },
+                    {
+                      "relation": "leads",
+                      "active": true,
+                      "source": "Jimmy Carter",
+                      "target": "United States"
+                    },
+                    {
+                      "relation": "served_as_defense_secretary_of",
+                      "source": "Donald Rumsfeld",
+                      "target": "United States",
+                      "active": false
+                    },
+                    {
+                      "target": "Soviet Union",
+                      "active": false,
+                      "relation": "leads",
+                      "source": "Leonid Brezhnev"
+                    },
+                    {
+                      "active": false,
+                      "relation": "leads",
+                      "source": "Yuri Andropov",
+                      "target": "Soviet Union"
+                    },
+                    {
+                      "target": "Soviet Union",
+                      "relation": "contests_succession_in",
+                      "active": true,
+                      "source": "Mikhail Gorbachev"
+                    },
+                    {
+                      "active": true,
+                      "relation": "contests_succession_in",
+                      "source": "Grigory Romanov",
+                      "target": "Soviet Union"
+                    },
+                    {
+                      "relation": "leads",
+                      "source": "Valéry Giscard d'Estaing",
+                      "target": "France",
+                      "active": false
+                    },
+                    {
+                      "relation": "leads",
+                      "active": true,
+                      "source": "François Mitterrand",
+                      "target": "France"
+                    },
+                    {
+                      "source": "Willy Brandt",
+                      "target": "West Germany",
+                      "active": false,
+                      "relation": "leads"
+                    },
+                    {
+                      "source": "Helmut Schmidt",
+                      "target": "West Germany",
+                      "relation": "leads",
+                      "active": true
+                    },
+                    {
+                      "target": "China",
+                      "active": true,
+                      "relation": "leads",
+                      "source": "Deng Xiaoping"
+                    },
+                    {
+                      "source": "Zenko Suzuki",
+                      "target": "Japan",
+                      "active": true,
+                      "relation": "leads"
+                    },
+                    {
+                      "active": true,
+                      "relation": "leads",
+                      "source": "Lech Wałęsa",
+                      "target": "Solidarity"
+                    },
+                    {
+                      "relation": "fought_in",
+                      "active": false,
+                      "source": "Cambodia",
+                      "target": "Vietnam-Cambodia Border Clashes"
+                    },
+                    {
+                      "source": "Vietnam",
+                      "target": "Vietnam-Cambodia Border Clashes",
+                      "relation": "fought_in",
+                      "active": false
+                    },
+                    {
+                      "active": false,
+                      "source": "China",
+                      "target": "1979 Sino-Vietnamese War",
+                      "relation": "fought_in"
+                    },
+                    {
+                      "relation": "fought_in",
+                      "active": false,
+                      "source": "Vietnam",
+                      "target": "1979 Sino-Vietnamese War"
+                    },
+                    {
+                      "relation": "contained",
+                      "source": "Geneva Nuclear Risk Reduction Center",
+                      "target": "1979 Sino-Vietnamese War",
+                      "active": true
+                    },
+                    {
+                      "relation": "fights_in",
+                      "source": "Soviet Union",
+                      "target": "Soviet-Afghan War",
+                      "active": true
+                    },
+                    {
+                      "relation": "invaded",
+                      "source": "Soviet Union",
+                      "target": "Afghanistan",
+                      "active": true
+                    },
+                    {
+                      "relation": "covertly_supplies_insurgents_in",
+                      "source": "United States",
+                      "target": "Soviet-Afghan War",
+                      "active": true
+                    },
+                    {
+                      "target": "Soviet-Afghan War",
+                      "active": true,
+                      "relation": "covertly_supplies_insurgents_in",
+                      "source": "China"
+                    },
+                    {
+                      "relation": "covertly_supplies_insurgents_in",
+                      "active": true,
+                      "source": "Pakistan",
+                      "target": "Soviet-Afghan War"
+                    },
+                    {
+                      "source": "Soviet Oko Early-Warning Satellites",
+                      "target": "November 1982 Oko False-Alarm Crisis",
+                      "relation": "triggered",
+                      "active": true
+                    },
+                    {
+                      "target": "November 1982 Oko False-Alarm Crisis",
+                      "relation": "averted_escalation_in",
+                      "active": true,
+                      "source": "Stanislav Petrov"
+                    },
+                    {
+                      "relation": "contained",
+                      "active": true,
+                      "source": "Geneva Nuclear Risk Reduction Center",
+                      "target": "November 1982 Oko False-Alarm Crisis"
+                    },
+                    {
+                      "active": true,
+                      "source": "United States",
+                      "target": "Vienna II Treaty",
+                      "relation": "bound_by"
+                    },
+                    {
+                      "relation": "bound_by",
+                      "source": "Soviet Union",
+                      "target": "Vienna II Treaty",
+                      "active": true
+                    },
+                    {
+                      "source": "Bilateral Command-Security Technical Commission",
+                      "target": "Two-Key Portal Seal",
+                      "relation": "developed",
+                      "active": true
+                    },
+                    {
+                      "target": "Vienna II Treaty",
+                      "relation": "verifies",
+                      "active": true,
+                      "source": "Two-Key Portal Seal"
+                    },
+                    {
+                      "active": true,
+                      "relation": "limits",
+                      "source": "Vienna II Treaty",
+                      "target": "Cruise Missiles"
+                    },
+                    {
+                      "relation": "dismantles",
+                      "active": true,
+                      "source": "Vienna II Treaty",
+                      "target": "Soviet SS-20 Missiles"
+                    },
+                    {
+                      "relation": "bound_by",
+                      "source": "France",
+                      "target": "Strasbourg-Mannheim Accord",
+                      "active": true
+                    },
+                    {
+                      "active": true,
+                      "source": "West Germany",
+                      "target": "Strasbourg-Mannheim Accord",
+                      "relation": "bound_by"
+                    },
+                    {
+                      "active": true,
+                      "relation": "launched",
+                      "source": "Strasbourg-Mannheim Accord",
+                      "target": "Franco-German Reconnaissance Satellite Program"
+                    },
+                    {
+                      "target": "Veracruz Compact",
+                      "active": true,
+                      "relation": "bound_by",
+                      "source": "Cuba"
+                    },
+                    {
+                      "relation": "bound_by",
+                      "source": "Mexico",
+                      "target": "Veracruz Compact",
+                      "active": true
+                    },
+                    {
+                      "active": true,
+                      "source": "Brazil",
+                      "target": "Veracruz Compact",
+                      "relation": "bound_by"
+                    },
+                    {
+                      "target": "CIVNET",
+                      "relation": "connected_to",
+                      "active": true,
+                      "source": "Cuba"
+                    },
+                    {
+                      "target": "Muscat Nuclear Non-Attack Accord",
+                      "relation": "bound_by",
+                      "active": true,
+                      "source": "India"
+                    },
+                    {
+                      "relation": "bound_by",
+                      "source": "Pakistan",
+                      "target": "Muscat Nuclear Non-Attack Accord",
+                      "active": true
+                    },
+                    {
+                      "target": "Muscat Nuclear Non-Attack Accord",
+                      "relation": "brokered",
+                      "active": true,
+                      "source": "Geneva Nuclear Risk Reduction Center"
+                    },
+                    {
+                      "target": "Geneva Nuclear Risk Reduction Center",
+                      "relation": "stations_observers_at",
+                      "active": true,
+                      "source": "China"
+                    },
+                    {
+                      "target": "Geneva Nuclear Risk Reduction Center",
+                      "relation": "stations_observers_at",
+                      "active": true,
+                      "source": "France"
+                    },
+                    {
+                      "active": true,
+                      "relation": "exposed_nuclear_test_by",
+                      "source": "Seismic and Radionuclide Verification Network",
+                      "target": "South Africa"
+                    },
+                    {
+                      "target": "South Africa",
+                      "relation": "imposed_embargoes_on",
+                      "active": true,
+                      "source": "United Nations Security Council"
+                    },
+                    {
+                      "source": "Iran",
+                      "target": "1979 Iranian Oil Shock",
+                      "relation": "triggered",
+                      "active": true
+                    },
+                    {
+                      "target": "Post-1973 Stagflation",
+                      "active": true,
+                      "relation": "worsened",
+                      "source": "1979 Iranian Oil Shock"
+                    },
+                    {
+                      "source": "Solidarity",
+                      "target": "Poland",
+                      "relation": "legalized_in",
+                      "active": true
+                    },
+                    {
+                      "target": "Andrei Sakharov",
+                      "active": true,
+                      "relation": "exiled",
+                      "source": "Yuri Andropov"
+                    },
+                    {
+                      "source": "Shelter Generation",
+                      "target": "Federation of European Ecological Parties",
+                      "active": true,
+                      "relation": "formed"
+                    },
+                    {
+                      "target": "West Germany",
+                      "active": true,
+                      "relation": "blocks_ground_nuclear_missiles_in",
+                      "source": "Federation of European Ecological Parties"
+                    },
+                    {
+                      "active": true,
+                      "relation": "co_developed",
+                      "source": "Japan",
+                      "target": "Hardware-Encrypted CIVNET Clearing Terminals"
+                    },
+                    {
+                      "source": "United Kingdom",
+                      "target": "Hardware-Encrypted CIVNET Clearing Terminals",
+                      "relation": "co_developed",
+                      "active": true
+                    },
+                    {
+                      "active": true,
+                      "source": "Hardware-Encrypted CIVNET Clearing Terminals",
+                      "target": "CIVNET",
+                      "relation": "operates_on"
+                    },
+                    {
+                      "relation": "backed",
+                      "source": "World Health Organization",
+                      "target": "Geneva Open Packet-Protocol Charter",
+                      "active": true
+                    },
+                    {
+                      "source": "Geneva Open Packet-Protocol Charter",
+                      "target": "CIVNET",
+                      "relation": "expands",
+                      "active": true
+                    }
+                  ],
+                  "entities": [
+                    {
+                      "type": "conflict",
+                      "note": "UN embargoes after South Africa's 1979 nuclear test degraded Pretoria's projection without breaking the stalemate.",
+                      "name": "Angolan Civil War",
+                      "status": "Ongoing stalemate between Soviet-backed MPLA and South African forces without Cuban combat troops."
+                    },
+                    {
+                      "status": "Escalated in December 1978 when unified Vietnam toppled Beijing-aligned Cambodian factions.",
+                      "ended": true,
+                      "name": "Vietnam-Cambodia Border Clashes",
+                      "type": "conflict",
+                      "note": "Escalated into China's February 1979 punitive offensive against northern Vietnam."
+                    },
+                    {
+                      "status": "Thirty-day February 1979 Chinese punitive offensive into northern Vietnam contained via Geneva protocols.",
+                      "name": "1979 Sino-Vietnamese War",
+                      "type": "conflict",
+                      "note": "Proved Geneva's third-party channel could contain proxy wars involving non-signatory nuclear powers.",
+                      "ended": true
+                    },
+                    {
+                      "type": "conflict",
+                      "name": "Soviet-Afghan War",
+                      "status": "Grinding counterinsurgency triggered by Moscow's December 26, 1979 military invasion of Afghanistan.",
+                      "note": "US, Chinese, Pakistani, and Gulf covert supplies sustain insurgents while Soviet withdrawal remains incomplete in 1984."
+                    },
+                    {
+                      "type": "conflict",
+                      "ended": true,
+                      "name": "November 1982 Oko False-Alarm Crisis",
+                      "status": "Nineteen-minute Soviet early-warning launch panic on November 18, 1982 averted by Stanislav Petrov and Geneva.",
+                      "note": "The close call persuaded Yuri Andropov to accept intrusive on-site inspections under Vienna II."
+                    },
+                    {
+                      "note": "While internal Soviet dissent was suppressed, Polish workers institutionalized Solidarity without Soviet invasion.",
+                      "type": "force",
+                      "name": "Helsinki Security Conference Framework",
+                      "status": "Collided with 1978 Kremlin hardline repression, Sakharov's exile, and Soviet CIVNET disconnection."
+                    },
+                    {
+                      "note": "China, France, Israel, India, and Pakistan remain outside binding warhead ceilings despite partial crisis protocols.",
+                      "status": "Partially managed nuclear landscape marked by South Africa's 1979 test and Pakistan's advancing Kahuta complex.",
+                      "type": "force",
+                      "name": "Multipolar Nuclear Proliferation"
+                    },
+                    {
+                      "type": "force",
+                      "name": "Post-1973 Stagflation",
+                      "note": "Contributed to Gerald Ford's 1980 defeat and briefly masked Soviet decline via Siberian oil windfalls.",
+                      "status": "Deepened by the August 1979 Iranian oil shock pushing crude past $38 and US inflation over 14 percent."
+                    },
+                    {
+                      "status": "Channeled by the 1977 Strasbourg-Mannheim Accord into French nuclear electricity exports across the Rhine.",
+                      "name": "Radiological Safety Skepticism",
+                      "type": "force",
+                      "note": "Turned West German anti-nuclear sentiment into a guaranteed export market for state-run French reactors."
+                    },
+                    {
+                      "note": "Institutionalized mandatory energy-efficiency standards and blocked ground-launched US nuclear missiles in West Germany.",
+                      "type": "force",
+                      "status": "Matured into electoral coalitions backing Jimmy Carter in 1980 and European ecological parties in 1982.",
+                      "name": "Shelter Generation"
+                    },
+                    {
+                      "status": "Fractured in 1977–1979 by NSDM 348 cruise missiles, SS-20 deployments, and the Argus scandal.",
+                      "note": "Operational arms control survived by evolving into on-site factory inspection under the 1983 Vienna II Treaty.",
+                      "type": "force",
+                      "name": "Vienna Accords"
+                    },
+                    {
+                      "name": "Strasbourg-Mannheim Accord",
+                      "type": "force",
+                      "status": "November 1977 Franco-German pact linking reconnaissance satellites, French nuclear power exports, and a joint currency unit.",
+                      "note": "Insulates continental European finance from dollar volatility while expanding independent Franco-German intelligence."
+                    },
+                    {
+                      "status": "August 1979 energy crisis triggered by Iran's monarchy collapse and OAPEC production ceilings.",
+                      "note": "Severe Western inflation and slumping manufacturing employment deepened global macroeconomic fragility.",
+                      "type": "force",
+                      "name": "1979 Iranian Oil Shock"
+                    },
+                    {
+                      "status": "April 1981 pact reintegrating Cuba with Mexico and Brazil in exchange for verifiable demilitarization.",
+                      "note": "Links Cuban hospitals to US hematologists via CIVNET under WHO administration to address post-1962 fallout legacies.",
+                      "type": "force",
+                      "name": "Veracruz Compact"
+                    },
+                    {
+                      "name": "Muscat Nuclear Non-Attack Accord",
+                      "note": "Stabilizes South Asian deterrence despite Pakistan's advancing Kahuta uranium-enrichment complex.",
+                      "type": "force",
+                      "status": "February 1982 Geneva-brokered India-Pakistan agreement establishing a military hotline and nuclear non-attack pledge."
+                    },
+                    {
+                      "type": "force",
+                      "note": "Establishes permanent US inspectors at Votkinsk and Soviet teams in Utah backed by European pipeline and grain credits.",
+                      "status": "September 1983 US-Soviet treaty trading SS-20 dismantlement for cruise-missile limits and mutual factory inspections.",
+                      "name": "Vienna II Treaty"
+                    },
+                    {
+                      "note": "Embeds encrypted, decentralized networking in global science and finance while highlighting Moscow's computing lag.",
+                      "status": "January 1984 thirty-four-nation accord institutionalizing open packet networking for finance, oncology, and radiation monitoring.",
+                      "type": "force",
+                      "name": "Geneva Open Packet-Protocol Charter"
+                    },
+                    {
+                      "type": "nation",
+                      "name": "Afghanistan",
+                      "note": "Soviet Politburo deadlock in 1984 has frozen plans for Soviet military disengagement.",
+                      "status": "Central Asian state occupied by Soviet forces since December 1979 amid covertly supplied insurgency."
+                    },
+                    {
+                      "note": "Supplies industrial goods to Cuba under the Veracruz Compact, anchoring a multipolar Latin American bloc.",
+                      "name": "Brazil",
+                      "status": "Constitutional Latin American power expanding its regional commercial corridor through the 1981 Veracruz Compact.",
+                      "type": "nation"
+                    },
+                    {
+                      "type": "nation",
+                      "name": "Cambodia",
+                      "status": "Indochinese state whose Beijing-aligned factions were toppled by unified Vietnam in December 1978."
+                    },
+                    {
+                      "name": "China",
+                      "status": "Nuclear power pursuing Four Modernizations under Deng Xiaoping with Japanese industrial credits since 1978.",
+                      "type": "nation",
+                      "note": "Joined informal anti-Soviet Afghan alignment and stationed Geneva observers without accepting warhead ceilings."
+                    },
+                    {
+                      "note": "Receives Mexican oil credits, Brazilian goods, and WHO-run US hematological ties addressing 1962 fallout leukemia.",
+                      "type": "nation",
+                      "status": "Demilitarizing island state reintegrating into Latin America under the April 1981 Veracruz Compact.",
+                      "name": "Cuba"
+                    },
+                    {
+                      "status": "Independent nuclear power under President François Mitterrand advancing Strasbourg-Mannheim integration with Bonn.",
+                      "name": "France",
+                      "type": "nation",
+                      "note": "Stationed permanent observers at Geneva while keeping its nuclear deterrent outside warhead ceilings."
+                    },
+                    {
+                      "name": "India",
+                      "type": "nation",
+                      "note": "Weighed a preventive strike on Kahuta in 1982 before Geneva mediation secured the Muscat accord.",
+                      "status": "South Asian nuclear power bound by the February 1982 Muscat non-attack hotline with Pakistan."
+                    },
+                    {
+                      "type": "nation",
+                      "status": "Middle Eastern oil producer whose August 1979 Pahlavi monarchy collapse halved crude exports.",
+                      "name": "Iran"
+                    },
+                    {
+                      "note": "Expanded semiconductor surpluses through encrypted CIVNET terminals and financed China's Four Modernizations.",
+                      "status": "Industrial exporter coordinating 1981 anti-Soviet financial leverage alongside Washington and Bonn.",
+                      "name": "Japan",
+                      "type": "nation"
+                    },
+                    {
+                      "type": "nation",
+                      "name": "Mexico",
+                      "status": "Latin American oil state anchoring the expanded regional trade corridor under the 1981 Veracruz Compact.",
+                      "note": "Extends Gulf oil credits to Cuba in exchange for verifiable demilitarization and regional stability."
+                    },
+                    {
+                      "type": "nation",
+                      "name": "Pakistan",
+                      "status": "Covert Afghan-insurgent conduit and signatory to the February 1982 Muscat accord with India.",
+                      "note": "Wartime tolerance over Afghan sanctuary allowed Kahuta enrichment to near weapons-grade output."
+                    },
+                    {
+                      "note": "$24 billion in Western sovereign debt deterred Soviet invasion but continues to destabilize Warsaw Pact governance.",
+                      "type": "nation",
+                      "status": "Warsaw Pact state that legalized the independent Solidarity union under the August 1980 Gdańsk Agreement.",
+                      "name": "Poland"
+                    },
+                    {
+                      "status": "Regional power under UN Security Council embargoes after CIVNET exposed its September 1979 nuclear test.",
+                      "note": "UN embargoes degraded conventional projection in Angola without ending covert nuclear ambitions.",
+                      "type": "nation",
+                      "name": "South Africa"
+                    },
+                    {
+                      "status": "Superpower in a 1984 succession deadlock following Yuri Andropov's February death.",
+                      "name": "Soviet Union",
+                      "type": "nation",
+                      "note": "Bogged down in Afghanistan, lagging a decade in computing post-1978 CIVNET cutoff, and bound by Vienna II."
+                    },
+                    {
+                      "note": "Relayed orbital imagery via Swiss channels to help broker the 1982 Muscat accord.",
+                      "status": "Nuclear power whose London merchant banks co-deployed hardware-encrypted CIVNET financial clearing terminals.",
+                      "name": "United Kingdom",
+                      "type": "nation"
+                    },
+                    {
+                      "note": "Faces 1984 presidential campaign criticism over arms-control concessions even as military verification embeds deeply.",
+                      "status": "Superpower under President Jimmy Carter enforcing coordinated Western debt leverage and Vienna II inspections.",
+                      "type": "nation",
+                      "name": "United States"
+                    },
+                    {
+                      "status": "Unified Indochinese state aligned with Moscow that toppled Cambodian factions and weathered China's 1979 invasion.",
+                      "name": "Vietnam",
+                      "type": "nation"
+                    },
+                    {
+                      "type": "nation",
+                      "status": "European economic power under Chancellor Helmut Schmidt balancing Strasbourg-Mannheim integration and Ostpolitik credit leverage.",
+                      "note": "Ecological coalition politics blocked ground-launched US nuclear missiles and drove low-energy industrial leadership.",
+                      "name": "West Germany"
+                    },
+                    {
+                      "name": "Bilateral Command-Security Technical Commission",
+                      "note": "Open red-teaming with Swedish and Canadian observers validated its architecture for Vienna II factory inspections.",
+                      "status": "US-Soviet technical commission that developed the zero-leakage Two-Key Portal Seal in March 1983.",
+                      "type": "organization"
+                    },
+                    {
+                      "note": "Contained the 1979 Sino-Vietnamese War, brokered the 1982 Muscat accord, and defused the November 1982 false alarm.",
+                      "status": "Quasi-multilateral crisis clearinghouse housing permanent Chinese and French observer missions alongside US-Soviet teams.",
+                      "name": "Geneva Nuclear Risk Reduction Center",
+                      "type": "organization"
+                    },
+                    {
+                      "type": "organization",
+                      "name": "Warsaw Pact",
+                      "status": "Soviet-led alliance destabilized by legalized Polish Solidarity and Poland's $24 billion Western debt overhang.",
+                      "note": "Heavy capital diversion into SS-20s and Afghanistan exposed systemic dependence on Western European credits."
+                    },
+                    {
+                      "type": "organization",
+                      "status": "Global health agency administering Veracruz hematology ties and backing the 1984 Geneva Packet-Protocol Charter.",
+                      "name": "World Health Organization",
+                      "note": "Promotes global cancer registries and citizen-accessible radiation monitoring over decentralized packet networks."
+                    },
+                    {
+                      "type": "organization",
+                      "name": "Solidarity",
+                      "note": "Survives as an independent civil-society counterweight shielded by Western debt leverage against Soviet intervention.",
+                      "status": "Independent Polish labor union led by Lech Wałęsa, legalized by the August 1980 Gdańsk Agreement."
+                    },
+                    {
+                      "type": "organization",
+                      "status": "Northern European ecological coalition formed June 1982 that blocks ground-launched US nuclear missiles in West Germany.",
+                      "name": "Federation of European Ecological Parties",
+                      "note": "Won over nine percent in key West German state elections and institutionalized industrial energy-efficiency standards."
+                    },
+                    {
+                      "name": "United Nations Security Council",
+                      "status": "International body enforcing binding embargoes on South Africa after its exposed September 1979 nuclear test.",
+                      "type": "organization"
+                    },
+                    {
+                      "name": "Alexei Kosygin",
+                      "status": "Soviet Premier whose trade-oriented faction was sidelined and purged by Kremlin hardliners in March 1978.",
+                      "type": "person"
+                    },
+                    {
+                      "ended": true,
+                      "type": "person",
+                      "status": "Deceased former Soviet Defense Minister, succeeded by Dmitri Ustinov before the March 1978 plenum.",
+                      "name": "Andrei Grechko"
+                    },
+                    {
+                      "name": "Andrei Sakharov",
+                      "type": "person",
+                      "note": "Remains a prominent symbol of Soviet dissident human-rights pressure despite internal isolation.",
+                      "status": "Soviet physicist and Nobel laureate exiled to Gorky by Kremlin hardliners on March 22, 1978."
+                    },
+                    {
+                      "note": "Pivoted toward hemispheric normalization and WHO-backed hematological diplomacy to manage post-1962 fallout crises.",
+                      "name": "Fidel Castro",
+                      "type": "person",
+                      "status": "Cuban leader who signed the April 1981 Veracruz Compact with Mexico and Brazil."
+                    },
+                    {
+                      "status": "Former US President (1977–1981), defeated by Jimmy Carter in November 1980 amid the 1979 oil shock.",
+                      "type": "person",
+                      "name": "Gerald Ford",
+                      "note": "His June 1977 NSDM 348 cruise-missile directive catalyzed the 1977–1979 arms-control verification crisis."
+                    },
+                    {
+                      "name": "Indira Gandhi",
+                      "status": "Prime Minister of India who signed the February 1982 Muscat nuclear non-attack accord with Pakistan.",
+                      "type": "person"
+                    },
+                    {
+                      "status": "Deceased former Soviet leader who died in November 1982 after worsening strokes enabled hardline ascendancy.",
+                      "ended": true,
+                      "type": "person",
+                      "name": "Leonid Brezhnev"
+                    },
+                    {
+                      "type": "person",
+                      "name": "Valéry Giscard d'Estaing",
+                      "status": "Former President of France who co-signed the 1977 Strasbourg-Mannheim Accord before losing in 1981."
+                    },
+                    {
+                      "status": "Retired former West German Chancellor who co-signed the 1977 Strasbourg-Mannheim Accord before Schmidt succeeded him.",
+                      "name": "Willy Brandt",
+                      "type": "person"
+                    },
+                    {
+                      "note": "His death left Soviet succession deadlocked and Afghan withdrawal frozen.",
+                      "status": "Deceased Soviet General Secretary (1982–1984) who drove 1978 repression and Afghanistan before signing Vienna II.",
+                      "ended": true,
+                      "name": "Yuri Andropov",
+                      "type": "person"
+                    },
+                    {
+                      "type": "person",
+                      "name": "Dmitri Ustinov",
+                      "status": "Soviet Defense Minister who co-led the 1978 hardline coup and was overruled by Andropov on Vienna II."
+                    },
+                    {
+                      "type": "person",
+                      "name": "Mikhail Suslov",
+                      "status": "Kremlin ideologue who co-led the March 1978 hardline Politburo coup and Andrei Sakharov's exile."
+                    },
+                    {
+                      "note": "Faces 1984 domestic campaign criticism over arms-control concessions despite salvaging verification diplomacy.",
+                      "type": "person",
+                      "status": "President of the United States since January 1981 advancing coordinated debt leverage and Vienna II.",
+                      "name": "Jimmy Carter"
+                    },
+                    {
+                      "type": "person",
+                      "status": "Former US Defense Secretary under Ford who pushed mass cruise-missile production under NSDM 348.",
+                      "name": "Donald Rumsfeld",
+                      "ended": true
+                    },
+                    {
+                      "status": "Chinese paramount leader since December 1978 driving the Four Modernizations with Japanese credits.",
+                      "note": "Demonstrated Geneva-mediated restraint during the 1979 Vietnam war and stationed Chinese observers at Geneva.",
+                      "name": "Deng Xiaoping",
+                      "type": "person"
+                    },
+                    {
+                      "status": "West German Chancellor coordinating 1981 Siberian pipeline and Polish debt leverage with Washington and Tokyo.",
+                      "name": "Helmut Schmidt",
+                      "type": "person"
+                    },
+                    {
+                      "type": "person",
+                      "name": "François Mitterrand",
+                      "status": "President of France since 1981 who stationed permanent French observers at Geneva without warhead limits."
+                    },
+                    {
+                      "type": "person",
+                      "name": "Zenko Suzuki",
+                      "status": "Japanese Prime Minister who joined Carter and Schmidt in September 1981 to leverage Soviet bloc credits."
+                    },
+                    {
+                      "status": "Polish shipyard labor leader heading the legalized independent Solidarity trade union since August 1980.",
+                      "name": "Lech Wałęsa",
+                      "type": "person"
+                    },
+                    {
+                      "status": "Soviet Lt. Col. who flagged the November 1982 Oko false alarm, averting accidental nuclear launch.",
+                      "type": "person",
+                      "name": "Stanislav Petrov"
+                    },
+                    {
+                      "name": "Mikhail Gorbachev",
+                      "note": "Contests Kremlin leadership in 1984 with economic reform and Afghan disengagement hanging in the balance.",
+                      "type": "person",
+                      "status": "Reformist Soviet protégé of Yuri Andropov locked in a 1984 Politburo succession deadlock."
+                    },
+                    {
+                      "type": "person",
+                      "note": "Represents hardline opposition to Gorbachev's reformist faction in the deadlocked 1984 Kremlin succession.",
+                      "name": "Grigory Romanov",
+                      "status": "Leningrad Soviet hardliner locked in a 1984 Politburo succession deadlock against Mikhail Gorbachev."
+                    },
+                    {
+                      "status": "Global civilian packet network hosting encrypted banking, seismic alerts, Cuban hematology, and 1984 Charter protocols.",
+                      "note": "Moscow's 1978 cutoff left Soviet computing a decade behind, forcing bids for read-only biomedical gateways in 1984.",
+                      "name": "CIVNET",
+                      "type": "technology"
+                    },
+                    {
+                      "status": "Mass-produced under June 1977 NSDM 348, breaking satellite verification before limits under 1983 Vienna II.",
+                      "name": "Cruise Missiles",
+                      "type": "technology"
+                    },
+                    {
+                      "note": "The November 1982 Oko false alarm highlighted limits of warhead locks under compressed timelines.",
+                      "type": "technology",
+                      "name": "PAL and Kavkaz Cryptographic Locks",
+                      "status": "US-Soviet warhead locks whose microelectronics spawned commercial hardware encryption across CIVNET banking terminals."
+                    },
+                    {
+                      "name": "Seismic and Radionuclide Verification Network",
+                      "type": "technology",
+                      "status": "Automated global geophysical network cross-referenced over CIVNET that exposed South Africa's September 1979 nuclear test."
+                    },
+                    {
+                      "name": "Soviet SS-20 Missiles",
+                      "type": "technology",
+                      "status": "Mobile Soviet intermediate-range missiles expanded after 1978 and slated for dismantlement under 1983 Vienna II."
+                    },
+                    {
+                      "ended": true,
+                      "name": "Argus Optical-Cryptographic Seal",
+                      "status": "Failed unmanned verification canister abandoned after May 1979 CIA and GRU tests revealed side-channel leaks.",
+                      "type": "technology"
+                    },
+                    {
+                      "name": "Two-Key Portal Seal",
+                      "type": "technology",
+                      "status": "Passive zero-leakage fiber-optic micro-tag and perimeter inspection system unveiled March 1983 by the Bilateral Commission.",
+                      "note": "Underpins Cryptographic Custody and Portal Verification with permanent human inspectors at missile assembly plants."
+                    },
+                    {
+                      "name": "Franco-German Reconnaissance Satellite Program",
+                      "type": "technology",
+                      "status": "Independent Western European orbital reconnaissance program launched under the November 1977 Strasbourg-Mannheim Accord."
+                    },
+                    {
+                      "status": "Commercial PAL/Kavkaz-derived encrypted banking terminals deployed July 1978 by NEC, Fujitsu, and London merchant banks.",
+                      "note": "Accelerated Japan's electronics trade surpluses while eroding US and Soviet signals-intelligence visibility.",
+                      "name": "Hardware-Encrypted CIVNET Clearing Terminals",
+                      "type": "technology"
+                    },
+                    {
+                      "status": "Soviet missile-warning satellite network whose November 18, 1982 telemetry glitch sparked a nineteen-minute launch panic.",
+                      "name": "Soviet Oko Early-Warning Satellites",
+                      "type": "technology"
+                    }
+                  ],
+                  "as_of_year": 1984,
+                  "summary": "By 1984, the post-1962 operational arms-control order survived its severest crisis—spanning Ford's NSDM 348 cruise-missile rollout, the March 1978 Soviet hardline coup, the 1979 Argus failure and Iranian oil shock, the Soviet invasion of Afghanistan, and the November 1982 Oko false alarm—by evolving into intrusive on-site cryptographic factory inspections under the September 1983 Vienna II Treaty and the Two-Key Portal Seal. Coordinated Western financial leverage by Jimmy Carter, Helmut Schmidt, and Zenko Suzuki deterred a Soviet invasion of Solidarity-era Poland, while an expanded Geneva Nuclear Risk Reduction Center hosted Chinese and French observers and helped contain the 1979 Sino-Vietnamese War and broker the 1982 India-Pakistan Muscat accord. Simultaneously, multipolar integration accelerated via the Franco-German Strasbourg-Mannheim Accord, European ecological parties, the Cuban Veracruz Compact, encrypted CIVNET financial terminals, and the January 1984 Geneva Open Packet-Protocol Charter, even as Yuri Andropov's February 1984 death left Soviet succession deadlocked between Mikhail Gorbachev and Grigory Romanov, Afghan withdrawal incomplete, and multipolar warhead ceilings unresolved."
+                }

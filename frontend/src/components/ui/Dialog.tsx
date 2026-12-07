@@ -1,6 +1,7 @@
 import * as RadixDialog from '@radix-ui/react-dialog';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
+import { useId } from 'react';
 import type { ReactNode } from 'react';
 
 interface DialogProps {
@@ -13,6 +14,7 @@ interface DialogProps {
   variant?: 'panel' | 'overlay';
   /** Width for 'panel' variant */
   width?: string;
+  aboveDialogs?: boolean;
 }
 
 export default function Dialog({
@@ -23,8 +25,10 @@ export default function Dialog({
   children,
   variant = 'panel',
   width = 'max-w-lg',
+  aboveDialogs = false,
 }: DialogProps) {
   const isOverlay = variant === 'overlay';
+  const descriptionId = useId();
 
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
@@ -36,7 +40,8 @@ export default function Dialog({
         <RadixDialog.Overlay asChild forceMount>
           <motion.div
             className={[
-              'fixed inset-0 z-40',
+              'fixed inset-0',
+              aboveDialogs ? 'z-[60]' : 'z-40',
               isOverlay ? 'bg-vellum' : 'bg-black/60 backdrop-blur-sm',
             ].join(' ')}
             initial={{ opacity: 0 }}
@@ -71,8 +76,8 @@ export default function Dialog({
         ) : (
           /* Panel variant — full-screen scroll container with inner card */
           <RadixDialog.Content
-            className="fixed inset-0 z-50 overflow-y-auto focus:outline-none"
-            aria-describedby={description ? 'dialog-desc' : undefined}
+            className={`fixed inset-0 overflow-y-auto focus:outline-none ${aboveDialogs ? 'z-[70]' : 'z-50'}`}
+            aria-describedby={description ? descriptionId : undefined}
           >
             <div className="flex min-h-full items-center justify-center p-4 py-8">
               <div className={['bg-parchment border border-border w-full p-6 corner-brackets shadow-[var(--shadow-panel)]', width].join(' ')}>
@@ -86,7 +91,7 @@ export default function Dialog({
                     )}
                     {description && (
                       <RadixDialog.Description
-                        id="dialog-desc"
+                        id={descriptionId}
                         className="font-mono text-xs text-dim mt-1"
                       >
                         {description}

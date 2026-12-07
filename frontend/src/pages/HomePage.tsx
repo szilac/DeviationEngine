@@ -74,7 +74,7 @@ const GettingStarted = () => {
             {
               n: '1',
               title: 'Configure your LLM',
-              desc: 'Go to Settings and choose a provider (Gemini Flash recommended — generous free tier).',
+              desc: 'Open Settings § I, connect a provider (Gemini Flash recommended — generous free tier) and choose a model.',
               link: '/settings',
               linkLabel: 'Open Settings →',
             },

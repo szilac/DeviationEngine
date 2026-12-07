@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import type { DeviationDateRange } from '../../types';
 
 interface ManuscriptDatePickerProps {
   value: string; // YYYY-MM-DD
   onChange: (date: string) => void;
-  min?: string; // YYYY-MM-DD
-  max?: string; // YYYY-MM-DD
+  range?: DeviationDateRange;
   hasError?: boolean;
 }
 
@@ -30,6 +30,12 @@ function parseDate(value: string): { year: number; month: number; day: number } 
   };
 }
 
+function clampDate(date: string, range: DeviationDateRange): string {
+  if (date < range.min) return range.min;
+  if (date > range.max) return range.max;
+  return date;
+}
+
 const chevron = (
   <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-dim pointer-events-none">
     <svg width="10" height="6" viewBox="0 0 10 6" fill="none">
@@ -41,41 +47,46 @@ const chevron = (
 const ManuscriptDatePicker: React.FC<ManuscriptDatePickerProps> = ({
   value,
   onChange,
-  min = '0001-01-01',
-  max = '2025-12-31',
+  range,
   hasError = false,
 }) => {
-  const { year, month, day } = parseDate(value);
-  const minYear = parseInt(min.split('-')[0]);
-  const maxYear = parseInt(max.split('-')[0]);
-  const maxDays = daysInMonth(year, month);
+  const displayedDate = value || '1914-06-28';
+  const boundedDate = range ? clampDate(displayedDate, range) : displayedDate;
+  const { year, month, day } = parseDate(boundedDate);
+  const min = range ? parseDate(range.min) : undefined;
+  const max = range ? parseDate(range.max) : undefined;
+  const firstMonth = min && year === min.year ? min.month : 1;
+  const lastMonth = max && year === max.year ? max.month : 12;
+  const firstDay = min && year === min.year && month === min.month ? min.day : 1;
+  const lastDay = max && year === max.year && month === max.month ? max.day : daysInMonth(year, month);
 
   // Free-typed year draft; only in-range years are emitted
   const [yearText, setYearText] = useState(String(year));
   useEffect(() => setYearText(String(year)), [year]);
 
   const emit = (y: number, m: number, d: number) => {
-    const clampedDay = Math.min(d, daysInMonth(y, m));
-    onChange(
-      `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`
-    );
+    if (!range) return;
+    const validDay = Math.min(d, daysInMonth(y, m));
+    const date = `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(validDay).padStart(2, '0')}`;
+    onChange(clampDate(date, range));
   };
 
   const borderClass = hasError ? 'border-rubric' : 'border-border';
   const selectClass = `w-full appearance-none bg-vellum border ${borderClass} text-ink font-mono text-base py-3 px-4 pr-8 focus:outline-none focus:border-gold transition-colors cursor-pointer`;
 
   return (
-    <div className="flex gap-2">
+    <fieldset className="flex gap-2" disabled={!range} aria-label="Deviation date">
       {/* Day */}
       <div className="w-[22%]">
         <div className="font-mono text-[9px] tracking-widest uppercase text-faint mb-1.5">Day</div>
         <div className="relative">
           <select
+            aria-label="Day"
             value={day}
             onChange={e => emit(year, month, parseInt(e.target.value))}
             className={selectClass}
           >
-            {Array.from({ length: maxDays }, (_, i) => i + 1).map(d => (
+            {Array.from({ length: lastDay - firstDay + 1 }, (_, i) => i + firstDay).map(d => (
               <option key={d} value={d} style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>
                 {String(d).padStart(2, '0')}
               </option>
@@ -90,12 +101,13 @@ const ManuscriptDatePicker: React.FC<ManuscriptDatePickerProps> = ({
         <div className="font-mono text-[9px] tracking-widest uppercase text-faint mb-1.5">Month</div>
         <div className="relative">
           <select
+            aria-label="Month"
             value={month}
             onChange={e => emit(year, parseInt(e.target.value), day)}
             className={selectClass}
           >
-            {MONTHS.map((m, i) => (
-              <option key={m} value={i + 1} style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>
+            {MONTHS.slice(firstMonth - 1, lastMonth).map((m, i) => (
+              <option key={m} value={i + firstMonth} style={{ backgroundColor: '#271E0A', color: '#E8D8A0' }}>
                 {m}
               </option>
             ))}
@@ -110,20 +122,21 @@ const ManuscriptDatePicker: React.FC<ManuscriptDatePickerProps> = ({
         <div className="relative">
           <input
             type="number"
+            aria-label="Year"
             value={yearText}
-            min={minYear}
-            max={maxYear}
+            min={min?.year}
+            max={max?.year}
             onChange={e => {
               setYearText(e.target.value);
               const y = parseInt(e.target.value);
-              if (y >= minYear && y <= maxYear) emit(y, month, day);
+              if (min && max && y >= min.year && y <= max.year) emit(y, month, day);
             }}
             onBlur={() => setYearText(String(year))}
             className={selectClass}
           />
         </div>
       </div>
-    </div>
+    </fieldset>
   );
 };
 

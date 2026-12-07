@@ -4,7 +4,7 @@ Data Purge Service for DeviationEngine.
 This service provides functionality to completely reset the application data
 while preserving:
 - Ground truth historical data (vector store + markdown files)
-- Configuration settings (LLM, translation, audio presets)
+- Configuration settings (LLM, translation, audio presets, provider connections)
 """
 
 import logging
@@ -12,8 +12,6 @@ from pathlib import Path
 from typing import Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, delete
-
-from sqlalchemy import update
 
 from app.db_models import (
     TimelineDB,
@@ -23,9 +21,6 @@ from app.db_models import (
     VectorStoreIndexDB,
     ImagePromptSkeletonDB,
     ScriptTranslationDB,
-    LLMConfigDB,
-    AgentLLMConfigDB,
-    TranslationConfigDB,
 )
 
 logger = logging.getLogger(__name__)
@@ -89,7 +84,6 @@ class PurgeService:
             "filesystem_images_deleted": 0,
             "filesystem_prompts_deleted": 0,
             "vector_store_purged": False,
-            "api_keys_cleared": False,
             "errors": []
         }
 
@@ -155,38 +149,13 @@ class PurgeService:
                 stats["audio_files_deleted"] = audio_file_count
                 logger.info(f"Deleted {audio_file_count} audio file records")
 
-            # 6. Delete vector store index records (except ground truth if preserving)
-            if preserve_ground_truth:
-                # Delete only non-ground-truth indices
-                await db.execute(
-                    delete(VectorStoreIndexDB).where(
-                        VectorStoreIndexDB.content_type != "ground_truth"
-                    )
-                )
-                logger.info("Deleted vector store indices (preserved ground truth)")
-            else:
-                # Delete all vector store indices
-                result = await db.execute(select(VectorStoreIndexDB))
-                indices = result.scalars().all()
-                index_count = len(indices)
-                await db.execute(delete(VectorStoreIndexDB))
-                stats["vector_indices_deleted"] = index_count
-                logger.info(f"Deleted {index_count} vector store index records")
-
-            # 7. Clear stored API keys from config tables
-            # (rows are preserved — the app needs them — only the key values are wiped)
-            await db.execute(
-                update(LLMConfigDB).values(api_key_google=None, api_key_openrouter=None)
-            )
-            await db.execute(
-                update(AgentLLMConfigDB).values(api_key_google=None, api_key_openrouter=None)
-            )
-            # TranslationConfigDB.api_key is NOT NULL, so reset to sentinel + disable
-            await db.execute(
-                update(TranslationConfigDB).values(api_key="not_configured", enabled=0)
-            )
-            stats["api_keys_cleared"] = True
-            logger.info("Cleared API keys from llm_config, agent_llm_configs, and translation_config")
+            # 6. Delete vector store index records (reports and narratives; the ground truth
+            # index is tracked by its manifest, not here)
+            result = await db.execute(select(VectorStoreIndexDB))
+            index_count = len(result.scalars().all())
+            await db.execute(delete(VectorStoreIndexDB))
+            stats["vector_indices_deleted"] = index_count
+            logger.info(f"Deleted {index_count} vector store index records")
 
             # Commit database changes
             await db.commit()
@@ -314,6 +283,9 @@ class PurgeService:
                             vector_service.client.delete_collection("ground_truth_events")
                             vector_service.client.get_or_create_collection("ground_truth_events")
                             logger.info("Reset ground truth collection")
+                        # The manifest must not claim chunks the collection no longer has
+                        from app.services import rag_index
+                        rag_index.manifest_path().unlink(missing_ok=True)
                     except Exception as e:
                         logger.error(f"Failed to clear ground_truth collection: {e}")
                         stats["errors"].append(f"Ground truth collection error: {str(e)}")
@@ -343,7 +315,6 @@ class PurgeService:
         logger.warning(f"Filesystem images deleted: {stats['filesystem_images_deleted']}")
         logger.warning(f"Agent prompt logs deleted: {stats['filesystem_prompts_deleted']}")
         logger.warning(f"Vector store purged: {stats['vector_store_purged']}")
-        logger.warning(f"API keys cleared: {stats['api_keys_cleared']}")
         logger.warning(f"Ground truth preserved: {preserve_ground_truth}")
 
         if stats["errors"]:
@@ -365,6 +336,5 @@ def get_purge_service() -> PurgeService:
     Returns:
         PurgeService instance configured with default data directory
     """
-    from pathlib import Path
-    data_dir = Path(__file__).parent.parent.parent / "data"
-    return PurgeService(data_dir)
+    from app.paths import DATA_DIR
+    return PurgeService(DATA_DIR)

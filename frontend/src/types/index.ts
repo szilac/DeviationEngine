@@ -1,9 +1,13 @@
 /**
  * TypeScript type definitions for multi-report Deviation Engine API.
  *
- * These types match the updated backend Pydantic models exactly to ensure
- * type safety across the frontend-backend boundary.
+ * API aliases use the generated OpenAPI types. Other types describe
+ * models and application state used directly by the frontend.
  */
+
+import type { components } from './api.generated';
+
+type ApiSchema = components['schemas'];
 
 /**
  * Types of historical deviation scenarios.
@@ -14,9 +18,9 @@ export const ScenarioType = {
   REALITY_FRACTURE: 'reality_fracture',
   GEOLOGICAL_SHIFT: 'geological_shift',
   EXTERNAL_INTERVENTION: 'external_intervention',
-} as const;
+} as const satisfies Record<string, ScenarioType>;
 
-export type ScenarioType = typeof ScenarioType[keyof typeof ScenarioType];
+export type ScenarioType = ApiSchema['ScenarioType'];
 
 /**
  * Narrative generation modes.
@@ -26,9 +30,9 @@ export const NarrativeMode = {
   BASIC: 'basic',
   ADVANCED_OMNISCIENT: 'advanced_omniscient',
   ADVANCED_CUSTOM_POV: 'advanced_custom_pov',
-} as const;
+} as const satisfies Record<string, NarrativeMode>;
 
-export type NarrativeMode = typeof NarrativeMode[keyof typeof NarrativeMode];
+export type NarrativeMode = ApiSchema['NarrativeMode'];
 
 /**
  * Generation types for timeline content.
@@ -37,192 +41,35 @@ export const GenerationType = {
   INITIAL: 'initial',
   EXTENSION: 'extension',
   BRANCH_POINT: 'branch_point',
-} as const;
+} as const satisfies Record<string, GenerationType>;
 
-export type GenerationType = typeof GenerationType[keyof typeof GenerationType];
+export type GenerationType = ApiSchema['GenerationType'];
 
-/**
- * Request payload for generating an alternate history timeline.
- *
- * Matches backend TimelineCreationRequest model.
- */
-export interface TimelineCreationRequest {
-  /** Date of the historical deviation point (YYYY-MM-DD format) */
-  deviation_date: string;
+export type TimelineCreationRequest = ApiSchema['TimelineCreationRequest'];
 
-  /** Description of what changed in history (10-500 characters) */
-  deviation_description: string;
+export type GenerationJobKind = GenerationJob['kind'];
+export type GenerationJobStatus = GenerationJob['status'];
 
-  /** Number of years to simulate the alternate timeline (1-50) */
-  simulation_years: number;
+export type GenerationStageName =
+  | 'context'
+  | 'historian'
+  | 'skeleton'
+  | 'skeleton_historian'
+  | 'storyteller'
+  | 'generate'
+  | 'synthesize'
+  | 'save'
+  | 'world_state'
+  | 'indexing';
 
-  /** Type of deviation scenario */
-  scenario_type: ScenarioType;
+export type GenerationStage = ApiSchema['GenerationJobStage'];
+export type GenerationJob = ApiSchema['GenerationJob'];
+export type GenerationJobAccepted = ApiSchema['GenerationJobAccepted'];
 
-  /** Mode for narrative generation */
-  narrative_mode?: NarrativeMode;
-
-  /** Custom perspective instructions (required for ADVANCED_CUSTOM_POV mode) */
-  narrative_custom_pov?: string;
-
-  /** Use AI Smart Search (RAG) for historical context. Defaults to true. */
-  use_rag?: boolean;
-
-  /** Client-generated token for SSE progress subscription. */
-  progress_token?: string;
-
-  /** @deprecated Use narrative_mode instead. Kept for backwards compatibility. */
-  include_narrative?: boolean;
-}
-
-export interface WorldEntity {
-  name: string;
-  type: 'person' | 'nation' | 'organization' | 'conflict' | 'technology' | 'force';
-  status: string;
-  note?: string | null;
-}
-
-export interface WorldRelation {
-  source: string;
-  relation: string;
-  target: string;
-  active: boolean;
-}
-
-export interface WorldStateSnapshot {
-  as_of_year: number;
-  summary: string;
-  entities: WorldEntity[];
-  relations: WorldRelation[];
-}
-
-/**
- * Generation - unified content for a time period (replaces Report).
- *
- * Contains all content (structured report + narrative + media) for a specific time period.
- * Matches backend Generation model.
- */
-export interface Generation {
-  world_state_snapshot?: WorldStateSnapshot | null;
-  /** Unique generation identifier */
-  id: string;
-
-  /** Parent timeline identifier */
-  timeline_id: string;
-
-  /** Sequential order number (1, 2, 3...) */
-  generation_order: number;
-
-  /** Type of generation */
-  generation_type: GenerationType;
-
-  /** Year when this generation period starts (relative to deviation) */
-  start_year: number;
-
-  /** Year when this generation period ends (relative to deviation) */
-  end_year: number;
-
-  /** Number of years this generation covers */
-  period_years: number;
-
-  // === STRUCTURED REPORT ===
-  /** High-level overview of how history changed in this period */
-  executive_summary: string;
-
-  /** Government, international relations, diplomacy */
-  political_changes: string;
-
-  /** Military conflicts, wars, and armed tensions */
-  conflicts_and_wars: string;
-
-  /** Trade, industry, financial systems */
-  economic_impacts: string;
-
-  /** Culture, demographics, social movements */
-  social_developments: string;
-
-  /** Innovation pace, key technologies affected */
-  technological_shifts: string;
-
-  /** Important people in this alternate timeline period */
-  key_figures: string;
-
-  /** Lasting effects by end of this period */
-  long_term_implications: string;
-
-  /** Report translations (future feature) */
-  report_translations?: Record<string, any> | null;
-
-  // === NARRATIVE ===
-  /** Mode for narrative generation */
-  narrative_mode?: NarrativeMode | null;
-
-  /** Story-like narrative of the alternate history for this period (optional) */
-  narrative_prose?: string | null;
-
-  /** Custom perspective instructions */
-  narrative_custom_pov?: string | null;
-
-  /** Narrative translations (future feature) */
-  narrative_translations?: Record<string, string> | null;
-
-  // === AUDIO (Future Feature) ===
-  /** Audio script text */
-  audio_script?: string | null;
-
-  /** Audio script format */
-  audio_script_format?: 'podcast' | 'documentary' | 'news_report' | 'storytelling' | null;
-
-  /** URL to audio file */
-  audio_url?: string | null;
-
-  /** Local path to audio file */
-  audio_local_path?: string | null;
-
-  /** Audio duration in seconds */
-  audio_duration_seconds?: number | null;
-
-  /** Voice model used */
-  audio_voice_model?: string | null;
-
-  /** Voice settings JSON */
-  audio_voice_settings?: Record<string, any> | null;
-
-  /** Audio translations (future feature) */
-  audio_translations?: Record<string, any> | null;
-
-  // === SOURCE TRACKING ===
-  /** ID of skeleton used to generate this (optional) */
-  source_skeleton_id?: string | null;
-
-  /** Additional source context */
-  source_context?: string | null;
-
-  // === MODEL TRACKING ===
-  /** LLM provider used for report generation (optional) */
-  report_model_provider?: string | null;
-
-  /** Specific model used for report generation (optional) */
-  report_model_name?: string | null;
-
-  /** LLM provider used for narrative generation (optional) */
-  narrative_model_provider?: string | null;
-
-  /** Specific model used for narrative generation (optional) */
-  narrative_model_name?: string | null;
-
-  /** LLM provider used for audio generation (optional) */
-  audio_model_provider?: string | null;
-
-  /** Specific model used for audio generation (optional) */
-  audio_model_name?: string | null;
-
-  /** UTC timestamp when generation was created (ISO 8601 format) */
-  created_at: string;
-
-  /** UTC timestamp when generation was last updated (ISO 8601 format) */
-  updated_at: string;
-}
+export type WorldEntity = ApiSchema['WorldEntity'];
+export type WorldRelation = ApiSchema['WorldRelation'];
+export type WorldStateSnapshot = ApiSchema['WorldStateSnapshot'];
+export type Generation = ApiSchema['Generation'];
 
 /**
  * @deprecated Use Generation instead. Kept for backwards compatibility.
@@ -305,193 +152,9 @@ export interface ReportWithNarrative extends StructuredReport {
   has_skeleton_snapshot?: boolean;
 }
 
-/**
- * Complete alternate history timeline with branching support.
- *
- * Matches backend Timeline model.
- */
-export interface Timeline {
-  /** Unique timeline identifier (UUID) */
-  id: string;
-
-  // === BRANCHING SUPPORT (NEW) ===
-  /** Parent timeline ID (null for root timelines) */
-  parent_timeline_id?: string | null;
-
-  /** Year where this branch diverges from parent */
-  branch_point_year?: number | null;
-
-  /** Description of what changes at the branch point */
-  branch_deviation_description?: string | null;
-
-  // === ROOT DEVIATION ===
-  /** Date of the original historical deviation (YYYY-MM-DD format) */
-  root_deviation_date: string;
-
-  /** Description of the original deviation */
-  root_deviation_description: string;
-
-  /** Type of deviation scenario */
-  scenario_type: ScenarioType;
-
-  /** Short AI-generated timeline name (3-5 words) */
-  timeline_name?: string | null;
-
-  // === GENERATIONS (replaces reports) ===
-  /** Generations covering different time periods */
-  generations: Generation[];
-
-  /** UTC timestamp when timeline was created (ISO 8601 format) */
-  created_at: string;
-
-  /** UTC timestamp when timeline was last updated (ISO 8601 format) */
-  updated_at: string;
-
-  // === DEPRECATED FIELDS ===
-  /** @deprecated Use root_deviation_date/description instead */
-  deviation_point?: TimelineCreationRequest;
-
-  /** @deprecated Calculate from generations instead */
-  total_simulation_years?: number;
-
-  /** @deprecated Use generations instead */
-  reports?: ReportWithNarrative[];
-
-  /** @deprecated Use created_at instead */
-  generated_at?: string;
-}
-
-/**
- * Simplified timeline model for list endpoints.
- *
- * Contains only essential fields for displaying timeline lists.
- * Matches backend TimelineListItem model.
- */
-export interface TimelineListItem {
-  /** Unique timeline identifier (UUID) */
-  id: string;
-
-  /** Parent timeline ID (null for root timelines) */
-  parent_timeline_id?: string | null;
-
-  /** Date of the root historical deviation (YYYY-MM-DD format) */
-  root_deviation_date: string;
-
-  /** Brief description of the root deviation */
-  root_deviation_description: string;
-
-  /** Type of deviation scenario */
-  scenario_type: ScenarioType;
-
-  /** Short AI-generated timeline name (3-5 words) */
-  timeline_name?: string | null;
-
-  /** Number of generations in this timeline */
-  generation_count: number;
-
-  /** UTC timestamp when timeline was created (ISO 8601 format) */
-  created_at: string;
-
-  /** Number of audio scripts created from this timeline's generations */
-  audio_script_count: number;
-
-  // === DEPRECATED FIELDS ===
-  /** @deprecated Use root_deviation_date instead */
-  deviation_date?: string;
-
-  /** @deprecated Use root_deviation_description instead */
-  deviation_description?: string;
-
-  /** @deprecated Calculate from generations instead */
-  total_simulation_years?: number;
-
-  /** @deprecated Use generation_count instead */
-  report_count?: number;
-
-  /** @deprecated Use created_at instead */
-  generated_at?: string;
-}
-
-/**
- * Request payload for creating a new root timeline.
- *
- * Matches backend TimelineCreationRequest model.
- */
-export interface TimelineCreationRequest {
-  /** Date of the historical deviation point (YYYY-MM-DD format) */
-  deviation_date: string;
-
-  /** Description of what changed in history (10-500 characters) */
-  deviation_description: string;
-
-  /** Number of years to simulate the alternate timeline (1-50) */
-  simulation_years: number;
-
-  /** Type of deviation scenario */
-  scenario_type: ScenarioType;
-
-  /** Mode for narrative generation */
-  narrative_mode?: NarrativeMode;
-
-  /** Custom perspective instructions (required for ADVANCED_CUSTOM_POV mode) */
-  narrative_custom_pov?: string;
-}
-
-/**
- * Request payload for extending an existing timeline.
- *
- * Matches backend TimelineExtensionRequest model.
- */
-export interface TimelineExtensionRequest {
-  /** UUID of the existing timeline to extend */
-  timeline_id: string;
-
-  /** Number of additional years to simulate forward (1-30) */
-  additional_years: number;
-
-  /** Optional additional information, circumstances, or events to consider (max 2000 chars) */
-  additional_context?: string;
-
-  /** Mode for narrative generation */
-  narrative_mode?: NarrativeMode;
-
-  /** Custom perspective instructions (required for ADVANCED_CUSTOM_POV mode) */
-  narrative_custom_pov?: string;
-
-  /** Use AI Smart Search (RAG) for historical context. Defaults to true. */
-  use_rag?: boolean;
-
-  /** @deprecated Use narrative_mode instead. Kept for backwards compatibility. */
-  include_narrative?: boolean;
-
-  /** Client-generated token for SSE progress subscription */
-  progress_token?: string;
-}
-
-/**
- * Request payload for branching from an existing timeline.
- *
- * Matches backend TimelineBranchRequest model.
- */
-export interface TimelineBranchRequest {
-  /** UUID of the source timeline to branch from */
-  source_timeline_id: string;
-
-  /** Year where the branch diverges (relative to root deviation) */
-  branch_point_year: number;
-
-  /** Description of what changes at this point (10-500 characters) */
-  branch_deviation_description: string;
-
-  /** Number of years to simulate forward from branch point (1-50) */
-  simulation_years: number;
-
-  /** Mode for narrative generation */
-  narrative_mode?: NarrativeMode;
-
-  /** Custom perspective instructions (required for ADVANCED_CUSTOM_POV mode) */
-  narrative_custom_pov?: string;
-}
+export type Timeline = ApiSchema['Timeline'];
+export type TimelineListItem = ApiSchema['TimelineListItem'];
+export type TimelineExtensionRequest = ApiSchema['TimelineExtensionRequest'];
 
 /**
  * Health check response from API.
@@ -520,6 +183,8 @@ export interface ErrorResponse {
 
   /** Additional error details (optional) */
   details?: Record<string, unknown>;
+  code?: string;
+  provider?: ConnectionProvider;
 }
 
 /**
@@ -676,7 +341,32 @@ export const TimelineUtils = {
 /**
  * LLM provider options.
  */
-export type LLMProvider = 'google' | 'openrouter' | 'ollama' | 'anthropic' | 'openai' | 'cliproxy';
+export type LLMProvider = ApiSchema['LLMProvider'];
+export type ConnectionProvider = LLMProvider | 'deepl';
+export type ConnectionSource = ProviderConnection['source'];
+
+export type ProviderConnection = ApiSchema['ConnectionResponse'];
+export type ProviderConnections = Record<ConnectionProvider, ProviderConnection>;
+export type ProviderConnectionStatus = ApiSchema['ProviderConnectionStatus'];
+export type ConnectionStatus = ApiSchema['ConnectionStatusResponse'];
+export type Availability = ApiSchema['Availability'];
+export type DeviationDateRange = ApiSchema['DateRangeCapability'];
+export type NotebookLMCapability = ApiSchema['NotebookLMCapability'];
+export type RagStatus = ApiSchema['RagCapability'];
+
+export interface IndexRebuildStart {
+  /** False when a rebuild was already running. */
+  started: boolean;
+  progress: NonNullable<RagStatus['progress']> | null;
+}
+
+/** Where a generation's historical context comes from. 'legacy' is accepted by the API as 'full'. */
+export type ContextMode = ApiSchema['ContextCapability']['configured'];
+
+export type Capabilities = ApiSchema['CapabilitiesResponse'];
+export type ConnectionTest = ApiSchema['ConnectionTestResponse'];
+export type ConnectionUpdate = ApiSchema['ConnectionUpdate'];
+export type ConnectionsCleared = ApiSchema['ConnectionsClearedResponse'];
 
 /**
  * LLM configuration interface.
@@ -685,25 +375,10 @@ export type LLMProvider = 'google' | 'openrouter' | 'ollama' | 'anthropic' | 'op
  */
 export interface LLMConfig {
   /** Current LLM provider */
-  provider: LLMProvider;
+  provider: LLMProvider | null;
 
   /** Current model identifier */
-  model_name: string;
-
-  /** Whether Google API key is configured (env or DB) */
-  api_key_google_set: boolean;
-
-  /** Whether OpenRouter API key is configured (env or DB) */
-  api_key_openrouter_set: boolean;
-
-  /** Whether Anthropic API key is configured (env or DB) */
-  api_key_anthropic_set: boolean;
-
-  /** Whether OpenAI API key is configured (env or DB) */
-  api_key_openai_set: boolean;
-
-  /** Ollama server base URL (if configured) */
-  ollama_base_url?: string;
+  model_name: string | null;
 
   /** Last update timestamp (UTC) */
   updated_at: string;
@@ -719,48 +394,41 @@ export interface LLMConfigRequest {
   provider: LLMProvider;
 
   /** Model identifier */
-  model_name: string;
-
-  /** Optional Google Gemini API key */
-  api_key_google?: string;
-
-  /** Optional OpenRouter API key */
-  api_key_openrouter?: string;
-
-  /** Optional Anthropic API key */
-  api_key_anthropic?: string;
-
-  /** Optional OpenAI API key */
-  api_key_openai?: string;
-
-  /** Optional Ollama server base URL */
-  ollama_base_url?: string;
+  model_name?: string;
 }
 
-/**
- * Available models response interface.
- *
- * Contains lists of available models per provider.
- */
-export interface AvailableModels {
-  /** Available Google Gemini models */
-  google: string[];
+export type ModelSource = 'fetched' | 'manual';
 
-  /** Available OpenRouter models */
-  openrouter: string[];
-
-  /** Available Ollama models */
-  ollama: string[];
-
-  /** Available Anthropic Claude models */
-  anthropic: string[];
-
-  /** Available OpenAI models */
-  openai: string[];
-
-  /** Available CLIProxyAPI models */
-  cliproxy: string[];
+export interface ModelSelection {
+  model_id: string;
+  source: ModelSource;
 }
+
+export interface EnabledModel extends ModelSelection {
+  is_default: boolean;
+  last_seen_at: string | null;
+  retired_at: string | null;
+  used_by: string[];
+  suggested_replacement: string | null;
+}
+
+export type EnabledModels = Record<LLMProvider, EnabledModel[]>;
+
+export interface EnabledModelsRequest {
+  models: ModelSelection[];
+  default_model_id: string | null;
+  preserve_existing?: boolean;
+}
+
+export interface ProviderModelRefresh {
+  model_ids: string[];
+  preferred_default: string | null;
+  enabled_models: EnabledModel[];
+  error: string | null;
+}
+
+export type ModelRefresh = Partial<Record<LLMProvider, ProviderModelRefresh>>;
+
 
 /**
  * ============================================================================
@@ -806,21 +474,6 @@ export interface AgentLLMConfig {
   /** Model identifier for this agent */
   model_name: string;
 
-  /** Whether Google API key is configured for this agent */
-  api_key_google_set: boolean;
-
-  /** Whether OpenRouter API key is configured for this agent */
-  api_key_openrouter_set: boolean;
-
-  /** Whether Anthropic API key is configured for this agent */
-  api_key_anthropic_set: boolean;
-
-  /** Whether OpenAI API key is configured for this agent */
-  api_key_openai_set: boolean;
-
-  /** Ollama server base URL for this agent (if configured) */
-  ollama_base_url?: string | null;
-
   /** Max tokens override for this agent (optional) */
   max_tokens?: number | null;
 
@@ -850,21 +503,6 @@ export interface AgentLLMConfigRequest {
   /** Model identifier */
   model_name: string;
 
-  /** Optional Google Gemini API key override */
-  api_key_google?: string;
-
-  /** Optional OpenRouter API key override */
-  api_key_openrouter?: string;
-
-  /** Optional Anthropic API key override */
-  api_key_anthropic?: string;
-
-  /** Optional OpenAI API key override */
-  api_key_openai?: string;
-
-  /** Optional Ollama server base URL override */
-  ollama_base_url?: string;
-
   /** Optional max tokens override (1024-32768) */
   max_tokens?: number;
 
@@ -883,7 +521,7 @@ export interface AllLLMConfigs {
   global_config: LLMConfig;
 
   /** Per-agent configuration overrides */
-  agent_configs: Record<AgentType, AgentLLMConfig>;
+  agent_configs: Partial<Record<AgentType, AgentLLMConfig>>;
 
   /** List of agents that have overrides configured */
   agents_with_overrides: AgentType[];
@@ -962,7 +600,7 @@ export const AgentConfigUtils = {
     agentType: AgentType
   ): LLMConfig | AgentLLMConfig => {
     const override = allConfigs.agent_configs[agentType];
-    return override || allConfigs.global_config;
+    return override?.enabled ? override : allConfigs.global_config;
   },
 };
 
@@ -979,7 +617,6 @@ export const SkeletonStatus = {
   PENDING: 'pending',
   EDITING: 'editing',
   APPROVED: 'approved',
-  REPORT_GENERATED: 'report_generated',
 } as const;
 
 export type SkeletonStatus = typeof SkeletonStatus[keyof typeof SkeletonStatus];
@@ -1026,6 +663,8 @@ export interface SkeletonEvent {
  * Complete skeleton timeline with events.
  */
 export interface Skeleton {
+  revision: number;
+  approved_revision: number | null;
   /** Unique skeleton identifier */
   id: string;
 
@@ -1050,6 +689,18 @@ export interface Skeleton {
 
   /** Scenario type - only for timeline_draft */
   scenario_type: string | null;
+
+  /** Context mode the draft was created with; its report uses it unless overridden */
+  context_mode?: ContextMode | null;
+
+  /** Narrative mode the draft was created with; its report uses it unless overridden */
+  narrative_mode?: NarrativeMode | null;
+
+  /** Custom perspective for the draft's report */
+  narrative_custom_pov?: string | null;
+
+  /** Extension drafts: the parent's latest generation when the draft was made */
+  expected_parent_generation_id?: string | null;
 
   // For extension/branch drafts
   /** Parent timeline ID - for extension_draft and branch_draft */
@@ -1086,22 +737,7 @@ export interface Skeleton {
 /**
  * Request payload for generating a skeleton timeline.
  */
-export interface SkeletonGenerationRequest {
-  /** Date of the historical deviation (YYYY-MM-DD, 1900-1950) */
-  deviation_date: string;
-
-  /** Description of what changed (10-500 characters) */
-  deviation_description: string;
-
-  /** Number of years to simulate (1-50) */
-  simulation_years: number;
-
-  /** Type of deviation scenario */
-  scenario_type: ScenarioType;
-
-  /** Use AI Smart Search (RAG) for historical context. Defaults to true. */
-  use_rag?: boolean;
-}
+export type SkeletonGenerationRequest = TimelineCreationRequest;
 
 /**
  * Event update payload (for creating or updating events).
@@ -1138,20 +774,18 @@ export interface SkeletonEventsUpdateRequest {
  * Request payload for generating report from skeleton.
  */
 export interface GenerateFromSkeletonRequest {
+  revision?: number;
   /** Skeleton UUID */
   skeleton_id: string;
 
-  /** Mode for narrative generation */
+  /** Absent = the draft's narrative mode and custom perspective */
   narrative_mode?: NarrativeMode;
 
   /** Custom perspective instructions (required for ADVANCED_CUSTOM_POV mode) */
   narrative_custom_pov?: string | null;
 
-  /** Use AI Smart Search (RAG) for historical context. Defaults to true. */
-  use_rag?: boolean;
-
-  /** Client-generated token for SSE progress subscription. */
-  progress_token?: string;
+  /** Historical context: auto, Smart Search (rag) or Full Context (full). Absent = the configured default. */
+  context_mode?: ContextMode;
 }
 
 /**
@@ -1186,7 +820,7 @@ export const SkeletonUtils = {
    * Allow generating multiple reports from the same skeleton
    */
   canGenerateReport: (skeleton: Skeleton): boolean => {
-    return skeleton.status === SkeletonStatus.APPROVED || skeleton.status === SkeletonStatus.REPORT_GENERATED;
+    return skeleton.approved_revision === skeleton.revision;
   },
 
   /**
@@ -1310,6 +944,8 @@ export interface ImagePromptUpdate {
  * Image prompt skeleton with prompts.
  */
 export interface ImagePromptSkeleton {
+  revision: number;
+  approved_revision: number | null;
   /** Unique skeleton identifier */
   id: string;
 
@@ -1461,7 +1097,8 @@ export const ImageUtils = {
    * Check if skeleton can be edited
    */
   canEdit: (skeleton: ImagePromptSkeleton): boolean => {
-    return skeleton.status !== ImagePromptSkeletonStatus.GENERATING;
+    return skeleton.status !== ImagePromptSkeletonStatus.GENERATING &&
+      skeleton.status !== ImagePromptSkeletonStatus.COMPLETED;
   },
 
   /**
@@ -1478,7 +1115,8 @@ export const ImageUtils = {
    * Check if images can be generated from skeleton
    */
   canGenerateImages: (skeleton: ImagePromptSkeleton): boolean => {
-    return skeleton.status === ImagePromptSkeletonStatus.APPROVED;
+    return skeleton.status === ImagePromptSkeletonStatus.APPROVED &&
+      skeleton.approved_revision === skeleton.revision;
   },
 
   /**
@@ -1609,20 +1247,7 @@ export interface NarrativeTranslationResponse {
 /**
  * Translation usage statistics.
  */
-export interface TranslationUsage {
-  /** Month in YYYY-MM format */
-  year_month: string;
-  /** Characters translated this month */
-  characters_used: number;
-  /** Monthly character limit */
-  characters_limit: number;
-  /** Percentage of limit used */
-  percentage_used: number;
-  /** Number of API calls made */
-  api_calls: number;
-  /** Estimated cost in USD */
-  estimated_cost: number;
-}
+export type TranslationUsage = ApiSchema['TranslationUsageResponse'];
 
 /**
  * Translation configuration.
@@ -1632,8 +1257,6 @@ export interface TranslationConfig {
   enabled: boolean;
   /** API tier (free or pro) */
   api_tier: 'free' | 'pro';
-  /** Whether API key is configured */
-  api_key_set: boolean;
   /** Last update timestamp (UTC) */
   updated_at: string;
 }
@@ -1642,10 +1265,8 @@ export interface TranslationConfig {
  * Request to update translation configuration.
  */
 export interface TranslationConfigRequest {
-  /** DeepL API authentication key */
-  api_key: string;
-  /** API tier (free or pro) */
-  api_tier: 'free' | 'pro';
+  /** Use the key's tier when connecting from the browser. */
+  api_tier: 'free' | 'pro' | 'auto';
   /** Enable/disable translation service */
   enabled: boolean;
 }
@@ -1742,6 +1363,8 @@ export interface ScriptPreset {
  * Audio script with timeline content.
  */
 export interface AudioScript {
+  revision: number;
+  approved_revision: number | null;
   /** Unique script identifier */
   id: string;
   /** Generation UUIDs used as source (1-10) */
@@ -1751,7 +1374,7 @@ export interface AudioScript {
   /** Optional description */
   description?: string;
   /** Preset ID (can be string or UUID) */
-  preset_id: string;
+  preset_id: string | null;
   /** Populated preset (from join) */
   preset?: ScriptPreset;
   /** User custom instructions */
@@ -1773,7 +1396,7 @@ export interface AudioScript {
   /** UTC timestamp when created */
   created_at: string;
   /** UTC timestamp when approved */
-  approved_at?: string;
+  approved_at?: string | null;
   /** UTC timestamp when last updated */
   updated_at: string;
 }
@@ -1782,6 +1405,7 @@ export interface AudioScript {
  * Script translation.
  */
 export interface ScriptTranslation {
+  script_revision?: number | null;
   /** Unique translation identifier */
   id: string;
   /** Parent script UUID */
@@ -1892,6 +1516,7 @@ export interface ScriptTranslationRequest {
  * Request to generate audio from script.
  */
 export interface AudioGenerationRequest {
+  revision?: number;
   /** Script UUID */
   script_id: string;
   /** Language code (default: 'en') */
@@ -1998,7 +1623,7 @@ export const AudioScriptUtils = {
    * Check if audio can be generated from script
    */
   canGenerateAudio: (script: AudioScript): boolean => {
-    return script.status === ScriptStatus.APPROVED || script.status === ScriptStatus.AUDIO_GENERATED;
+    return script.approved_revision === script.revision;
   },
 
   /**
@@ -2032,11 +1657,11 @@ export interface DebugSettings {
   /** Save agent prompts to files */
   debug_agent_prompts: boolean;
 
-  /** Enable vector RAG (false = legacy mode) */
+  /** Vector store switch (VECTOR_STORE_ENABLED); read-only, an environment setting */
   vector_store_enabled: boolean;
 
-  /** Context retrieval mode: 'rag' or 'legacy' */
-  context_retrieval_mode: 'rag' | 'legacy';
+  /** Default context mode (saved) */
+  context_retrieval_mode: ContextMode;
 }
 
 /**
@@ -2049,11 +1674,8 @@ export interface DebugSettingsUpdate {
   /** Save agent prompts to files */
   debug_agent_prompts?: boolean;
 
-  /** Enable vector RAG (false = legacy mode) */
-  vector_store_enabled?: boolean;
-
-  /** Context retrieval mode: 'rag' or 'legacy' */
-  context_retrieval_mode?: 'rag' | 'legacy';
+  /** Default context mode to save */
+  context_retrieval_mode?: ContextMode;
 }
 
 /**
@@ -2491,11 +2113,6 @@ export interface NotebookLMJob {
   updated_at: string;
 }
 
-export interface NLMAvailabilityResponse {
-  available: boolean;
-  authenticated: boolean;
-  error?: string;
-}
 
 // ── Novella ──────────────────────────────────────────────────────────────────
 

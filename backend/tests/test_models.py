@@ -334,7 +334,6 @@ def test_skeleton_status_enum():
     assert SkeletonStatus.PENDING.value == "pending"
     assert SkeletonStatus.EDITING.value == "editing"
     assert SkeletonStatus.APPROVED.value == "approved"
-    assert SkeletonStatus.GENERATED.value == "generated"
 
 
 # ============================================================================

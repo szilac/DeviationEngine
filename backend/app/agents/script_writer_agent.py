@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 from pydantic_ai import Agent
 from pydantic_ai.models import Model
 
-from app.exceptions import AIGenerationError
+from app.agents.agent_run import generation_error, run_agent
 from app.prompt_templates import render_prompt
 
 logger = logging.getLogger(__name__)
@@ -95,7 +95,7 @@ def create_script_writer_agent(
         model=model,
         system_prompt=system_prompt,
         model_settings={
-            'max_tokens': 8192,  # Allow for longer scripts
+            'max_tokens': 16000,  # Allow for longer scripts
             'temperature': 0.7,  # Balanced creativity
         }
     )
@@ -253,9 +253,8 @@ async def generate_script(
         )
 
         # Generate script using agent
-        logger.info("Calling LLM API to generate script...")
-        result = await agent.run(prompt, output_type=ScriptOutput)
-        output = result.output
+        logger.debug("Calling LLM API to generate script...")
+        output = await run_agent(agent, prompt, output_type=ScriptOutput)
 
         logger.info(
             f"Script generated successfully: {output.word_count} words, "
@@ -271,21 +270,14 @@ async def generate_script(
         return output
 
     except Exception as e:
-        logger.error(
-            f"Error generating script: {e}",
-            exc_info=True,
-            extra={
+        raise generation_error(
+            logger, e, "Error generating script",
+            "Failed to generate audio script with AI agent",
+            log_extra={
                 "preset": preset['name'],
                 "generation_count": len(generations_content)
-            }
-        )
-        raise AIGenerationError(
-            "Failed to generate audio script with AI agent",
-            details={
-                "error": str(e),
-                "error_type": type(e).__name__,
-                "preset": preset['name']
-            }
+            },
+            error_details={"preset": preset['name']},
         ) from e
 
 

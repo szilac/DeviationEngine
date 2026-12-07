@@ -4,6 +4,7 @@ Character Service for Historical Figure Chat.
 Handles character detection, creation, profile generation, and CRUD operations.
 """
 
+import asyncio
 import logging
 import random
 import re
@@ -12,7 +13,7 @@ from typing import List, Optional, Dict, Any
 from uuid import uuid4
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import select, func, update
 from sqlalchemy.orm import selectinload
 
 from app.db_models import (
@@ -22,8 +23,9 @@ from app.db_models import (
     TimelineDB,
     GenerationDB,
 )
-from app.models import CharacterProfileOutput, CharacterChunkOutput
-from app.exceptions import NotFoundError, AIGenerationError
+from app.models import AgentType, CharacterProfileOutput, CharacterChunkOutput
+from app.exceptions import NotFoundError, AIGenerationError, ConfigurationError, NotConnectedError, ValidationError
+from app.services import llm_service
 
 logger = logging.getLogger(__name__)
 
@@ -572,6 +574,23 @@ def _find_nearest_profile(
     return min(candidates, key=lambda p: abs(p.cutoff_year - target_year))
 
 
+async def admit_profile_generation(db, inputs):
+    character = await db.get(CharacterDB, inputs["character_id"])
+    if character is None:
+        raise NotFoundError(f"Character {inputs['character_id']} not found")
+    await llm_service.validate_model_connection(db, AgentType.CHARACTER_PROFILER)
+    return {
+        "timeline_id": character.timeline_id,
+        "subject_id": character.id,
+        "label": character.name,
+    }
+
+
+async def run_profile_generation(db, target, request):
+    result = await generate_character_profile(target["character_id"], db, cutoff_year=request.cutoff_year)
+    return result["profile"].id
+
+
 async def generate_character_profile(
     character_id: str,
     db: AsyncSession,
@@ -620,17 +639,7 @@ async def generate_character_profile(
     if not timeline:
         raise NotFoundError(f"Timeline {character.timeline_id} not found")
 
-    # Check if profile for this cutoff_year already exists — delete old one
-    existing_profile = None
-    for p in character.profiles:
-        if p.cutoff_year == cutoff_year:
-            existing_profile = p
-            break
-
-    if existing_profile:
-        # Delete old profile (cascade deletes chunks)
-        await db.delete(existing_profile)
-        await db.flush()
+    existing_profile_id = next((p.id for p in character.profiles if p.cutoff_year == cutoff_year), None)
 
     # Find the nearest existing profile for biography consistency context
     nearest_profile = _find_nearest_profile(
@@ -653,19 +662,6 @@ async def generate_character_profile(
                 f"Using biography from profile cutoff={nearest_profile.cutoff_year} "
                 f"as consistency reference for {character.name}"
             )
-
-    # Create new profile record
-    profile = CharacterProfileDB(
-        id=str(uuid4()),
-        character_id=character_id,
-        cutoff_year=cutoff_year,
-        profile_status="generating",
-    )
-    db.add(profile)
-
-    # Set character-level status to generating
-    character.profile_status = "generating"
-    await db.flush()
 
     try:
         # Combine timeline content filtered by cutoff_year
@@ -692,14 +688,8 @@ async def generate_character_profile(
         # Call the profiler agent
         from app.agents.character_profiler_agent import generate_character_profile as agent_generate
 
-        # Try to get per-agent model from LLM service
-        model = None
-        try:
-            from app.services.llm_service import create_pydantic_ai_model_for_agent
-            from app.models import AgentType
-            model = await create_pydantic_ai_model_for_agent(db, AgentType.CHARACTER_PROFILER)
-        except Exception:
-            logger.debug("No LLM config available, using agent default")
+        # Resolve the profiler model
+        model = await llm_service.resolve_model(db, AgentType.CHARACTER_PROFILER)
 
         profile_output: CharacterProfileOutput = await agent_generate(
             character_name=character.name,
@@ -713,6 +703,26 @@ async def generate_character_profile(
             model=model,
         )
 
+        # Acquire the write lock after the provider returns and check that another
+        # job has not replaced the same date-scoped profile in the meantime.
+        locked = await db.execute(
+            update(CharacterDB).where(CharacterDB.id == character_id).values(updated_at=CharacterDB.updated_at)
+        )
+        if locked.rowcount != 1:
+            raise NotFoundError(f"Character {character_id} not found")
+        existing_profile = await db.scalar(select(CharacterProfileDB).where(
+            CharacterProfileDB.character_id == character_id, CharacterProfileDB.cutoff_year == cutoff_year,
+        ))
+        if (existing_profile.id if existing_profile else None) != existing_profile_id:
+            raise ValidationError("The character profile changed during generation.")
+        if existing_profile:
+            await db.delete(existing_profile)
+
+        profile = CharacterProfileDB(
+            id=str(uuid4()), character_id=character_id, cutoff_year=cutoff_year,
+        )
+        db.add(profile)
+
         # Update stable identity fields on character (only if not set)
         character.full_name = profile_output.full_name or character.full_name
         character.title = profile_output.title or character.title
@@ -722,12 +732,11 @@ async def generate_character_profile(
         character.profile_generated_at = datetime.now(timezone.utc)
 
         # Extract model info
-        model_provider = "google"
-        model_name = "gemini-2.5-flash"
-        if model:
-            model_provider = getattr(model, "name", None) or "google"
-            model_name = str(model)
+        model_provider = getattr(model, "name", None) or "google"
+        model_name = str(model)
 
+        if callable(model_provider):
+            model_provider = model_provider()
         character.profile_model_provider = model_provider
         character.profile_model_name = model_name
 
@@ -794,15 +803,9 @@ async def generate_character_profile(
             "status": "ready",
         }
 
-    except AIGenerationError:
-        character.profile_status = "error"
-        profile.profile_status = "error"
-        await db.flush()
+    except (AIGenerationError, ConfigurationError, NotConnectedError, NotFoundError, ValidationError):
         raise
     except Exception as e:
-        character.profile_status = "error"
-        profile.profile_status = "error"
-        await db.flush()
         logger.error(f"Profile generation failed for {character_id}: {e}", exc_info=True)
         raise AIGenerationError(
             f"Profile generation failed for character {character_id}",
@@ -957,7 +960,7 @@ async def _index_character_chunks(
         for chunk in chunks:
             vector_id = f"char_{character.id}_{chunk.chunk_type}_{chunk.id}"
             try:
-                embedding = vs._embed_texts([chunk.content])[0]
+                embedding = (await asyncio.to_thread(vs._embed_texts, [chunk.content]))[0]
                 metadata = vs._sanitize_metadata({
                     "character_id": character.id,
                     "character_name": character.name,
@@ -966,7 +969,8 @@ async def _index_character_chunks(
                     "year_start": chunk.year_start,
                     "year_end": chunk.year_end,
                 })
-                collection.add(
+                await asyncio.to_thread(
+                    collection.add,
                     ids=[vector_id],
                     embeddings=[embedding],
                     documents=[chunk.content],

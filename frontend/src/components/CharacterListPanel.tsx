@@ -1,3 +1,8 @@
+import { Link, useSearchParams } from 'react-router-dom';
+import { useOperationJob } from '../hooks/useOperationJob';
+import { useCapabilities } from '../hooks/useCapabilities';
+import CapabilityNotice from './CapabilityNotice';
+import { useConnection } from '../hooks/useConnection';
 import React, { useState, useEffect, useCallback } from 'react';
 import type { Character, Timeline, ChatSession, CreateCustomCharacterRequest, CharacterProfileSummary } from '../types';
 import { CharacterProfileStatus } from '../types';
@@ -9,6 +14,7 @@ import {
   deleteCharacter,
   deleteUnprofiledCharacters,
   createChatSession,
+  deleteChatSession,
   getTimelineChatSessions,
 } from '../services/api';
 import CharacterCard from './CharacterCard';
@@ -30,7 +36,8 @@ const CharacterListPanel: React.FC<CharacterListPanelProps> = ({ timeline }) => 
   const [filterStatus, setFilterStatus] = useState<FilterStatus>('all');
 
   // Profile viewer state
-  const [viewingProfileId, setViewingProfileId] = useState<string | null>(null);
+  const [searchParams] = useSearchParams();
+  const [viewingProfileId, setViewingProfileId] = useState<string | null>(() => searchParams.get('character'));
 
   // Chat state
   const [chatCharacter, setChatCharacter] = useState<Character | null>(null);
@@ -42,7 +49,6 @@ const CharacterListPanel: React.FC<CharacterListPanelProps> = ({ timeline }) => 
   // Profile generation year picker state
   const [showProfileYearPicker, setShowProfileYearPicker] = useState<Character | null>(null);
   const [profileYearInput, setProfileYearInput] = useState<number | ''>('');
-  const [isGeneratingProfile, setIsGeneratingProfile] = useState(false);
 
   // Profile-aware chat: selected profile for starting chat
   const [selectedProfileId, setSelectedProfileId] = useState<string | undefined>(undefined);
@@ -99,39 +105,22 @@ const CharacterListPanel: React.FC<CharacterListPanelProps> = ({ timeline }) => 
     setShowProfileYearPicker(character);
   };
 
-  const handleConfirmGenerateProfile = async () => {
-    if (!showProfileYearPicker || !profileYearInput) return;
-    const character = showProfileYearPicker;
-    setIsGeneratingProfile(true);
-    setError(null);
+  const { requireConnection } = useConnection();
+  const { capabilities } = useCapabilities();
 
-    // Optimistic update
-    setCharacters((prev) =>
-      prev.map((c) =>
-        c.id === character.id
-          ? { ...c, profile_status: CharacterProfileStatus.GENERATING as typeof c.profile_status }
-          : c
-      )
-    );
+  const operation = useOperationJob(`profile:${timeline.id}`, () => {
     setShowProfileYearPicker(null);
+    void loadCharacters();
+  });
+  const isGeneratingProfile = operation.busy;
 
-    const response = await generateCharacterProfile(character.id, Number(profileYearInput));
-    if (response.data) {
-      setCharacters((prev) =>
-        prev.map((c) => (c.id === character.id ? response.data!.character : c))
-      );
-    } else {
-      // Revert on failure
-      setCharacters((prev) =>
-        prev.map((c) =>
-          c.id === character.id
-            ? { ...c, profile_status: CharacterProfileStatus.ERROR as typeof c.profile_status }
-            : c
-        )
-      );
-      setError(response.error?.message || 'Failed to generate profile');
-    }
-    setIsGeneratingProfile(false);
+  const handleConfirmGenerateProfile = async () => {
+    if (!showProfileYearPicker || !profileYearInput || !(await requireConnection())) return;
+    const characterId = showProfileYearPicker.id;
+    const year = Number(profileYearInput);
+    setError(null);
+    await operation.submit('generate-character-profile', { characterId, year },
+      key => generateCharacterProfile(characterId, year, key));
   };
 
   const handleDelete = async (character: Character) => {
@@ -187,6 +176,17 @@ const CharacterListPanel: React.FC<CharacterListPanelProps> = ({ timeline }) => 
     setChatSession(session);
     setShowYearPicker(null);
     setSelectedProfileId(undefined);
+  };
+
+  const handleDeleteSession = async (session: ChatSession) => {
+    const count = `${session.message_count} message${session.message_count !== 1 ? 's' : ''}`;
+    if (!confirm(`Delete this conversation (${count})? This cannot be undone.`)) return;
+    const response = await deleteChatSession(session.id);
+    if (response.error) {
+      setError(response.error.message || 'Failed to delete conversation');
+      return;
+    }
+    setAllSessions((prev) => prev.filter((s) => s.id !== session.id));
   };
 
   const handleConfirmChat = async () => {
@@ -276,6 +276,10 @@ const CharacterListPanel: React.FC<CharacterListPanelProps> = ({ timeline }) => 
         </div>
       </div>
 
+      {capabilities?.spacy.reason && (
+        <CapabilityNotice reason={capabilities.spacy.reason} setup={{ to: '/settings#context' }} />
+      )}
+
       {/* Filter tabs */}
       {characters.length > 0 && (
         <div className="flex gap-1.5 flex-wrap">
@@ -297,9 +301,12 @@ const CharacterListPanel: React.FC<CharacterListPanelProps> = ({ timeline }) => 
       )}
 
       {/* Error */}
-      {error && (
+      {operation.id && (
+        <Link className="text-sm text-gold underline" to={`/jobs/${operation.id}`}>View generation job</Link>
+      )}
+      {(error || operation.error) && (
         <div className="border border-rubric-dim px-4 py-2.5">
-          <p className="font-mono text-[10px] text-rubric">{error}</p>
+          <p className="font-mono text-[10px] text-rubric">{error || operation.error}</p>
         </div>
       )}
 
@@ -427,10 +434,10 @@ const CharacterListPanel: React.FC<CharacterListPanelProps> = ({ timeline }) => 
                   </label>
                   <div className="space-y-1.5">
                     {characterSessions.map((session) => (
+                      <div key={session.id} className="flex items-stretch gap-1.5">
                       <button
-                        key={session.id}
                         onClick={() => handleResumeSession(session)}
-                        className="w-full flex items-center justify-between px-3 py-2 border border-border hover:border-gold-dim text-left transition-colors cursor-pointer"
+                        className="flex-1 min-w-0 flex items-center justify-between px-3 py-2 border border-border hover:border-gold-dim text-left transition-colors cursor-pointer"
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           <span className="font-mono text-[11px] text-gold shrink-0">
@@ -451,6 +458,15 @@ const CharacterListPanel: React.FC<CharacterListPanelProps> = ({ timeline }) => 
                           )}
                         </div>
                       </button>
+                      <button
+                        onClick={() => handleDeleteSession(session)}
+                        title="Delete conversation"
+                        aria-label="Delete conversation"
+                        className="px-2 border border-border text-faint hover:text-rubric hover:border-rubric transition-colors cursor-pointer"
+                      >
+                        <Trash2 size={12} />
+                      </button>
+                      </div>
                     ))}
                   </div>
                   <div className="mt-4 mb-4 border-t border-border" />
@@ -550,6 +566,10 @@ const CharacterListPanel: React.FC<CharacterListPanelProps> = ({ timeline }) => 
               )}
             </div>
 
+            {operation.id && (
+              <Link className="text-sm text-gold underline" to={`/jobs/${operation.id}`}>View generation job</Link>
+            )}
+            {operation.error && <p role="alert" className="text-sm text-rubric">{operation.error}</p>}
             <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-border">
               <button onClick={() => setShowProfileYearPicker(null)} className="font-mono text-[10px] tracking-widest uppercase text-dim hover:text-ink transition-colors cursor-pointer">Cancel</button>
               <button
@@ -568,6 +588,7 @@ const CharacterListPanel: React.FC<CharacterListPanelProps> = ({ timeline }) => 
       {viewingProfileId && (
         <CharacterProfileViewer
           characterId={viewingProfileId}
+          initialProfileId={searchParams.get('character') === viewingProfileId ? searchParams.get('profile') : null}
           onClose={() => setViewingProfileId(null)}
         />
       )}

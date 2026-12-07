@@ -314,13 +314,9 @@ async def send_message(
     start_time = time.time()
     from app.agents.impersonator_agent import generate_response
 
-    model = None
-    try:
-        from app.services.llm_service import create_pydantic_ai_model_for_agent
-        from app.models import AgentType
-        model = await create_pydantic_ai_model_for_agent(db, AgentType.IMPERSONATOR)
-    except Exception:
-        logger.debug("No LLM config available, using agent default")
+    from app.services import llm_service
+    from app.models import AgentType
+    model = await llm_service.resolve_model(db, AgentType.IMPERSONATOR)
 
     response_text = await generate_response(
         character_name=character.name,
@@ -346,8 +342,8 @@ async def send_message(
         session_id=session_id,
         role="character",
         content=response_text,
-        model_provider=getattr(model, "name", None) or "google" if model else "google",
-        model_name=str(model) if model else "gemini-2.5-flash",
+        model_provider=getattr(model, "name", None) or "google",
+        model_name=str(model),
         generation_time_ms=generation_time_ms,
         retrieved_chunks=retrieved_count,
     )

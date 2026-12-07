@@ -14,65 +14,47 @@ from uuid import UUID, uuid4
 from unittest.mock import patch, AsyncMock, MagicMock
 from starlette.testclient import TestClient
 
+from app.db_models import ImagePromptSkeletonDB
+from tests.api.generation_helpers import recover_operation_job
+
 
 # ============================================================================
 # Image Prompt Generation Tests
 # ============================================================================
 
 
-def test_generate_image_prompts_returns_201(test_client: TestClient):
-    """Test that generate image prompts returns 201 Created."""
-    timeline_id = uuid4()
-    generation_id = uuid4()
+@pytest.mark.asyncio
+async def test_image_prompt_job_saves_reviewable_prompts(
+    async_job_client, timeline_with_generation, llm_config, mocked_agents, monkeypatch,
+):
+    from types import SimpleNamespace
+    from app.agents import illustrator_agent
+    from app.services import llm_service
 
-    with patch("app.api.images.timeline_service.get_timeline_by_id") as mock_get_timeline, \
-         patch("app.api.images.execute_image_prompt_generation") as mock_workflow, \
-         patch("app.api.images.media_service.create_image_prompt_skeleton") as mock_create:
-
-        # Mock timeline with generation
-        mock_timeline = MagicMock()
-        mock_timeline.id = timeline_id
-        mock_timeline.root_deviation_date = "1914-06-28"
-        mock_timeline.generations = [MagicMock(id=generation_id, end_year=1924, start_year=1914)]
-        mock_get_timeline.return_value = mock_timeline
-
-        # Mock workflow result
-        mock_workflow.return_value = {
-            "illustrator_output": MagicMock(prompts=[
-                MagicMock(prompt_text="Test prompt", event_year=1920, title="Test", description="Test", style_notes="")
-            ]),
-            "illustrator_provider": "google",
-            "illustrator_model_name": "gemini"
-        }
-
-        # Mock skeleton creation
-        from datetime import datetime
-        mock_create.return_value = {
-            "id": str(uuid4()),
-            "timeline_id": str(timeline_id),
-            "num_images": 5,
-            "status": "draft",
-            "created_at": datetime.now().isoformat(),
-            "prompts": []
-        }
-
-        response = test_client.post(
-            "/api/image-prompts/generate",
-            json={
-                "timeline_id": str(timeline_id),
-                "num_images": 5,
-                "focus_areas": []
-            }
-        )
-
-        assert response.status_code in [201, 404, 500]
+    timeline = timeline_with_generation
+    generation_id = timeline.generations[0].id
+    prompt = SimpleNamespace(
+        prompt_text="A crowded railway station", event_year=2, title="Arrival",
+        description="A crowd on the platform", style_notes="Documentary",
+    )
+    generate = AsyncMock(return_value=SimpleNamespace(prompts=[prompt]))
+    monkeypatch.setattr(illustrator_agent, "generate_image_prompts", generate)
+    monkeypatch.setattr(llm_service, "resolve_model", AsyncMock(return_value=object()))
+    job = await recover_operation_job(
+        async_job_client, monkeypatch, "generate-image-prompts", "/api/image-prompts/generate",
+        {"timeline_id": timeline.id, "generation_id": generation_id, "num_images": 3},
+    )
+    assert job["generation_id"] == generation_id
+    draft = (await async_job_client.get(f"/api/image-prompts/{job['result_id']}")).json()
+    assert draft["status"] == "pending"
+    assert draft["prompts"][0]["prompt_text"] == prompt.prompt_text
 
 
 def test_generate_image_prompts_timeline_not_found_404(test_client: TestClient):
     """Test that generate returns 404 for nonexistent timeline."""
     timeline_id = uuid4()
 
-    with patch("app.api.images.timeline_service.get_timeline_by_id") as mock_get_timeline:
+    with patch("app.services.timeline_service.get_timeline_by_id") as mock_get_timeline:
         mock_get_timeline.return_value = None
 
         response = test_client.post(
@@ -132,7 +114,7 @@ def test_get_timeline_image_prompts_returns_200(test_client: TestClient):
     """Test that get timeline image prompts returns 200."""
     timeline_id = uuid4()
 
-    with patch("app.api.images.timeline_service.get_timeline_by_id") as mock_get_timeline, \
+    with patch("app.services.timeline_service.get_timeline_by_id") as mock_get_timeline, \
          patch("app.api.images.media_service.get_image_prompt_skeletons_by_timeline") as mock_get_skeletons:
 
         mock_timeline = MagicMock()
@@ -148,7 +130,7 @@ def test_get_timeline_image_prompts_timeline_not_found_404(test_client: TestClie
     """Test that get returns 404 for nonexistent timeline."""
     timeline_id = uuid4()
 
-    with patch("app.api.images.timeline_service.get_timeline_by_id") as mock_get_timeline:
+    with patch("app.services.timeline_service.get_timeline_by_id") as mock_get_timeline:
         mock_get_timeline.return_value = None
 
         response = test_client.get(f"/api/timelines/{timeline_id}/image-prompts")
@@ -217,6 +199,8 @@ def test_approve_image_prompt_skeleton_returns_200(test_client: TestClient):
             "timeline_id": str(uuid4()),
             "num_images": 5,
             "status": "approved",
+            "revision": 1,
+            "approved_revision": 1,
             "created_at": datetime.now().isoformat(),
             "prompts": []
         }
@@ -243,57 +227,6 @@ def test_approve_image_prompt_skeleton_not_found_404(test_client: TestClient):
 # ============================================================================
 
 
-def test_generate_images_returns_201(test_client: TestClient):
-    """Test that generate images returns 201 Created or 500/422."""
-    from datetime import datetime
-    skeleton_id = uuid4()
-
-    with patch("app.api.images.media_service.get_image_prompt_skeleton") as mock_get, \
-         patch("app.api.images.media_service.mark_skeleton_generating") as mock_mark_gen, \
-         patch("app.api.images.media_service.create_media") as mock_create, \
-         patch("app.api.images.media_service.mark_skeleton_completed") as mock_mark_comp:
-
-        mock_get.return_value = {
-            "id": str(skeleton_id),
-            "timeline_id": str(uuid4()),
-            "num_images": 1,
-            "status": "approved",
-            "generation_id": str(uuid4()),
-            "created_at": datetime.now().isoformat(),
-            "prompts": [
-                {"prompt_text": "Test", "prompt_order": 1, "title": "Test"}
-            ]
-        }
-        image_id = str(uuid4())
-        mock_create.return_value = {
-            "id": image_id,
-            "timeline_id": str(uuid4()),
-            "generation_id": str(uuid4()),
-            "media_type": "image",
-            "prompt_text": "Test prompt for image generation",
-            "image_url": "https://example.com/image.png",
-            "media_url": "https://example.com/image.png",
-            "title": "Test Image Title",
-            "description": "A test image description",
-            "media_order": 1,
-            "event_year": 1920,
-            "is_user_added": False,
-            "is_user_modified": False,
-            "model_provider": "google",
-            "model_name": "gemini",
-            "generated_at": datetime.now().isoformat(),
-            "created_at": datetime.now().isoformat(),
-        }
-
-        response = test_client.post(
-            "/api/images/generate",
-            json={"skeleton_id": str(skeleton_id)}
-        )
-
-        # May return 201, 422 (validation), or 500 (internal error)
-        assert response.status_code in [201, 422, 500]
-
-
 def test_generate_images_skeleton_not_found_404(test_client: TestClient):
     """Test that generate returns 404 for nonexistent skeleton."""
     skeleton_id = uuid4()
@@ -309,14 +242,16 @@ def test_generate_images_skeleton_not_found_404(test_client: TestClient):
         assert response.status_code == 404
 
 
-def test_generate_images_not_approved_400(test_client: TestClient):
-    """Test that generate returns 400 for non-approved skeleton."""
+def test_generate_images_not_approved_409(test_client: TestClient):
+    """Test that generate returns a draft conflict for an unapproved skeleton."""
     skeleton_id = uuid4()
 
     with patch("app.api.images.media_service.get_image_prompt_skeleton") as mock_get:
         mock_get.return_value = {
             "id": str(skeleton_id),
-            "status": "draft",
+            "status": "pending",
+            "revision": 1,
+            "approved_revision": None,
             "prompts": []
         }
 
@@ -325,7 +260,8 @@ def test_generate_images_not_approved_400(test_client: TestClient):
             json={"skeleton_id": str(skeleton_id)}
         )
 
-        assert response.status_code == 400
+        assert response.status_code == 409
+        assert response.json()["code"] == "draft_changed"
 
 
 # ============================================================================
@@ -337,7 +273,7 @@ def test_get_timeline_images_returns_200(test_client: TestClient):
     """Test that get timeline images returns 200."""
     timeline_id = uuid4()
 
-    with patch("app.api.images.timeline_service.get_timeline_by_id") as mock_get_timeline, \
+    with patch("app.services.timeline_service.get_timeline_by_id") as mock_get_timeline, \
          patch("app.api.images.media_service.get_media_by_timeline") as mock_get_media:
 
         mock_timeline = MagicMock()
@@ -353,7 +289,7 @@ def test_get_timeline_images_timeline_not_found_404(test_client: TestClient):
     """Test that get returns 404 for nonexistent timeline."""
     timeline_id = uuid4()
 
-    with patch("app.api.images.timeline_service.get_timeline_by_id") as mock_get_timeline:
+    with patch("app.services.timeline_service.get_timeline_by_id") as mock_get_timeline:
         mock_get_timeline.return_value = None
 
         response = test_client.get(f"/api/timelines/{timeline_id}/images")
@@ -366,7 +302,7 @@ def test_get_timeline_images_with_generation_filter(test_client: TestClient):
     timeline_id = uuid4()
     generation_id = uuid4()
 
-    with patch("app.api.images.timeline_service.get_timeline_by_id") as mock_get_timeline, \
+    with patch("app.services.timeline_service.get_timeline_by_id") as mock_get_timeline, \
          patch("app.api.images.media_service.get_media_by_generation") as mock_get_media:
 
         mock_timeline = MagicMock()
@@ -417,104 +353,38 @@ def test_delete_timeline_image_not_found_404(test_client: TestClient):
 # ============================================================================
 
 
-def test_image_workflow_integration(test_client: TestClient):
-    """Test complete image generation workflow."""
-    from datetime import datetime
-    timeline_id = uuid4()
-    skeleton_id = uuid4()
+@pytest.mark.asyncio
+async def test_post_generate_images_uses_the_saved_approved_prompts(
+    async_job_client, db_session, timeline_with_generation, monkeypatch,
+):
+    draft = ImagePromptSkeletonDB(
+        id=str(uuid4()), timeline_id=timeline_with_generation.id,
+        generation_id=timeline_with_generation.generations[0].id,
+        num_images=1, prompts_json=[{"title": "Original", "prompt_text": "Original", "prompt_order": 1}],
+    )
+    db_session.add(draft)
+    await db_session.commit()
+    path = f"/api/image-prompts/{draft.id}"
+    body = {"skeleton_id": draft.id}
 
-    with patch("app.api.images.timeline_service.get_timeline_by_id") as mock_get_timeline, \
-         patch("app.api.images.execute_image_prompt_generation") as mock_workflow, \
-         patch("app.api.images.media_service.create_image_prompt_skeleton") as mock_create, \
-         patch("app.api.images.media_service.get_image_prompt_skeleton") as mock_get, \
-         patch("app.api.images.media_service.approve_image_prompt_skeleton") as mock_approve, \
-         patch("app.api.images.media_service.mark_skeleton_generating") as mock_mark_gen, \
-         patch("app.api.images.media_service.create_media") as mock_create_media, \
-         patch("app.api.images.media_service.mark_skeleton_completed") as mock_mark_comp:
+    assert (await async_job_client.post(f"{path}/approve")).status_code == 200
+    updated = await async_job_client.put(path, json={
+        "prompts_update": [{"title": "Revised", "prompt_text": "Reviewed scene", "prompt_order": 1}],
+    })
+    assert updated.status_code == 200, updated.text
+    stale = await async_job_client.post("/api/images/generate", json=body)
+    assert stale.status_code == 409, stale.text
+    assert stale.json()["code"] == "draft_changed"
+    assert updated.json()["revision"] == 2
 
-        # Step 1: Generate prompts
-        mock_timeline = MagicMock()
-        mock_timeline.id = timeline_id
-        mock_timeline.root_deviation_date = "1914-06-28"
-        mock_timeline.generations = [MagicMock(id=uuid4(), end_year=1924, start_year=1914)]
-        mock_get_timeline.return_value = mock_timeline
-
-        mock_workflow.return_value = {
-            "illustrator_output": MagicMock(prompts=[
-                MagicMock(prompt_text="Test", event_year=1920, title="Test", description="", style_notes="")
-            ]),
-            "illustrator_provider": "google",
-            "illustrator_model_name": "gemini"
-        }
-
-        mock_create.return_value = {
-            "id": str(skeleton_id),
-            "timeline_id": str(timeline_id),
-            "num_images": 1,
-            "status": "draft",
-            "created_at": datetime.now().isoformat(),
-            "prompts": []
-        }
-
-        response1 = test_client.post(
-            "/api/image-prompts/generate",
-            json={"timeline_id": str(timeline_id), "num_images": 1}
-        )
-
-        # Step 2: Approve skeleton
-        mock_get.return_value = {
-            "id": str(skeleton_id),
-            "timeline_id": str(timeline_id),
-            "num_images": 1,
-            "status": "draft",
-            "created_at": datetime.now().isoformat(),
-            "prompts": []
-        }
-        mock_approve.return_value = {
-            "id": str(skeleton_id),
-            "timeline_id": str(timeline_id),
-            "num_images": 1,
-            "status": "approved",
-            "created_at": datetime.now().isoformat(),
-            "prompts": []
-        }
-
-        response2 = test_client.post(f"/api/image-prompts/{skeleton_id}/approve")
-
-        # Step 3: Generate images
-        mock_get.return_value = {
-            "id": str(skeleton_id),
-            "timeline_id": str(timeline_id),
-            "num_images": 1,
-            "status": "approved",
-            "generation_id": str(uuid4()),
-            "created_at": datetime.now().isoformat(),
-            "prompts": [{"prompt_text": "Test", "prompt_order": 1, "title": "Test"}]
-        }
-        mock_create_media.return_value = {
-            "id": str(uuid4()),
-            "timeline_id": str(timeline_id),
-            "generation_id": str(uuid4()),
-            "media_type": "image",
-            "prompt_text": "Test prompt for image generation",
-            "image_url": "https://example.com/image.png",
-            "media_url": "https://example.com/image.png",
-            "title": "Test Image Title",
-            "description": "A test image description",
-            "media_order": 1,
-            "event_year": 1920,
-            "is_user_added": False,
-            "is_user_modified": False,
-            "model_provider": "google",
-            "model_name": "gemini",
-            "generated_at": datetime.now().isoformat(),
-            "created_at": datetime.now().isoformat(),
-        }
-
-        response3 = test_client.post(
-            "/api/images/generate",
-            json={"skeleton_id": str(skeleton_id)}
-        )
-
-        # At least one step should have reasonable response
-        assert all(r.status_code in [200, 201, 404, 422, 500] for r in [response1, response2, response3])
+    approval = await async_job_client.post(f"{path}/approve", params={"revision": 2})
+    assert approval.json()["approved_revision"] == 2
+    stale = await async_job_client.post("/api/images/generate", json={**body, "revision": 1})
+    assert stale.status_code == 409
+    job = await recover_operation_job(
+        async_job_client, monkeypatch, "generate-images", "/api/images/generate", {**body, "revision": 2},
+    )
+    assert job["subject_id"] == draft.id
+    gallery = (await async_job_client.get(f"/api/timelines/{draft.timeline_id}/images")).json()
+    assert gallery[0]["prompt_text"] == "Reviewed scene"
+    assert "/Reviewed%20scene?" in gallery[0]["image_url"]

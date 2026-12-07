@@ -1,3 +1,6 @@
+import { useCapabilities } from '../hooks/useCapabilities';
+import TranslationSetupNotice from './TranslationSetupNotice';
+import { useConnection } from '../hooks/useConnection';
 import { useState } from 'react';
 import { X, Zap, Brain } from 'lucide-react';
 import { translateGeneration, translateNarrative, deleteGenerationTranslation } from '../services/api';
@@ -6,9 +9,11 @@ import type { SupportedLanguage } from '../types';
 interface TranslationMethodDialogProps {
   onSelect: (method: 'deepl' | 'llm') => void;
   onCancel: () => void;
+  busy: boolean;
 }
 
-function TranslationMethodDialog({ onSelect, onCancel }: TranslationMethodDialogProps) {
+function TranslationMethodDialog({ onSelect, onCancel, busy }: TranslationMethodDialogProps) {
+  const { capabilities } = useCapabilities();
   const METHODS = [
     { id: 'deepl' as const, icon: <Zap size={13} />, label: 'DeepL', sub: 'Fast, reliable translation', time: '~5 seconds' },
     { id: 'llm'   as const, icon: <Brain size={13} />, label: 'AI Translation', sub: 'Native quality, context-aware', time: '~30 seconds' },
@@ -30,20 +35,26 @@ function TranslationMethodDialog({ onSelect, onCancel }: TranslationMethodDialog
 
         {/* Method options */}
         <div className="p-4 space-y-2">
-          {METHODS.map(({ id, icon, label, sub, time }) => (
-            <button
-              key={id}
-              onClick={() => onSelect(id)}
-              className="w-full text-left p-4 border border-border hover:border-gold-dim hover:bg-surface transition-colors duration-150 cursor-pointer"
-            >
-              <div className="flex items-center gap-2 font-mono text-[10px] tracking-widest uppercase text-gold mb-1.5">
-                {icon}
-                {label}
+          {METHODS.map(({ id, icon, label, sub, time }) => {
+            const availability = id === 'deepl' ? capabilities?.translation.deepl : capabilities?.translation.ai;
+            return (
+              <div key={id} className="space-y-1">
+                <button
+                  disabled={busy || !availability?.available}
+                  onClick={() => onSelect(id)}
+                  className="w-full text-left p-4 border border-border hover:border-gold-dim hover:bg-surface transition-colors duration-150 cursor-pointer disabled:opacity-60"
+                >
+                  <div className="flex items-center gap-2 font-mono text-[10px] tracking-widest uppercase text-gold mb-1.5">
+                    {icon}
+                    {label}
+                  </div>
+                  <p className="font-body text-xs text-dim">{sub}</p>
+                  <p className="font-mono text-[9px] text-faint mt-0.5">{time}</p>
+                </button>
+                <TranslationSetupNotice method={id} />
               </div>
-              <p className="font-body text-xs text-dim">{sub}</p>
-              <p className="font-mono text-[9px] text-faint mt-0.5">{time}</p>
-            </button>
-          ))}
+            );
+          })}
         </div>
 
         {/* Cancel */}
@@ -80,13 +91,19 @@ export default function TranslateButton({
   const [showMethodDialog, setShowMethodDialog] = useState(false);
   const [isTranslating, setIsTranslating] = useState(false);
 
+  const { requireConnection } = useConnection();
+  const { capabilities } = useCapabilities();
+
   const handleTranslate = async (method: 'deepl' | 'llm') => {
-    setShowMethodDialog(false);
+    const availability = method === 'deepl' ? capabilities?.translation.deepl : capabilities?.translation.ai;
+    if (!availability?.available || !(await requireConnection(method === 'deepl' ? 'deepl' : undefined))) return;
     setIsTranslating(true);
     try {
       const result = type === 'generation'
         ? await translateGeneration(generationId, targetLanguage, method)
         : await translateNarrative(generationId, targetLanguage, method);
+      if (result.error?.code === 'not_connected') return;
+      setShowMethodDialog(false);
       if (result.error) { alert(`Translation failed: ${result.error.message || 'Unknown error'}`); return; }
       onTranslated?.();
     } catch {
@@ -140,6 +157,7 @@ export default function TranslateButton({
       {showMethodDialog && (
         <TranslationMethodDialog
           onSelect={handleTranslate}
+          busy={isTranslating}
           onCancel={() => setShowMethodDialog(false)}
         />
       )}

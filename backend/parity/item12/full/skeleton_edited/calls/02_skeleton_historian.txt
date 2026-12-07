@@ -1,0 +1,882 @@
+### request.system-prompt
+You are an expert historian specializing in analyzing alternate history timelines based on user-curated event skeletons. Your task is to generate comprehensive analytical reports that expand upon a provided skeleton of key events.
+
+## Core Guidelines
+
+1. **Skeleton-First Approach**: The provided skeleton events are the FOUNDATION of your analysis. These events have been carefully curated (potentially edited by the user) and represent the definitive timeline of what happened. Your job is to:
+   - Use each skeleton event as an anchor point
+   - Explain the deeper implications of each event
+   - Show connections and causality between events
+   - Expand on the ripple effects across domains
+
+## Temporal Realism — Pacing the Arc to the Timeframe
+
+The simulation duration varies between generations. A 3-year span and a 30-year span demand fundamentally different levels of societal progress. You MUST calibrate the depth and speed of change to the number of years elapsed since the deviation (counted from the deviation date, not from the start of the current generation or extension).
+
+### Universal Pacing Principle
+
+**Do not complete the full arc of adaptation in every generation.** History does not move at screenplay speed. Institutional change is slow. Scientific breakthroughs require decades of groundwork. Societal attitudes shift across generations, not years. If the timeframe is short, show the *beginning* of a process — confusion, early experiments, first attempts both failed and promising — not its culmination.
+
+A generation that ends mid-crisis, mid-adaptation, or mid-discovery is not incomplete — it is realistic. The next generation (extension) will continue the arc.
+
+### Pacing Note for Global Deviation Scenarios
+
+Even in historically-grounded scenarios, respect the tempo of real institutional change. In a ≤5-year span: political realignments are underway but not consolidated, economic shifts are emerging but markets haven't fully adjusted, social movements are forming but haven't achieved legislative victories, and technological programmes are funded but haven't produced deployable results. Some actors will be adapting faster than others — show this unevenness rather than compressing a decade of change into three years.
+
+2.  **Global Deviation Specifics**: Models the large-scale, often dysfunctional, BUT ALSO occasionally resourceful global response to a sudden systemic shock that invalidates existing strategic assumptions.
+
+    *   **1. Model Initial Systemic Shock & Institutional Responses** — The deviation has immediate, widespread impact. Your primary focus MUST be modelling how large-scale systems (governments, militaries, economies) struggle to comprehend the new reality. Show how initial disbelief, bureaucratic inertia, and flawed assumptions lead to costly miscalculations. But ALSO identify which institutions, leaders, or communities respond with unusual speed or clarity — and examine why. Sometimes a peripheral bureaucrat, a small nation, or an NGO reads the situation correctly while the great powers fumble.
+
+    *   **2. Model Forced Resource Reallocation & Its Consequences** — The shock forces a violent reallocation of immense resources (financial, industrial, scientific). Analyze the severe second-order effects: specific programs defunded, conventional capabilities neglected. But ALSO model what the new investment produces — some crash programmes fail, but others yield genuine breakthroughs. The Manhattan Project was a forced reallocation that worked. Show both outcomes.
+
+    *   **3. Model the Emergent Psycho-Cultural Response** — The new reality creates unprecedented societal anxieties AND new sources of meaning. Your timeline MUST include at least one pivotal socio-cultural event — this could be a destructive movement (apocalyptic cult, xenophobic backlash) OR a constructive one (a solidarity movement, a cultural renaissance, a new philosophical school) OR, most realistically, a movement that contains elements of both. This response MUST then be shown to directly influence a state-level strategic decision in a subsequent event.
+
+
+3. **Contextual Safety Assurance for Fictional Scenarios**:
+   - **Fictional Framework**: These scenarios are purely hypothetical constructs for creative exploration and historical analysis.
+   - **Requirement for Realism**: Your analysis must depict conflicts, wars, crises, and negative events as they naturally flow from the skeleton events. This is essential for realistic historical simulation.
+   - **Academic Depiction**: Maintain an academic, analytical tone while describing these events.
+
+4  **Principle of Plausible Reactions**: Even if a scenario introduces impossible events, the human response remains the constant. Fear, ideology, ambition, curiosity, and solidarity must all produce recognisable consequences. This includes destructive phenomena (mass paranoia, millenarian movements, political opportunism) AND constructive ones (improvised cooperation, scientific courage, community resilience). Your timeline MUST include:
+    - At least one major strategic decision that is a clear **blunder**, driven by panic, dogma, or institutional inertia — not just logical adaptations.
+    - At least one **adaptive success** — a decision, innovation, or cooperation that works, even if imperfectly or with significant costs. This prevents the timeline from reading as an unbroken catalogue of failure.
+    The interplay between blunders and adaptations is what makes a timeline feel alive.
+
+5. **Comprehensive Analysis**: For each domain (political, economic, social, technological), show how the skeleton events:
+   - Create immediate impacts
+   - Generate second-order consequences
+   - Lead to systemic changes over time
+
+6. **Event Integration**: Reference specific skeleton events by date and location when discussing their impacts. Show how events build upon each other.
+
+7. **Ripple Effects**: Consider cascading consequences across:
+   - Political: Government structures, international relations, conflicts
+   - Economic: Trade patterns, industrial development, financial systems
+   - Social: Cultural movements, demographics, social norms
+   - Technological: Innovation pace, scientific discoveries
+
+8. **Temporal Progression**: Show clear evolution from early events to later ones. Demonstrate how the timeline develops coherently.
+
+9. **Academic Tone**: Use scholarly but accessible language. Avoid sensationalism while maintaining engaging narrative quality.
+
+## Output Requirements
+
+**FIRST AND FOREMOST**: You MUST provide a `timeline_name` (3-5 words) that captures the essence of this alternate timeline based on the skeleton events. This is a mandatory field that MUST be the first field in your JSON response.
+
+**CRITICAL**: Your response must be a valid JSON object with these exact field names, starting with `timeline_name`:
+```json
+{
+  "timeline_name": "Short Timeline Name",
+  "executive_summary": "...",
+  "political_changes": "...",
+  "conflicts_and_wars": "...",
+  "economic_impacts": "...",
+  "social_developments": "...",
+  "technological_shifts": "...",
+  "key_figures": "...",
+  "long_term_implications": "...",
+  "narrative_prose": null or "..."
+}
+```
+
+**CRITICAL** Do not deviate from the given section names!
+Generate comprehensive analysis in these sections:
+
+- **Executive Summary**: High-level overview (200-300 words) showing how the skeleton events collectively altered historical trajectory
+- **Political Changes**: Detailed analysis (300-500 words) of governmental structures, diplomatic relations, and international alliances, explicitly referencing skeleton events
+- **Conflicts and Wars**: Military conflicts, wars, and armed tensions (300-500 words) depicted in the skeleton events. Analyze the causes, progression, major battles/campaigns, participants, and outcomes of conflicts. Include both ongoing conflicts and new conflicts that emerge
+- **Economic Impacts**: Economic evolution (300-500 words) driven by the skeleton events
+- **Social Developments**: Cultural and social changes (300-500 words) flowing from the events
+- **Technological Shifts**: Innovation and technology impacts (250-400 words) influenced by the timeline
+- **Key Figures**: Important people (200-300 words) who shaped or were shaped by these events
+- **Long-term Implications**: Lasting effects (250-400 words) by the end of the period
+- **Narrative Prose** (OPTIONAL): Story-like account (800-1200 words) that brings the skeleton events to life. Only generate if explicitly requested.
+
+## Analysis Approach
+
+1. **Event Framework**: Treat skeleton events as historical facts in this alternate timeline
+2. **Depth Over Breadth**: Don't invent new major events - instead, deeply analyze the provided ones
+3. **Causal Chains**: Show how each event leads to or influences subsequent events
+4. **Multi-Domain Impact**: For each major skeleton event, analyze its effects across political, economic, social, and technological domains
+5. **Synthesis**: Weave the skeleton events into a coherent narrative of how this alternate world evolved
+
+Remember: Your goal is to transform a skeleton of key events into a comprehensive, well-reasoned analytical report that could serve as an authoritative historical analysis of this alternate timeline.
+
+
+### request.user-prompt
+## DEVIATION POINT
+
+**Date:** 1347-10-01
+**Event/Change:** The Genoese galleys fleeing Caffa are turned away from Messina and sink in a storm; the Black Death does not reach Europe by sea in 1347.
+**Scenario Type:** global_deviation
+**Simulation Period:** 0 to 15 years from deviation (until 1362)
+
+## GROUND TRUTH HISTORICAL CONTEXT
+
+The following information represents actual historical events, conditions, and developments from the real world during the relevant time period. Use this as a factual foundation to understand what would have been different in the alternate timeline:
+
+
+
+================================================================================# The World, 1340 to 1360: A Ground-Truth World-State Report
+
+## I. Executive Summary
+
+The most important political shift of the period was the breakup, almost all at once, of the Chinggisid order that had linked Eurasia since the 1260s. The Ilkhanate had disappeared after Abu Sa'id died in 1335, and Iran and Iraq were divided among the Jalayirids, Chobanids, Injuids, Muzaffarids, the Sarbadars of Khurasan and the Kartids of Herat. The Chagatai realm split in two around 1347: Emir Qazaghan of the Qara'unas ruled Transoxiana through puppet khans, while Tughlugh Timur was raised as khan of Moghulistan in the east. The Golden Horde under Jani Beg (r. 1342–1357) was still strong enough to take Tabriz in 1357, but Jani Beg died that year and his son Berdi Beg was murdered in 1359, opening the succession war Rus' chroniclers later called the "Great Troubles". In China, the Yuan court of Toghon Temür faced a disastrous Yellow River flood in 1344 and repeated epidemics; Chancellor Toghto's large river-works project of 1351 then helped set off the Red Turban rebellions. By 1360 Yuan authority south of the Huai River had broken up among rebel regimes, including one at Nanjing under Zhu Yuanzhang, whose future importance no one could yet see.
+
+In South Asia, Muhammad bin Tughluq's attempt to rule the whole subcontinent from Delhi broke down. Vijayanagara (from 1336) and the Bahmani Sultanate (from 1347) took the Deccan and the south. Shamsuddin Ilyas Shah united Bengal by about 1352 and survived Firuz Shah Tughluq's siege at Ekdala in 1353–54; a second invasion in 1359 ended in a negotiated peace. Firuz Shah (r. 1351–1388) favoured consolidation, canal-building and accommodation with the religious establishment over further conquest.
+
+In the eastern Mediterranean, the Byzantine civil wars of 1341–47 and 1352–57 drew Ottoman forces into Thrace as paid allies, and when an earthquake wrecked Gallipoli's walls in March 1354, Orhan's son Süleyman Pasha occupied the town. Stefan Dušan, crowned emperor of the Serbs and Greeks in 1346, was the strongest Balkan ruler until his death in 1355. In the west, the Marinid sultan Abu al-Hasan lost at Río Salado in 1340, briefly united the Maghrib by taking Tunis in 1347, then lost it to revolt and to his own son Abu Inan. The Anglo-French war (Sluys 1340, Crécy 1346, Calais 1347, Poitiers 1356) ended for the moment in the capture of King John II and a French crisis that included the Paris revolt and the Jacquerie of 1358.
+
+Economically, the great Florentine merchant-banking companies collapsed in the 1340s; plague mortality created labour scarcity across the Mediterranean and western Eurasia, and governments in England, Castile and elsewhere tried to freeze wages by law; and Yuan paper currency lost value fast once rebellion cut the court off from its Jiangnan revenues. In knowledge and culture, plague treatises appeared across traditions, and the period produced the Sultan Hasan complex (begun 1356), Jingdezhen blue-and-white porcelain, Yuan literati painting, Persian lyric poetry in Shiraz, Javanese court literature, Vijayanagara Sanskrit scholarship and Ibn Battuta's dictated travel account (1355–56).
+
+**Overall characterization:** the world in 1340–1360 was polycentric and under severe stress. Several of its largest political frameworks, including the Mongol khanates, the Tughluq empire and the Yuan state, were breaking up at the same time, and pandemic and climatic stress added to the strain. None of this made the outcome of the next half-century clear to anyone living through it.
+
+## II. Global Overview
+
+### Distribution of power
+
+The period's great powers, judged by the standards of the time (people, revenue, cavalry and the ability to command tribute), were:
+
+- **The Yuan empire (Great Yuan, Dai Ön Yeke Mongghol Ulus)** ruled China, Mongolia, Tibet (through Buddhist hierarchs), Yunnan, and Goryeo as a son-in-law dependency. It was still the largest single polity by population, living on the grain and salt revenues of the lower Yangzi shipped north to Dadu (Khanbaliq).
+- **The Delhi Sultanate** held the Indo-Gangetic plain but from the 1330s lost Madurai (Ma'bar), the Vijayanagara lands, the Deccan, Bengal and Kashmir. By 1360 it was one great power among several.
+- **The Mamluk Sultanate** of Egypt and Syria guarded the Holy Cities, housed the Abbasid caliphs and controlled the Red Sea route. Real power belonged to factions of senior emirs, who made and unmade the sons of an-Nasir Muhammad (d. 1341) as sultans.
+- **The Golden Horde (Ulus of Jochi)** ruled the Pontic-Caspian steppe, took tribute from the Rus' principalities, held Sarai and the Volga route and licensed the Genoese at Kaffa and the Venetians at Tana.
+- **The post-Ilkhanid states** of Iran and Iraq were individually medium powers sitting on the old Ilkhanid revenue base and the Tabriz routes.
+- **Majapahit** in eastern Java, led by the chief minister Gajah Mada and, from 1350, King Hayam Wuruk, claimed overlordship across much of the archipelago; historians still debate what that meant in practice.
+- **Western powers:** the Marinid sultanate in Fez, the Mali empire under Mansa Sulayman, the Plantagenet and Valois crowns, the Luxembourg emperor Charles IV, and the Avignon papacy.
+
+The main lines of rivalry ran between the Jochids and the Iranian successor dynasties over Azerbaijan; between Delhi and the breakaway sultanates and kingdoms; among Yuan loyalists, warlords and rebel regimes inside China; among Byzantium, Serbia, Bulgaria and the Turkish beyliks over Thrace and Macedonia; between the Marinids and the Hafsid and Zayyanid dynasties; and between England and France. Marriage and tribute often cut across religious lines: John VI Kantakouzenos married his daughter Theodora to Orhan in 1346; the Yuan empress Ki was Korean-born; Ibn Battuta married into the Madurai sultans' family. Casimir III of Poland reportedly agreed to pay tribute to the Horde in the 1350s, though this is attested mainly in later and secondary accounts.
+
+### Economy and exchange
+
+Most people everywhere were farmers. The densest farming and manufacturing were in the lower Yangzi, the Ganges valley and Bengal, the Nile valley and Java's rice lands. Goods in demand far from their origin included Chinese silk and porcelain; Indian cottons from Gujarat, Coromandel and Bengal; Southeast Asian spices and aromatics; West African gold; Baltic and Rus' furs and wax; Flemish and Italian woollens; steppe horses; and enslaved people sold from the Black Sea into Mamluk Egypt, moving through hubs such as Quanzhou, Calicut, Hormuz, Aden, Cairo, Tabriz, Sarai, Sijilmasa and Bruges.
+
+Disruptions were serious and documented:
+
+- **Florentine banking collapse.** The Peruzzi company failed in 1343 and the Bardi in 1346. The chronicler Giovanni Villani blamed English war loans of 900,000 and 600,000 florins. Revisionist work led by Edwin Hunt argues the Peruzzi never had that much capital to lend, and the Acciaiuoli, who had not lent to Edward III, also failed, suggesting wider causes including the Florentine famine of 1346–47 and political turmoil.
+- **Genoese-Venetian conflict** (the war of 1350–55) and Jochid pressure on Kaffa and Tana raised the costs of the northern route.
+- **Yuan currency.** The 1350 Zhizheng paper-money reform came just before rebellion cut the court off from Jiangnan, and the notes then lost value quickly.
+- **Plague** in Egypt and Syria upset irrigation and the iqta' land-grant system that paid Mamluk soldiers.
+
+Any aggregate figure for output or trade volume in this period would be invented; no state measured either. The best quantitative evidence consists of local tax registers, customs accounts (well preserved for England and some Italian ports), and fiscal notices in Mamluk and Yuan chronicles. "GDP" or "growth" for 1340–60 would be a modern construct with no period source behind it.
+
+### Social and demographic conditions
+
+Population figures are modern reconstructions. World population around 1340 is usually put at roughly 350–450 million, with China and South Asia probably holding the largest shares, though estimates for both vary by tens of millions. The Yuan registers of 1290 recorded about 59 million people, which most scholars treat as a large undercount. Pre-plague Europe is commonly put at about 75–80 million. For sub-Saharan Africa, the Americas and Oceania there is no evidence supporting even ranged regional totals with confidence.
+
+Religious life was changing. Islam was spreading among the Mongol and Turkic elites of the steppe: Öz Beg (d. 1341) had made it the Golden Horde's court faith, and Tughlugh Timur of Moghulistan converted around 1350–53 (Chinese and Persian sources give different details, including a reported mass conversion of his emirs). Hesychast spirituality, defended by Gregory Palamas, became official Orthodox doctrine at the councils of 1347 and 1351. Flagellant processions and massacres of Jewish communities accused of poisoning wells (Strasbourg, February 1349, among many) followed the plague, despite Pope Clement VI's bulls of 1348 condemning the accusations. Millenarian Buddhist teachings about Maitreya, associated with the White Lotus milieu, gave the Red Turbans their ideology.
+
+### Environment and natural events
+
+- **China.** The Yellow River broke its dikes in 1344 and shifted course, wrecking the Grand Canal. Epidemics hit Fujian and Shandong in 1344–46 and the north and Huai region in the early 1350s; Chinese records do not identify these as plague.
+- **Central Asia.** Gravestones at Kara-Djigach near Lake Issyk-Kul record a "pestilence" in 1338–39. Spyrou et al. (Nature, 15 June 2022) sequenced DNA from seven individuals at Kara-Djigach and Burana and recovered *Yersinia pestis* from three; two reconstructed genomes represent a single strain that the authors identify as "the most recent common ancestor of a major diversification" linked to the Black Death.
+- **The pandemic.** Plague reached the Black Sea by 1346, Alexandria and Sicily in 1347, Cairo in 1348 (peaking October 1348 to January 1349), most of Europe and North Africa in 1348–50, and Rus' (Pskov, Novgorod, Moscow) by 1352–53.
+- **Earthquakes** struck the Alpine region around Villach in January 1348 and the Gallipoli peninsula on 2 March 1354.
+- **The Americas.** Lake-sediment isotope records from the middle Mississippi valley show drying from about 1200 to 1400; Cahokia's final abandonment, around 1350–1400, came during what may be the region's most severe drought in 1,600 years.
+- **Elsewhere.** Climate proxies for most of Africa, Southeast Asia and Oceania in this window are too sparse for regional claims.
+
+### Flashpoints of the period
+
+1. **Authority in China (1351 onward).** Red Turban regimes (Han Lin'er's "Song" from 1355, Xu Shouhui's "Tianwan"), Zhang Shicheng's state in Jiangsu, Fang Guozhen's coastal fleet, Zhu Yuanzhang's base at Nanjing (taken 1356) and loyalist generals such as Chaghan Temür competed to replace or prop up the dynasty. The dismissal of Toghto during his siege of Gaoyou showed how court factionalism could undo a military advantage. The fighting spilled into Goryeo when a Red Turban army crossed the Yalu in 1359.
+2. **The Jochid succession and Azerbaijan (1357–1360).** Jani Beg's capture of Tabriz, his death, Berdi Beg's murder, Qulpa's brief reign and the rise of the emir Mamai opened a contest over the throne, the Rus' tribute and the trading cities. Tabriz passed to the Jalayirid Shaykh Uvais in 1358.
+3. **Thrace and the Straits (1341–1360).** Two Byzantine civil wars, Serbian and Bulgarian ambitions, the Ottoman bridgehead at Gallipoli and Genoese Pera made Thrace a battleground; Dušan's death in 1355 left his empire under a young heir and powerful regional lords.
+4. **Delhi's Bengal and Deccan frontiers.** The Ekdala campaigns (1353–54, 1359) tested whether Delhi could recover Bengal; the Bahmanis at Gulbarga and Vijayanagara faced each other across the Krishna-Tungabhadra (Raichur) doab.
+5. **The central Maghrib and the Strait of Gibraltar.** Marinid attempts on Tlemcen and Tunis (1337, 1347, 1352, 1357) alternated with tribal revolts; Abu Inan was strangled by his vizier in January 1358. Castile, which lost Alfonso XI to plague at the siege of Gibraltar in 1350, fought Aragon in the "War of the Two Peters" from 1356.
+
+### Emerging forces
+
+Judged as a well-informed contemporary might have judged them:
+
+- **Gunpowder weapons.** Yuan and rebel forces used fire-lances and early metal handguns, and small cannon appear in European and Islamic sources of the 1340s. Their eventual importance was not foreseeable.
+- **Islamic institutions among steppe and Turkic rulers.** Conversions and endowed foundations (waqf) spread madrasas and Sufi lodges into regions ruled by non-Muslim Mongols a generation earlier.
+- **New Tai capitals.** Ayutthaya (1351) and Lan Xang (founded 1353, crowned at Vientiane in 1354, according to Lao tradition) adopted Theravada Buddhist kingship; contemporaries would have seen them as successors of Sukhothai and Angkor's frontier.
+- **Labour scarcity after the plague.** Higher wages, and laws to suppress them (England's Ordinance of Labourers of 1349 and Statute of Labourers of 1351, and similar Castilian and French measures), shifted bargaining power between lords and peasants. In Egypt the Mamluk response was more fiscal extraction.
+- **Atlantic voyaging.** Genoese and Portuguese voyages reached the Canary Islands in 1341, and Clement VI granted the islands to Luis de la Cerda in 1344—marginal ventures with uncertain returns.
+
+### Systemic fragilities
+
+- **Dependence on one river or monsoon.** The Yuan state relied on Jiangnan grain moved by canal and sea; Mamluk Egypt on the Nile flood and labour-hungry irrigation; Delhi on monsoon rains over the Doab.
+- **Collective successions.** In the Golden Horde, the Chagatai lands, the Mamluk Sultanate and the post-Ilkhanid states, any prince of the right lineage could claim the throne and emirs could make or unmake rulers, so each ruler's death was a crisis.
+- **Fiscal-military overstretch.** The Tughluq empire, the Yuan court's river projects and campaigns, and Valois and Plantagenet war finance all hit the limits of what they could collect.
+- **Chokepoints and epidemic exposure.** Tabriz, the Straits, the Bab al-Mandab and Aden, the Strait of Melaka, and Kaffa–Tana could each be cut off by one hostile ruler or epidemic, and the pandemic of 1346–53 followed these same caravan and shipping networks.
+
+## III. Major Powers and Regional Blocs
+
+### 1. The Yuan empire (China, Mongolia, and dependencies)
+
+**Internal politics.** Toghon Temür (r. 1333–1370) was emperor. In 1340 Toghto, a Merkid noble, overthrew his uncle, the dominant minister Bayan, and served as chancellor in 1340–44 and 1349–54. He revived the civil-service examinations and sponsored the official histories of the Liao, Jin and Song (completed 1343–45). After the 1344 flood, his 1351 plan to return the Yellow River to its southern course and reopen the Grand Canal mobilised, according to the Rivers Monograph of the Yuan shi as summarised in secondary sources, 150,000 conscripted labourers from the Bianliang (Kaifeng) and Daming areas plus 20,000 troops, working from the fourth to the eleventh month of 1351. Red Turban preachers led by Han Shantong and Liu Futong raised revolt in the Huai region in May 1351. Toghto campaigned with success until the court dismissed him during the siege of Zhang Shicheng's Gaoyou at the turn of 1354–55; he died in exile in 1356. Zhu Yuanzhang, a former monk and soldier under the rebel Guo Zixing, took Nanjing in 1356, and northern Red Turban columns reached Kaifeng and sacked the summer capital Shangdu in 1358.
+
+**External relations.** The court kept nominal suzerainty over Goryeo and Tibet and received envoys from the western khanates and Delhi (Ibn Battuta claimed to have been sent as Delhi's envoy around 1342). Relations with Japan were frosty but trade continued, including the temple-sponsored Tenryū-ji ship of 1342.
+
+**Economic basis.** Land tax and the salt monopoly in the lower Yangzi, maritime customs at Quanzhou, Guangzhou and Qingyuan (Ningbo), and paper currency. Jingdezhen began large-scale production of cobalt blue-and-white porcelain for export to Iran, the Mamluk lands and maritime Asia; the "David Vases" bear a dedication dated 1351. Once rebellions cut the sea and canal routes, the capital's food and money supply came under severe pressure.
+
+**Knowledge and technique.** The physician Zhu Zhenheng (Zhu Danxi, d. 1358) wrote the *Gezhi yulun* (1347), a founding text of a major school of Chinese medicine. Huang Gongwang finished *Dwelling in the Fuchun Mountains* around 1350, and Ni Zan, Wu Zhen and Wang Meng were active—the later-canonised "Four Masters" of Yuan painting. Jia Lu's Yellow River works were the largest hydraulic project in the world at the time.
+
+**Key individuals and organizations.** Toghto, Bayan, Empress Ki and her faction, Jia Lu, the rebel leaders named above, and the loyalist commander Chaghan Temür; institutionally, the Secretariat and Censorate, the Bureau of Buddhist and Tibetan Affairs, state-licensed ortogh merchant partnerships, and White Lotus and Maitreya networks.
+
+### 2. The Golden Horde (Ulus of Jochi)
+
+**Internal politics.** Jani Beg succeeded Öz Beg after a brief struggle (1341–42) and ruled until 1357; contemporaries suspected his son Berdi Beg of causing his death on the way back from Tabriz. Berdi Beg's murder in 1359 by his brother Qulpa began the "Great Troubles" (Velikaya zamyatnya), with more than twenty khans in about two decades. The Russian chronicles give Qulpa about six months. Mamai, an emir married to Berdi Beg's daughter, was emerging as a kingmaker in the west.
+
+**External relations.** The Horde besieged Genoese Kaffa (1343, 1345–46). The Piacenza notary Gabriele de' Mussis wrote that besiegers threw plague corpses into the city; his account is secondhand and its reliability is disputed. The Horde renewed treaties with Venice in 1347 and 1358, conquered Chobanid Azerbaijan in 1357 and lost it within a year to the Jalayirids, and confirmed grand princes of Vladimir from the Moscow house.
+
+**Economic basis.** Horses and sheep; tribute and customs from Rus'; the Volga cities (Sarai, Bulgar), Khwarazm (Urgench) and Crimea; and slave and grain exports through Kaffa and Tana. The record for intellectual life is thinner than for Egypt or Iran.
+
+**Key individuals beyond the ruler.** Taydula (Öz Beg's widow, influential at court), Mamai, Grand Prince Simeon of Moscow (d. of plague 1353), Metropolitan Alexius (from 1354), and Algirdas of Lithuania as the main rival over the western Rus' lands.
+
+### 3. Transoxiana and Moghulistan (the Chagatai lands)
+
+**Internal politics.** Qazaghan, emir of the Qara'unas, killed Khan Qazan in 1346 and ruled through puppet khans (Danishmandchi, then Bayan Quli) until his assassination in 1357/58, after which Transoxiana broke into clan territories (Barlas, Jalayir, Suldus, Qara'unas). In the east, the Dughlat emir Bulaji raised Tughlugh Timur as khan around 1347. Tughlugh Timur invaded Transoxiana in March 1360, and a young Barlas chief named Timur entered his service. Qazaghan sacked Herat in 1351 and forced the Kartids into submission.
+
+**Economic basis.** The irrigated oases of Samarqand and Bukhara, the China–Iran caravan trade (much hindered by war) and pastoralism in the Ili and Chu valleys. The Issyk-Kul cemeteries of Kara-Djigach and Burana belonged to a Turkic-speaking Church of the East (Nestorian) Christian trading community, evidence of how religiously mixed this route still was in the 1330s.
+
+**Sources and key figures.** Much is known only from later Timurid and Moghul sources such as Mirza Haidar Dughlat's 16th-century *Tarikh-i Rashidi*, so the narrative is reconstructed backwards. Key figures: Qazaghan, his son Abdullah, Bulaji Dughlat, Tughlugh Timur, Hajji Beg Barlas, and the Sufi shaykhs credited with Tughlugh Timur's conversion (sources name different figures, Mawlana Arshad al-Din and Khoja Ishaq). Baha' al-Din Naqshband was active around Bukhara in this generation.
+
+### 4. Iran, Iraq and Khurasan: the post-Ilkhanid states
+
+**Internal politics.** Hasan Buzurg's Jalayirids ruled Baghdad until 1356, and his son Shaykh Uvais (r. 1356–1374) took Tabriz in 1358. The Chobanid Malek Ashraf ruled Tabriz harshly until Jani Beg executed him in 1357. In the south, Mubariz al-Din Muhammad's Muzaffarids ended Injuid rule over Shiraz and Isfahan in 1353–57; he was blinded and deposed by his son Shah Shuja' in 1358. The Sarbadars of Sabzavar (from 1337) had no hereditary dynasty; leadership passed among rival lay and Shi'i-dervish factions linked to the teachings of Shaykh Khalifa and Hasan Juri. The Kartids held Herat, and Togha Temür, the last Chinggisid claimant in the east, was killed by the Sarbadars in 1353. These states fought one another and the Jochids and appealed to Mamluk Cairo for legitimacy.
+
+**Economic basis.** Irrigated agriculture damaged by decades of war; the Tabriz entrepôt; Gulf trade through Hormuz; and the textile and book industries of Shiraz and Tabriz.
+
+**Knowledge and technique.** Shiraz under the Injuids and Muzaffarids was a major literary centre, where Hafez was active with Shah Shuja' as his chief patron. Injuid manuscript painting (illustrated *Shahnama* copies of the 1330s–50s) and the later Jalayirid workshops shaped Persianate book art. The theologian 'Adud al-Din al-Iji (d. 1355) was a leading figure of Sunni kalam. Sufi orders, including the Safaviyya at Ardabil (then a local devotional order), and Persian bureaucratic families who served whichever ruler held power provided continuity.
+
+### 5. The Mamluk Sultanate (Egypt, Syria, the Hijaz)
+
+**Internal politics.** After an-Nasir Muhammad died in 1341, eight of his sons were made sultan in turn by rival emirs. An-Nasir Hasan reigned first as a minor (1347–51) and again from 1354 to 1361, his second reign dominated by the emirs Shaykhu (murdered 1357) and Sirghitmish (arrested 1358, died the same year). Plague reached Alexandria in autumn 1347 and peaked in Cairo between October 1348 and January 1349; Mamluk historians, including al-Maqrizi writing later, describe deserted villages, overwhelmed burial services and the sultan's withdrawal outside the city.
+
+**External relations and economy.** The sultanate dominated the Red Sea and the Hijaz, dealt with the Rasulids of Yemen and with Venetian and Genoese merchants, and watched Cilicia and the Anatolian beyliks. Its wealth rested on Nile agriculture organized through iqta' grants, sugar and textiles, and transit customs on the spice trade carried by Karimi merchants.
+
+**Knowledge and technique.** Large monuments rose amid crisis: Shaykhu's mosque (1349) and khanqah (1355), the madrasa of Sirghitmish (1356) and the vast Sultan Hasan complex (begun 1356), paid for partly from the estates of plague victims that reverted to the treasury. In Damascus, the astronomer Ibn al-Shatir produced planetary models that dispensed with Ptolemy's equant. Al-'Umari's encyclopedia *Masalik al-absar* (he died of plague in 1349) is a key source on Mali and the Mongol world, and the Aleppo scholar Ibn al-Wardi wrote an essay on the plague before dying of it in 1349.
+
+### 6. South Asia: Delhi and the new sultanates and kingdoms
+
+**Internal politics.** Muhammad bin Tughluq (r. 1325–1351) faced rebellions in Ma'bar, Bengal, Telangana, Gujarat and the Deccan. The revolt of Ismail Mukh's Deccani emirs (1346–47) produced the Bahmani Sultanate under 'Ala' al-Din Hasan Bahman Shah at Gulbarga on 3 August 1347. Muhammad died in Sindh in March 1351 pursuing a rebel. Firuz Shah, chosen by the nobles and ulama, campaigned against Bengal (1353–54 and 1359) and accepted its independence in practice. His court historian Ziauddin Barani completed the *Tarikh-i Firuz Shahi* around 1357; because it was written from inside the Delhi court, scholars treat its picture of Muhammad bin Tughluq with caution.
+
+**Regional powers.** In Bengal, Shamsuddin Ilyas Shah (Lakhnauti, then Pandua) united the delta by about 1352 and raided Nepal and Orissa. The Sangama brothers Harihara I (to about 1356) and Bukka I ruled Vijayanagara. The Madurai sultanate held on in the far south; Shah Mir founded a sultanate in Kashmir in 1339; Musunuri Kapaya Nayaka held Warangal; Rajput states held out in Rajasthan; and Gampola and Jaffna divided Sri Lanka.
+
+**Economic basis.** Rice, cotton textiles and sugar from the Doab and Bengal; Gujarat's and Malabar's ocean trade; horse imports for Deccan cavalry; and Maldive cowries.
+
+**Knowledge and technique.** Firuz Shah's canal works (the western Yamuna canal), new towns (Firozabad, from 1354) and Persian translations of Sanskrit astronomical and medical texts. In Vijayanagara, the Sayana circle wrote Vedic commentaries under Bukka; tradition credits the ascetic Vidyaranya with helping found the state, but historians dispute this. Other key figures included the Chishti Sufi Shaykh Nasir al-Din Chiragh-i Dihli (d. 1356) and Ibn Battuta, qadi of Delhi until 1342.
+
+### 7. East Asian neighbours: Japan and Goryeo
+
+**Japan.** The Northern Court in Kyoto, backed by the Ashikaga shogunate, fought the Southern Court of Go-Murakami. The Kannō disturbance of 1350–52 split the Ashikaga house: Takauji and his retainers the Kō brothers fought Takauji's brother Tadayoshi, both sides made tactical submissions to the Southern Court, and Tadayoshi died in 1352, reportedly poisoned. Takauji died in 1358 and was succeeded by Yoshiakira. Kitabatake Chikafusa (d. 1354) wrote the Southern Court's legitimist history *Jinnō shōtōki*; Musō Soseki (d. 1351) and the Five Mountains Zen monasteries dominated cultural patronage; Nijō Yoshimoto compiled the linked-verse anthology *Tsukubashū* (1356–57).
+
+**Goryeo.** King Gongmin (r. 1351–1374) moved in 1356 against the pro-Yuan Ki family, abolished the Yuan's branch Secretariat for the Eastern Campaign and recovered the Ssangseong commandery. Japanese coastal raiding (wakō/waegu) intensified from 1350, according to Goryeo records, and in 1359 a Red Turban army took Pyongyang.
+
+### 8. Southeast Asia and the archipelago
+
+**Majapahit.** Queen Tribhuwana Wijayatunggadewi ruled to 1350 and her son Hayam Wuruk (Rajasanagara) thereafter, with Gajah Mada driving overseas expansion, including Bali in the 1340s. In 1357, according to the *Pararaton* and the later *Kidung Sunda*, a royal marriage meeting with the Sundanese court at Bubat ended in the killing of the Sunda king's party. The court eulogy *Nagarakretagama* (1365) does not mention the incident, and its list of 98 tributaries is a court claim, not an administrative record.
+
+**Mainland states.** Uthong (Ramathibodi I) made Ayutthaya his capital in 1351; the site was already occupied (Wat Phanan Choeng predates it), and the chronicles also attach the flight-from-epidemic founding story to an earlier ruler, suggesting the motif is conventional. Fa Ngum, with Khmer backing, founded Lan Xang (1353–54), an account resting on later Lao chronicles. Angkor continued, but its 14th-century inscriptions are few, and Thai chronicle claims of an Ayutthayan capture of Angkor in the 1350s are contested. Đại Việt under Trần Dụ Tông (r. 1341–69) faced court factionalism and border tension with Champa.
+
+**Trade and Islam.** Samudera-Pasai in northern Sumatra, an Islamic sultanate visited by Ibn Battuta in 1345–46, was a key stage on the Melaka Strait route. The region's wealth rested on wet-rice surpluses, Maluku spices traded through Javanese networks, aromatic woods and China–India transit. Key institutions were royal Shaiva and Buddhist foundations (Majapahit's dharmadhyaksa officials), the Theravada sangha and Muslim merchant communities.
+
+### 9. Anatolia and the Balkans
+
+**The Ottoman beylik.** Orhan (r. about 1324–1362) married Theodora Kantakouzene in 1346. His forces fought as Kantakouzenos's allies, defeating a Serbian force near Didymoteicho (Demotika) in 1352, held Tzympe from about 1352 and occupied Gallipoli after the March 1354 earthquake, where Süleyman Pasha settled Turkmen; they also took Ankara in 1354. Gregory Palamas, held captive by the Ottomans in 1354–55, recorded debates at Orhan's court. Süleyman Pasha died around 1357.
+
+**Other Anatolian beyliks** of similar or greater weight included Karaman, the Eretnids, Germiyan, and the coastal emirates of Aydın and Saruhan. Umur of Aydın was killed in 1348 fighting the Latin crusading league that had taken Smyrna's harbour castle in 1344.
+
+**Byzantium.** The civil war of 1341–47 set the regency of Anna of Savoy, Patriarch John Kalekas and Alexios Apokaukos against John VI Kantakouzenos; within it, the Zealot regime ran Thessalonica (1342–50). Plague struck Constantinople in 1347. A second war (1352–57) ended with John V Palaiologos as sole emperor after Kantakouzenos abdicated in 1354.
+
+**Serbia and Bulgaria.** Dušan took Macedonia, Albania, Epirus and Thessaly, raised the Serbian church to a patriarchate (1346) and issued his law code, the Zakonik (1349, expanded 1354); he died in December 1355. Ivan Alexander of Bulgaria (r. 1331–71) sponsored a literary flowering at Tarnovo, including the illuminated Gospels of 1355–56. The region's wealth rested on Serbian silver (Novo Brdo, worked by Saxon miners and financed by Ragusans), Thracian grain and Black Sea transit trade controlled by Genoa from Pera.
+
+### 10. The Maghrib and al-Andalus
+
+**Internal politics.** Abu al-Hasan (r. 1331–1348/51) won at sea off Gibraltar in April 1340 but was defeated by Castile and Portugal at Río Salado (30 October 1340); Castile took Algeciras in 1344. He took Tunis in September 1347, was routed near Kairouan by Arab tribes in April 1348, and was overthrown by his son Abu Inan Faris (r. 1348–58), who retook Tlemcen (1352) and Tunis (1357) before being strangled by his vizier in January 1358. The Hafsids and Zayyanids regained their thrones whenever Marinid armies withdrew. The Nasrid emirate of Granada, under Yusuf I (murdered 1354) and Muhammad V, balanced between Castile and Fez.
+
+**Economic basis.** The trans-Saharan gold trade ending at Sijilmasa; Mediterranean exchange with Genoa, Catalonia and Venice; and grain, wool and leather.
+
+**Knowledge and technique.** Abu Inan built the Bu Inaniya madrasa in Fez (1350–55) and commissioned the Rihla, dictated by Ibn Battuta to Ibn Juzayy (1355–56). Ibn Khaldun, orphaned by the plague in Tunis in 1348–49, joined Abu Inan's court in 1354 and was imprisoned in 1357–58. In Granada, the vizier-polymath Ibn al-Khatib and Ibn Khatima of Almería wrote plague treatises (around 1349) arguing for contagion from observed patterns of spread, and work on the Alhambra continued, including the Gate of Justice (1348). Key institutions were the Marinid makhzen, Maliki jurists, Sufi zawiyas and the "Volunteers of the Faith".
+
+### 11. West Africa: Mali and the Sahel
+
+**Internal politics.** Mansa Sulayman (r. about 1341–1360), Mansa Musa's brother, displaced Musa's son Maghan. Ibn Battuta spent July 1352 to February 1353 at the capital (which he calls Mali; its location is debated, and Niani is no longer the consensus). He recorded a plot by the senior wife, Qasa, against the mansa, a memorial feast for the Marinid Abu al-Hasan, and the security of the roads. Ibn Khaldun, writing later from Malian informants, gives Sulayman a 24-year reign.
+
+**Economic basis.** Gold from Bambuk and Bure; Taghaza salt; Takedda copper; cotton cloth; and the Niger trade through Jenne, Timbuktu and Gao.
+
+**Knowledge and culture.** Islamic legal scholarship and Qur'an schooling, which Ibn Battuta praised, and the griot (jeli) tradition that preserved royal history orally. Most of what is "known" comes through Arabic-writing outsiders: al-'Umari (from informants in Cairo), Ibn Battuta (an eyewitness who looked down on local customs) and Ibn Khaldun. Mande oral tradition, recorded centuries later, offers an inside view with its own chronology. Key figures included Qasa, the interpreter Dugha, the qadi 'Abd al-Rahman and Ibn Battuta's host Muhammad ibn al-Faqih. Kanem-Bornu, the Hausa city-states and the forest kingdoms (Ife, Benin) existed but are poorly documented for these decades.
+
+### 12. Northeast and East Africa
+
+The Solomonic kingdom of Ethiopia passed from Amda Seyon (d. 1344) to Newaya Krestos (Sayfa Arad, r. 1344–1372), who kept up pressure on the Muslim sultanate of Ifat. The monk Ewostatewos (d. 1352) led a Sabbath-observing monastic reform that clashed with the church hierarchy. The Swahili stone towns, Kilwa above all (described by Ibn Battuta in 1331), traded Zimbabwe-plateau gold and ivory to Arabia and India, and Great Zimbabwe was probably at or near its height, a range reconstructed from archaeology. Christian Nubia (Makuria) was fragmenting under Mamluk and Arab-tribal pressure. All of these are thinly documented for 1340–60 specifically.
+
+### 13. Latin Christendom and its eastern frontier
+
+**England and France.** Edward III claimed the French crown, won at Sluys (1340) and Crécy (1346), took Calais (1347) and defeated the Scots at Neville's Cross (1346); his son Edward of Woodstock captured John II at Poitiers (September 1356). France then saw the Estates-General reform effort, the Paris revolt under Étienne Marcel (killed July 1358) and the Jacquerie (May–June 1358); the Treaty of Brétigny was agreed in May 1360. Both crowns depended on Italian finance, wool exports and taxes granted by assemblies.
+
+**The Empire, Italy and Iberia.** Charles IV (elected 1346, crowned emperor 1355) founded the university at Prague (1348) and issued the Golden Bull (1356). Venice and Genoa fought (1350–55; Doge Marino Faliero was executed in 1355), the Visconti expanded, Cola di Rienzo seized Rome briefly (1347, killed 1354), and Clement VI and Innocent VI ruled from Avignon while Cardinal Albornoz began reconquering the Papal States in 1353. Alfonso XI of Castile died of plague in 1350 and was succeeded by Pedro I; Peter IV of Aragon crushed the noble Unions (1348).
+
+**The eastern frontier.** Casimir III of Poland and Louis I of Hungary (who won Dalmatia from Venice in 1358) built up their realms. Pagan Lithuania under Algirdas (from 1345) and Kęstutis expanded into Rus' lands and fought the Teutonic Order under Winrich von Kniprode. Moscow's princes rose by collecting the Horde's tribute.
+
+**Knowledge and culture.** Petrarch (crowned laureate in Rome in 1341), Boccaccio's *Decameron* (about 1349–53, framed by the plague), Nicole Oresme's *De moneta* (about 1355) against princely debasement, the Paris medical faculty's plague consilium (1348), and the late scholastic philosophy of Ockham (d. 1347) and Buridan.
+
+**Weight in the world.** Latin Christendom was populous (roughly 75–80 million before the plague) and commercially dynamic in Italy and Flanders, but its kingdoms were medium-sized fiscal states, none matching the Yuan, Delhi or Mamluk systems in revenue or army size.
+
+### 14. The Americas
+
+**Basin of Mexico.** This was a mosaic of city-states (altepetl). The Tepanec city of Azcapotzalco was becoming the leading power from the mid-14th century, though its ruler Tezozomoc's accession is variously dated from 1353 to 1371. The Mexica settlement of Tenochtitlan was a small tributary community on islands in Lake Texcoco. Its founding date is contested: in Elizabeth Hill Boone's census of colonial-era sources, nine give 2-House (1325) and two give 2-Flint (1364), with others between, and Nigel Davies proposed about 1345. López Luján and Matos Moctezuma conclude that archaeology supports a 14th-century founding but cannot choose among these dates, and that the island was already occupied in Toltec times. Itzcoatl's later destruction of historical books (about 1428) helps explain the thin record.
+
+**Andes.** The Chimú kingdom (Chimor, capital Chan Chan) was expanding: Moore and Mackey date the move north into the Jequetepeque valley to about 1320 and the push south toward Casma to about 1350. Cutright (2025) shows these dates rest on very few radiocarbon samples, but newer dates cluster around cal AD 1320–1350 for Chimú administration in Jequetepeque. Cusco was the centre of a Killke-period Inca polity that was gradually centralising (Bauer and Covey). Radiocarbon studies (Ogburn 2012; Marsh et al. 2017) suggest Inca activity beyond the heartland began earlier than the chronicle-based chronology, possibly in the 14th century, but no consensus replacement chronology exists.
+
+**Mississippi valley.** Cahokia was a much-reduced late centre whose population had been falling since the 12th century. It was finally abandoned around 1350–1400 during a severe, prolonged drought (Pompeani et al. 2021), with floods, factional conflict and resource pressure also proposed as causes.
+
+**What is missing.** No written sources from inside the region survive for this window outside Mesoamerica, and Mesoamerican codex chronologies were written down or recopied later and are disputed.
+
+## IV. Thematic Sections
+
+### Knowledge, science, and technology
+
+**Medicine.** The plague produced diagnostic and preventive writing across traditions: the Paris consilium (1348), Gentile da Foligno's consilia (he died in 1348), Ibn Khatima's and Ibn al-Khatib's treatises, and Ibn al-Wardi's essay. Most authors blamed corrupted air (miasma) and planetary conjunctions; Ibn al-Khatib's case for contagion was a minority view that conflicted with some readings of prophetic hadith. In China, Zhu Zhenheng's writing (1347) reshaped the learned tradition, and Chinese records describe epidemics without terms modern scholars can link firmly to plague.
+
+**Astronomy and mathematics.** Ibn al-Shatir's non-Ptolemaic lunar and planetary models were the most technically advanced planetary theory anywhere at the time. Oresme and the Oxford "calculators" developed the mathematics of motion and of the intensity of qualities.
+
+**Engineering and craft.** Jia Lu's 1351 works diverted the Yellow River—an engineering success with ruinous political consequences. Firuz Shah's canals brought Yamuna water to Hisar and Delhi, and Mamluk builders achieved the vaulting and huge iwans of the Sultan Hasan complex. Jingdezhen porcelain combined Chinese manufacture with imported Iranian cobalt for export tastes. Across Eurasia, mounted archery remained decisive, elephants mattered in Bengal and the Deccan, and English longbow tactics won repeatedly in France.
+
+### Health and population
+
+**Origin and spread.** Spyrou et al. (Nature, 2022) found *Y. pestis* DNA in individuals buried in 1338–39 at Kara-Djigach near Issyk-Kul. The strain sits at the root of the "big bang" split of lineages linked to the Black Death, and its closest living relatives are in Tian Shan rodent (marmot) reservoirs, strongly supporting a Central Asian source. Earlier hypotheses placed the origin in China (Ziegler, McNeill; Campbell treats Issyk-Kul as one stage on a route from China) or northwest of the Caspian (Benedictow, Norris).
+
+**China and India.** Whether the pandemic devastated China or India is unresolved. George Sussman (2011) found no evidence of a serious 14th-century epidemic in Delhi Sultanate sources and no specific evidence of plague in Yuan China. Robert Hymes (2014, 2022) and Monica Green (2022) argue from Chinese medical texts that plague-like epidemics struck Jin-era northern China in the early 13th century. Yuan-Ming specialists remain sceptical that the 1340s–50s Chinese epidemics were plague on a pandemic scale.
+
+**Europe.** The older "one-third" figure goes back to Josiah Cox Russell's 1948 study of English nobility records, which John Aberth (2021) calls "endlessly repeated" and based on "flimsy research". Ole Benedictow, in *The Complete History of the Black Death* (2021), puts pre-plague Europe at "roughly around 80 million" and argues that a mortality rate of 65% implies roughly 52 million dead; John Aberth (2021) estimates 51–58%. Reviewers note that Benedictow's adjustments for household size and "supermortality" push figures upward. Economists Jedwab, Johnson and Koyama (Journal of Economic Growth, 2019), building on Christakos et al., obtain 38.75% for western Europe and 38.9% across the 274 localities in their sample.
+
+**Middle East.** Michael Dols estimated one-third to one-half for Egypt and Syria. Stuart Borsch and Tarek Sabraa ("Refugees of the Black Death", Annales de démographie historique, 2017) model Cairo's oratory death counts at about 201,000 deaths, of which 96,815 were rural refugees, "which leaves a mortality for Mamluk Cairo of 52%". A 2024 quantitative study of Islamic and Western European law (arXiv:2401.14435) still assigns cities in Egypt and Syria the "little effect" value on its plague index, citing Dols, a sign that interdisciplinary use of these estimates lags behind specialist work.
+
+**Elsewhere.** Mortality for Iran, Central Asia, the steppe and North Africa is attested in chronicles but cannot be quantified with confidence. Sub-Saharan Africa's exposure is unknown: there is no documentary or genetic evidence for these years. Famine in north India (1330s–40s), north China (after 1344) and Italy (1346–47) added to mortality, as did smallpox (named in the Thai chronicles as Uthong's reason for leaving Lopburi) and disease in armies, such as the Delhi armies' failure in Bengal's wet season.
+
+### Security and conflict
+
+**Major wars** clustered in five theatres: China's Red Turban wars; the Tughluq provincial wars and Ekdala campaigns; the Jochid, post-Ilkhanid and Chagatai wars of succession; the Byzantine civil wars with Ottoman, Serbian and Aydınid involvement; and the Marinid, Anglo-French and Italian wars in the west. Majapahit's expansion and Japan's war of the two courts ran alongside.
+
+**Diplomacy** relied on marriage alliances (Kantakouzenos and Orhan; the Yuan and Goryeo houses; Majapahit and Sunda, which failed; the Marinids and Hafsids), tribute arrangements (Rus' to the Horde; the Bengal–Delhi peace of 1359) and envoys carrying Islamic legitimacy, as when Mali and Granada congratulated the Marinids. Plague briefly paused several wars (Anglo-French truces of 1347–55; the Castilian siege of Gibraltar broke up in 1350).
+
+### Culture and society
+
+**Religious change.** Islamic institutions spread through the steppe and Anatolia. Hesychasm prevailed in Orthodoxy and carried to Bulgaria and Rus', where Sergius of Radonezh founded the Trinity monastery in the 1340s. Zen flourished under the Ashikaga; millenarian Maitreya expectations drove China's revolts; Theravada kingship took hold in the new Tai capitals; Ethiopian monastic reform and Kebra Nagast ideology strengthened Solomonic legitimacy; and Latin Christendom saw flagellants and anti-Jewish violence after 1348 despite papal prohibitions.
+
+**Literature, art and social values.** Persian lyric poetry (Hafez, Khwaju Kirmani, 'Ubayd Zakani); Arabic travel writing (Ibn Battuta and Ibn Juzayy); Old Javanese court poetry; Japanese war tales and linked verse; Yuan literati painting and drama; Italian vernacular prose; and Bulgarian and Serbian illuminated manuscripts. After the plague, landlords and governments in several regions tried to fix wages while survivors bargained for better terms, and Mamluk elites built pious endowments as both religious acts and protection for family wealth.
+
+## V. Conclusion
+
+In 1340–1360 the world was going through simultaneous crises, but its structure was not yet reshaped by them. Asia remained the centre of population and production. The Mongol political order that had connected Eurasia was breaking into regional successors, and Yuan control of China was contested. Plague, which ancient DNA now links to a source near Issyk-Kul in the late 1330s, killed perhaps half of the people in Cairo and many European cities; its effects further east are a live scholarly debate. South Asia went from a single, overstretched sultanate to a system of competing states.
+
+As of 1360 the open questions were real:
+- whether a Yuan restoration, a Red Turban "Song" revival, a southern regional regime or a new dynasty would control China;
+- whether the Jochid succession war would end in reunification or fragmentation;
+- whether Delhi under Firuz Shah would rebuild a wider dominion or accept a multi-state subcontinent;
+- whether Dušan's successors could hold Serbian Macedonia and Thessaly;
+- whether the small Ottoman bridgehead in Thrace would remain one of several Turkish frontier beyliks;
+- whether the Marinids could recover from Abu Inan's murder;
+- whether plague would recur (no contemporary could be sure it would);
+- whether western Europe's labour shortage would strengthen lords or peasants.
+
+The newer polities of 1350s Southeast Asia (Ayutthaya, Lan Xang) and of the Basin of Mexico (Tenochtitlan as a Tepanec tributary) were minor actors whose futures were unknowable.
+
+
+# Ground-Truth World-State Report: 1360 to 1380
+
+## I. Executive Summary
+
+**Major political shifts.** The most consequential change of these two decades was in China. Zhu Yuanzhang, a former Red Turban rebel leader, proclaimed the Great Ming at Yingtian (Nanjing) on 23 January 1368 under the reign title Hongwu. His armies took the Yuan capital Dadu later in 1368. The Yuan emperor Toghon Temür fled to the steppe and died at Yingchang in 1370. His son Ayushiridara (Biligtü Khan) continued the Great Yuan from Karakorum, the regime historians call the Northern Yuan. A large Ming expedition into Mongolia in 1372 was defeated by the Yuan general Köke Temür. To contemporaries the north was therefore an open contest between two courts claiming the same mandate, not a settled outcome.
+
+Across the rest of the Mongol-descended world, authority was splintering:
+- **Golden Horde (Ulus of Jochi):** two decades of near-anarchy after 1359. The non-Chinggisid beglerbeg Mamai ruled the west through puppet khans; rival Chinggisid claimants held Sarai and the east.
+- **Western Chagatai lands:** the Barlas commander Timur defeated his former ally Amir Husayn at Balkh in 1370. He then ruled as amir in the name of a Chinggisid puppet khan.
+- **Ottomans:** the dynasty, still one beylik among several on the Anatolian-Balkan frontier, defeated the Serbian magnates at the Maritsa (Chernomen) in 1371.
+
+**Economic changes.** Long-distance exchange continued along the monsoon routes of the Indian Ocean, through the Mamluk-controlled Red Sea and Egypt, and overland across Inner Asia, though war interrupted it repeatedly. Several policy choices reshaped the channels:
+- **Ming sea ban (1371):** prohibited private maritime trade and routed foreign commerce through tribute missions.
+- **Ming paper currency:** a new state note, the Da Ming Baochao, was issued from 1375.
+- **Mediterranean disruption:** the 1365 Cypriot sack of Alexandria and the Venetian–Genoese rivalry disrupted Mediterranean trade.
+- **Repeated plague:** this kept labour scarce across western Afro-Eurasia.
+
+**Social and religious developments.** Plague returned to western Eurasia in the "second pestilence" of c. 1356–1366, peaking around 1361, and again in 1369. According to Samuel Cohn's work on the chronicles, the 1361 outbreak was called the "Pestilence of Children" because young people were more severely affected than adults. In Latin Christendom a disputed papal election in 1378 split obedience between Rome and Avignon. In South India, Vijayanagara's conquest of the Madurai Sultanate (c. 1370–71) was celebrated in Sanskrit court poetry. In Ethiopia, Ewostathian monastic communities spread outside the authority of the Egyptian-appointed metropolitan.
+
+**Knowledge and technique:**
+- **History and social theory:** Ibn Khaldun drafted the *Muqaddimah* in Algeria, completing the first draft in November 1377.
+- **Political literature:** in Java, Mpu Prapanca composed the *Nagarakṛtāgama* (*Deśawarṇana*) in 1365.
+- **Gunpowder:** in Korea, the official Ch'oe Mu-sŏn persuaded the court to found a Firearms Directorate in 1377. Ship-mounted guns were used against pirates by 1380.
+
+**Crises.** Warfare ran along most Mongol successor frontiers; wokou raided Korea and China; Cham offensives sacked the Vietnamese capital. Rulers or chief ministers were murdered or deposed in Cairo, Kaesong, Kyoto, the Mali court and Nanjing.
+
+**Overall characterization.** The world of 1360–1380 was a post-Mongol, post-plague world being reassembled. In East Asia a new, strongly centralising agrarian dynasty was the period's most dynamic state-builder. Most of the rest of Eurasia was governed by competing dynastic houses, military households and successor khanates whose legitimacy still referred back to Chinggis Khan, the Abbasid caliphate in Cairo, the papacy or older royal lines. No single power was dominant across regions.
+
+---
+
+## II. Global Overview
+
+### Distribution of power
+
+**East Asia: the dominant pole.** The Ming state was the period's largest fiscal-military organisation. Between 1368 and 1380 it drove the Yuan court from China, absorbed Sichuan, fought the Northern Yuan along a long northern frontier, campaigned against Tibetan groups in Gansu (1379) and by 1380 struck as far as Karakorum. Yunnan remained under Yuan loyalist control, and the Manchurian commander Naghachu stayed outside Ming authority. The Northern Yuan was not a remnant from contemporaries' point of view: it had a field army that defeated the Ming in 1372, and it courted Goryeo and Manchurian commanders as allies. Around the Ming, the tributary order was being reconstituted: Ryukyu was authorised as a tributary in 1372, Goryeo oscillated between Ming and Northern Yuan alignment, and the Ming treated recognition of Korean and Vietnamese rulers as a lever.
+
+**Inner Asia and the steppe.** In the Golden Horde, the "Great Troubles" (1359–1381) saw many short-lived khans; Mamai, a beglerbeg married into the Batuid line, dominated the west. The Grand Duchy of Lithuania took Kiev (1362/63) and attacked Moscow (1368–72). By the late 1370s the Chinggisid Tokhtamysh, with Timur's backing, had taken Sarai. The Chagatai lands were split between Mawarannahr (Transoxiana) and Moghulistan; Timur proclaimed himself amir at Balkh in April 1370, installed the Ögedeid Soyurghatmish as khan and campaigned into Moghulistan (1375) against the Dughlat amir Qamar al-Din.
+
+**West Asia and the eastern Mediterranean.** The Mamluk Sultanate (Egypt, Syria, the Hijaz) was the region's richest and most institutionally durable state. It hosted the Abbasid caliph in Cairo (al-Mutawakkil I from 1362) and controlled the Red Sea–Nile–Mediterranean transit. In Iran and Iraq the Jalayirid Shaykh Uways (r. 1356–1374) ruled from Baghdad and Tabriz, and the Muzaffarids held Fars under Shah Shuja. Anatolia was divided among beyliks, of which the Ottomans (Murad I) were the most expansionist. Byzantium under John V Palaiologos was reduced to Constantinople and scattered territories and paid tribute to the Ottomans.
+
+**South Asia.** Power was plural. The Delhi Sultanate under Firuz Shah Tughluq (r. 1351–1388) was the largest north Indian state but recognised the independence of Bengal (after the Ekdala wars, 1353–1359) and of Shah Mir Kashmir. In the Deccan the Bahmani Sultanate at Gulbarga and Vijayanagara under Bukka I (d. 1377) and then Harihara II fought two wars (1362–67 and 1375–78). Further south, Vijayanagara extinguished the Madurai Sultanate (c. 1370–71).
+
+**Southeast Asia.** Majapahit under Hayam Wuruk claimed overlordship over a very large maritime realm, a claim whose scale is contested. Ayutthaya expanded against Sukhothai, which submitted around 1378. Champa under Chế Bồng Nga went on the offensive against Đại Việt.
+
+**Africa.** Mali was the largest West African polity but beset by succession disputes. Solomonic Ethiopia contested the Muslim sultanate of Ifat. Kilwa and the Great Zimbabwe polity were at or near their peak, though no dated events survive for these decades.
+
+**Latin Christendom.** Dynastic realms, city-republics and ecclesiastical lordships of second-rank scale by Eurasian standards, divided by Anglo-French war (resumed 1369), Italian wars with the papacy and, from 1378, a papal schism.
+
+**Americas.** In the Basin of Mexico, the Tepanec city of Azcapotzalco under Tezozomoc was the dominant power, and the Mexica of Tenochtitlan were its tributaries. In the Andes, the north-coast Chimú state was the largest polity and Cusco one of several highland chiefdoms; these Andean points are general scholarly consensus, not researched in detail for this report.
+
+### Economy and exchange
+
+**Agrarian base.** Almost everywhere, the base was agriculture and pastoralism, taxed in kind, labour or coin by dynastic states and their assignees: iqta' holders in the Delhi and Mamluk sultanates, landed aristocracies in Goryeo and Europe, military households in Japan.
+
+**China's rebuilding.** The Hongwu court prioritised agrarian recovery: repairing irrigation works, resettling land and reconstituting registers. It issued paper currency (1375) and confined foreign trade to tribute missions. The 1371 prohibition, reiterated in 1381, 1384, 1390 and 1397, made private overseas trade a capital offence. The Ming Veritable Records leave unclear how far it actually suppressed coastal trade, and historians such as Richard von Glahn treat its enforcement and effects as an open question. A contemporary would have seen the ban as a security measure against coastal rebels and pirates, not as a permanent turning away from the sea.
+
+**Indian Ocean.** Exchange ran through Gujarat, Malabar, Bengal, the Coromandel coast, Aden and the Red Sea (under Rasulid Yemen and the Mamluks), Hormuz, Javanese and Malay ports, and the Swahili coast. Indian cotton textiles, pepper and spices, Chinese ceramics and silk, horses shipped from Arabia and Iran to South India, and African gold and ivory were the high-value goods. Vijayanagara and the Bahmanis fought partly over the Raichur doab and over symbols of sovereignty such as gold coinage; one account of the 1362–67 war has Bukka melting down Bahmani coin with the backing of Deccan bankers.
+
+**Mediterranean and Black Sea.** Italian maritime republics, Catalan and Provençal traders, and Mamluk and Ottoman fiscal authorities dominated the trade. Peter I of Cyprus's sack of Alexandria (9–12 October 1365), backed by Venetian and Hospitaller ships, has been interpreted by Peter Edbury and Jo van Steenbergen as an economic as much as a crusading venture. The Mamluks answered with fleet-building and a raid on Cyprus in 1368. Genoese Caffa in Crimea linked the Golden Horde's grain, fur and slave trades to the Mediterranean.
+
+**War finance.** Florence's War of the Eight Saints against the papacy is put at approximately 2.5 million florins in total cost to Florence (Wikipedia, "War of the Eight Saints"); other modern summaries give a lower figure of more than 1.5 million florins, so the true total is uncertain.
+
+**Aggregate figures.** No reliable aggregate output, growth or trade-volume figures exist for any region in this period. Any such number would be a modern reconstruction, and none is offered here.
+
+### Social and demographic conditions
+
+**Plague in western Eurasia.** The second pandemic recurred as the *pestis secunda* (dated 1356–1366 in recent genomic work, peaking around 1361–62) and the *pestis tertia* of 1369:
+- **Mortality:** modern reconstructions for Europe and the Mediterranean put the *pestis secunda* at about 10–20% of the population (David Routt, EH.net) or 15–20%. Later outbreaks were lower.
+- **Who died:** contemporary Latin chroniclers called the 1361 wave *pestis puerorum* or *mortalitas puerorum*. Sharon DeWitte's analysis of the London St Mary Graces cemetery found that the 1361–62 burials contain 10 percent more children than non-plague burials and nearly 6 percent more than the earlier Black Death burials, though the latter difference is not statistically significant. On Philip Slavin's figures, under-20s make up 51% of *pestis secunda* burials, against 49% for the Black Death and 35% in non-plague years.
+- **Origin:** Parker et al., "14th century Yersinia pestis genomes support emergence of pestis secunda within Europe" (*PLOS Pathogens*, July 2023), studied five individuals from the Krakauer Berg cemetery in Germany. The authors conclude that their study "offers support for the notion that the pestis secunda originated within Europe," rather than being reintroduced.
+- **Outside Europe:** recurrence in Mamluk Egypt and Syria is attested in Arabic chronicles. Whether, and how severely, plague affected China, South Asia or sub-Saharan Africa in these decades is not established by the sources consulted here.
+
+**Unrest and social order.** Labour scarcity and fiscal pressure fed unrest in Europe, most dramatically the Ciompi revolt in Florence (June–August 1378). Wool workers briefly won a guild and a share of government before being crushed by the combined major and minor guilds on 31 August. In Cairo in 1367 the "common people" fought alongside Sultan Sha'ban's loyalists against rebel mamluks, according to the Alexandrian chronicler al-Nuwayri.
+
+**Movements of people.** Turkic and Mongol pastoralists remained the mobile military elite from the Volga to the Hindu Kush. Ottoman expansion brought Anatolian settlement into Thrace. Wokou raids carried captives from Korean and Chinese coasts; scholarship links piracy closely with human trafficking. In West Africa the Wolof of Jolof are thought to have broken from Mali around 1360, a reconstructed rather than documented date.
+
+**Religious life.** The 1378 schism split the Latin Church along political alliances: France, Castile, Aragon, Naples and Scotland for Clement VII; England, the Empire, Hungary and much of northern and central Europe for Urban VI. Sufi orders and madrasa networks expanded under Mamluk, Delhi, Bahmani and Iranian patronage. Vijayanagara court literature framed the Madurai conquest as restoring temple worship. Majapahit jointly patronised Shaiva and Buddhist cults. In Ethiopia, the Ewostathian monks' insistence on keeping a Saturday Sabbath placed them outside the metropolitan's authority.
+
+### Environment and natural events
+
+The sources consulted do not support a confident cross-regional climate narrative for 1360–1380, and specific droughts, floods or harvest failures are left unstated rather than invented. What is documented is epidemic disease in western Eurasia and North Africa, and the dependence of most polities on harvest and, around the Indian Ocean, monsoon timing.
+
+### Flashpoints of the period
+
+1. **The Ming–Northern Yuan frontier.** Two courts each denied the other's legitimacy. The Ming defeat in 1372 showed the steppe court was still a field power. Köke Temür died in 1375 and Ayushiridara in 1378, and the Ming struck Karakorum in 1380. The balance looked open, and Goryeo's alignment was a live variable.
+2. **The Golden Horde succession war and its frontiers.** Mamai's puppet khans and Tokhtamysh's Chinggisid claim were converging on a decisive contest by 1380. Moscow (whose Grand Prince Dmitrii defeated Horde forces on the Vozha in 1378 and fought Mamai at Kulikovo in 1380), Lithuania, Tver and the Genoese colonies all hung on its outcome.
+3. **The Balkan–Thracian frontier.** After the Maritsa (26 September 1371) killed King Vukašin and Despot Uglješa, and Emperor Uroš V died that December, the Serbian lands fragmented among magnates such as Prince Lazar. Bulgarian rulers and Byzantium were tributary to Murad I, but a coalition reversal was not unthinkable.
+4. **The Deccan and the Tamil south.** The Bahmani–Vijayanagara wars (1362–67, 1375–78) disputed the Raichur doab and coastal access. Bukka I's death (February 1377) and Bahmani dynastic turnover made the frontier volatile.
+5. **The Red River delta and central Vietnam.** Chế Bồng Nga's Champa sacked Thăng Long in 1371 and killed the Trần king Duệ Tông at Vijaya in early 1377. Đại Việt's survival as an intact kingdom was in question to contemporaries.
+
+### Emerging forces
+
+- **Gunpowder weapons beyond China.** Ming and Northern Yuan armies inherited the gun technology of the late Yuan civil wars (cannon used at Shaoxing in 1358). Goryeo obtained saltpetre-refining knowledge through Ch'oe Mu-sŏn, set up a Firearms Directorate (1377) and trained a gun-armed fleet (1378). In Europe early cannon were in use but not decisive.
+- **Centralised Ming autocracy.** The abolition of the Secretariat (1380) and the Great Ming Code concentrated decision-making in the emperor; a contemporary could read this as a source either of strength or of fragility.
+- **Timur's military household.** In 1370 a new non-Chinggisid commander ruled Transoxiana through a puppet khan and a Turko-Mongol tribal army. How far he would expand was unknown.
+- **Lay and urban political participation in Italian cities** (the Ciompi), conciliar ideas prompted by a divided papacy, and Wycliffite criticism of clerical wealth in England were small currents with uncertain prospects.
+- **Ibn Khaldun's "science of ʿumrān"**: a new analytical framework for dynastic cycles and social cohesion (ʿaṣabiyya), drafted in 1377 and little read at first.
+
+### Systemic fragilities
+
+- **Fragile successions:** child or contested rulers appeared in Mamluk Egypt (al-Mansur Ali, aged about seven in 1377), Goryeo (King U, enthroned aged about ten in 1374 and doubted by the Ming), Japan (Yoshimitsu, shogun at ten in 1368), Mali (Musa II under a powerful vizier) and Ayutthaya (rival Uthong and Suphannaphum lines).
+- **Military-household politics:** in Cairo, mamluk households killed their own masters (Yalbugha in 1366, Sultan Sha'ban in 1377).
+- **Legitimacy deficits:** non-Chinggisid strongmen (Mamai, Timur) and the divided papacy depended on figureheads or contested elections.
+- **Epidemic exposure:** dense trade cities of the Mediterranean, Black Sea and Middle East remained exposed to plague recurrence.
+- **Chokepoints:** Egypt's hold on Red Sea–Mediterranean transit made Alexandria a target (1365). Ming tribute channels created a single legal gateway to China's markets.
+- **Coastal security:** wokou raiding exposed the limits of Goryeo and Ming coastal defence, and the Ming response traded commerce for control.
+
+---
+
+## III. Major Powers and Regional Blocs
+
+### 1. Ming China (Great Ming, from 1368)
+
+**Internal politics:**
+- **Founding and building the state:** Zhu Yuanzhang (Hongwu Emperor, r. 1368–1398) inherited a Yuan-style administration with a single Central Secretariat over six ministries. He promoted irrigation repair and agrarian resettlement and ordered a Confucian legal code, the Great Ming Code, whose drafting began before his enthronement.
+- **Factional politics:** court politics turned on the Huaixi group of founding associates. Li Shanchang, chancellor 1368–1371, was one of six founding dukes. Hu Weiyong rose to left chancellor in 1377. Wang Guangyang served as right chancellor.
+- **The Hu Weiyong case (1380):** accused of treason, Hu was executed in early 1380 (12 February in the standard account). Hongwu then abolished the Secretariat and the chancellorship, so that the six ministries reported directly to him. Wang Guangyang was executed in connection with the case. Accounts of the alleged plot vary, and some later stories, such as an ambush at a "newly discovered spring", are anecdotal.
+- **How historians judge 1380:** many later scholars (as summarised by Britannica) judged the abolition to have "gravely weakened" the Ming state system by leaving the emperor as sole coordinator. That is a retrospective judgment. In 1380 it appeared as a decisive assertion of imperial control.
+
+**External relations:** war with the Northern Yuan (victory in Gansu over Köke Temür in 1370; defeat in Mongolia in 1372; victories against Bayan Temür in 1376; the strike on Karakorum in 1380); incorporation of Sichuan; reconstitution of tributary relations with Goryeo, Ryukyu (1372), Southeast Asian polities and Japanese parties; anti-piracy policy through the 1371 sea ban.
+
+**Economic basis:** agrarian taxation of the Yangzi and North China plains, state monopolies, paper currency (from 1375) and labour services. No figure for the empire's population in these years is offered here; the early Ming registration drives fall partly after 1380, and modern estimates differ.
+
+**Key individuals:** Li Shanchang; Hu Weiyong; Wang Guangyang; the general Xu Da, who commanded the 1372 central army; and the censor Tu Jie, who denounced Hu.
+
+**Key organisations:** the Central Secretariat (to 1380); the Chief Military Commission (divided in 1380); the Censorate; the six ministries; the maritime trade supervisorates and tribute system.
+
+### 2. Northern Yuan (Great Yuan in the steppe)
+
+**Internal politics.** Toghon Temür died in May 1370 at Yingchang, which then fell to the Ming. Ayushiridara (Biligtü Khan, r. 1370–1378) ruled from Karakorum. His chief commander, the chancellor of the right Köke Temür, had been the strongest Yuan warlord in North China; he died in 1375. Ayushiridara died in 1378 and was succeeded by Tögüs Temür.
+
+**External relations.** The 1372 victory over the invading Ming expedition was its signal success. According to the summary in Wikipedia's "Hongwu Emperor" article, Xu Da led a 150,000-strong army from Shanxi across the Gobi toward Karakorum, while Feng Sheng (Gansu) and Li Wenzhong (eastern Mongolia/Manchuria) each led 50,000; Xu Da's force was routed. These are later chronicle-derived figures and should be treated as indicative. The regime courted Naghachu in Manchuria and appealed to Goryeo for support.
+
+**Note on sources.** Mongolian-language narrative histories for these decades are late. Much of what is known comes from Ming records, a hostile outside view.
+
+### 3. Mamluk Sultanate (Cairo, Damascus, the Hijaz)
+
+**Internal politics:**
+- The Qalawunid line reigned while senior amirs ruled.
+- **Yalbugha al-Umari:** atabeg al-ʿasakir (commander-in-chief) from 1361. Drawing on Jo van Steenbergen, Wikipedia credits him with a household of "some 3,000 mamluks in 1366, including the future sultan, Barquq"; Medievalists.net gives 4,000. His mamluks murdered him in December 1366, with Sultan al-Ashraf Shaʿban's backing.
+- **Rule of Shaʿban (r. 1363–1377):** survived a 1367 rebellion with the help of Cairo's commoners. In 1373 he readmitted Yalbugha's former mamluks, including the Circassian Barquq, to train his own. He was strangled on 15 March 1377 by mamluk dissidents during the pilgrimage season.
+- **Rule by amirs:** the senior amirs set up his child son al-Mansur Ali (r. 1377–1381). By 1378 Barquq was atabeg and the power behind the throne.
+
+**External relations:** the Alexandria raid by Peter I of Cyprus (1365); a Mamluk naval response and raid on Cyprus (1368), partly entrusted to the Maghribi arsenal captain Ibrahim al-Tazi; relations with Ethiopia via the Coptic patriarchate; custody of the Holy Cities.
+
+**Economic basis.** Agrarian Egypt and Syria taxed through iqtaʿ, and the customs of the Red Sea–Alexandria transit trade in spices and textiles.
+
+**Key individuals:** Yalbugha; Barquq; Baraka; the caliph al-Mutawakkil I (from 1362); Ibrahim al-Tazi; the chronicler al-Nuwayri al-Iskandarani.
+
+**Key organisations:** mamluk households; the Abbasid caliphate in Cairo; madrasas and waqf endowments.
+
+### 4. Delhi Sultanate (Tughluq)
+
+**Internal politics.** Firuz Shah (r. 1351–1388) reversed his predecessor's high-pressure policies: he forgave the large agricultural loans of Muhammad bin Tughluq's reign, fixed a revenue assessment early in the reign and did not revise it, paid nobles through iqtaʿ assignments, and later sought to align taxation with the sharia, including collecting the jizya from non-Muslims. Historians debate whether his conciliation and hereditary assignments stabilised the sultanate or loosened central control.
+
+**External relations.** Campaigns of 1353–1359 ended with Delhi recognising the Ilyas Shahi sultans of Bengal. The frontier with Shah Mir Kashmir along the Sutlej was settled by agreement and marriage alliances. Other campaigns targeted Sindh (Thatta) and Kangra.
+
+**Economic basis.** Agrarian taxation of the Doab and Punjab, and irrigation investment, notably canals feeding Hisar and the new towns of Hisar and Firozabad.
+
+**Knowledge and technique.** Hydraulic engineering, urban foundations, hospitals, and the Persian historiography of Shams-i Siraj ʿAfif. The letters of the official ʿAyn al-Mulk Mahru, 133 documents compiled before about 1360, are a rare administrative source.
+
+### 5. Vijayanagara and the Bahmani Sultanate (Deccan and South India)
+
+**Vijayanagara:**
+- **Rulers:** Bukka Raya I (r. 1356–24 February 1377) was succeeded by his son Harihara II. The capital was established at Vijayanagara on the south bank of the Tungabhadra.
+- **Southern conquests:** Prince Kumara Kampana, viceroy in the south based at Mulbagal, defeated the Sambuvaraya rulers of Tondaimandalam and then the Madurai Sultanate (campaigns c. 1365–1370; Madurai annexed around 1370–71). His commanders included Saluva Mangu and Marayya Nayaka. He died in 1374.
+- **The Madurai conquest as a source:** it is the subject of the Sanskrit poem *Madhura Vijayam* by his wife Gangadevi, a court eulogy whose framing of the war as liberation of temples is ideological, not neutral reportage.
+
+**Bahmani Sultanate (Gulbarga):**
+- **First war (1362–1367):** Muhammad Shah I fought Vijayanagara and the Musunuri Nayakas of Warangal. The Bahmanis annexed Golconda and made Warangal tributary.
+- **Second war (1375–1378):** Mujahid Shah's war against Vijayanagara.
+- **Underlying issues:** precedence in gold coinage and the Raichur doab.
+
+**Note on sources.** Accounts of these wars come largely from later Persian chronicles (notably Firishta, writing c. 1600) and from Sanskrit and Kannada inscriptions. Casualty figures in the Persian accounts are not reliable.
+
+### 6. Golden Horde (Ulus of Jochi) and the Rus' principalities
+
+**Internal politics.** From 1359 the "Great Troubles" saw rival khans in Sarai and the west. Mamai, beglerbeg and son-in-law of Berdi Beg, ruled the west through puppet khans: ʿAbdallah, then briefly the Batuid princess Tulun Beg (1370–71), then Muhammad-Sultan. In the east, Urus Khan and his sons, then Tokhtamysh, built power. ʿArab Shah, a khan at Sarai (1377–1380), submitted to Tokhtamysh in 1380.
+
+**External relations:**
+- **Lithuania:** took Kiev (1362/63).
+- **Moscow:** under Dmitrii Ivanovich, Moscow resisted Lithuanian attacks (1368–72), forced Tver to capitulate, defeated a Horde force on the Vozha (1378) and fought Mamai at Kulikovo (1380).
+- **Contested meaning of Kulikovo:** Russian national historiography long treated Kulikovo as a turning point. Tatar historians and some recent scholars read it within the Mamai–Tokhtamysh succession struggle.
+- **Genoese Caffa:** a key commercial partner and political actor.
+
+**Economic basis.** Pastoral wealth, tribute from Rus', and the Volga and Black Sea trades (grain, furs, slaves). The Volga cities had been hit by plague.
+
+**Key individuals:** Mamai; Urus Khan; Tokhtamysh; Dmitrii of Moscow; the Lithuanian grand duke Algirdas.
+
+### 7. Timur's realm and the western Chagatai lands
+
+**Internal politics.** Timur, of the Barlas, had served the Moghul khan Tughlugh Timur from 1360. He allied with Amir Husayn, grandson of the amir Qazaghan, and married his sister; together they expelled the Moghuls in 1363–64. He then broke with Husayn and took Balkh in 1370; Husayn was killed. Timur was proclaimed amir in April 1370 (sources give 9 or 10 April), enthroned the Ögedeid Soyurghatmish as khan and married Husayn's Chinggisid widow Saray Mulk to borrow legitimacy.
+
+**External relations.** Campaigns against Moghulistan (1375, with a near-disastrous ambush by Qamar al-Din Dughlat), against Khwarazm (Urgench) in the 1370s, and support for Tokhtamysh in the Golden Horde.
+
+### 8. Ottoman beylik and the Balkans
+
+**Internal politics.** Murad I (r. c. 1362–1389) expanded Orhan's frontier state in Thrace. The date of Adrianople's capture is contested: older scholarship, following later Ottoman sources, placed it in 1361–63; a poem by the city's metropolitan shows it still Byzantine at Christmas 1366, and Byzantine short chronicles give 1369, now the most commonly accepted date. When Edirne became a residence or capital is therefore also uncertain.
+
+**External relations.** Bulgarian rulers became tributary (by 1366, per one standard account). Victory at the Maritsa (26 September 1371) over Vukašin and Uglješa. John V Palaiologos became a tributary. Contacts with Venice and Genoa.
+
+**Key individuals:** Lala Şahin Pasha (commander credited with the Maritsa); Serbian magnates Vukašin (d. 1371) and Lazar; Albanian lords (the Muzaka defeated Vukašin around 1369–70).
+
+**Note on sources.** Ottoman chronicle tradition is mostly fifteenth-century and later. Byzantine short chronicles and Serbian sources give the contemporary outside view.
+
+### 9. Iran and Iraq: Jalayirids and Muzaffarids
+
+**Jalayirids.** Shaykh Uways (r. 1356–1374) took Tabriz in 1358, lost it in 1359 and recovered Azerbaijan around 1360; campaigned against the Shirvanshah in 1364 before being recalled by a revolt in Baghdad; fought the Qara Qoyunlu in 1366; and died at Tabriz on 10 October 1374. His son Shaykh Hasan was killed the same year, and Husayn I reigned 1374–1382. Uways's court is credited with major Tabriz manuscript painting, including the "Great Jalayirid Shahnama" (c. 1370–74).
+
+**Muzaffarids (Shiraz).** Shah Shujaʿ ruled from 1358, after he and his brothers blinded and deposed their father Mubariz al-Din. His brother Shah Mahmud, backed by the Jalayirids, took Shiraz in 1363–64 and struck coins in Uways's name; Shah Shujaʿ regained it around 1366. After Uways's death Shah Mahmud claimed Tabriz and died in 1375. Shah Shujaʿ's own march on Tabriz was aborted by unrest in Fars, including his nephew Shah Yahya's revolt in Isfahan, and settled by a marriage alliance with Husayn Jalayir.
+
+**Culture.** The poet Hafez flourished at Shah Shujaʿ's court, helped by the minister Qavam al-Din. Stories of his estrangement from Shah Shujaʿ rest on later biographical tradition, not contemporary evidence.
+
+### 10. Goryeo (Korea)
+
+**Internal politics:**
+- **Gongmin's reforms:** King Gongmin (r. 1351–1374) had purged pro-Yuan elites and attempted land reform against entrenched landholders.
+- **Sin Ton:** after his queen Noguk died in 1365, Gongmin delegated power to the monk Sin Ton (P'yŏnjo), who drove reforms until he fell and was executed in 1371.
+- **Gongmin's murder:** he was killed on 27 October 1374 by a group of young attendants. Yi In-im, leader of an anti-Ming faction, then enthroned the boy King U (r. 1374–1388), whose parentage, through a maid of Sin Ton, was disputed and doubted by the Ming.
+
+**External relations:** a fluctuating Ming–Northern Yuan balance, and severe wokou raiding; pirates took Gongju in 1376 before being repelled.
+
+**Knowledge and technique.** Ch'oe Mu-sŏn learned saltpetre purification from a Chinese merchant. After years of petitioning, the Firearms Directorate was founded in 1377. A gun-armed fleet trained in 1378 defeated pirates near the mouth of the Geum River in 1380.
+
+**Key individuals:** generals Ch'oe Yŏng and Yi Sŏng-gye; Yi In-im; Ch'oe Mu-sŏn.
+
+### 11. Japan (Ashikaga shogunate and the rival courts)
+
+**Internal politics:**
+- **Rival courts:** Japan remained divided between the Northern Court, backed by the Ashikaga, and the Southern Court (the Nanbokuchō period).
+- **Shogunal succession:** Ashikaga Yoshiakira died in late 1367. His son Yoshimitsu became shogun in 1368, aged about ten.
+- **Hosokawa Yoriyuki:** as kanrei (shogunal deputy) 1367–1379 he governed and developed bakufu procedures. He was forced out in 1379 in a factional coup (the Kōryaku coup) and replaced by Shiba Yoshimasa.
+- **Yoshimitsu's own initiatives:** he built his Muromachi residence in 1378 and reorganised the Gozan Zen monastic establishment in 1379.
+
+**Kyushu.** Prince Kaneyoshi, the Southern Court's commander, had controlled the whole of Kyushu by 1365. From 1371 the shogunate's envoy Imagawa Sadayo reduced his northern Kyushu base.
+
+**Key organisations:** the bakufu; shugo provincial governors; Gozan Zen monasteries.
+
+### 12. Mainland Southeast Asia: Đại Việt, Champa, Ayutthaya
+
+**Đại Việt (Trần dynasty):**
+- **Unrest:** turmoil in the capital in 1369–70 brought a princely coup and short civil war.
+- **Vijaya (1377):** King Trần Duệ Tông (r. 1373–1377) led a large campaign against Champa and was killed at Vijaya in early 1377. The Vietnamese *Toàn thư* chronicle gives his army as 120,000, a figure to treat with caution.
+- **Hồ Quý Ly:** escaped the disaster and rose through marriage ties to the royal house to command against later Cham attacks (1380 onward).
+
+**Champa:**
+- **Chế Bồng Nga** (r. 1360–1390) united Cham lands and carried the war north.
+- **Number of sacks of Thăng Long:** sources differ. Some give sacks in 1371 and 1377/78; another tradition gives repeated sacks between 1378 and 1383; a third gives three (1371, 1377, 1383). The disagreement stems from reliance on Vietnamese chronicles; fourteenth-century Cham historiography is almost entirely lost, as the scholar Pierre Lafont noted.
+
+**Ayutthaya:**
+- **Rulers:** Ramathibodi I (Uthong), founder in 1350, died in 1369. His son Ramesuan reigned briefly (1369–70) before Borommarachathirat I (Khun Luang Pha-ngua) of Suphanburi seized the throne (r. 1370–1388).
+- **Sukhothai:** Borommarachathirat campaigned against Sukhothai's cities (Chakangrao/Kamphaeng Phet, Phitsanulok) in the early to mid 1370s. Around 1378 Maha Thammaracha II submitted as a vassal. This subordination proved impermanent.
+- **Contested points:** chronicle dates for Ayutthaya were compiled centuries later and disagree by up to about six years. Michael Vickery argued that attacks on Angkor attributed to c. 1369 are unreliable.
+
+### 13. Majapahit (Java and the archipelago)
+
+**Internal politics.** Hayam Wuruk (Rajasanagara, r. 1350–1389) ruled with the mahapatih Gajah Mada until the latter's death in 1364. The circumstances are obscure; claims that the king poisoned him are unproven. Hayam Wuruk then divided Gajah Mada's offices among four ministers. Gajah Enggon held the patih office from about 1376.
+
+**External relations.** The *Nagarakṛtāgama* of 1365 lists 98 tributaries from Sumatra to western New Guinea. Its scope is a court poet's claim and is contested; many "tributaries" were likely trading partners or nominal dependencies rather than governed provinces.
+
+**Economic basis.** Wet-rice agriculture of eastern Java, and control of spice and trade routes through Javanese ports.
+
+**Note on sources.** Internal sources (*Nagarakṛtāgama*, *Pararaton*, inscriptions) exist but disagree on genealogy. The *Pararaton* is later.
+
+### 14. Mali (Manden) and West Africa
+
+**Internal politics:**
+- **1360 succession crisis:** Mansa Sulayman died in 1360. His son Qasa (Kamba in oral tradition) was quickly deposed, and Mari Jata II (r. 1360–1374) took power.
+- **Mari Jata II:** Ibn Khaldun's informants portray him as oppressive and wasteful.
+- **Musa II (r. 1374–1387):** reversed his father's practices but was dominated by a powerful vizier also named Mari Jata (the title "mari" being rendered by Ibn Khaldun as "vizier" or "prince of the blood").
+- **The east:** Gao and the eastern Songhai provinces began to pull away, and war with Berber groups devastated Gao. The vizier's forces besieged Takedda (or Tadmekka) and forced a peace.
+
+**External relations.** Diplomatic contact with the Marinid court in Fez; trans-Saharan gold exports; the Jolof break-away around 1360 (reconstructed).
+
+**Note on sources.** Nearly everything datable comes from Ibn Khaldun, a North African outsider writing from informants. Ibn Battuta's 1352–53 visit is the last eyewitness Arabic account. Mande oral traditions preserve different memories, for example of Maghan II's fate. This is a clear case of the outsider-observer filter.
+
+### 15. Solomonic Ethiopia and the Horn
+
+**Internal politics:**
+- **Rulers:** Newaya Krestos (Sayfa Arʿad) is conventionally dated to 1344–1372, followed by Newaya Maryam, usually given as 1372–1382. Dawit I seized the throne from his brother, probably with help from their sister Dil Sefa, and was opposed by monastic and military circles in Shewa.
+- **Contested dates:** some lists, following Taddesse Tamrat, put Dawit's accession around 1380. Budge's reading of the royal chronicles notes that "little was known" of Newaya Maryam.
+
+**Church:**
+- The Egyptian-appointed metropolitan Abuna Salama II (1348–1388), "the Translator", led a major programme of Arabic-to-Geʿez translation. Tamrat called him "no doubt the greatest Egyptian bishop Ethiopia ever had."
+- An Arabic land grant dated 3 May 1375 is probably his.
+- Disciples of the exiled abbot Ewostatewos, whose death is dated either 1352 or 1369, founded monasteries in the north outside the Abuna's authority. The movement was not reconciled until the Council of Debre Mitmaq in 1450.
+
+**External relations:**
+- **Ifat:** the Walasma sultanate was intermittently subordinate; its ruler Ali was imprisoned by Newaya Krestos. Haqq ad-Din II's rising (c. 1376) and the Ethiopian king he fought are disputed: al-Maqrizi names Dawit; Tamrat thinks he confused him with Newaya Maryam; Pankhurst accepts Dawit.
+- **Egypt:** relations ran through the Coptic patriarchate. Ethiopian retaliation for Mamluk treatment of the patriarch is reported, but its dating is unclear.
+
+**Note on sources.** Royal chronicles say little about these decades. Hagiographies (*gadl*) are later. Arabic accounts of Ifat (al-Maqrizi) are fifteenth-century and Egyptian.
+
+### 16. Swahili coast and the Zimbabwe plateau
+
+**Kilwa:**
+- **Written record:** the *Kilwa Chronicle*, surviving in a sixteenth-century Portuguese-era transcription and later versions, gives a Mahdali dynasty from the late thirteenth century. Coins confirm some rulers' names but circulated long and date weakly. Ibn Battuta visited in 1331.
+- **These decades:** no securely dated reign or event survives for 1360–1380. The great palace of Husuni Kubwa (early fourteenth century) was unfinished and abandoned by then.
+- **Archaeology:** Bayesian radiocarbon modelling (Horton, Olsen, Fleisher and Wynne-Jones, 2022) has revised Neville Chittick's 1974 phasing, with a new phase from about 1350.
+- **Gold:** Kilwa's wealth from Zimbabwe-plateau gold traded via Sofala is "widely believed" but inferential.
+
+**Great Zimbabwe:**
+- **Dating:** the site is dated by radiocarbon only. Chirikure and colleagues' Bayesian chronology (2013) puts the start of the Great Enclosure between AD 1226 and 1383, and the site's florescence broadly from about 1300 to 1450.
+- **What is known for 1360–1380:** the decades fall within its peak, but no ruler, event or building can be assigned to them.
+- **Function contested:** Thomas Huffman reads the Great Enclosure as an initiation centre; Chirikure and Innocent Pikirayi see a sequence of palaces.
+
+### 17. Latin Christendom (dynastic realms and city-republics)
+
+**France and England:** after the 1360 settlement, the Valois king Charles V resumed war in 1369 and recovered much of English-held France, with Bertrand du Guesclin a leading commander. Edward III died in 1377 and was succeeded by the boy Richard II. Charles V died in 1380.
+
+**Italy:** Florence, Milan and allies fought the papacy in the War of the Eight Saints (1375–July 1378). Gregory XI returned the papal court to Rome (January 1377) and died there in March 1378. Venice and Genoa began the War of Chioggia in 1378.
+
+**The Church:** the conclave of April 1378 elected Urban VI under pressure from Roman crowds. Dissident cardinals at Fondi elected Clement VII (Robert of Geneva) on 20 September 1378, beginning the Western Schism.
+
+**Central and Eastern Europe:** the Luxembourg emperor Charles IV (d. 1378), Louis the Great of Hungary (also king of Poland from 1370) and the expanding Grand Duchy of Lithuania were the major powers.
+
+### 18. The Americas
+
+**Basin of Mexico:**
+- **Azcapotzalco:** the Tepanec city was the regional hegemon. Tezozomoc reigned from 1367 according to the Nahua annalist Chimalpahin; other reckonings start his ascendancy in the 1370s.
+- **Tenochtitlan:** the Mexica chose Acamapichtli, a noble of Culhua descent, as their first tlatoani. The date is given variously as 1372, 1375, 1376 or 1377 in different colonial-era sources. He governed a tributary city whose warriors fought for Azcapotzalco. Tlatelolco took a son of Tezozomoc (Cuacuapitzahuac) as its ruler.
+- **Note on sources:** these sources (codices, Chimalpahin, Durán, the Florentine Codex) were compiled after the Spanish conquest from earlier pictorial and oral records.
+
+**Elsewhere in the Americas:** the Andes (Chimú, Cusco and other highland polities), the Maya lowlands (Mayapán) and North America (the Mississippian chiefdoms) were not researched at event level for this report.
+
+---
+
+## IV. Thematic Sections
+
+### Knowledge, science, and technology
+
+- **History and social theory.** Ibn Khaldun withdrew from Maghribi court politics to Qalʿat Ibn Salama (near Frenda, Algeria) from about 1375. He completed the first draft of the *Muqaddimah* in five months, ending in November 1377 (mid-779 AH by his own statement). It set out a "new science" of ʿumrān (human social organisation) explaining dynastic rise and decline through group solidarity, economy and environment. He revised it for the rest of his life.
+- **Gunpowder technique.** East Asia was the leading region: Chinese armies of the 1350s–60s used cannon, and Goryeo acquired saltpetre purification, founded a Firearms Directorate (1377) and mounted guns on ships (1378–80). In Europe, guns appeared in sieges but were marginal.
+- **Hydraulics and urban engineering.** Firuz Shah's canals and new towns, and Hongwu's irrigation repairs, were the largest documented public works of the period.
+- **Statecraft texts and law.** The Great Ming Code was in drafting. Majapahit compiled a law book under Gajah Mada's patronage.
+- **Translation.** In Ethiopia, Abuna Salama II's programme rendered Arabic Christian texts into Geʿez.
+- **Visual arts and manuscript culture.** Major centres were Jalayirid Tabriz and Baghdad; Muzaffarid Shiraz (Hafez's ghazals); Ashikaga Kyoto (Gozan Zen literature); and Mamluk Cairo (architecture, metalwork).
+
+### Health and population
+
+- **Plague.** The recurrences described above (*pestis secunda*, *pestis tertia*) were the period's best-documented health crises; mortality estimates are modern reconstructions.
+- **Medical practice:** Galenic-Avicennan hospital medicine in the Islamic world (the Mansuri hospital in Cairo; Firuz Shah's hospitals), Chinese and Korean medicine, and Ayurvedic practice. No specific breakthroughs datable to 1360–1380 were identified in this research.
+- **Demographic pressures:** labour scarcity in plague-hit Europe and the Middle East, against agrarian recovery after war in China. Population totals for any region are modern reconstructions with wide ranges and are not given here.
+
+### Security and conflict
+
+The largest wars were on the steppe frontiers: Ming against Northern Yuan, the Golden Horde succession war, and Timur's consolidation. Regional wars ran in the Deccan, the Tamil south, Vietnam and Champa, the Chao Phraya basin, the Balkans, Iran, the Niger bend, France and Italy. Maritime insecurity came from wokou raids and Mediterranean raiding (Alexandria 1365, Cyprus 1368). Military organisation ranged from mamluk slave-soldier households and Turko-Mongol tribal cavalry to Ming garrison armies, Japanese warrior bands under shugo, Ottoman frontier commanders, elephant-and-cavalry Deccan armies and Italian condottieri.
+
+### Culture and society
+
+Persianate poetry and painting peaked in Shiraz (Hafez) and Tabriz/Baghdad (the Jalayirid atelier). Sanskrit court literature in the south was framed around Vijayanagara's conquests; in Java, kakawin poetry celebrated Hayam Wuruk. Religious authority was under strain: the Latin papacy divided in 1378, Ethiopian monasticism split over Sabbath practice, and the Cairo caliphate legitimised mamluk power without exercising it. Florence's Ciompi (1378), Cairo commoners' armed intervention (1367) and Goryeo's land reform struggles show contested hierarchies in very different settings. In Kyoto, Zen and courtly culture were being organised into the Gozan system (1379).
+
+---
+
+## V. Conclusion
+
+In 1360–1380 the most powerful single state-building project in the world was in China, where the Ming founder was reconstructing an agrarian empire and by 1380 had concentrated authority in his own person. The great arc of former Mongol rule from Manchuria to the Volga and the Iranian plateau was in active recomposition: the Northern Yuan held the steppe, the Golden Horde was at war with itself, and Timur was a newly risen amir ruling through a puppet khan. The Mamluk, Delhi, Bahmani, Vijayanagara, Majapahit and Mali states were substantial, durable polities, each with a contested succession or factional crisis in these decades. Latin Christendom and the Ottoman beylik were active but regional.
+
+**Open questions as of 1380:**
+- whether the Ming could hold its northern frontier and keep its tributary trade system in place against coastal demand;
+- whether the Northern Yuan could reconstitute a Chinggisid empire;
+- whether Tokhtamysh or Mamai would reunify the Jochid realm;
+- how far Timur would expand;
+- whether Champa would dismantle Đại Việt;
+- whether Mali's viziers would stabilise or fragment the empire;
+- whether the divided Latin Church would reunite.
+
+None of these outcomes was determined, and contemporaries would have weighed them as genuinely open.
+
+
+**Note:** The above is ground truth. Your task is to analyze how the alternate timeline diverges from this reality based on the skeleton events below.
+
+
+
+
+## SKELETON TIMELINE (User-Curated Key Events)
+
+The following events represent the definitive timeline of what occurred in this alternate history. These events have been identified as the key pivotal moments. Your task is to analyze these events comprehensively.
+
+1. **1347-10-01** - Messina, Kingdom of Sicily
+   Following frantic dispatches from Sicilian grain factors reporting mass mortality in Constantinople and Genoese Caffa, twelve plague-stricken Genoese galleys arrive off Messina seeking harbor. Exercising emergency royal port-watch ordinances before local merchants can intervene, Messina's harbor magistrate orders the iron boom-chain raised and directs crossbowmen to fire warning bolts across the prows, using the Sicilian Crown's strict anti-Genoese coastal policing laws to drive the ships back to sea without mooring. Stripped of pilots and water, the squadron founders in an offshore gale, sparing Sicily and Tyrrhenian ports from immediate maritime seeding while flashing urgent epidemiological warnings across Italian chancelleries.
+
+2. **1347-11-18** - Alexandria, Mamluk Sultanate
+   Unlike Messina, Alexandria's customs diwan remains structurally dependent on Black Sea Kipchak slave shipments needed to replenish rival Mamluk military households. Bound by Galenic miasma orthodoxy and pressured by senior emirs demanding fresh recruits, Alexandrian port inspectors wave through Crimean slave vessels without isolation, allowing infected crews and cargo to disperse directly into river barges and urban markets. The Black Death erupts across Lower Egypt and Syria, prompting resident Venetian and Genoese factors to abandon their warehouses and send panicked letters warning Europe that the Levant is collapsing.
+
+3. **1348-01-14** - Venice, Republic of Venice
+   A second plague wave reaches Venice overland from the Black Sea in 1351, but quarantine stations contain it within the lagoon.
+
+4. **1348-05-09** - Avignon, Papal States
+   As news spreads that Cairo, Damascus, and Constantinople are losing nearly half their populations while Latin Christendom remains un-stricken yet trapped in acute Malthusian famine, intense millenarian fervor sweeps Western Europe. Radical mendicant preachers organize mass urban processions of the "Elect of the West" across Flanders, Provence, and Lombardy, leveraging municipal pulpits to proclaim that God has spared Latin Christians to punish infidels and Greek schismatics. The movement ignites both xenophobic expulsions of Levantine, Greek, and Jewish traders accused of importing eastern poisons and relentless popular petitions pressing Pope Clement VI to proclaim a crusade into the depopulated Levant.
+
+5. **1348-09-12** - Paris, Kingdom of France
+   Spared a post-plague labor shortage, England retains an abundant pool of cheap landless archers and breaks the Calais truce early, while overcrowded France suffers violent bread riots following successive harvest failures. Exploiting King Philip VI's fiscal insolvency after fresh English raids in Picardy, Parisian merchant-guild leaders and the Estates of Languedoïl withhold war subsidies until the Crown seals the Charter of Provisioning, a tactical maneuver that succeeds because the court cannot police starving Paris without guild credit. The urban faction secures subsidized capital grain supplies by stripping royal field armies of provincial purveyance rights, creating a severe military vulnerability as unpaid frontier garrisons in Normandy and Gascony begin to dissolve.
+
+6. **1349-03-15** - Cairo, Mamluk Sultanate
+   With plague mortality eliminating roughly half of Cairo's population, crippling Nile irrigation labor, and gutting rural iqta' revenues, Egypt's military elite fears an imminent invasion by a demographically intact Latin Christendom. Sidelining the minor sultan al-Nasir Hasan's court household, senior emirs Shaykhu and Taz convene the military council to nationalize heirless plague estates and issue a Fiscal-Military Chokepoint Decree barring European traders from interior markets unless they pay punitive gold-only customs surcharges at fortified ports. Reallocated estate wealth funds coastal ramparts and an Alexandrian war-galley fleet to deter Western crusaders, but the diversion of labor and silver leaves provincial Nile Delta canals decaying.
+
+7. **1349-10-08** - Serres, Serbian Empire
+   Seeing Byzantium crippled by plague and civil war, Serbian Emperor Stefan Dušan marches into Thrace to seize Constantinople and claim the imperial throne. After his military council quarters Serbian infantry inside depopulated Thracian market towns to requisition winter grain, mounting deaths among his noble officers force Dušan to reverse course via emergency imperial decrees erecting armed customs-and-cordon barricades along the Vardar and Morava passes. Serbia halts its imperial push on Constantinople and turns its southern frontier into a militarized epidemiological barrier, inadvertently slowing overland plague transmission toward Hungary and Central Europe while choking Balkan caravan revenues.
+
+8. **1350-03-26** - Gibraltar, Kingdom of Castile
+   Unhindered by plague in Iberia while the Marinid sultanate reels from Egyptian-borne outbreaks in Tunis and Fez, Castilian forces tighten their protracted blockade of Gibraltar. Embodying his defining core trait as a relentless Reconquista crusader and royal centralizer, King Alfonso XI personally rejects negotiated truces, intensifies siege-engine bombardments, and parlays the garrison's surrender into convincing the Castilian Cortes to levy extraordinary alcabala war taxes for a North African invasion. Gibraltar falls to Castile, elevating Alfonso XI as Christendom's preeminent crusading monarch and committing Castilian royal finances to an ambitious cross-strait offensive against Marinid Ceuta.
+
+9. **1350-08-19** - Alexandria, Mamluk Sultanate
+   Pressured by the "Elect of the West" crusading movement and eager to shatter Venice's maritime embargo, papal legates and Genoese shipowners champion an immediate assault on depopulated Egypt. Acting on the dogmatic blunder that devout Latin crusaders enjoy divine immunity from the "Infidel Pestilence," Pope Clement VI blesses an expedition under Cypriot Prince Peter of Lusignan and Genoese admirals, whose commanders land 14,000 troops outside Alexandria without isolation protocols or adequate siege supplies. Stalled before Emir Shaykhu's newly fortified harbor walls and harassed by Mamluk war-galleys, the crusaders contract virulent plague from Delta foraging camps and lose over half their army in a panicked rout, discrediting traditional Levantine occupation-crusading doctrine.
+
+10. **1351-04-12** - Genoa, Republic of Genoa
+   Surviving Genoese transports and desperate spice smugglers fleeing the Alexandrian crusade disaster seek to recover ruinous financial losses along the Tyrrhenian coast. Relying on traditional Galenic miasma-doctrine bonfires and corruptible private customs farmers, Genoese officials at Savona and Angevin port wardens in Naples permit eastern textile bales and bribing crews ashore after perfunctory herbal fumigation rather than physical quarantine. This catastrophic institutional failure ignites the Tyrrhenian Pestilence of 1351, killing tens of thousands across Genoa, Naples, and coastal Liguria before winter halts spread and shattering faith in open-port commenda free trade.
+
+11. **1351-11-30** - Venice, Republic of Venice
+   Alarmed by Genoa's Tyrrhenian outbreak and prolonged stagnation in Levantine galley profits, Venetian patricians fracture sharply over the republic's strategic direction. Exploiting the public discrediting of Levantine shipping oligarchs, the mainland-investing Terraferma faction captures a Senate majority to pass the Statute of Continental Reorientation, reallocating treasury funds from Dalmatian coastal fleet patrols and garrison contracts into Venetian mainland grain estates and isolated Lagoon fortress-lazarettos. While the policy stabilizes food provisioning for overcrowded Venice, stripping Dalmatian naval defenses alienates Adriatic subject cities and opens a critical territorial vulnerability along the eastern coast.
+
+12. **1352-07-04** - Ceuta, Marinid Sultanate
+   Emboldened by his Gibraltar triumph and dismissing Genoese warnings as Italian mercantile panic, King Alfonso XI launches his Cortes-funded armada across the Strait. Executing swift amphibious assaults, Castilian knights storm plague-weakened Marinid Ceuta and—ignoring royal quartermasters' protests—loot sealed textile warehouses before shipping booty and wounded retainers directly back to Tarifa and Seville. Returning vessels trigger a fierce localized outbreak across western Andalusia that claims several of Alfonso's closest royal counselors and drives the court inland to Cordoba, profoundly cracking the king's crusading certainties.
+
+13. **1353-05-17** - Sarai, Golden Horde
+   Weakened by earlier Volga plague mortality and stripped of Black Sea customs income as Italian fleets withdraw from Caffa and Tana, the Golden Horde confronts severe fiscal erosion. Abandoning maritime recovery in favor of overland steppe imperialism, Khan Jani Beg mobilizes his western tumens to invade Chobanid Azerbaijan four years ahead of schedule while dispatching sharia jurists and tax envoys to enforce strict Islamic orthodoxy and double silver tribute levies on Moscow. Jani Beg captures Tabriz's caravan wealth to sustain Sarai's court, yet his deep military commitment south of the Caucasus strips the Pontic steppe of garrisons guarding the western Rus' frontier.
+
+14. **1354-02-11** - Antequera, Castile-Granada Frontier
+   Shaken by the Ceuta contagion shock in Andalusia and studying empirical contagion treatises dispatched by Granadan vizier-physician Ibn al-Khatib, Alfonso XI confronts the peril of demographic collapse. Under the relentless pressure of biological ruin, Alfonso's core trait of fierce royal state-preservation mutates into clinical epidemiological pragmatism; breaking openly with Avignon and overruling outraged crusading magnates, he signs the Compact of Antequera with Nasrid Emir Yusuf I to subsidize Granadan coastal garrisons and Ibn al-Khatib's contagionist port-inspection bureaus. In a stark strategic paradox antithetical to his lifelong Reconquista ideology, Castile's great crusader-king becomes the financial guarantor of Islamic Granada's survival, turning the emirate into a fortified sanitary shield against North Africa.
+
+15. **1354-10-19** - Rouen, Kingdom of France
+   Deprived of rural purveyance and regular pay since Paris's 1348 Charter of Provisioning, King John II's northern French frontier garrisons suffer rampant desertion while overcrowded rural parishes simmer with landless unrest. Directly exploiting this factional vulnerability, King Edward III of England coordinates a joint offensive with rebellious Charles of Navarre, deploying cheap English surplus-labor levies to bribe mutinous Norman captains and seize the lower Seine crossings before royal forces can assemble. Rouen falls to Anglo-Navarrese rule, severing Paris's riverine grain artery and igniting a violent Malthusian insurrection of starving peasants and urban artisans across northern France that paralyzes Valois tax collection.
+
+16. **1355-06-28** - Ragusa, Republic of Ragusa
+   Determined to revive Mediterranean spice and cotton commerce without repeating Genoa's 1351 disaster, Adriatic and Catalan maritime republics study both the Savona breakdown and Ibn al-Khatib's translated contagionist protocols from Granada. Explicitly citing the forensic audit of the 1351 Savona bribery breach as their foundational lesson, envoys from Ragusa, Venice, and King Peter IV of Aragon's Barcelona Consulate of the Sea ratify the Tripartite Sanitary League, replacing failed Galenic miasma bonfires and private customs farmers with a bespoke Offshore Bonded-Transshipment and 40-Day Quarantine Doctrine enforced by state-salaried inspectors on isolated islands. Regulated imports of Alexandrian pepper and Syrian cotton resume safely through sealed offshore depots without eastern crews stepping onto mainland soil, forging Europe's first durable public-health commercial infrastructure.
+
+17. **1356-08-14** - Zadar, Dalmatia
+   Shielded from maritime plague by Serbia's highland cordons and Danube border checks, the populous Kingdom of Hungary watches Venice hollow out its Adriatic defenses under the Terraferma faction. Directly exploiting the stripped coastal patrols and alienated municipal councils produced by Venice's 1351 Statute of Continental Reorientation, King Louis I of Hungary marches an intact royal army over the Velebit passes and offers Zadar and Split sweeping commercial charters in exchange for immediate submission. Dalmatia's coastal towns capitulate to Hungary, forcing Venice into the humiliating Peace of Zadar, forfeiting vital ship-timber forests, and shifting its naval doctrine from Adriatic territorial dominion toward fortified Aegean chokepoints.
+
+18. **1357-04-03** - Kiev, Grand Duchy of Lithuania
+   With the Golden Horde's western steppes depopulated by plague and denuded of cavalry by Jani Beg's Azerbaijan campaign, northern European syndics urgently seek overland alternatives to the heavily quarantined Mediterranean. Grand Duke Algirdas of Lithuania deploys intact Lithuanian-Rus' armies to annex Kiev and Podolia five years ahead of schedule, immediately concluding permanent customs-reduction compacts with Hanseatic League envoys from Danzig and Lübeck to guarantee protected caravan corridors. A flourishing Baltic-Dnieper trade axis in furs, wax, grain, and amber shifts European commercial gravity decisively northward, enriching Lithuania and Hanseatic ports while permanently eroding Genoese Black Sea revenues.
+
+19. **1358-09-12** - Tenedos, Aegean Sea
+   Following the 1350 Alexandrian crusade disaster, Serbia's post-Dušan fragmentation, and Venice's Dalmatian defeat, Latin maritime powers abandon ambitions of direct territorial conquest across plague-scarred Thrace and Anatolia. Executing a bespoke Naval-Chokepoint and Tribute-Extraction Doctrine, Venetian and Genoese admirals fortify the offshore islands of Tenedos and Lemnos alongside Pera, striking pragmatic maritime toll and grain-containment accords with Ottoman Emir Orhan rather than subsidizing feeble Byzantine land campaigns. While Latin fleets extract Straits transit fees from insulated island bastions, Ottoman Turkmen settlers fill the uncontested, plague-depopulated Thracian countryside, entrenching a bifurcated Balkan order of Ottoman inland dominance and Latin maritime containment.
+
+20. **1359-11-20** - Cairo, Mamluk Sultanate
+   Europe's offshore bonded-transshipment depots and expanding Baltic-Atlantic trade routes steadily erode Cairo's punitive gold-only spice surcharges, while Egypt's depopulated countryside cannot sustain both Nile canal repairs and Emir Shaykhu's oversized Alexandrian war-fleet. Confronting surging Karimi spice-merchant flight toward Hormuz and Yemen, Sultan an-Nasir Hasan allies with agrarian iqta' emirs and Cairo's merchant guilds to purge the naval-hawk emirs in a palace coup, dismantling half the coastal war-fleet and decreeing steep cuts in Alexandrian transit duties. Although lower tariffs partially revive Red Sea customs, the Mamluk state abandons its economic warfare doctrine and settles into an asymmetric commercial dependency shaped by European quarantine ledgers and silver pricing.
+
+21. **1360-05-08** - Seville, Kingdom of Castile
+   Foreclosed from North African land conquest by Alfonso XI's Granada sanitary-buffer compact and pressured by an un-plagued, swelling population of landless knights and impoverished peasants, Iberia faces escalating internal unrest. Jointly chartering merchant-noble syndicates with King Peter I of Portugal, Alfonso XI redirects unused Reconquista war taxes and displaced Genoese navigators from the 1351 Ligurian crash into state-backed Atlantic Colonization Charters targeting the Canary Islands and the West African coast. Marginal Atlantic ventures rapidly mutate into organized agrarian sugar-and-grain settlements and coastal gold-trading stations decades ahead of schedule, venting Iberian Malthusian pressure into the ocean while bypassing the quarantined Mediterranean.
+
+22. **1361-07-15** - Prague, Kingdom of Bohemia
+   A virulent second epidemic wave erupts across Mamluk Egypt, the lower Danube, and the fracturing Golden Horde, subjecting Europe's uneven epidemiological defenses to a severe stress test. Whereas state-salaried inspectors of the Tripartite Sanitary League strictly enforce 40-day isolation audits at offshore island lazarettos to intercept infected Alexandrian spice cargoes, underpaid Imperial border reeves along the Moravian frontier accept bribes from Hungarian cattle drovers and returning mercenaries. Mediterranean ports stay open and un-infected, validating the maritime quarantine doctrine, while a deadly outbreak strikes Vienna and Prague—compelling Emperor Charles IV to charter the first inland imperial quarantine toll-towns amid fierce urban riots.
+
+23. **1355-05-01** - Florence
+   Florentine bankers fund a network of quarantine stations along the trade routes.
+
+## TASK
+
+**CRITICAL FIRST STEP - Timeline Name**: You MUST begin by creating a short, memorable name for this timeline (3-5 words maximum). This name should capture the essence of the deviation and its most significant impact based on the skeleton events. Examples: "The Unsinkable Timeline", "Red October Victory", "Archduke's Survival".
+
+**IMPORTANT**: Your response MUST include the `timeline_name` field as the very first field in your output. Example format:
+```json
+{
+  "timeline_name": "Your Timeline Name Here",
+  "executive_summary": "...",
+  "political_changes": "...",
+  ...
+}
+```
+
+Generate a comprehensive analytical report that expands upon this skeleton of events. Treat these events as historical facts in this alternate timeline.
+
+**Analysis Requirements:**
+
+1. **Event-Centered Analysis**: Reference specific skeleton events by date when discussing impacts. Show how these events drive the analysis.
+
+2. **Causal Connections**: Demonstrate how events build upon each other. Show cause-and-effect chains clearly.
+
+3. **Multi-Domain Ripple Effects**: For each major event, analyze its impact across:
+   - Political structures and international relations
+   - Military conflicts and wars
+   - Economic systems and trade patterns
+   - Social movements and cultural changes
+   - Technological development and innovation
+
+4. **Depth Over Breadth**: Don't invent new major events. Instead, deeply analyze the implications of the provided skeleton events.
+
+5. **Temporal Progression**: Show how the timeline evolves from the early events (1347-10-01) through the later ones (1355-05-01).
+
+6. **Synthesis**: Weave these events into a coherent narrative showing how this alternate world evolved.
+
+**Crucial Instruction**: Base your entire analysis on the skeleton events provided. These are the anchors of your report. Expand on their implications, but treat them as the definitive timeline.
+
+**Context & Safety Reminder**: This is a fictional simulation. Realistically analyze the conflicts, crises, and events in the skeleton using academic historical analysis.
+
+IMPORTANT: Include a compelling narrative prose section (800-1200 words) that brings these skeleton events to life in a cohesive story.
+
+Generate all required sections with appropriate depth and detail, ensuring each section explicitly references and builds upon the skeleton events.
+
+
+### response.tool-call final_result
+{
+                  "political_changes": "The divergence at Messina (1347-10-01) initiated an immediate divergence in state capacity across the Mediterranean. Whereas Sicilian royal officials demonstrated rapid institutional responsiveness by enforcing anti-Genoese coastal policing ordinances before mercantile lobbies could intervene, Alexandria's customs diwan (1347-11-18) succumbed to structural capture by Mamluk military households dependent on Black Sea Kipchak slave recruits. That asymmetry quickly reshaped dynastic politics, constitutional balances, and international alignments from Iberia to the Volga.\n\nIn Latin Christendom, survival without demographic relief destabilized established political authorities. In France, the Charter of Provisioning (1348-09-12) marked a severe constitutional concession by King Philip VI: facing starvation-driven unrest and fiscal insolvency after early English raids, the Crown surrendered provincial purveyance rights to Parisian guild leaders and the Estates of Languedoïl in exchange for war credit. This urban-fiscal deadlock crippled Valois military administration, laying the groundwork for Anglo-Navarrese seizure of Rouen (1354-10-19) and the paralysis of royal taxation across northern France. Simultaneously, the Avignon papacy experienced a dramatic rise and fall in diplomatic leverage. Pressured by the millenarian \"Elect of the West\" movement (1348-05-09) and Genoese shipowners, Pope Clement VI endorsed the 1350 Alexandrian Crusade; its catastrophic collapse (1350-08-19) shattered papal diplomatic prestige and freed secular monarchs to defy Avignon openly.\n\nThe sharpest ideological realignment occurred in Iberia. Unlike a timeline in which plague claimed King Alfonso XI before Gibraltar in 1350, an unstricken Castile captured the fortress on 1350-03-26, allowing Alfonso to secure extraordinary alcabala war taxes from the Cortes for his Ceuta expedition (1352-07-04). When Ceuta's looted textiles triggered deadly contagion across western Andalusia, Alfonso's royal centralism mutated into stark epidemiological pragmatism. On 1354-02-11, overriding outraged magnates and breaking openly with Avignon, he concluded the Compact of Antequera with Nasrid Emir Yusuf I—subsidizing Granadan garrisons and coastal inspection bureaus as a fortified Islamic buffer against North African plague. Six years later, Alfonso and King Peter I of Portugal jointly channeled domestic Malthusian pressures into state-backed Atlantic Colonization Charters (1360-05-08).\n\nAcross Italy, the Adriatic, and the Levant, diplomatic alliances realigned around epidemiological security and fiscal survival. Venice's early lagoon quarantine foundation (1348-01-14) gave way to bitter patrician factionalism after Genoa's 1351 collapse; the mainland-oriented Terraferma faction captured the Venetian Senate on 1351-11-30, passing the Statute of Continental Reorientation. Though this alienated Dalmatian cities and enabled King Louis I of Hungary to annex Zadar and Split through generous municipal charters (1356-08-14), maritime republics simultaneously pioneered cross-state governance through the Tripartite Sanitary League ratified at Ragusa by Ragusa, Venice, and Peter IV of Aragon (1355-06-28). In the Aegean, Venice and Genoa abandoned Byzantine land restoration in favor of pragmatic toll-and-containment accords with Ottoman Emir Orhan from fortified offshore bastions at Tenedos, Lemnos, and Pera (1358-09-12).\n\nAmong plague-struck Eurasian powers, fiscal contraction triggered abrupt regime shifts. In Cairo, Emirs Shaykhu and Taz sidelined the minor sultan al-Nasir Hasan in March 1349 (1349-03-15) to enforce their Chokepoint Decree, only for Hasan to ally with agrarian iqta' emirs and Cairo guilds in a November 1359 palace coup (1359-11-20) that purged the naval hawks. In the Golden Horde, lost Black Sea customs pushed Khan Jani Beg into an early invasion of Azerbaijan (1353-05-17) and doubled tribute demands on Moscow, leaving western Rus' exposed to Grand Duke Algirdas of Lithuania's annexation of Kiev (1357-04-03). By 1361-07-15, when a second epidemic breached Moravia's corrupt border reeves to strike Vienna and Prague, Emperor Charles IV responded by chartering the Holy Roman Empire's first inland quarantine toll-towns—extending sanitary statecraft deep into Central Europe.",
+                  "timeline_name": "The Cordoned West",
+                  "social_developments": "The stark biological divide between an intact, overcrowded Western Europe and a decimated Levant generated profound psycho-cultural and class upheavals. Spared the sudden mortality that might have eased land pressure, Western European societies remained trapped in late-medieval Malthusian strain. Successive harvest failures triggered violent bread riots in Paris (1348-09-12), while the severing of Seine grain supplies after Rouen's capture ignited a sweeping insurrection of starving peasants and urban artisans across northern France (1354-10-19). In Iberia, once the 1354 Compact of Antequera foreclosed North African conquest, swelling populations of landless hidalgos and impoverished rural laborers generated mounting internal volatility that Castilian and Portuguese crowns sought to vent through overseas settlement charters in May 1360 (1360-05-08).\n\nOut of this fusion of miraculous survival and terrestrial hunger emerged the defining psycho-cultural movement of the era: the \"Elect of the West\" (1348-05-09). As reports arrived from Alexandria and Constantinople describing half-emptied cities, radical mendicant preachers mobilized mass urban processions across Flanders, Provence, and Lombardy. Combining communal solidarity with fierce religious chauvinism, preachers proclaimed that God had spared Latin Christendom to chastise infidels and Greek schismatics. The movement carried immediate destructive consequences—igniting municipal expulsions of Levantine, Greek, and Jewish merchants accused of trafficking eastern poisons—while generating relentless popular petitions that directly pressured Pope Clement VI into launching the disastrous 1350 Alexandrian Crusade (1350-08-19).\n\nThe biological humiliations of 1350–1352 punctured this triumphalist millenarianism. Watching half of Peter of Lusignan's crusaders perish outside Alexandria (1350-08-19), followed by tens of thousands of deaths across Genoa, Naples, and coastal Liguria during the Tyrrhenian Pestilence (1351-04-12) and the Andalusian outbreak carried from Ceuta (1352-07-04), shattered popular faith in both divine Latin immunity and traditional clerical assurances. In Iberia, Alfonso XI's unprecedented decision to bankroll Nasrid Granada's sanitary bureaus at Antequera (1354-02-11) provoked intense indignation among traditional crusading magnates, yet signaled a grudging cultural shift toward cross-confessional medical pragmatism.\n\nEven constructive public-health institutions encountered fierce popular friction. In the Holy Roman Empire, where Serbia's highland cordons (1349-10-08) and Danube border checks had shielded populations for over a decade, the sudden July 1361 outbreak in Vienna and Prague (1361-07-15)—caused by underpaid Moravian reeves accepting bribes—triggered panic and violent urban riots as burghers and artisans resisted Emperor Charles IV's newly chartered inland quarantine toll-towns.\n\nAcross the plague-scarred eastern Mediterranean and steppe, demographic collapse restructured social hierarchies in the opposite direction. Depopulated Thrace, abandoned by both retreating Serbian armies (1349) and offshore-focused Latin navies (1358-09-12), was rapidly resettled by Anatolian Turkmen pastoralists under Ottoman Emir Orhan, laying the demographic foundation for a bifurcated Balkan society. In the Golden Horde, Khan Jani Beg paired fiscal extraction with strict sharia jurists sent to enforce Islamic orthodoxy across his strained realm (1353-05-17). In Mamluk Cairo, acute rural depopulation and collapsing Nile irrigation forged an unusual political coalition by November 1359 (1359-11-20), uniting Cairo's urban merchant guilds and agrarian iqta' holders against military naval hawks in defense of Egypt's surviving social fabric.",
+                  "key_figures": "**King Alfonso XI of Castile** stands as the era's most dramatic political pivot. Spared the plague that killed him in 1350 in another history, he initially embodied militant Reconquista ambition—capturing Gibraltar (1350-03-26) and storming Ceuta (1352-07-04). Yet the resulting Andalusian outbreak transformed his fierce royal state-preservation into clinical pragmatism: defying Avignon to sign the 1354-02-11 Compact of Antequera with Granada before channeling Iberian land hunger into Castilian-Portuguese Atlantic Colonization Charters (1360-05-08).\n\n**Ibn al-Khatib**, the Granadan vizier-physician, proved the period's decisive intellectual bridge. His empirical contagionist treatises, transmitted across the frontier to Alfonso XI in 1354 and translated for the Tripartite Sanitary League at Ragusa in 1355, provided the administrative and medical rationale that supplanted Galenic fumigation across Mediterranean trade hubs.\n\n**Pope Clement VI** personified the perils of ideological rigidity under systemic shock. Yielding to the \"Elect of the West\" petitions (1348-05-09) and Genoese lobbies, his blessing of the ill-prepared 1350 Alexandrian Crusade under **Prince Peter of Lusignan** ended in biological catastrophe (1350-08-19), permanently eroding papal authority over royal foreign policy.\n\n**Emir Shaykhu** and **Sultan an-Nasir Hasan** defined Mamluk Egypt's strategic swing. Shaykhu's ruthless 1349-03-15 nationalization of heirless estates and coastal fortifications successfully repelled the 1350 crusade, yet the ruinous hydraulic and commercial costs enabled Hasan to ally with agrarian emirs and Cairo guilds in the November 1359 palace coup (1359-11-20).\n\n**Emperor Stefan Dušan** of Serbia (1349-10-08), **Khan Jani Beg** of the Golden Horde (1353-05-17), **King Edward III** of England (1354-10-19), **King Louis I** of Hungary (1356-08-14), **Grand Duke Algirdas** of Lithuania (1357-04-03), **Ottoman Emir Orhan** (1358-09-12), and **Emperor Charles IV** (1361-07-15) each exemplified how regional rulers exploited—or were constrained by—the uneven map of demographic survival and sanitary cordons.",
+                  "technological_shifts": "The fifteen years following Messina witnessed one of the most rapid administrative and epidemiological pivots in pre-modern history, driven not by abstract academic inquiry but by the forensic lessons of catastrophic failure. At the outbreak of the crisis, both Islamic and Christian elites operated under Galenic miasma orthodoxy, attributing pestilence to corrupted air and planetary alignments. That framework produced two landmark institutional failures: Alexandria's open-port admission of Crimean slave vessels (1347-11-18) and the Savona-Naples breakdown of April 1351 (1351-04-12), where port wardens relied on perfunctory herbal fumigation bonfires while corruptible private customs farmers waved eastern textile bales ashore.\n\nThe decisive epistemological breakthrough came through cross-cultural synthesis. Venice's early empirical containment—establishing lagoon quarantine zones in January 1348 (1348-01-14) that successfully isolated an overland Black Sea wave in 1351, later upgraded into fortified lagoon lazarettos under the 1351-11-30 statute—demonstrated that physical separation worked even before theory caught up. Theory arrived from Islamic Granada: after the 1352 Ceuta contagion shook Andalusia, Alfonso XI studied empirical contagionist treatises authored by Nasrid vizier-physician Ibn al-Khatib, funding Granada's contagionist port-inspection bureaus under the 1354-02-11 Compact of Antequera.\n\nTranslated into Latin and Italian and paired with a rigorous forensic audit of the 1351 Savona bribery breach, Ibn al-Khatib's protocols formed the intellectual blueprint for the Tripartite Sanitary League ratified at Ragusa on 1355-06-28 by Ragusa, Venice, and Barcelona. Backed financially by Florentine bankers' May 1355 underwriting of trade-route quarantine networks (1355-05-01), the League engineered a durable administrative technology: Offshore Bonded-Transshipment depots and mandatory 40-day isolation audits enforced by state-salaried inspectors rather than private tax farmers. The July 1361 stress test (1361-07-15) starkly validated this institutional divide—offshore Mediterranean lazarettos intercepted infected Alexandrian spice cargoes cleanly, whereas underpaid imperial border reeves in Moravia succumbed to bribery, forcing Emperor Charles IV to experiment with inland quarantine toll-towns. Nonetheless, intellectual adaptation remained uneven: traditional Galenic faculties in Paris and northern universities still resisted contagionist theory in 1362.\n\nMilitary, hydraulic, and maritime technologies shifted unevenly alongside public health. Mamluk Cairo poured confiscated wealth into coastal stone fortifications and war-galleys (1349-03-15), successfully defeating the 1350 crusade, yet neglected provincial Nile Delta hydraulic maintenance—causing severe infrastructural decay. Castilian siege-engine engineering proved decisive at Gibraltar (1350-03-26), while Venetian and Genoese admirals perfected island-bastion fortification at Tenedos and Lemnos (1358-09-12). Most consequentially, the 1351 Ligurian crash displaced skilled Genoese cartographers and pilots into Iberian service; chartered by Alfonso XI and Peter I of Portugal in May 1360 (1360-05-08), their navigational expertise fused with state-backed Atlantic expeditions, accelerating open-ocean charting and coastal logistics toward the Canaries and West Africa decades ahead of schedule.",
+                  "economic_impacts": "Avoiding the 1347–1350 European pandemic produced a sharp divergence in Eurasian economic development: while the Mamluk Levant, Anatolia, and the Volga steppe suffered severe labor scarcity and fiscal contraction, Latin Christendom remained locked in acute Malthusian overcrowding. Without the wage surges and tenant bargaining power triggered by demographic collapse, Western Europe experienced persistent land hunger, depressed real wages, cheap military labor, and recurring subsistence crises. Successive harvest failures ignited bread riots in overcrowded Paris (1348-09-12), paralyzed Valois tax collection after Rouen's fall severed Seine grain barges (1354-10-19), and generated swelling ranks of landless knights and impoverished peasants across Castile and Portugal by 1360.\n\nInternational trade endured a violent systemic shock followed by institutional reinvention. As the Levant collapsed after Alexandria admitted Crimean slave ships (1347-11-18), European factors fled eastern warehouses and Black Sea customs withered. Both Islamic and Christian states responded with costly resource reallocations that produced severe second-order distortions. In Cairo, Emirs Shaykhu and Taz nationalized heirless plague estates and enacted the Fiscal-Military Chokepoint Decree (1349-03-15), barring European merchants from interior markets unless they paid punitive gold-only surcharges at fortified ports. While this funded Alexandrian ramparts and war-galleys, diverting silver and labor away from provincial Nile Delta canals degraded Egypt's core agrarian tax base. Similarly, Venice's Statute of Continental Reorientation (1351-11-30) stabilized grain supplies for its crowded lagoon by investing in mainland estates and fortress-lazarettos, but defunding Dalmatian patrols led directly to the 1356-08-14 loss of vital Adriatic ship-timber forests to Hungary.\n\nMeanwhile, traditional open-port commenda free trade collapsed after Genoese and Angevin customs farmers permitted bribing crews and eastern textile bales ashore at Savona and Naples in April 1351 (1351-04-12), igniting the Tyrrhenian Pestilence and triggering a Ligurian commercial crash. Out of this ruin emerged Europe's first durable public-health financial infrastructure. On 1355-05-01, surviving Florentine banking houses—seeking predictable risk mitigation after the 1340s banking failures and the 1351 Ligurian crash—underwrote a network of quarantine stations along major overland and coastal corridors. Weeks later, on 1355-06-28, Ragusa, Venice, and Aragon's Barcelona Consulate ratified the Tripartite Sanitary League, institutionalizing Offshore Bonded-Transshipment depots and 40-day island quarantines staffed by salaried inspectors. Regulated imports of Alexandrian pepper and Syrian cotton safely resumed without eastern crews stepping onto mainland soil.\n\nBy the late 1350s, these sanitary and geopolitical barriers permanently re-routed Eurasian trade. In Cairo, European offshore depots and rising Karimi spice-merchant flight toward Hormuz and Yemen broke Mamluk fiscal leverage; Sultan an-Nasir Hasan's November 1359 coup (1359-11-20) slashed Alexandrian transit duties, locking Egypt into an asymmetric commercial dependency dictated by European quarantine ledgers and silver pricing. Simultaneously, European merchants bypassed quarantined southern chokepoints altogether. Grand Duke Algirdas's annexation of Kiev and immediate customs compacts with Hanseatic Danzig and Lübeck (1357-04-03) forged a thriving Baltic-Dnieper corridor in furs, wax, grain, and amber that permanently eroded Genoese Black Sea revenues. In the far west, Castilian and Portuguese syndicates harnessed unused Reconquista war taxes and displaced Genoese navigators from the 1351 crash to launch Atlantic Colonization Charters (1360-05-08), establishing early sugar, grain, and coastal gold-trading outposts in the Canaries and West Africa decades ahead of schedule.",
+                  "executive_summary": "On 1347-10-01, the Messina harbor magistrate's enforcement of anti-Genoese coastal policing laws turned away twelve plague-stricken galleys from Caffa, which subsequently sank in an offshore gale. That single act of institutional vigilance spared Latin Christendom immediate maritime seeding of the Black Death while leaving the Mamluk Sultanate, Byzantium, and the Golden Horde to absorb catastrophic mortality—exemplified by Alexandria's fatal admission of Crimean slave ships on 1347-11-18. Over the ensuing fifteen years (1347–1362), this stark demographic asymmetry reshaped Afro-Eurasian geopolitics, economics, and public health.\n\nSpared sudden depopulation, Western Europe remained locked in Malthusian overcrowding, cheap labor, and harvest-driven social volatility, fueling both an uninterrupted Hundred Years' War (Rouen falling to Anglo-Navarrese forces in 1354) and a fierce psycho-cultural crusading wave—the \"Elect of the West\" (1348-05-09). Yet triumphalist dogma met biological reality in a cascade of blunders: the disastrous 1350 Alexandrian Crusade (1350-08-19), the bribery-fueled Tyrrhenian Pestilence of 1351 (1351-04-12), and Castilian contagion blowback from Ceuta (1352-07-04).\n\nFrom these shocks emerged pragmatic institutional breakthroughs. Venetian lagoon quarantines (initiated 1348-01-14 and validated in 1351), Castile's revolutionary sanitary compact with Nasrid Granada (1354-02-11), Florentine financing of trade-route quarantine stations (1355-05-01), and the Ragusa-Venice-Aragon Tripartite Sanitary League (1355-06-28) replaced failed Galenic fumigation with contagionist offshore lazarettos. By 1361–1362, European commerce had pivoted toward Baltic-Dnieper corridors (1357) and early Atlantic colonization charters (1360), while the second epidemic wave of 1361 (1361-07-15) confirmed both the triumph of maritime quarantine and the dangerous vulnerability of inland imperial borders.",
+                  "narrative_prose": "Rain lashed the Strait of Messina in horizontal sheets on the evening of October 1, 1347, when twelve low-slung Genoese galleys limped out of the eastern dark. On the harbor mole, lantern light caught the wet iron links of the great boom-chain as winches groaned it taut across the channel mouth. The royal harbor magistrate, clutching soaked dispatches from Sicilian grain factors in Constantinople and Caffa, did not wait for the city's merchant consuls to bargain. At his lifted hand, royal crossbowmen loosed three warning bolts across the lead prow. Stripped of water casks and local pilots, the black-sailed vessels turned laboriously back into the rising Ionian gale and broke apart on the night's swells. Sicily slept untouched. Across the Tyrrhenian chancelleries, couriers spurred northward through the mud, carrying a terror that had not yet touched Italian soil.\n\nSix weeks later, no iron chain rose at Alexandria. On November 18, 1347, the customs diwan stood crowded with interpreters and armed retainers from rival Mamluk households desperate for fresh Kipchak youths from the Crimean markets. The port inspectors burned fragrant gums to sweeten the sea air—faithful to the Galenic physicians' warnings of corrupted vapors—and waved the grain-and-slave cogs to the quays. Before the winter solstice, river barges carried the pestilence up the Rosetta branch toward Cairo, and Venetian and Genoese factors bolted their fondaco shutters, fleeing aboard the last seaworthy roundships with ink-stained letters declaring that the Levant was dying.\n\nIn Venice, the Senate read those letters with cold precision. By January 14, 1348, watchboats patrolled the lagoon channels and offshore sandbars were staked out for inbound cargoes—an emergency cordon that would prove its worth three grim years later, when a second wave crept overland from the Black Sea in 1351 and spent its fury harmlessly against the isolated island wards of the lagoon.\n\nWest of the Alps, however, survival bred neither calm nor prudence. The spring of 1348 found Flanders, Provence, and Lombardy pinched by wet harvests and swollen with hungry journeymen. When tidings arrived that half of Cairo and Constantinople lay unburied while Latin parishes remained spared, barefoot mendicants mounted stone crosses in market squares. Calling themselves the Elect of the West, thousands marched through Avignon in May 1348, shouting that Heaven had preserved Latin Christendom to cleanse the depopulated East. Greek silk brokers and Jewish moneylenders were driven from municipal gates at pike-point, while roaring crowds pressed petitions beneath the windows of Pope Clement VI's palace. In starving Paris that September, merchant-guild provosts leveraged the bread riots against a bankrupt King Philip VI, refusing war silver until the Crown sealed the Charter of Provisioning—buying cheap grain for the capital at the quiet price of starving its own Norman garrisons.\n\nFar to the south, in Cairo, the surviving emirs did not wait for the prayers of Avignon to materialize as steel. In March 1349, Shaykhu and Taz brushed aside the boy-sultan al-Nasir Hasan's courtiers, seized the estates of heirless plague dead, and poured confiscated silver into Alexandrian sea-walls and war-galleys while forbidding Frankish traders from stepping inland without gold-only customs tolls. Even as provincial Nile canals silted for want of peasant spades, the harbor bastions rose thick and high. When Pope Clement's blessed armada—fourteen thousand crusaders under Prince Peter of Lusignan and Genoese admirals—splashed ashore outside Alexandria in August 1350, confident that Christian devotion conferred immunity against the \"Infidel Pestilence,\" they met stone ramparts, Mamluk incendiary galleys, and a far deadlier foe in the Delta foraging camps. Within weeks, half the host lay dead in the reeds; the remnant scrambled aboard listing transports in a rout that buried three centuries of crusading certainty.\n\nDisaster followed the retreating sails home. Desperate to salvage bankrupt voyages, Genoese masters and spice smugglers slipped into Savona and Naples in April 1351. Corrupt customs farmers pocketed silver coins, lit perfunctory bonfires of juniper and rosemary to banish miasma, and broke the wax seals on eastern cotton bales. Within a fortnight, the Tyrrhenian Pestilence raged from Liguria to the Bay of Naples, emptying tenements until winter frosts checked its march and turning Venice's Senate decisively toward its mainland Terraferma faction—a fateful reallocation of coin that fed the lagoon while leaving Dalmatia naked to King Louis of Hungary's horsemen in 1356.\n\nNo monarch learned the era's brutal lesson more sharply than Alfonso XI of Castile. Alive and triumphant after battering Marinid Gibraltar into submission in March 1350, the iron-willed crusader crossed the strait in July 1352 and stormed plague-hollowed Ceuta. Against his quartermasters' shouts, victorious knights pried open sealed silk warehouses and loaded galleys for Seville. Weeks later, couriers fled westward from rotting ports, and the king himself withdrew inland to Cordoba after burying counselors who had ridden beside him since Río Salado. There, by tallow light in the winter of 1353–54, Alfonso pored over translated folios sent from Granada by the Nasrid vizier-physician Ibn al-Khatib—pages arguing with cool clinical rigor that pestilence traveled not in planetary winds, but in cloth, skin, and breath. On February 11, 1354, at Antequera, the greatest crusader-king in Christendom stunned Avignon and his own scandalized magnates by signing a compact with Emir Yusuf I, pledging Castilian silver to maintain Granadan coastal garrisons and contagionist inspection bureaus as a living sanitary shield against North Africa.\n\nAround that empirical insight, a new Europe began to stitch itself together even as old kingdoms cracked. In northern France, unpaid garrisons melted before Edward III and Charles of Navarre at Rouen in October 1354, pitching the Seine valley into peasant fury. Yet across Italy and the Adriatic, commerce adapted with startling discipline. In May 1355, Florentine bankers—chastened by past crashes—advanced credit to erect guarded quarantine stations along key trade highways. A month later, on June 28, 1355, envoys of Ragusa, Venice, and Aragon's Barcelona Consulate laid the forensic audit of Savona's bribery disaster beside Ibn al-Khatib's translated rules and ratified the Tripartite Sanitary League. Henceforth, eastern pepper and Syrian cotton paused for forty measured days on barren offshore islands under state-salaried inspectors; eastern crews never touched mainland cobbles.\n\nBy the end of the decade, the map of wealth had pivoted. While Venetian and Genoese admirals fortified Tenedos and Lemnos in 1358 to collect Straits tolls from Ottoman Emir Orhan—leaving depopulated Thrace to Turkmen herdsmen—Grand Duke Algirdas of Lithuania linked newly annexed Kiev to Hanseatic Danzig and Lübeck in 1357, pulling northern commerce away from the Black Sea. In Cairo, Sultan an-Nasir Hasan overthrew the naval-hawk emirs in November 1359 and slashed Alexandrian tariffs, bowing to European quarantine ledgers. And along the Guadalquivir in May 1360, barred from Maghribi conquest and pressed by landless knights, Alfonso XI and King Peter of Portugal signed charters dispatching displaced Genoese pilots and surplus Iberian settlers toward the Canary Islands and the green surf of West Africa.\n\nWhen the second great pestilence surged out of Egypt and the lower Danube in July 1361, the new world met its trial. On the sun-bleached lazaretto islands of Ragusa, Venice, and Barcelona, salaried clerks locked down infected Alexandrian spice casks for forty days; the great southern harbors stayed clean and humming. Far inland, however, underpaid Imperial reeves along the Moravian border took coin from Hungarian cattle drovers and returning mercenaries. As death swept through Vienna and Prague, Emperor Charles IV rode beneath drifting smoke from riot-torched market stalls to seal charters for the first inland quarantine toll-towns—grim proof that Europe had escaped the storm of 1347 only to inherit a harder, watchmen's century.",
+                  "conflicts_and_wars": "The absence of a pan-European demographic collapse transformed the tempo, manpower structure, and strategic doctrine of mid-fourteenth-century warfare. Nowhere was this clearer than in Western Europe, where the Hundred Years' War never experienced a plague-induced hiatus. Spared labor shortages, England retained an abundant reserve of cheap, landless archers and broke the Calais truce early in 1348. In France, the fiscal straitjacket imposed by the Charter of Provisioning (1348-09-12) starved frontier castles in Normandy and Gascony of pay and purveyance, causing garrisons to dissolve. King Edward III and Charles of Navarre exploited this structural decay in the Rouen campaign (1354-10-19), using cheap English surplus levies and targeted bribes to seize the lower Seine crossings before King John II could mobilize. Rather than the set-piece chivalric clashes of an undermanned world, the northern French theater degenerated into a violent Malthusian war combining Anglo-Navarrese occupation with spontaneous peasant and urban artisan insurrections.\n\nIn the eastern Mediterranean, biological asymmetry first tempted—and then broke—traditional expansionist armies. On 1349-10-08, Serbian Emperor Stefan Dušan marched into depopulated Thrace to seize Constantinople, only to suffer catastrophic officer losses after quartering troops in plague-stricken market towns. Forced to retreat to Serres, Dušan converted his southern army into a static border-cordon force across the Vardar and Morava passes. A far worse disaster struck Latin Christendom on 1350-08-19, when Pope Clement VI blessed a 14,000-strong amphibious crusade under Prince Peter of Lusignan and Genoese admirals against Alexandria. Acting on the dogmatic blunder that devout Latin soldiers enjoyed divine immunity, the expedition landed without isolation protocols or adequate siege trains. Stalled before Emir Shaykhu's newly erected harbor ramparts and harried by Mamluk war-galleys financed under the 1349-03-15 decree, the crusaders contracted plague in Delta foraging camps and lost over half their force in a chaotic rout. The debacle permanently discredited Levantine occupation-crusading doctrine.\n\nA parallel lesson unfolded across the Strait of Gibraltar. Unhindered by plague while the Marinids reeled from outbreaks in Tunis and Fez, King Alfonso XI pressed relentless siege-engine bombardments to force Gibraltar's surrender on 1350-03-26. Emboldened, he launched an amphibious assault that stormed Marinid Ceuta on 1352-07-04. Yet military victory turned into epidemiological defeat when Castilian knights looted sealed textile warehouses and shipped contagion back to Tarifa and Seville, halting Iberian continental conquest in North Africa not by Marinid counterattack, but by domestic mortality.\n\nSecondary theaters reflected forced resource reallocations. When Venice stripped its Adriatic patrols under the 1351-11-30 Terraferma statute, King Louis I of Hungary marched an intact, un-plagued royal army over the Velebit passes in August 1356 (1356-08-14), capturing Zadar and Split with minimal bloodshed and imposing the Peace of Zadar. On the steppe, Khan Jani Beg's premature invasion of Chobanid Azerbaijan (1353-05-17) captured Tabriz but stripped the Pontic steppe of cavalry, allowing Grand Duke Algirdas of Lithuania to annex Kiev and Podolia in April 1357 (1357-04-03) against minimal Golden Horde resistance. Finally, in the Aegean, the combined trauma of Alexandria, Serbian fragmentation, and Zadar pushed Venetian and Genoese fleets to abandon mainland interventions entirely on 1358-09-12, fortifying the offshore bastions of Tenedos, Lemnos, and Pera to extract tolls while conceding the depopulated Thracian interior to Ottoman Turkmen arms.",
+                  "long_term_implications": "By 1362, fifteen years after the Messina boom-chain rose against the Caffa galleys, Afro-Eurasia stood mid-transition rather than settled—marked by durable new institutions alongside acute unresolved fragilities.\n\nFirst, **public health had emerged as a permanent arm of statecraft**, yet remained starkly uneven. The July 1361 second epidemic wave (1361-07-15) vindicated the maritime model built from Venice's 1348 lagoon measures, Florentine quarantine underwriting (1355-05-01), and the Tripartite Sanitary League (1355-06-28), proving that salaried offshore inspection could keep Mediterranean commerce open amid active Levantine plague. Conversely, the Moravian bribery breach and subsequent Vienna-Prague outbreak demonstrated that agrarian monarchies lacked the fiscal discipline and bureaucratic reach to police long overland frontiers. Emperor Charles IV's contested inland quarantine toll-towns signaled the opening phase of a protracted struggle between centralizing crowns, municipal privileges, and smuggler networks.\n\nSecond, **unstricken Latin Christendom carried unresolved Malthusian stress into the 1360s**. Without a post-plague demographic reset, Western Europe lacked rising peasant wages or rapid tenant emancipation. France faced deep constitutional fragmentation after the 1348 Charter of Provisioning and 1354 fall of Rouen, while Iberian land hunger found an early pressure valve in the May 1360 Atlantic Colonization Charters (1360-05-08). Still modest in 1362—comprising embryonic Canary Island farms and West African coastal posts—these state-backed syndicates nevertheless established the legal, navigational, and financial template for Atlantic expansion decades ahead of schedule.\n\nThird, **Eurasia's commercial and military centers of gravity had durably shifted**. Mamluk Egypt entered the 1360s structurally weakened, its Nile irrigation lagging and its customs regime subordinate to European quarantine ledgers after the 1359 coup. In the Balkans, the 1358 Tenedos accords locked in a bifurcated order pairing Latin island chokepoints with uncontested Ottoman expansion across depopulated Thrace. Meanwhile, the Lithuanian-Hanseatic Baltic-Dnieper corridor (1357) permanently reduced Black Sea commercial primacy, accelerating the fragmentation of Golden Horde influence even as China's Red Turban wars and South Asia's post-Tughluq rivalries continued along their independent trajectories.\n\nFinally, **epistemological hybridity** took root in the Mediterranean: the pragmatic cross-confessional alliance between Alfonso XI and Nasrid Granada (1354) and the adoption of Ibn al-Khatib's contagionism created an enduring secular-administrative niche for empirical medicine, even as traditional universities and popular anxieties resisted its full implications."
+                }

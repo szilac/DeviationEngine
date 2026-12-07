@@ -11,6 +11,8 @@ from typing import Any, Dict, Optional
 class DeviationEngineError(Exception):
     """Base exception for all Deviation Engine errors."""
 
+    code: str | None = None
+
     def __init__(
         self,
         message: str,
@@ -29,6 +31,29 @@ class DeviationEngineError(Exception):
         self.details = details or {}
         self.status_code = status_code
         super().__init__(self.message)
+
+
+class DraftChangedError(DeviationEngineError):
+    """The saved draft no longer matches the revision under review."""
+
+    code = "draft_changed"
+
+    def __init__(self):
+        super().__init__("Draft changed since approval — review and approve again", status_code=409)
+
+
+class StaleDraftError(DeviationEngineError):
+    """The timeline no longer matches the basis of an extension."""
+
+    code = "stale_draft"
+
+    def __init__(self, from_draft: bool):
+        message = (
+            "This timeline was extended since the draft was made — create a new draft"
+            if from_draft else
+            "This timeline was extended since this extension was submitted — submit it again"
+        )
+        super().__init__(message, status_code=409)
 
 
 class HistoricalContextError(DeviationEngineError):
@@ -95,6 +120,30 @@ class ConfigurationError(DeviationEngineError):
             details=details,
             status_code=500
         )
+
+
+class NotConnectedError(ConfigurationError):
+    """Raised when a model has no selected configuration or usable connection."""
+
+    def __init__(self, message: str, provider: str | None = None):
+        super().__init__(message, details={"provider": provider} if provider else None)
+        self.status_code = 409
+        self.provider = provider
+
+
+class ContextRetrievalError(DeviationEngineError):
+    """Raised when Smart Search was chosen explicitly and cannot supply the historical context."""
+
+    def __init__(self, cause: str):
+        super().__init__(
+            message=(
+                f"Smart Search could not retrieve the historical context: {cause} "
+                "Switch to Full Context or Auto and try again."
+            ),
+            details={"cause": cause},
+            status_code=409,
+        )
+        self.cause = cause
 
 
 class TranslationError(DeviationEngineError):

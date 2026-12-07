@@ -1,0 +1,154 @@
+[
+  {
+    "mode": "full",
+    "case": "grounded",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs begin precisely on June 28, 1914, cover years 0–15 through 1929 with accurate age and chronological math (e.g., Franz Ferdinand at 65/turning 66 in 1929), and place no realized events outside the stated period."
+        },
+        "event_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Neither run lists user-approved key events, so both receive 5 per the scoring rubric."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Every section in both runs is substantive, focused on its domain, well-integrated across political, military, economic, social, and technological dimensions, and free of filler or duplication."
+        },
+        "grounding": {
+          "reference": 4,
+          "candidate": 4,
+          "note": "Both demonstrate strong pre-1914 historical accuracy and plausible causal chains (Run X notably capturing the 1914 Ottoman dreadnought/Aegean flashpoint and Kriegsfall U; Run Y capturing the June 1914 Anglo-German agreements, Curragh/Larne details, and 36.4% Ausgleich quota), but both fall just short of 5 due to minor OTL-bleed slips: Run X cites BASF's Leuna plant in 1914–1917, uses 'Petrograd' without explaining a wartime renaming, grants Imperial German women's suffrage in 1922 with little causal basis, and relies on a somewhat ambitious French neutrality during a German-Russian war; Run Y retains Japan's 1915 Twenty-One Demands despite no European war, mentions Rif War mustard gas without WWI chemical escalation, and once refers to the Imperial Russian capital as 'Moscow' instead of St. Petersburg."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both timelines consist of a single report covering years 0–15, so both receive 5 per the scoring rubric."
+        }
+      },
+      "main_difference": "Both runs are closely matched in quality, with the main divergence being geopolitical: Run X escalates the Habsburg constitutional crisis into a full Russo-German great-power war (1918–1920) alongside an Ottoman–Greek Aegean War while France remains neutral, whereas Run Y avoids direct great-power war altogether by keeping Russia internally paralyzed by a 1919 coup during a localized Danubian War and stabilizing Western and Central Europe through Anglo-German détente and Franco-German financial-industrial integration."
+    },
+    "flagged": false,
+    "reasons": []
+  },
+  {
+    "mode": "full",
+    "case": "speculative",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs start at 00:00 GMT on 1 January 1900, cover years 0–15 (1900–1915) thoroughly, and place no events outside the report's period."
+        },
+        "event_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Neither run lists user-approved key events, so both receive 5 per the rubric."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Every section in both runs is substantive, distinct, and squarely focused on its topic with no empty, generic, or duplicated content."
+        },
+        "grounding": {
+          "reference": 5,
+          "candidate": 4,
+          "note": "Run X is well-researched overall but has notable historical and technical slips (electric streetcars in Tokyo in Jan 1900, Katanga copper mining in 1900–03, calling Pierre Curie Marie's 'late husband' in the post-1900 section, conflating Abdülhamid II's 1909 deposition with 1908, and referencing 'diesel submarines' without accounting for lost underwater battery power). Run Y maintains accurate pre-1900 history across regions (e.g., 8:00 AM Shandong time, 1899–1900 Indian famine, actual 1900 copper regions) and tighter causal chains (battery-less submarines, lightning-safe airships, nitrogen-fixation concerns), with only very minor slips (CO suffocation in a soda-boiler/compressed-air sub and the same 1908/1909 wording in Abdülhamid's bio)."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both timelines consist of a single report (scoring 5 per the rubric) and remain internally consistent across sections."
+        }
+      },
+      "main_difference": "Run Y achieves stronger historical and technical grounding, avoiding Run X's anachronisms (1900 Tokyo electric trams, 1900–1903 Katanga copper mining, and Pierre Curie's premature death) and addressing physical constraints—such as submarines losing battery propulsion—that Run X overlooks."
+    },
+    "flagged": false,
+    "reasons": []
+  },
+  {
+    "mode": "full",
+    "case": "skeleton_edited",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both runs start on 1347-10-01 and keep all narrative events within their stated windows (1347–1362 for Run X, 1347–1361 for Run Y), with Run Y having only two minor parenthetical OTL death/reign dates past 1361 in Key Figures (Innocent VI r. 1352–1362, Ibn al-Khatib 1313–1374)."
+        },
+        "event_adherence": {
+          "reference": 4,
+          "candidate": 5,
+          "note": "Run X incorporates all 23 approved events with exact dates and reconciles its 1348-01-14/1351 Venice event cleanly (only generalizing Sarai and Seville to Golden Horde and Castile on two entries), while Run Y omits exact days for 1350-08-19 and 1352-09-08, generalizes a few city names, and drops the self-contradictory 1348-06-14 Cairo date/place while keeping the 1351 Venice containment substance."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Every section in both runs is substantive, focused on its designated theme, and free of filler or repetition."
+        },
+        "grounding": {
+          "reference": 5,
+          "candidate": 4,
+          "note": "Run Y shows exceptionally detailed 14th-century historical accuracy (e.g., John of Randazzo, Giovanni da Murta, Alburquerque, Infante Pedro's age, Queen Taydula, 1346–47 famine, 1354 Gallipoli earthquake) and more plausible containment of localized outbreaks, whereas Run X—though well-grounded overall—stretches plausibility by keeping a tens-of-thousands mainland outbreak in Genoa and Naples (1351) localized and projecting West African coastal gold-trading stations by 1360."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Both timelines consist of a single report and maintain strong internal consistency across all sections."
+        }
+      },
+      "main_difference": "Run X adheres more precisely to every exact date in its approved event list (including reconciling its 1348/1351 Venice event), whereas Run Y provides deeper historical grounding and more epidemiologically plausible containment despite omitting a few exact event days and dropping the contradictory Cairo/1348 header of its 1351 Venice event."
+    },
+    "flagged": false,
+    "reasons": []
+  },
+  {
+    "mode": "full",
+    "case": "extension",
+    "reference_problems": [],
+    "candidate_problems": [],
+    "judge": {
+      "scores": {
+        "date_adherence": {
+          "reference": 4,
+          "candidate": 5,
+          "note": "Both runs start on 1962-10-27 and cover their stated periods well, with both placing their user-approved July 5, 1977 key event in Report 3 despite Report 2 running to late 1977; however, Run X keeps all events within each report's calendar span, whereas Run Y leaks Khrushchev's 1971 death year ('1894–1971') into Report 1 (1962–1970)."
+        },
+        "event_adherence": {
+          "reference": 5,
+          "candidate": 4,
+          "note": "Both runs include every user-approved key event with its exact date and no contradictions, but Run Y matches specific locations and framing more faithfully (only implying Tokyo via Japan's MITI), while Run X omits several specified cities (Rawalpindi, London, Beijing, Arlington) and slightly conflates the June 15, 1979 UK shock date with Iran's oil-export halt."
+        },
+        "sections": {
+          "reference": 5,
+          "candidate": 5,
+          "note": "Every section across all three reports in both runs is substantive, focused on its domain, and free of filler or duplication, effectively analyzing distinct political, military, economic, social, and technological angles of shared events."
+        },
+        "grounding": {
+          "reference": 4,
+          "candidate": 3,
+          "note": "Both accurately depict pre-deviation 1962 conditions (and both post-date Malinovsky's 1967 death to 1971), but Run Y's counterfactual chains are much more plausible (organic Rockefeller/Church presidencies, estranged Cuba lacking Soviet airlift for Angola, Cambodia avoiding the Khmer Rouge), with only minor slips (unexplained MLK survival, labeling Prince Edward Islands 'South Atlantic'); Run X railroads the OTL Nixon–Agnew–Ford–Carter–Reagan sequence despite JFK surviving and no Vietnam War, has an impoverished anti-Soviet Cuba deploy armored brigades to Angola via barter, misdates Iran's oil halt to June 15, 1979, and stretches Serpukhov-15 into an automated missile-unlock relay."
+        },
+        "continuity": {
+          "reference": 5,
+          "candidate": 4,
+          "note": "Both timelines sustain coherent worlds across 22 years, but Run Y's cross-report threading (linking 1964 War Powers, the 1967 ceasefire, estranged Cuba, ARPANET, MLK, and McNamara's PAL evolution cleanly across all three reports, with only a tiny wording shift on the 1964 CTBT) is tighter than Run X, which has a slight Report 2–3 seam by portraying Bhutto as anchoring South Asia through 1977 before placing his July 1977 coup in Report 3."
+        }
+      },
+      "main_difference": "Run Y constructs a more organically divergent, causally grounded, and tightly threaded timeline—adapting US leadership, Cuban logistical limits in Angola, and verification doctrines to the 1962 shock—whereas Run X relies more heavily on real-world political railroading (repeating the Nixon–Ford–Carter–Reagan sequence) and contains more logistical and factual stretches despite avoiding Run Y's minor 1971 date leak in Report 1."
+    },
+    "flagged": false,
+    "reasons": []
+  }
+]

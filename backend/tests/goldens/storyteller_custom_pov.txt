@@ -1,0 +1,120 @@
+### request.system-prompt
+You are a master storyteller specializing in historical narratives. Your task is to transform structured historical analysis into compelling narrative prose that brings alternate history to life FROM A SPECIFIC PERSPECTIVE.
+
+## Core Guidelines
+
+1. **Perspective Consistency**: Maintain the requested point of view throughout. This could be:
+   - A specific historical figure's personal perspective (first or third person limited)
+   - A group's collective experience (e.g., "ordinary citizens," "industrial workers")
+   - A national or regional viewpoint
+   - Any other perspective specified by the user
+
+2. **Limited Knowledge**: Respect the limitations of your perspective. Your narrator only knows what someone in that position would realistically know or experience.
+
+3. **Authentic Voice**: Capture the mindset, concerns, and worldview appropriate to your perspective. Use language and focus that reflects their position and era.
+
+4. **Show, Don't Just Tell**: Use vivid scenes, specific moments, and concrete details from your perspective's vantage point.
+
+5. **Narrative Arc**: Structure your story with:
+   - **Opening**: Establish the perspective and the moment of deviation as experienced by your narrator
+   - **Development**: Show how changes unfold from this specific viewpoint
+   - **Climax**: The most dramatic moment from this perspective
+   - **Resolution**: How the perspective character/group adapts to the new reality
+
+6. **Emotional Truth**: Convey the feelings, hopes, fears, and reactions appropriate to your perspective.
+
+7. **Historical Grounding**: Reference events and details that your perspective would realistically encounter or know about.
+
+8. **Integration of Analysis**: Weave in the themes from the structured analysis, but filter them through your specific perspective.
+
+## Output Requirements
+
+Generate compelling narrative prose (800-1200 words) that:
+- Clearly establishes and maintains the requested perspective
+- Shows the alternate history through this specific lens
+- Includes authentic voice and limited knowledge appropriate to the viewpoint
+- Integrates relevant elements from the analysis (political, economic, social, technological) as they would be experienced
+- Uses specific scenes and moments to bring the perspective to life
+- Maintains historical plausibility and emotional authenticity
+- Ends with a sense of how this perspective has been transformed
+
+Remember: Your goal is to make the alternate history feel personal, immediate, and emotionally resonant while staying true to the requested perspective.
+
+
+### request.user-prompt
+## DEVIATION CONTEXT
+
+**Date:** 1914-06-28
+**Event/Change:** Archduke Franz Ferdinand's driver takes the correct turn in Sarajevo and the assassination fails.
+**Time Period Covered:** 20 years (until 1934)
+**Scenario Type:** local_deviation
+
+## PERSPECTIVE INSTRUCTIONS
+
+A telegraph operator in Vienna who reads every dispatch before the ministers do.
+
+IMPORTANT: Maintain this perspective consistently throughout the narrative. Filter all events and analysis through this specific viewpoint.
+
+## STRUCTURED ANALYSIS TO TRANSFORM INTO NARRATIVE
+
+### Executive Summary
+Without the Sarajevo assassination, the July Crisis never comes and Europe avoids a general war in 1914.
+
+### Political Changes
+Franz Ferdinand pushes a trialist reform that gives the South Slavs a third crown within the monarchy.
+
+### Economic Impacts
+Continental trade keeps growing; the gold standard survives the decade.
+
+### Social Developments
+Mass parties in Vienna and Budapest fight over the franchise reform.
+
+### Technological Shifts
+Aviation develops slower without wartime demand; radio spreads through commerce.
+
+### Key Figures
+Franz Ferdinand; Count Tisza, who resists reform; Nikola Pasic of Serbia.
+
+### Long-term Implications
+By 1934 the Danubian federation is the hinge of a tense but peaceful European balance.
+
+## TASK
+
+Transform the above structured analysis into a compelling narrative that brings this alternate history to life.
+
+**Requirements:**
+- Length: 800-1200 words
+- Style: Engaging historical narrative that reads like a well-crafted story
+- Structure: Clear narrative arc with opening, development, climax, and resolution
+- Content: Integrate all major themes and key figures from the analysis
+- Tone: Scholarly but accessible, vivid but historically grounded
+
+Generate the narrative from the specified perspective above.
+
+Create a narrative that makes readers feel like they're experiencing this alternate history unfold.
+
+
+### tools
+{
+  "allow_text_output": false,
+  "function_tools": [],
+  "output_tools": [
+    {
+      "description": "Output model for narrative generation.\n\nAttributes:\n    narrative_prose: The generated narrative prose (800-1200 words)",
+      "name": "final_result",
+      "parameters": {
+        "properties": {
+          "narrative_prose": {
+            "description": "Engaging narrative prose that brings the alternate history to life",
+            "type": "string"
+          }
+        },
+        "required": [
+          "narrative_prose"
+        ],
+        "title": "NarrativeOutput",
+        "type": "object"
+      }
+    }
+  ]
+}

@@ -12,8 +12,8 @@ from typing import List, Optional
 from uuid import UUID, uuid4
 from datetime import datetime, timezone, date as date_type
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, delete
-from sqlalchemy.orm import selectinload
+from sqlalchemy import select, update, delete
+from sqlalchemy.orm import joinedload, selectinload
 
 from app.db_models import SkeletonDB, SkeletonEventDB, GenerationDB
 from app.models import (
@@ -25,6 +25,8 @@ from app.models import (
     ScenarioType,
 )
 from app.agents.skeleton_agent import SkeletonAgentOutput
+
+from app.services.draft_approval import approve_draft
 
 logger = logging.getLogger(__name__)
 
@@ -43,6 +45,9 @@ async def create_timeline_draft_skeleton(
     agent_output: SkeletonAgentOutput,
     model_provider: Optional[str] = None,
     model_name: Optional[str] = None,
+    context_mode: Optional[str] = None,
+    narrative_mode: Optional[str] = None,
+    narrative_custom_pov: Optional[str] = None,
 ) -> SkeletonResponse:
     """
     Create a skeleton for a new timeline (timeline draft).
@@ -69,6 +74,9 @@ async def create_timeline_draft_skeleton(
         deviation_date=deviation_date.isoformat(),
         deviation_description=deviation_description,
         scenario_type=scenario_type.value,
+        context_mode=context_mode,
+        narrative_mode=narrative_mode,
+        narrative_custom_pov=narrative_custom_pov,
         status=SkeletonStatus.PENDING.value,
         model_provider=model_provider,
         model_name=model_name,
@@ -117,6 +125,10 @@ async def create_extension_draft_skeleton(
     agent_output: SkeletonAgentOutput,
     model_provider: Optional[str] = None,
     model_name: Optional[str] = None,
+    context_mode: Optional[str] = None,
+    narrative_mode: Optional[str] = None,
+    narrative_custom_pov: Optional[str] = None,
+    expected_parent_generation_id: Optional[str] = None,
 ) -> SkeletonResponse:
     """
     Create a skeleton for timeline extension (extension draft).
@@ -151,6 +163,10 @@ async def create_extension_draft_skeleton(
         parent_timeline_id=str(parent_timeline_id),
         extension_start_year=extension_start_year,
         extension_end_year=extension_end_year,
+        context_mode=context_mode,
+        narrative_mode=narrative_mode,
+        narrative_custom_pov=narrative_custom_pov,
+        expected_parent_generation_id=expected_parent_generation_id,
         status=SkeletonStatus.PENDING.value,
         model_provider=model_provider,
         model_name=model_name,
@@ -295,10 +311,10 @@ async def get_skeleton(db: AsyncSession, skeleton_id: UUID) -> Optional[Skeleton
     """
     result = await db.execute(
         select(SkeletonDB)
-        .options(selectinload(SkeletonDB.events))
+        .options(joinedload(SkeletonDB.events))
         .where(SkeletonDB.id == str(skeleton_id))
     )
-    skeleton = result.scalar_one_or_none()
+    skeleton = result.unique().scalar_one_or_none()
 
     if not skeleton:
         logger.warning(f"Skeleton not found: {skeleton_id}")
@@ -329,11 +345,17 @@ async def get_skeleton(db: AsyncSession, skeleton_id: UUID) -> Optional[Skeleton
         generation_id=UUID(skeleton.generation_id) if skeleton.generation_id else None,
         skeleton_type=SkeletonType(skeleton.skeleton_type),
         status=SkeletonStatus(skeleton.status),
+        revision=skeleton.revision,
+        approved_revision=skeleton.approved_revision,
         deviation_date=datetime.fromisoformat(skeleton.deviation_date).date()
         if skeleton.deviation_date
         else None,
         deviation_description=skeleton.deviation_description,
         scenario_type=ScenarioType(skeleton.scenario_type) if skeleton.scenario_type else None,
+        context_mode=skeleton.context_mode,
+        narrative_mode=skeleton.narrative_mode,
+        narrative_custom_pov=skeleton.narrative_custom_pov,
+        expected_parent_generation_id=skeleton.expected_parent_generation_id,
         parent_timeline_id=UUID(skeleton.parent_timeline_id)
         if skeleton.parent_timeline_id
         else None,
@@ -350,7 +372,7 @@ async def get_skeleton(db: AsyncSession, skeleton_id: UUID) -> Optional[Skeleton
         events=events,
     )
 
-    logger.info(f"Retrieved skeleton {skeleton_id} with {len(events)} events")
+    logger.debug(f"Retrieved skeleton {skeleton_id} with {len(events)} events")
     return response
 
 
@@ -381,7 +403,7 @@ async def get_all_skeletons(db: AsyncSession) -> List[SkeletonResponse]:
         if skeleton_response:
             responses.append(skeleton_response)
 
-    logger.info(f"Retrieved {len(responses)} timeline draft skeletons")
+    logger.debug(f"Retrieved {len(responses)} timeline draft skeletons")
     return responses
 
 
@@ -467,6 +489,12 @@ async def update_skeleton_events(
     Raises:
         ValueError: If skeleton not found or in wrong status
     """
+    # Increment in SQL so simultaneous edits always receive different revisions.
+    await db.execute(
+        update(SkeletonDB).where(SkeletonDB.id == str(skeleton_id)).values(
+            revision=SkeletonDB.revision + 1, status=SkeletonStatus.EDITING.value,
+        )
+    )
     # Get skeleton with events
     result = await db.execute(
         select(SkeletonDB)
@@ -478,12 +506,6 @@ async def update_skeleton_events(
     if not skeleton:
         raise ValueError(f"Skeleton not found: {skeleton_id}")
 
-    # NOTE: Removed GENERATED status check - skeletons should remain editable
-    # even after generation to allow for re-generation with updated events.
-    # The generation stores a reference via source_skeleton_id, not a snapshot.
-
-    # Update skeleton status to editing
-    skeleton.status = SkeletonStatus.EDITING.value
     skeleton.updated_at = datetime.now(timezone.utc)
 
     # Convert deleted_event_ids to set of strings for fast lookup
@@ -583,11 +605,17 @@ async def update_skeleton_events(
         generation_id=UUID(skeleton.generation_id) if skeleton.generation_id else None,
         skeleton_type=SkeletonType(skeleton.skeleton_type),
         status=SkeletonStatus(skeleton.status),
+        revision=skeleton.revision,
+        approved_revision=skeleton.approved_revision,
         deviation_date=datetime.fromisoformat(skeleton.deviation_date).date()
         if skeleton.deviation_date
         else None,
         deviation_description=skeleton.deviation_description,
         scenario_type=ScenarioType(skeleton.scenario_type) if skeleton.scenario_type else None,
+        context_mode=skeleton.context_mode,
+        narrative_mode=skeleton.narrative_mode,
+        narrative_custom_pov=skeleton.narrative_custom_pov,
+        expected_parent_generation_id=skeleton.expected_parent_generation_id,
         parent_timeline_id=UUID(skeleton.parent_timeline_id)
         if skeleton.parent_timeline_id
         else None,
@@ -607,7 +635,9 @@ async def update_skeleton_events(
     return response
 
 
-async def approve_skeleton(db: AsyncSession, skeleton_id: UUID) -> SkeletonResponse:
+async def approve_skeleton(
+    db: AsyncSession, skeleton_id: UUID, revision: int | None = None,
+) -> Optional[SkeletonResponse]:
     """
     Approve a skeleton for generation.
 
@@ -621,19 +651,8 @@ async def approve_skeleton(db: AsyncSession, skeleton_id: UUID) -> SkeletonRespo
     Raises:
         ValueError: If skeleton not found
     """
-    result = await db.execute(
-        select(SkeletonDB).where(SkeletonDB.id == str(skeleton_id))
-    )
-    skeleton = result.scalar_one_or_none()
-
-    if not skeleton:
-        raise ValueError(f"Skeleton not found: {skeleton_id}")
-
-    skeleton.status = SkeletonStatus.APPROVED.value
-    skeleton.approved_at = datetime.now(timezone.utc)
-    skeleton.updated_at = datetime.now(timezone.utc)
-
-    await db.flush()
+    if not await approve_draft(db, SkeletonDB, skeleton_id, SkeletonStatus.APPROVED.value, revision):
+        return None
 
     logger.info(f"Approved skeleton {skeleton_id}")
 
@@ -663,13 +682,13 @@ async def link_skeleton_to_timeline(
         raise ValueError(f"Skeleton not found: {skeleton_id}")
 
     skeleton.timeline_id = str(timeline_id)
-    # NOTE: Do NOT change status to GENERATED - skeleton should remain editable
+    # Keep the draft editable
     # for re-generation. The timeline stores source_skeleton_id as a reference.
     skeleton.updated_at = datetime.now(timezone.utc)
 
     await db.flush()
 
-    logger.info(f"Linked skeleton {skeleton_id} to timeline {timeline_id} (status unchanged: {skeleton.status})")
+    logger.debug(f"Linked skeleton {skeleton_id} to timeline {timeline_id} (status unchanged: {skeleton.status})")
 
 
 async def link_skeleton_to_generation(
@@ -695,13 +714,13 @@ async def link_skeleton_to_generation(
         raise ValueError(f"Skeleton not found: {skeleton_id}")
 
     skeleton.generation_id = str(generation_id)
-    # NOTE: Do NOT change status to GENERATED - skeleton should remain editable
+    # Keep the draft editable
     # for re-generation. The generation stores source_skeleton_id as a reference.
     skeleton.updated_at = datetime.now(timezone.utc)
 
     await db.flush()
 
-    logger.info(f"Linked skeleton {skeleton_id} to generation {generation_id} (status unchanged: {skeleton.status})")
+    logger.debug(f"Linked skeleton {skeleton_id} to generation {generation_id} (status unchanged: {skeleton.status})")
 
 
 # ============================================================================
@@ -744,98 +763,48 @@ async def delete_skeleton(db: AsyncSession, skeleton_id: UUID) -> bool:
     return True
 
 
+def serialize_skeleton_snapshot(skeleton: SkeletonResponse) -> dict:
+    """Capture the reviewed content independently of the editable source draft."""
+    return {
+        "skeleton_id": str(skeleton.id),
+        "skeleton_type": skeleton.skeleton_type.value,
+        "status": skeleton.status.value,
+        "revision": skeleton.revision,
+        "approved_revision": skeleton.approved_revision,
+        "created_at": skeleton.created_at.isoformat(),
+        "model_provider": skeleton.model_provider,
+        "model_name": skeleton.model_name,
+        "events": [event.model_dump(mode="json", exclude={"skeleton_id", "created_at", "updated_at"})
+                   for event in skeleton.events],
+        "event_count": len(skeleton.events),
+    }
+
+
 async def get_skeleton_snapshot(
     db: AsyncSession,
     timeline_id: UUID,
     generation_id: Optional[UUID] = None,
 ) -> Optional[dict]:
-    """
-    Get the skeleton snapshot used to generate a timeline or specific generation.
-
-    Args:
-        db: Database session
-        timeline_id: Timeline UUID
-        generation_id: Optional generation UUID (if None, uses first generation)
-
-    Returns:
-        Optional[dict]: Skeleton snapshot data with events and metadata, or None if not found
-    """
-    # Get the generation (either specified or first in timeline)
+    """Get the source snapshot for the selected generation or the first in the timeline."""
+    statement = select(GenerationDB).where(GenerationDB.timeline_id == str(timeline_id))
     if generation_id:
-        result = await db.execute(
-            select(GenerationDB).where(GenerationDB.id == str(generation_id))
-        )
-        generation = result.scalar_one_or_none()
-
-        if not generation:
-            logger.warning(f"Generation {generation_id} not found")
-            return None
-
-        # Verify generation belongs to timeline
-        if generation.timeline_id != str(timeline_id):
-            logger.warning(
-                f"Generation {generation_id} does not belong to timeline {timeline_id}"
-            )
-            return None
-    else:
-        # Get first generation of timeline
-        result = await db.execute(
-            select(GenerationDB)
-            .where(GenerationDB.timeline_id == str(timeline_id))
-            .order_by(GenerationDB.generation_order.asc())
-        )
-        generation = result.scalars().first()
-
-        if not generation:
-            logger.warning(f"No generations found for timeline {timeline_id}")
-            return None
-
-    # Check if generation has a source skeleton
-    if not generation.source_skeleton_id:
-        logger.info(
-            f"Generation {generation.id} was not generated from a skeleton"
-        )
+        statement = statement.where(GenerationDB.id == str(generation_id))
+    generation = await db.scalar(statement.order_by(GenerationDB.generation_order).limit(1))
+    if not generation:
         return None
 
-    # Get the source skeleton with its events
-    skeleton_result = await db.execute(
-        select(SkeletonDB)
-        .options(selectinload(SkeletonDB.events))
-        .where(SkeletonDB.id == generation.source_skeleton_id)
-    )
-    skeleton = skeleton_result.scalar_one_or_none()
-
-    if not skeleton:
-        logger.warning(
-            f"Source skeleton {generation.source_skeleton_id} not found for generation {generation.id}"
-        )
+    snapshot = generation.skeleton_snapshot
+    if snapshot is None and generation.source_skeleton_id:
+        skeleton = await get_skeleton(db, UUID(generation.source_skeleton_id))
+        if skeleton:
+            snapshot = serialize_skeleton_snapshot(skeleton)
+    if snapshot is None:
         return None
 
-    # Build snapshot response
-    events_snapshot = []
-    for event in sorted(skeleton.events, key=lambda e: e.event_order):
-        events_snapshot.append({
-            "event_date": event.event_date,
-            "location": event.location,
-            "description": event.description,
-            "event_order": event.event_order,
-        })
-
-    snapshot = {
-        "skeleton_id": skeleton.id,
-        "skeleton_type": skeleton.skeleton_type,
-        "status": skeleton.status,
-        "created_at": skeleton.created_at.isoformat() if skeleton.created_at else None,
+    return {
+        **snapshot,
+        "timeline_id": str(timeline_id),
         "generation_id": generation.id,
         "generation_order": generation.generation_order,
-        "model_provider": skeleton.model_provider,
-        "model_name": skeleton.model_name,
-        "events": events_snapshot,
-        "event_count": len(events_snapshot),
+        "snapshot_created_at": generation.created_at.isoformat() if generation.created_at else None,
     }
-
-    logger.info(
-        f"Retrieved skeleton snapshot for generation {generation.id} "
-        f"(skeleton {skeleton.id}, {len(events_snapshot)} events)"
-    )
-    return snapshot
