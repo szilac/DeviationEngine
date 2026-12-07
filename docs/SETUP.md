@@ -421,3 +421,24 @@ the backend), `npm run lint`.
 **API types:** `frontend/src/types/api.generated.ts` is generated from the backend's OpenAPI
 schema. After changing an API model or route, run `npm run gen:api` in `frontend/` (it uses
 `backend/venv`) and commit the result; `tests/test_openapi_types.py` fails while the file is stale.
+
+### Building the seed bundle (maintainers)
+
+Start with a fresh `DATA_DIR` and copy a backed-up vector store with a fresh ground-truth index
+into its `vector_store/`, including `ground_truth_manifest.json`. Use the same embedding settings
+that built the index. Start the app against this profile, create the showcase example and any
+audio it should ship with, then stop the app before packaging. The builder creates a new Chroma
+store from the ground truth and the vector entries for timelines in this profile.
+
+From `backend/`, run:
+
+```bash
+venv/bin/python scripts/build_seed.py --profile "$DATA_DIR" --out "$SEED_OUT" --port 8014
+(cd "$SEED_OUT" && sha256sum -c deviation-seed-*.tar.gz.sha256)
+```
+
+Set `SEED_OUT` to a separate output directory and use the backend port you actually stopped.
+Check the printed timeline names and collection counts. The builder scans the staged files for
+credentials and verifies the archive by installing it into a fresh scratch profile. Upload the
+`.tar.gz` as a Release asset, then set `SEED_URL` to its download URL and `SEED_SHA256` to the
+printed digest in `backend/app/seed.py`.

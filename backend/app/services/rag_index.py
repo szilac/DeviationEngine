@@ -71,9 +71,9 @@ def new_manifest(files: Optional[dict] = None) -> dict:
     }
 
 
-def read_manifest() -> Optional[dict]:
+def read_manifest(directory: Optional[Path] = None) -> Optional[dict]:
     try:
-        manifest = json.loads(manifest_path().read_text(encoding="utf-8"))
+        manifest = json.loads(manifest_path(directory).read_text(encoding="utf-8"))
     except FileNotFoundError:
         return None
     except (OSError, ValueError):
@@ -169,11 +169,14 @@ def _incompatibility(manifest: dict) -> Optional[str]:
     return None
 
 
-def check_freshness(ground_truth_dir: Optional[Path] = None) -> Freshness:
+def check_freshness(
+    ground_truth_dir: Optional[Path] = None, *, vector_store_dir: Optional[Path] = None,
+) -> Freshness:
     """Compare the sources and settings with the manifest. Local only."""
     directory = Path(ground_truth_dir or paths.GROUND_TRUTH_DIR)
     sources, unreadable = _source_hashes(directory)
-    manifest = read_manifest() if (get_config().vector_store_path / "chroma.sqlite3").is_file() else None
+    store = vector_store_dir if vector_store_dir is not None else get_config().vector_store_path
+    manifest = read_manifest(store) if (store / "chroma.sqlite3").is_file() else None
     files = manifest["files"] if manifest else {}
     new = sorted(name for name in sources if name not in files)
     changed = sorted(name for name in sources if name in files and files[name].get("md5") != sources[name])
