@@ -14,6 +14,7 @@ import {
   deleteCharacter,
   deleteUnprofiledCharacters,
   createChatSession,
+  deleteChatSession,
   getTimelineChatSessions,
 } from '../services/api';
 import CharacterCard from './CharacterCard';
@@ -175,6 +176,17 @@ const CharacterListPanel: React.FC<CharacterListPanelProps> = ({ timeline }) => 
     setChatSession(session);
     setShowYearPicker(null);
     setSelectedProfileId(undefined);
+  };
+
+  const handleDeleteSession = async (session: ChatSession) => {
+    const count = `${session.message_count} message${session.message_count !== 1 ? 's' : ''}`;
+    if (!confirm(`Delete this conversation (${count})? This cannot be undone.`)) return;
+    const response = await deleteChatSession(session.id);
+    if (response.error) {
+      setError(response.error.message || 'Failed to delete conversation');
+      return;
+    }
+    setAllSessions((prev) => prev.filter((s) => s.id !== session.id));
   };
 
   const handleConfirmChat = async () => {
@@ -422,10 +434,10 @@ const CharacterListPanel: React.FC<CharacterListPanelProps> = ({ timeline }) => 
                   </label>
                   <div className="space-y-1.5">
                     {characterSessions.map((session) => (
+                      <div key={session.id} className="flex items-stretch gap-1.5">
                       <button
-                        key={session.id}
                         onClick={() => handleResumeSession(session)}
-                        className="w-full flex items-center justify-between px-3 py-2 border border-border hover:border-gold-dim text-left transition-colors cursor-pointer"
+                        className="flex-1 min-w-0 flex items-center justify-between px-3 py-2 border border-border hover:border-gold-dim text-left transition-colors cursor-pointer"
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           <span className="font-mono text-[11px] text-gold shrink-0">
@@ -446,6 +458,15 @@ const CharacterListPanel: React.FC<CharacterListPanelProps> = ({ timeline }) => 
                           )}
                         </div>
                       </button>
+                      <button
+                        onClick={() => handleDeleteSession(session)}
+                        title="Delete conversation"
+                        aria-label="Delete conversation"
+                        className="px-2 border border-border text-faint hover:text-rubric hover:border-rubric transition-colors cursor-pointer"
+                      >
+                        <Trash2 size={12} />
+                      </button>
+                      </div>
                     ))}
                   </div>
                   <div className="mt-4 mb-4 border-t border-border" />
